@@ -112,6 +112,29 @@ class SystemConfigApiTestCase(unittest.TestCase):
             self.assertNotIn("LITELLM_FALLBACK_MODELS", items)
         self.assertIn("GEMINI_MODEL_FALLBACK=gemini-backup", self.env_path.read_text(encoding="utf-8"))
 
+    def test_removed_routing_config_is_hidden_without_rewriting_env(self) -> None:
+        self._rewrite_env("LITELLM_CONFIG=old-routing.yaml")
+        for include_schema in (True, False):
+            items = {item["key"] for item in self.service.get_config(include_schema=include_schema)["items"]}
+            self.assertNotIn("LITELLM_CONFIG", items)
+        self.assertIn("LITELLM_CONFIG=old-routing.yaml", self.env_path.read_text(encoding="utf-8"))
+
+    def test_removed_routing_config_does_not_skip_channel_validation(self) -> None:
+        path = Path(self.temp_dir.name) / "models.yaml"
+        path.write_text(
+            "model_list:\n  - model_name: openai/old\n    litellm_params:\n      model: openai/old\n",
+            encoding="utf-8",
+        )
+        self._rewrite_env(f"LITELLM_CONFIG={path}")
+        validation = self.service.validate(items=[
+            {"key": "LLM_CHANNELS", "value": "primary"},
+            {"key": "LLM_PRIMARY_PROTOCOL", "value": "openai"},
+            {"key": "LLM_PRIMARY_MODELS", "value": "current"},
+            {"key": "LITELLM_MODEL", "value": "openai/old"},
+        ])
+        self.assertFalse(validation["valid"])
+        self.assertIn("unknown_model", {issue["code"] for issue in validation["issues"]})
+
     def test_get_config_masks_llm_usage_hmac_secret(self) -> None:
         self._rewrite_env(
             "STOCK_LIST=600519,000001",

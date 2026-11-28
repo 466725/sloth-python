@@ -4,8 +4,7 @@
 Covers:
 - ConfigIssue dataclass basics
 - validate_structured() severity classifications
-- LLM availability check honours all three config tiers (YAML / channels /
-  legacy keys) via llm_model_list
+- LLM availability check honours channels and legacy keys via llm_model_list
 - validate() backward-compat: still returns List[str] with the same messages
 """
 import pytest
@@ -41,7 +40,6 @@ def _make_config(**kwargs) -> Config:
         email_sender="sender@example.com",
         email_password="app-password",
         llm_channels=[],
-        litellm_config_path=None,
         gemini_api_key=None,
         openai_api_key=None,
         openai_base_url=None,
@@ -202,16 +200,14 @@ class TestValidateStructuredLLM:
 
         issues = cfg.validate_structured()
 
-        error = next(i for i in issues if i.severity == "error" and i.field == "LITELLM_CONFIG")
+        error = next(i for i in issues if i.severity == "error" and i.field == "LLM_CHANNELS")
         assert "未配置任何可用的 AI 模型接入" in error.message
         assert "ANSPIRE_API_KEYS" in error.message
         assert "DEEPSEEK_API_KEY" in error.message
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_declared_llm_channels_without_models_reports_channel_error(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ):
         with patch.dict(
@@ -246,21 +242,6 @@ class TestValidateStructuredLLM:
             gemini_api_keys=[],
             openai_api_keys=[],
             deepseek_api_keys=[],
-        )
-        issues = cfg.validate_structured()
-        assert not any(i.severity == "error" and "LLM" in i.message for i in issues)
-
-    def test_yaml_config_only_no_error(self):
-        """LITELLM_CONFIG (YAML) path: populated llm_model_list = no error."""
-        yaml_model_list = [
-            {"model_name": "gemini/gemini-2.5-flash", "litellm_params": {"api_key": "sk-yaml"}},
-        ]
-        cfg = _make_config(
-            llm_model_list=yaml_model_list,
-            litellm_model="gemini/gemini-2.5-flash",
-            litellm_config_path="/tmp/litellm.yaml",
-            gemini_api_keys=[],
-            openai_api_keys=[],
         )
         issues = cfg.validate_structured()
         assert not any(i.severity == "error" and "LLM" in i.message for i in issues)
@@ -339,16 +320,6 @@ class TestValidateStructuredLLM:
         )
         issues = cfg.validate_structured()
         assert any(i.severity == "error" and i.field == "AGENT_LITELLM_MODEL" for i in issues)
-
-    def test_configured_agent_primary_model_matching_yaml_alias_is_allowed(self):
-        cfg = _make_config(
-            llm_model_list=[
-                {"model_name": "gpt4o", "litellm_params": {"model": "openai/gpt-4o-mini", "api_key": "sk-test"}},
-            ],
-            agent_litellm_model="gpt4o",
-        )
-        issues = cfg.validate_structured()
-        assert not any(i.severity == "error" and i.field == "AGENT_LITELLM_MODEL" for i in issues)
 
     def test_configured_vision_model_missing_from_channels_is_warning(self):
         cfg = _make_config(

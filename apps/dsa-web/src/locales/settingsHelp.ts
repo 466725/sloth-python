@@ -18,7 +18,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
     summary: '指定普通分析流程默认使用的 LLM 模型。',
     usage: '推荐使用 provider/model 格式，例如 deepseek/deepseek-v4-flash 或 gemini/gemini-3.1-pro-preview。',
     valueNotes: [
-      '系统配置优先级为 LITELLM_CONFIG > LLM_CHANNELS > legacy provider keys。',
+      '系统配置优先级为 LLM_CHANNELS > legacy provider keys。',
       '如果留空，系统会尝试根据已配置的 API Key 或渠道声明自动推断。',
       'Agent 可通过 AGENT_LITELLM_MODEL 单独指定模型；留空时继承主模型。',
     ],
@@ -55,18 +55,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
       '该字段只影响 Agent 链路，不会改变普通个股分析的主模型。',
     ],
     impact: ['影响 Agent 问答、策略选择和相关工具调用的模型选择。'],
-    notes: ['请确认该模型存在于已启用渠道、YAML 路由或 legacy provider key 可达范围内。'],
-  },
-  'settings.ai_model.LITELLM_CONFIG': {
-    title: '高级模型路由 YAML',
-    summary: '指定 LiteLLM 原生 YAML 路由文件，适合复杂路由、限流和专家配置。',
-    usage: '填写项目可访问的 YAML 文件路径，例如 ./litellm_config.yaml。',
-    valueNotes: [
-      '可解析且包含 model_list 时，优先级高于 LLM_CHANNELS 和 legacy provider keys。',
-      'Web 渠道编辑器不会修改 YAML 文件本身。',
-    ],
-    impact: ['影响模型选择、路由和可用模型声明。'],
-    notes: ['如果 YAML 配置失效，系统会回退到渠道或 legacy 配置路径。'],
+    notes: ['请确认该模型存在于已启用渠道或 legacy provider key 可达范围内。'],
   },
   'settings.ai_model.LLM_TEMPERATURE': {
     title: 'Temperature',
@@ -115,7 +104,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
     usage: 'ANSPIRE_LLM_ENABLED 控制是否启用该兼容路径；ANSPIRE_LLM_BASE_URL 指定网关地址；ANSPIRE_LLM_MODEL 指定未显式选择主模型时的默认模型。',
     valueNotes: [
       '该路径主要用于兼容未配置 LLM_CHANNELS 或 LITELLM_MODEL 的简化场景。',
-      '如果已配置 LITELLM_CONFIG、LLM_CHANNELS 或明确的 LITELLM_MODEL，运行时会按既有优先级选择模型来源。',
+      '如果已配置 LLM_CHANNELS 或明确的 LITELLM_MODEL，运行时会按既有优先级选择模型来源。',
     ],
     impact: ['影响 Anspire API Key 参与 LLM 调用时的默认模型和网关地址。'],
     notes: ['不要把 Base URL 改成其他 provider 的地址后继续复用 Anspire Key。'],
@@ -128,7 +117,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
       '启用 LLM Channels 后，相关 legacy 字段通常会从通用表单隐藏。',
       '字段只影响对应 provider 的 legacy 路径，不会自动迁移到渠道配置。',
     ],
-    impact: ['影响未使用渠道/YAML 路由时的 legacy provider 模型选择和采样参数。'],
+    impact: ['影响未使用渠道时的 legacy provider 模型选择和采样参数。'],
     notes: ['如果同时维护 legacy 字段和 Channels，请以设置页实际显示的运行时模型来源为准。'],
   },
   'settings.ai_model.OPENAI_BASE_URL': {
@@ -829,7 +818,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
     summary: 'Selects the default LLM model for regular analysis flows.',
     usage: 'Use provider/model format, such as deepseek/deepseek-v4-flash or gemini/gemini-3.1-pro-preview.',
     valueNotes: [
-      'Runtime priority is LITELLM_CONFIG > LLM_CHANNELS > legacy provider keys.',
+      'Runtime priority is LLM_CHANNELS > legacy provider keys.',
       'When empty, the system tries to infer a model from available API keys or channels.',
       'Agent can use AGENT_LITELLM_MODEL; when empty, it inherits the primary model.',
     ],
@@ -859,15 +848,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
     usage: 'Use provider/model format. When empty, Agent inherits the regular primary model.',
     valueNotes: ['Useful when Agent needs stronger reasoning or longer context.', 'Only affects Agent flows.'],
     impact: ['Affects Agent chat, strategy selection, and Agent tool calls.'],
-    notes: ['Make sure the model is reachable through enabled channels, YAML routing, or legacy provider keys.'],
-  },
-  'settings.ai_model.LITELLM_CONFIG': {
-    title: 'Advanced Routing YAML',
-    summary: 'Points to a native LiteLLM YAML routing file for expert routing setups.',
-    usage: 'Use a path reachable by the running process, such as ./litellm_config.yaml.',
-    valueNotes: ['A valid model_list has higher priority than channels and legacy keys.', 'The Web channel editor does not edit the YAML file.'],
-    impact: ['Affects model routing and available model declarations.'],
-    notes: ['If the YAML cannot be parsed, the system falls back to channels or legacy configuration.'],
+    notes: ['Make sure the model is reachable through enabled channels or legacy provider keys.'],
   },
   'settings.ai_model.LLM_TEMPERATURE': {
     title: 'Temperature',
@@ -910,7 +891,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
     usage: 'ANSPIRE_LLM_ENABLED controls this compatibility path; ANSPIRE_LLM_BASE_URL sets the gateway endpoint; ANSPIRE_LLM_MODEL sets the default model when no primary model is explicitly selected.',
     valueNotes: [
       'This path is mainly for simplified setups without LLM_CHANNELS or LITELLM_MODEL.',
-      'When LITELLM_CONFIG, LLM_CHANNELS, or an explicit LITELLM_MODEL is configured, runtime selection follows the existing priority order.',
+      'When LLM_CHANNELS or an explicit LITELLM_MODEL is configured, runtime selection follows the existing priority order.',
     ],
     impact: ['Affects the default gateway and model used when Anspire keys participate in LLM calls.'],
     notes: ['Do not point the Base URL at another provider while reusing an Anspire key.'],
@@ -923,7 +904,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
       'When LLM Channels are active, related legacy fields are often hidden from the generic form.',
       'These fields affect only the matching legacy provider path and are not automatically migrated into channels.',
     ],
-    impact: ['Affects legacy provider model selection and sampling parameters when channel/YAML routing is not used.'],
+    impact: ['Affects legacy provider model selection and sampling parameters when channels are not used.'],
     notes: ['If both legacy fields and Channels exist, trust the runtime source shown by the settings page.'],
   },
   'settings.ai_model.OPENAI_BASE_URL': {

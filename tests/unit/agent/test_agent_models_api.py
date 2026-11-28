@@ -17,7 +17,6 @@ def _build_config(**overrides):
         litellm_model="gemini/gemini-2.5-flash",
         llm_model_list=[],
         llm_channels=[],
-        litellm_config_path=None,
         llm_models_source="legacy_env",
         openai_base_url=None,
     )
@@ -27,29 +26,6 @@ def _build_config(**overrides):
 
 
 class AgentModelsApiTestCase(unittest.TestCase):
-    def test_models_endpoint_returns_litellm_config_deployments(self) -> None:
-        config = _build_config(
-            litellm_config_path="config/litellm.yaml",
-            llm_models_source="litellm_config",
-            llm_model_list=[
-                {
-                    "model_name": "gemini-primary",
-                    "litellm_params": {"model": "gemini/gemini-2.5-flash", "api_key": "secret-1"},
-                },
-                {
-                    "model_name": "openai-fallback",
-                    "litellm_params": {"model": "openai/gpt-4o-mini", "api_key": "secret-2"},
-                },
-            ],
-        )
-
-        deployments = list_agent_model_deployments(config)
-
-        self.assertEqual(len(deployments), 2)
-        self.assertEqual(deployments[0]["source"], "litellm_config")
-        self.assertTrue(deployments[0]["is_primary"])
-        self.assertFalse("api_key" in str(deployments))
-
     def test_models_endpoint_returns_channel_deployments_with_api_base(self) -> None:
         config = _build_config(
             llm_channels=[{"name": "openai"}],
@@ -345,10 +321,8 @@ class AgentSkillsEndpointTestCase(unittest.TestCase):
         self.assertEqual(payload["content"], "ok")
 class AgentModelsSourceDetectionTestCase(unittest.TestCase):
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
-    def test_load_from_env_marks_channels_as_actual_source_after_yaml_fallback(
+    def test_load_from_env_ignores_removed_yaml_setting_with_channels(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ) -> None:
         env = {
@@ -369,10 +343,8 @@ class AgentModelsSourceDetectionTestCase(unittest.TestCase):
         self.assertEqual(config.llm_model_list[0]["litellm_params"]["model"], "openai/gpt-4o-mini")
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
-    def test_load_from_env_marks_legacy_as_actual_source_after_yaml_fallback(
+    def test_load_from_env_ignores_removed_yaml_setting_with_legacy_keys(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ) -> None:
         env = {

@@ -208,15 +208,16 @@ describe('LLMChannelEditor', () => {
     expect(update).toHaveBeenCalledTimes(1);
   });
 
-  it('localizes advanced YAML routing notices and the channel-only save button', () => {
+  it('ignores a removed routing setting and keeps runtime controls available', () => {
     localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'en');
     const { container } = render(
       <UiLanguageProvider>
         <LLMChannelEditor items={[...localizedChannelItems, { key: 'LITELLM_CONFIG', value: './routing.yaml' }]} configVersion="v1" maskToken="******" onSaved={() => {}} />
       </UiLanguageProvider>,
     );
-    expect(screen.getByText(/Advanced model routing YAML is configured/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Save channel configuration' })).toBeInTheDocument();
+    expect(screen.queryByText(/Advanced model routing YAML is configured/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save AI configuration' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Primary model' })).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/\p{Script=Han}/u);
   });
 
@@ -244,30 +245,6 @@ describe('LLMChannelEditor', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '显示内容' }));
     expect(input).toHaveAttribute('type', 'text');
-  });
-
-  it('hides LiteLLM wording when advanced YAML routing is enabled', () => {
-    render(
-      <LLMChannelEditor
-        items={[
-          { key: 'LLM_CHANNELS', value: 'openai' },
-          { key: 'LITELLM_CONFIG', value: './litellm_config.yaml' },
-          { key: 'LLM_OPENAI_PROTOCOL', value: 'openai' },
-          { key: 'LLM_OPENAI_BASE_URL', value: 'https://api.openai.com/v1' },
-          { key: 'LLM_OPENAI_ENABLED', value: 'true' },
-          { key: 'LLM_OPENAI_API_KEY', value: 'secret-key' },
-          { key: 'LLM_OPENAI_MODELS', value: 'gpt-4o-mini' },
-        ]}
-        configVersion="v1"
-        maskToken="******"
-        onSaved={() => {}}
-      />
-    );
-
-    expect(screen.getByText(/检测到已配置高级模型路由 YAML/i)).toBeInTheDocument();
-    expect(screen.getByText(/运行时主模型 \/ Vision \/ Temperature 仍由下方通用字段决定/i)).toBeInTheDocument();
-    expect(screen.queryByText(/LiteLLM/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/LITELLM_CONFIG/i)).not.toBeInTheDocument();
   });
 
   it('uses DeepSeek V4 defaults when adding the official preset', async () => {

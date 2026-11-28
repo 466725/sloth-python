@@ -18,7 +18,7 @@ _MANAGED_LEGACY_PROVIDERS = set(_PLACEHOLDER_TO_PROVIDER.values())
 
 def _get_models_source(config) -> str:
     source = getattr(config, "llm_models_source", "")
-    if source in {"litellm_config", "llm_channels", "legacy_env"}:
+    if source in {"llm_channels", "legacy_env"}:
         return source
     return "legacy_env"
 

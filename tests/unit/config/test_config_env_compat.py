@@ -15,9 +15,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         Config.reset_instance()
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_load_from_env_reads_tickflow_api_key(
-        self, _mock_parse_litellm_yaml, _mock_setup_env
+        self, _mock_setup_env
     ):
         with patch.dict(
             os.environ,
@@ -32,9 +31,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertEqual(config.tickflow_api_key, "tf-secret")
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_load_from_env_keeps_default_behavior_without_tickflow_api_key(
-        self, _mock_parse_litellm_yaml, _mock_setup_env
+        self, _mock_setup_env
     ):
         with patch.dict(
             os.environ,
@@ -52,9 +50,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         )
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_load_from_env_uses_stable_fundamental_timeout_defaults(
-        self, _mock_parse_litellm_yaml, _mock_setup_env
+        self, _mock_setup_env
     ):
         with patch.dict(
             os.environ,
@@ -69,10 +66,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertEqual(config.fundamental_fetch_timeout_seconds, 3.0)
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_schedule_run_immediately_falls_back_to_legacy_run_immediately(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ) -> None:
         env = {
@@ -86,10 +81,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertFalse(config.run_immediately)
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_schedule_run_immediately_prefers_schedule_specific_setting(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ) -> None:
         env = {
@@ -104,10 +97,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertFalse(config.run_immediately)
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_empty_legacy_run_immediately_stays_false_when_schedule_alias_is_unset(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ) -> None:
         env = {
@@ -121,10 +112,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertFalse(config.run_immediately)
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_empty_schedule_run_immediately_stays_false_without_falling_back(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ) -> None:
         env = {
@@ -138,10 +127,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertFalse(config.schedule_run_immediately)
         self.assertTrue(config.run_immediately)
 
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_schedule_run_immediately_ignores_persisted_alias_when_only_legacy_env_is_explicit(
         self,
-        _mock_parse_yaml,
     ) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             env_path = Path(temp_dir) / ".env"
@@ -170,10 +157,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertFalse(config.run_immediately)
         self.assertFalse(config.schedule_run_immediately)
 
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_blank_schedule_time_falls_back_to_default(
         self,
-        _mock_parse_yaml,
     ) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             env_path = Path(temp_dir) / ".env"
@@ -200,10 +185,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertEqual(config.schedule_time, "18:00")
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_news_intel_env_vars_do_not_affect_llm_layer(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ) -> None:
         with patch.dict(
@@ -232,10 +215,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertEqual(config.newsnow_base_url, "https://newsnow.example.com/base")
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_report_language_prefers_preexisting_process_env_over_env_file(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -255,10 +236,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertEqual(config.report_language, "en")
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_report_language_uses_env_file_when_process_env_is_absent(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -277,10 +256,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertEqual(config.report_language, "en")
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_report_show_llm_model_defaults_true_and_can_be_disabled(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ) -> None:
         with patch.dict(os.environ, {}, clear=True):
@@ -296,10 +273,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertFalse(config.report_show_llm_model)
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_market_review_color_scheme_defaults_and_accepts_red_up(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ) -> None:
         with patch.dict(os.environ, {}, clear=True):
@@ -311,10 +286,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertEqual(config.market_review_color_scheme, "red_up")
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_daily_market_context_enabled_defaults_on_and_can_disable(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ) -> None:
         with patch.dict(os.environ, {}, clear=True):
@@ -325,10 +298,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
             config = Config._load_from_env()
         self.assertFalse(config.daily_market_context_enabled)
 
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_runtime_mutable_keys_reload_from_updated_env_file_after_runtime_refresh(
         self,
-        _mock_parse_yaml,
     ) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             env_path = Path(temp_dir) / ".env"
@@ -382,10 +353,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertFalse(config.run_immediately)
         self.assertTrue(config.schedule_run_immediately)
 
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_runtime_mutable_keys_prefer_process_env_when_values_differ(
         self,
-        _mock_parse_yaml,
     ) -> None:
         """When process env explicitly sets a WEBUI-mutable key to a value
         that differs from .env (e.g. via docker-compose ``environment:``),
@@ -429,10 +398,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertTrue(config.run_immediately)
         self.assertFalse(config.schedule_run_immediately)
 
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_runtime_mutable_keys_use_process_env_when_absent_from_file(
         self,
-        _mock_parse_yaml,
     ) -> None:
         """When a WEBUI-mutable key exists only in process env (not in .env),
         it IS a genuine explicit override and must be honoured.
@@ -476,10 +443,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertEqual(parsed, "zh")
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_invalid_numeric_env_values_fall_back_to_defaults(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ) -> None:
         env = {
@@ -498,10 +463,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertEqual(config.webui_port, 8000)
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_stock_email_groups_support_case_insensitive_env_names(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ) -> None:
         env = {
@@ -524,10 +487,8 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         )
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_stock_email_groups_normalize_codes_at_parse_time(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ) -> None:
         """STOCK_GROUP codes are canonicalized at parse time so that

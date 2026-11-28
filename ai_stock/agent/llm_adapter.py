@@ -265,13 +265,13 @@ class LLMToolAdapter:
         self._litellm_available = False
         self._init_litellm()
     def _has_channel_config(self) -> bool:
-        """Check if multi-channel config (channels / YAML) is active."""
+        """Check if multi-channel config is active."""
         return bool(self._config.llm_model_list) and not all(
             e.get('model_name', '').startswith('__legacy_') for e in self._config.llm_model_list
         )
 
     def _init_litellm(self) -> None:
-        """Initialize litellm Router from channels / YAML / legacy keys."""
+        """Initialize litellm Router from channels / legacy keys."""
         config = self._config
         litellm_model = get_effective_agent_primary_model(config)
         if not litellm_model:
@@ -280,7 +280,7 @@ class LLMToolAdapter:
 
         self._litellm_available = True
 
-        # --- Channel / YAML path ---
+        # --- Channel path ---
         if self._has_channel_config():
             model_list = config.llm_model_list
             self._router = Router(
@@ -292,7 +292,7 @@ class LLMToolAdapter:
                 e['litellm_params']['model'] for e in model_list
             ))
             logger.info(
-                f"Agent LLM: Router initialized from channels/YAML — "
+                f"Agent LLM: Router initialized from channels — "
                 f"{len(model_list)} deployment(s), models: {unique_models}"
             )
             return
@@ -450,7 +450,7 @@ class LLMToolAdapter:
             resolve_fallback_litellm_wire_models(model, self._config.llm_model_list)
         )
         if use_channel_router and self._router and model in _router_model_names:
-            # Channel / YAML path: Router manages all models in its model_list
+            # Channel path: Router manages all models in its model_list
             response = call_litellm_with_param_recovery(
                 lambda kwargs: self._router.completion(**kwargs),
                 model=model,

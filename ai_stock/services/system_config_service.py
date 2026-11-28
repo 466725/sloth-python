@@ -24,7 +24,6 @@ from ai_stock.config import (
     _get_litellm_provider,
     _uses_direct_env_provider,
     canonicalize_llm_channel_protocol,
-    get_configured_llm_models,
     normalize_agent_litellm_model,
     normalize_news_strategy_profile,
     normalize_llm_channel_model,
@@ -125,6 +124,7 @@ class SystemConfigService:
         "LLM_TIMEOUT_SEC",
         "LLM_MAX_TOKENS",
         "LITELLM_FALLBACK_MODELS",
+        "LITELLM_CONFIG",
         "GEMINI_MODEL_FALLBACK",
         "VISION_PROVIDER_PRIORITY",
     }
@@ -2279,7 +2279,6 @@ class SystemConfigService:
         if key in {
             "STOCK_LIST",
             "DATABASE_PATH",
-            "LITELLM_CONFIG",
             "LITELLM_MODEL",
             "AGENT_LITELLM_MODEL",
             "VISION_MODEL",
@@ -2440,23 +2439,18 @@ class SystemConfigService:
 
     def _resolve_setup_primary_model(self, effective_map: Dict[str, str]) -> Tuple[str, str]:
         explicit_model = (effective_map.get("LITELLM_MODEL") or "").strip()
-        yaml_models = self._collect_yaml_models_from_map(effective_map)
         channel_models = self._collect_setup_channel_models(effective_map)
 
         if explicit_model:
             if _uses_direct_env_provider(explicit_model):
                 return explicit_model, "explicit"
             has_direct_source = self._has_setup_runtime_source_for_model(explicit_model, effective_map)
-            if yaml_models and explicit_model not in set(yaml_models):
-                return "", "主模型未出现在当前 LiteLLM YAML model_list 中"
             if channel_models and explicit_model not in set(channel_models):
                 return "", "主模型未出现在当前启用渠道模型列表中"
-            if yaml_models or channel_models or has_direct_source:
+            if channel_models or has_direct_source:
                 return explicit_model, "explicit"
             return "", "主模型缺少可用渠道或匹配的 API Key"
 
-        if yaml_models:
-            return yaml_models[0], "yaml"
         if channel_models:
             return channel_models[0], "channel"
 
@@ -2471,7 +2465,6 @@ class SystemConfigService:
         if model:
             source_label = {
                 "explicit": "显式主模型",
-                "yaml": "LiteLLM YAML",
                 "channel": "LLM 渠道",
                 "legacy": "legacy provider",
             }.get(source, source)
@@ -2490,7 +2483,7 @@ class SystemConfigService:
             True,
             "needs_action",
             source,
-            "请配置 LITELLM_MODEL、LLM_CHANNELS、LITELLM_CONFIG 或 legacy provider API Key。",
+            "请配置 LITELLM_MODEL、LLM_CHANNELS 或 legacy provider API Key。",
         )
 
     def _build_setup_agent_llm_check(
@@ -2519,10 +2512,7 @@ class SystemConfigService:
                 "请先补齐 LLM 主渠道配置。",
             )
 
-        configured_models = set(
-            self._collect_yaml_models_from_map(effective_map)
-            or self._collect_setup_channel_models(effective_map)
-        )
+        configured_models = set(self._collect_setup_channel_models(effective_map))
         agent_model = normalize_agent_litellm_model(agent_model_raw, configured_models=configured_models)
         if _uses_direct_env_provider(agent_model):
             return self._setup_check(
@@ -3169,9 +3159,6 @@ class SystemConfigService:
     def _validate_llm_channel_map(effective_map: Dict[str, str], updated_keys: Set[str]) -> List[Dict[str, Any]]:
         """Validate channel-style LLM configuration stored in `.env`."""
         issues: List[Dict[str, Any]] = []
-        if SystemConfigService._uses_litellm_yaml(effective_map):
-            return issues
-
         raw_channels = (effective_map.get("LLM_CHANNELS") or "").strip()
         if not raw_channels:
             return issues
@@ -3315,22 +3302,6 @@ class SystemConfigService:
         return models
 
     @staticmethod
-    def _uses_litellm_yaml(effective_map: Dict[str, str]) -> bool:
-        """Return True when a valid LiteLLM YAML config takes precedence over channels."""
-        config_path = (effective_map.get("LITELLM_CONFIG") or "").strip()
-        if not config_path:
-            return False
-        return bool(Config._parse_litellm_yaml(config_path))
-
-    @staticmethod
-    def _collect_yaml_models_from_map(effective_map: Dict[str, str]) -> List[str]:
-        """Collect declared router model names from LiteLLM YAML config."""
-        config_path = (effective_map.get("LITELLM_CONFIG") or "").strip()
-        if not config_path:
-            return []
-        return get_configured_llm_models(Config._parse_litellm_yaml(config_path))
-
-    @staticmethod
     def _has_legacy_key_for_provider(provider: str, effective_map: Dict[str, str]) -> bool:
         """Return True when legacy env config can still back the provider."""
         normalized_provider = canonicalize_llm_channel_protocol(provider)
@@ -3366,10 +3337,7 @@ class SystemConfigService:
     @staticmethod
     def _validate_llm_runtime_selection(effective_map: Dict[str, str]) -> List[Dict[str, Any]]:
         """Validate selected primary and vision models against configured channels."""
-        available_models = (
-            SystemConfigService._collect_yaml_models_from_map(effective_map)
-            or SystemConfigService._collect_llm_channel_models_from_map(effective_map)
-        )
+        available_models = SystemConfigService._collect_llm_channel_models_from_map(effective_map)
         if not available_models:
             return SystemConfigService._validate_llm_models_with_legacy_sources(effective_map)
 
@@ -3455,7 +3423,7 @@ class SystemConfigService:
         effective_map: dict[str, str],
         available_models: Sequence[str],
     ) -> list[dict[str, Any]]:
-        """Ensure selected models are declared by enabled channels or YAML routing."""
+        """Ensure selected models are declared by enabled channels."""
         issues: list[dict[str, Any]] = []
         available_model_set = set(available_models)
 
@@ -3466,8 +3434,7 @@ class SystemConfigService:
                     "key": "LITELLM_MODEL",
                     "code": "unknown_model",
                     "message": (
-                        "The selected primary model is not declared by the current enabled channels "
-                        "or advanced model routing config. "
+                        "The selected primary model is not declared by the current enabled channels. "
                         f"Available models: {', '.join(available_models[:6])}"
                     ),
                     "severity": "error",
@@ -3492,8 +3459,7 @@ class SystemConfigService:
                     "key": "AGENT_LITELLM_MODEL",
                     "code": "unknown_model",
                     "message": (
-                        "The selected Agent primary model is not declared by the current enabled channels "
-                        "or advanced model routing config. "
+                        "The selected Agent primary model is not declared by the current enabled channels. "
                         f"Available models: {', '.join(available_models[:6])}"
                     ),
                     "severity": "error",
@@ -3509,8 +3475,7 @@ class SystemConfigService:
                     "key": "VISION_MODEL",
                     "code": "unknown_model",
                     "message": (
-                        "The selected Vision model is not declared by the current enabled channels "
-                        "or advanced model routing config"
+                        "The selected Vision model is not declared by the current enabled channels"
                     ),
                     "severity": "warning",
                     "expected": ",".join(available_models[:6]),

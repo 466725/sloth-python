@@ -1214,18 +1214,15 @@ function channelsToUpdateItems(
   channels: ChannelConfig[],
   previousChannelNames: string[],
   runtimeConfig: RuntimeConfig,
-  includeRuntimeConfig: boolean,
 ): Array<{ key: string; value: string }> {
   const updates: Array<{ key: string; value: string }> = [];
   const activeNames = channels.map((channel) => channel.name.toUpperCase());
 
   updates.push({ key: 'LLM_CHANNELS', value: channels.map((channel) => channel.name).join(',') });
-  if (includeRuntimeConfig) {
-    updates.push({ key: 'LITELLM_MODEL', value: runtimeConfig.primaryModel });
-    updates.push({ key: 'AGENT_LITELLM_MODEL', value: runtimeConfig.agentPrimaryModel });
-    updates.push({ key: 'VISION_MODEL', value: runtimeConfig.visionModel });
-    updates.push({ key: 'LLM_TEMPERATURE', value: runtimeConfig.temperature });
-  }
+  updates.push({ key: 'LITELLM_MODEL', value: runtimeConfig.primaryModel });
+  updates.push({ key: 'AGENT_LITELLM_MODEL', value: runtimeConfig.agentPrimaryModel });
+  updates.push({ key: 'VISION_MODEL', value: runtimeConfig.visionModel });
+  updates.push({ key: 'LLM_TEMPERATURE', value: runtimeConfig.temperature });
 
   for (const channel of channels) {
     const prefix = `LLM_${channel.name.toUpperCase()}`;
@@ -1308,11 +1305,6 @@ export const LLMChannelEditor: React.FC<LLMChannelEditorProps> = ({
   }, [items]);
   const initialRuntimeConfig = useMemo(() => parseRuntimeConfigFromItems(items), [items]);
   const savedItemMap = useMemo(() => new Map(items.map((item) => [item.key.toUpperCase(), item.value])), [items]);
-  const hasLitellmConfig = useMemo(
-    () => items.some((item) => item.key === 'LITELLM_CONFIG' && item.value.trim().length > 0),
-    [items],
-  );
-  const managesRuntimeConfig = !hasLitellmConfig;
 
   const channelsFingerprint = useMemo(() => JSON.stringify(initialChannels), [initialChannels]);
   const runtimeFingerprint = useMemo(() => JSON.stringify(initialRuntimeConfig), [initialRuntimeConfig]);
@@ -1371,9 +1363,6 @@ export const LLMChannelEditor: React.FC<LLMChannelEditorProps> = ({
   }, [channelsFingerprint, runtimeFingerprint, initialChannels, initialRuntimeConfig]);
 
   const availableModels = useMemo(() => {
-    if (!managesRuntimeConfig) {
-      return [];
-    }
     const seen = new Set<string>();
     const models: string[] = [];
     for (const channel of channels) {
@@ -1389,7 +1378,7 @@ export const LLMChannelEditor: React.FC<LLMChannelEditorProps> = ({
       }
     }
     return models;
-  }, [channels, managesRuntimeConfig]);
+  }, [channels]);
 
   const hasChanges = useMemo(() => {
     const runtimeChanged = (
@@ -1548,34 +1537,30 @@ export const LLMChannelEditor: React.FC<LLMChannelEditorProps> = ({
       return;
     }
 
-    const runtimeConfigForSave = managesRuntimeConfig
-      ? sanitizeRuntimeConfigForSave(runtimeConfig, availableModels, savedItemMap)
-      : runtimeConfig;
+    const runtimeConfigForSave = sanitizeRuntimeConfigForSave(runtimeConfig, availableModels, savedItemMap);
     if (!runtimeConfigsAreEqual(runtimeConfigForSave, runtimeConfig)) {
       setRuntimeConfig(runtimeConfigForSave);
     }
 
-    if (managesRuntimeConfig) {
-      const invalidPrimaryModel = runtimeConfigForSave.primaryModel
-        && !isRuntimeModelAvailable(runtimeConfigForSave.primaryModel, availableModels, savedItemMap);
-      if (invalidPrimaryModel) {
-        setSaveMessage({ type: 'local-error', text: (language) => LLM_CHANNEL_TEXT[language].invalidPrimary });
-        return;
-      }
+    const invalidPrimaryModel = runtimeConfigForSave.primaryModel
+      && !isRuntimeModelAvailable(runtimeConfigForSave.primaryModel, availableModels, savedItemMap);
+    if (invalidPrimaryModel) {
+      setSaveMessage({ type: 'local-error', text: (language) => LLM_CHANNEL_TEXT[language].invalidPrimary });
+      return;
+    }
 
-      const invalidAgentPrimaryModel = runtimeConfigForSave.agentPrimaryModel
-        && !isRuntimeModelAvailable(runtimeConfigForSave.agentPrimaryModel, availableModels, savedItemMap);
-      if (invalidAgentPrimaryModel) {
-        setSaveMessage({ type: 'local-error', text: (language) => LLM_CHANNEL_TEXT[language].invalidAgent });
-        return;
-      }
+    const invalidAgentPrimaryModel = runtimeConfigForSave.agentPrimaryModel
+      && !isRuntimeModelAvailable(runtimeConfigForSave.agentPrimaryModel, availableModels, savedItemMap);
+    if (invalidAgentPrimaryModel) {
+      setSaveMessage({ type: 'local-error', text: (language) => LLM_CHANNEL_TEXT[language].invalidAgent });
+      return;
+    }
 
-      const invalidVisionModel = runtimeConfigForSave.visionModel
-        && !isRuntimeModelAvailable(runtimeConfigForSave.visionModel, availableModels, savedItemMap);
-      if (invalidVisionModel) {
-        setSaveMessage({ type: 'local-error', text: (language) => LLM_CHANNEL_TEXT[language].invalidVision });
-        return;
-      }
+    const invalidVisionModel = runtimeConfigForSave.visionModel
+      && !isRuntimeModelAvailable(runtimeConfigForSave.visionModel, availableModels, savedItemMap);
+    if (invalidVisionModel) {
+      setSaveMessage({ type: 'local-error', text: (language) => LLM_CHANNEL_TEXT[language].invalidVision });
+      return;
     }
 
     setIsSaving(true);
@@ -1602,7 +1587,7 @@ export const LLMChannelEditor: React.FC<LLMChannelEditorProps> = ({
         !== initialNames.map((name) => name.trim().toLowerCase()).join(',')) {
         changedKeys.add('LLM_CHANNELS');
       }
-      const updateItems = channelsToUpdateItems(channels, initialNames, runtimeConfigForSave, managesRuntimeConfig).filter(
+      const updateItems = channelsToUpdateItems(channels, initialNames, runtimeConfigForSave).filter(
         (item) => {
           const itemKey = item.key.toUpperCase();
           const initialItemSource = initialItemSourceByKey.get(itemKey);
@@ -1628,7 +1613,7 @@ export const LLMChannelEditor: React.FC<LLMChannelEditorProps> = ({
         runtime: JSON.stringify(parseRuntimeConfigFromItems(updateItems)),
       };
       setSaveWarnings(responseWarnings);
-      setSaveMessage({ type: 'success', text: (language) => managesRuntimeConfig ? LLM_CHANNEL_TEXT[language].savedAI : LLM_CHANNEL_TEXT[language].savedChannels });
+      setSaveMessage({ type: 'success', text: (language) => LLM_CHANNEL_TEXT[language].savedAI });
     } catch (error: unknown) {
       setSaveWarnings([]);
       setSaveMessage({ type: 'error', error: getParsedApiError(error) });
@@ -1915,7 +1900,6 @@ export const LLMChannelEditor: React.FC<LLMChannelEditorProps> = ({
             ))}
           </div>
 
-          {managesRuntimeConfig ? (
             <div className="rounded-[1.35rem] border border-[var(--settings-border)] bg-[var(--settings-surface)] p-4 shadow-soft-card">
               <div className="mb-4 flex items-center justify-between">
                 <div>
@@ -2018,13 +2002,6 @@ export const LLMChannelEditor: React.FC<LLMChannelEditorProps> = ({
                 </div>
               )}
             </div>
-          ) : (
-            <InlineAlert
-              variant="warning"
-              message={text.yamlHint}
-              className="rounded-[1.35rem] px-4 py-3 text-xs shadow-none"
-            />
-          )}
 
           <div className="flex flex-wrap items-center gap-3">
             <Button
@@ -2034,7 +2011,7 @@ export const LLMChannelEditor: React.FC<LLMChannelEditorProps> = ({
               disabled={busy || !hasChanges}
               onClick={() => void handleSave()}
             >
-              {isSaving ? text.saving : managesRuntimeConfig ? text.saveAI : text.saveChannels}
+              {isSaving ? text.saving : text.saveAI}
             </Button>
             {!hasChanges ? <span className="text-xs text-muted-text">{text.noChanges}</span> : null}
           </div>

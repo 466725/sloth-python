@@ -19,7 +19,7 @@ application documentation that owns them.
 - [AI Stock package guide](ai_stock/readme.md) — analysis flow and backend
   package responsibilities.
 - [LLM provider configuration](ai_stock/llm/llm-providers.md) — provider
-  setup, channels, YAML routing, and connection troubleshooting.
+  setup, channels, and connection troubleshooting.
 - [OpenAPI schema snapshot](api/api_spec.json) — checked-in API schema used
   by contract tests; the running service also exposes `/openapi.json`.
 - [DSA Web guide](apps/dsa-web/readme.md) — Web routes, development, and

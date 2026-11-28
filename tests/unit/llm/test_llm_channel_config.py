@@ -28,20 +28,34 @@ from ai_stock.services.system_config_service import SystemConfigService
 
 class LLMChannelConfigTestCase(unittest.TestCase):
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml")
-    def test_yaml_alias_never_routes_to_another_model(self, parse_yaml, _mock_setup_env) -> None:
-        parse_yaml.return_value = [
-            {"model_name": "primary", "litellm_params": {"model": "openai/first", "api_key": "test-key"}},
-            {"model_name": "primary", "litellm_params": {"model": "openai/second", "api_key": "test-key"}},
-            {"model_name": "other", "litellm_params": {"model": "openai/second", "api_key": "test-key"}},
-        ]
-        with patch.dict(os.environ, {"LITELLM_CONFIG": "test.yaml", "LITELLM_MODEL": "primary"}, clear=True):
-            with self.assertLogs("ai_stock.config", level="WARNING"):
-                config = Config._load_from_env()
-        self.assertEqual(
-            [entry["litellm_params"]["model"] for entry in config.llm_model_list],
-            ["openai/first", "openai/second"],
-        )
+    def test_removed_yaml_config_does_not_override_channels_or_legacy_keys(self, _mock_setup_env) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "models.yaml"
+            path.write_text(
+                "model_list:\n"
+                "  - model_name: openai/old\n"
+                "    litellm_params:\n"
+                "      model: openai/old\n"
+                "      api_key: old-key\n",
+                encoding="utf-8",
+            )
+            for channel_enabled in (True, False):
+                env = {
+                    "LITELLM_CONFIG": str(path),
+                    "OPENAI_API_KEY": "legacy-test-key",
+                    "LITELLM_MODEL": "openai/current",
+                }
+                if channel_enabled:
+                    env.update({
+                        "LLM_CHANNELS": "primary",
+                        "LLM_PRIMARY_PROTOCOL": "openai",
+                        "LLM_PRIMARY_API_KEY": "channel-test-key",
+                        "LLM_PRIMARY_MODELS": "current",
+                    })
+                with self.subTest(channel_enabled=channel_enabled), patch.dict(os.environ, env, clear=True):
+                    config = Config._load_from_env()
+                    self.assertEqual(config.llm_models_source, "llm_channels" if channel_enabled else "legacy_env")
+                    self.assertNotIn("openai/old", str(config.llm_model_list))
 
     @patch("ai_stock.config.setup_env")
     def test_existing_multi_keys_use_first_for_ai_but_preserve_anspire_search(self, _mock_setup_env) -> None:
@@ -129,49 +143,7 @@ class LLMChannelConfigTestCase(unittest.TestCase):
             self.assertEqual(get_api_keys_for_model("openai/fallback", config), ["channel-key"])
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml")
-    def test_yaml_uses_one_key_per_provider_endpoint(self, parse_yaml, _mock_setup_env) -> None:
-        parse_yaml.return_value = [
-            {"model_name": "a", "litellm_params": {"model": "openai/a", "api_base": "https://a.example", "api_key": "first-key"}},
-            {"model_name": "b", "litellm_params": {"model": "openai/b", "api_base": "https://a.example", "api_key": "second-key"}},
-            {"model_name": "c", "litellm_params": {"model": "openai/c", "api_base": "https://b.example", "api_key": "other-key"}},
-        ]
-        with patch.dict(os.environ, {"LITELLM_CONFIG": "test.yaml"}, clear=True), self.assertLogs("ai_stock.config", level="WARNING"):
-            config = Config._load_from_env()
-
-        self.assertEqual(
-            [entry["litellm_params"]["api_key"] for entry in config.llm_model_list],
-            ["first-key", "first-key", "other-key"],
-        )
-
-    @patch("ai_stock.config.setup_env")
-    def test_yaml_resolves_environment_keys_before_enforcing_limit(self, _mock_setup_env) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "models.yaml"
-            path.write_text(
-                "model_list:\n"
-                "  - model_name: a\n"
-                "    litellm_params:\n"
-                "      model: openai/a\n"
-                "      api_key: os.environ/FIRST_TEST_KEY\n"
-                "  - model_name: b\n"
-                "    litellm_params:\n"
-                "      model: openai/b\n"
-                "      api_key: os.environ/SECOND_TEST_KEY\n",
-                encoding="utf-8",
-            )
-            env = {"LITELLM_CONFIG": str(path), "FIRST_TEST_KEY": "first-key", "SECOND_TEST_KEY": "second-key"}
-            with patch.dict(os.environ, env, clear=True), self.assertLogs("ai_stock.config", level="WARNING"):
-                config = Config._load_from_env()
-
-        self.assertEqual(
-            [entry["litellm_params"]["api_key"] for entry in config.llm_model_list],
-            ["first-key", "first-key"],
-        )
-
-    @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
-    def test_anspire_key_enables_openai_compatible_legacy_model(self, _mock_parse_yaml, _mock_setup_env) -> None:
+    def test_anspire_key_enables_openai_compatible_legacy_model(self, _mock_setup_env) -> None:
         env = {
             "ANSPIRE_API_KEYS": "sk-anspire-test-value",
         }
@@ -189,8 +161,7 @@ class LLMChannelConfigTestCase(unittest.TestCase):
         self.assertEqual(params["api_base"], ANSPIRE_LLM_BASE_URL_DEFAULT)
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
-    def test_anspire_legacy_overrides_stale_openai_base_url(self, _mock_parse_yaml, _mock_setup_env) -> None:
+    def test_anspire_legacy_overrides_stale_openai_base_url(self, _mock_setup_env) -> None:
         env = {
             "ANSPIRE_API_KEYS": "sk-anspire-test-value",
             "OPENAI_BASE_URL": "https://stale-openai-compatible.example/v1",
@@ -205,8 +176,7 @@ class LLMChannelConfigTestCase(unittest.TestCase):
         self.assertEqual(params["api_base"], ANSPIRE_LLM_BASE_URL_DEFAULT)
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
-    def test_anspire_channel_reuses_shared_key_and_defaults(self, _mock_parse_yaml, _mock_setup_env) -> None:
+    def test_anspire_channel_reuses_shared_key_and_defaults(self, _mock_setup_env) -> None:
         env = {
             "LLM_CHANNELS": "anspire",
             "ANSPIRE_API_KEYS": "sk-anspire-test-value",
@@ -223,10 +193,8 @@ class LLMChannelConfigTestCase(unittest.TestCase):
         self.assertEqual(params["api_base"], ANSPIRE_LLM_BASE_URL_DEFAULT)
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_blank_anspire_channel_enabled_uses_shared_disable_flag(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ) -> None:
         env = {
@@ -244,10 +212,8 @@ class LLMChannelConfigTestCase(unittest.TestCase):
         self.assertEqual(config.llm_model_list, [])
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
     def test_disabled_anspire_channel_does_not_fall_back_to_legacy(
         self,
-        _mock_parse_yaml,
         _mock_setup_env,
     ) -> None:
         env = {
@@ -264,8 +230,7 @@ class LLMChannelConfigTestCase(unittest.TestCase):
         self.assertEqual(config.llm_model_list, [])
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
-    def test_protocol_prefixes_bare_model_names(self, _mock_parse_yaml, _mock_setup_env) -> None:
+    def test_protocol_prefixes_bare_model_names(self, _mock_setup_env) -> None:
         env = {
             "LLM_CHANNELS": "primary",
             "LLM_PRIMARY_PROTOCOL": "deepseek",
@@ -283,8 +248,7 @@ class LLMChannelConfigTestCase(unittest.TestCase):
         self.assertEqual(config.llm_model_list[0]["litellm_params"]["model"], "deepseek/deepseek-chat")
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
-    def test_openai_compatible_channel_prefixes_non_provider_slash_models(self, _mock_parse_yaml, _mock_setup_env) -> None:
+    def test_openai_compatible_channel_prefixes_non_provider_slash_models(self, _mock_setup_env) -> None:
         env = {
             "LLM_CHANNELS": "my_proxy",
             "LLM_MY_PROXY_PROTOCOL": "openai",
@@ -302,8 +266,7 @@ class LLMChannelConfigTestCase(unittest.TestCase):
         )
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
-    def test_alias_prefixed_models_are_canonicalized_once(self, _mock_parse_yaml, _mock_setup_env) -> None:
+    def test_alias_prefixed_models_are_canonicalized_once(self, _mock_setup_env) -> None:
         env = {
             "LLM_CHANNELS": "vertex",
             "LLM_VERTEX_PROTOCOL": "vertex_ai",
@@ -318,8 +281,7 @@ class LLMChannelConfigTestCase(unittest.TestCase):
         self.assertEqual(config.llm_model_list[0]["litellm_params"]["model"], "vertex_ai/gemini-2.5-flash")
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
-    def test_disabled_channel_is_skipped(self, _mock_parse_yaml, _mock_setup_env) -> None:
+    def test_disabled_channel_is_skipped(self, _mock_setup_env) -> None:
         env = {
             "LLM_CHANNELS": "primary",
             "LLM_PRIMARY_PROTOCOL": "openai",
@@ -335,8 +297,7 @@ class LLMChannelConfigTestCase(unittest.TestCase):
         self.assertEqual(config.llm_model_list, [])
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
-    def test_llm_temperature_ignores_invalid_value(self, _mock_parse_yaml, _mock_setup_env) -> None:
+    def test_llm_temperature_ignores_invalid_value(self, _mock_setup_env) -> None:
         env = {
             "GEMINI_API_KEY": "secret-key-value",
             "LLM_TEMPERATURE": "high",
@@ -361,28 +322,8 @@ class LLMChannelConfigTestCase(unittest.TestCase):
         self.assertNotIn("temperature", call_kwargs)
         self.assertAlmostEqual(normalize_litellm_temperature("openai/gpt5.5-ferr", 0.2), 0.2)
 
-    def test_gpt5_temperature_directive_resolves_litellm_yaml_alias(self) -> None:
-        model_list = [
-            {
-                "model_name": "future_router",
-                "litellm_params": {"model": "openai/gpt-5.5"},
-            }
-        ]
-
-        directive = resolve_litellm_temperature_directive("future_router", model_list=model_list)
-        call_kwargs = apply_litellm_generation_params(
-            {"model": "future_router", "messages": []},
-            "future_router",
-            0.2,
-            model_list=model_list,
-        )
-
-        self.assertTrue(directive.omit_temperature)
-        self.assertNotIn("temperature", call_kwargs)
-
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
-    def test_custom_openai_compatible_channel_defaults_to_openai_protocol(self, _mock_parse_yaml, _mock_setup_env) -> None:
+    def test_custom_openai_compatible_channel_defaults_to_openai_protocol(self, _mock_setup_env) -> None:
         env = {
             "LLM_CHANNELS": "custom",
             "LLM_CUSTOM_BASE_URL": "https://provider.example/v1",
@@ -412,8 +353,7 @@ class LLMChannelConfigTestCase(unittest.TestCase):
         ))
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
-    def test_agent_model_empty_inherits_primary_model(self, _mock_parse_yaml, _mock_setup_env) -> None:
+    def test_agent_model_empty_inherits_primary_model(self, _mock_setup_env) -> None:
         env = {
             "OPENAI_API_KEY": "sk-test-value",
             "OPENAI_MODEL": "gpt-4o-mini",
@@ -427,8 +367,7 @@ class LLMChannelConfigTestCase(unittest.TestCase):
         self.assertEqual(get_effective_agent_primary_model(config), "openai/gpt-4o-mini")
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
-    def test_agent_model_without_provider_prefix_is_normalized(self, _mock_parse_yaml, _mock_setup_env) -> None:
+    def test_agent_model_without_provider_prefix_is_normalized(self, _mock_setup_env) -> None:
         env = {
             "OPENAI_API_KEY": "sk-test-value",
             "OPENAI_MODEL": "gpt-4o-mini",
@@ -442,8 +381,7 @@ class LLMChannelConfigTestCase(unittest.TestCase):
         self.assertEqual(get_effective_agent_primary_model(config), "openai/deepseek-chat")
 
     @patch("ai_stock.config.setup_env")
-    @patch.object(Config, "_parse_litellm_yaml", return_value=[])
-    def test_legacy_fallback_settings_are_ignored(self, _mock_parse_yaml, _mock_setup_env) -> None:
+    def test_legacy_fallback_settings_are_ignored(self, _mock_setup_env) -> None:
         env = {
             "OPENAI_API_KEY": "sk-test-value",
             "LITELLM_MODEL": "gemini/gemini-2.5-flash",
@@ -456,33 +394,6 @@ class LLMChannelConfigTestCase(unittest.TestCase):
 
         self.assertEqual(get_effective_agent_primary_model(config), "openai/gpt-4o-mini")
         self.assertFalse(hasattr(config, "litellm_fallback_models"))
-
-    @patch("ai_stock.config.setup_env")
-    @patch.object(
-        Config,
-        "_parse_litellm_yaml",
-        return_value=[
-            {
-                "model_name": "gpt4o",
-                "litellm_params": {
-                    "model": "openai/gpt-4o-mini",
-                    "api_key": "sk-test-value",
-                },
-            }
-        ],
-    )
-    def test_agent_model_preserves_yaml_alias_without_provider_prefix(self, _mock_parse_yaml, _mock_setup_env) -> None:
-        env = {
-            "LITELLM_CONFIG": "/tmp/litellm.yaml",
-            "AGENT_LITELLM_MODEL": "gpt4o",
-            "LITELLM_FALLBACK_MODELS": "openai/gpt-4o-mini",
-        }
-
-        with patch.dict(os.environ, env, clear=True):
-            config = Config._load_from_env()
-
-        self.assertEqual(config.agent_litellm_model, "gpt4o")
-        self.assertEqual(get_effective_agent_primary_model(config), "gpt4o")
 
     def test_llm_base_url_rejects_ambiguous_parser_syntax(self) -> None:
         invalid_urls = [

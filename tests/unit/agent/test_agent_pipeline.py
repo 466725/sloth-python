@@ -135,7 +135,7 @@ class TestAgentConfig(unittest.TestCase):
             ),
         ]
 
-        with patch("ai_stock.config.setup_env"), patch.object(Config, "_parse_litellm_yaml", return_value=[]):
+        with patch("ai_stock.config.setup_env"):
             for env, expected_models in test_cases:
                 with self.subTest(expected_models=expected_models), patch.dict(os.environ, env, clear=True):
                     Config._instance = None

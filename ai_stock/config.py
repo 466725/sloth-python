@@ -98,10 +98,9 @@ class AgentContextCompressionPreset:
 
 @dataclass(frozen=True)
 class _LLMEnvironmentConfig:
-    """Resolved LLM settings assembled from YAML, channels, and legacy keys."""
+    """Resolved LLM settings assembled from channels and legacy keys."""
 
     litellm_model: str
-    litellm_config_path: Optional[str]
     llm_models_source: str
     llm_channels: list[dict[str, Any]]
     llm_channel_names: list[str]
@@ -391,11 +390,7 @@ def normalize_llm_channel_model(model: str, protocol: Optional[str], base_url: O
 def get_configured_llm_models(model_list: List[Dict[str, Any]]) -> List[str]:
     """Return non-legacy model names declared in Router model_list order.
 
-    Uses the top-level ``model_name`` (the routing alias that users set in
-    LITELLM_MODEL) rather than ``litellm_params.model`` (the wire-level
-    model identifier).  For channel-built entries both are identical, but
-    YAML configs may define a friendly alias that differs from the
-    underlying provider/model path.
+    Uses the top-level ``model_name`` rather than ``litellm_params.model``.
     """
     models: List[str] = []
     seen: set = set()
@@ -629,8 +624,6 @@ class Config:
     llm_temperature: float = 0.7
 
     # --- Multi-channel LLM config (new) ---
-    # LITELLM_CONFIG: path to a standard litellm_config.yaml file (most powerful)
-    litellm_config_path: Optional[str] = None
     # Internal metadata: which config layer actually produced llm_model_list
     llm_models_source: str = "legacy_env"
     # LLM_CHANNELS: list of channel dicts, each with name/base_url/api_keys/models
@@ -638,7 +631,7 @@ class Config:
     # Raw channel names requested through LLM_CHANNELS, including channels that
     # were skipped during parsing because required channel fields were missing.
     llm_channel_names: List[str] = field(default_factory=list)
-    # Pre-built LiteLLM Router model_list (populated from channels, YAML, or legacy keys)
+    # Pre-built LiteLLM Router model_list (populated from channels or legacy keys)
     llm_model_list: List[Dict[str, Any]] = field(default_factory=list)
     # Legacy plural fields contain at most one LLM key.
     gemini_api_keys: List[str] = field(default_factory=list)
@@ -1073,7 +1066,6 @@ class Config:
             ),
             litellm_model=llm_environment.litellm_model,
             llm_temperature=resolve_unified_llm_temperature(llm_environment.litellm_model),
-            litellm_config_path=llm_environment.litellm_config_path,
             llm_models_source=llm_environment.llm_models_source,
             llm_channels=llm_environment.llm_channels,
             llm_channel_names=llm_environment.llm_channel_names,
@@ -1456,28 +1448,21 @@ class Config:
                     openai_model if '/' in openai_model else f'openai/{openai_model}'
                 )
 
-        litellm_config_path = os.getenv('LITELLM_CONFIG', '').strip() or None
         llm_models_source = "legacy_env"
         llm_channels: list[dict[str, Any]] = []
         llm_channel_names: list[str] = []
         llm_model_list: list[dict[str, Any]] = []
-        if litellm_config_path:
-            llm_model_list = _single_key_deployments(cls._parse_litellm_yaml(litellm_config_path))
+        channels_raw = os.getenv('LLM_CHANNELS', '').strip()
+        if channels_raw:
+            llm_channel_names = [
+                name.strip().lower()
+                for name in channels_raw.split(',')
+                if name.strip()
+            ]
+            llm_channels = cls._parse_llm_channels(channels_raw)
+            llm_model_list = _single_key_deployments(cls._channels_to_model_list(llm_channels))
             if llm_model_list:
-                llm_models_source = "litellm_config"
-
-        if not llm_model_list:
-            channels_raw = os.getenv('LLM_CHANNELS', '').strip()
-            if channels_raw:
-                llm_channel_names = [
-                    name.strip().lower()
-                    for name in channels_raw.split(',')
-                    if name.strip()
-                ]
-                llm_channels = cls._parse_llm_channels(channels_raw)
-                llm_model_list = _single_key_deployments(cls._channels_to_model_list(llm_channels))
-                if llm_model_list:
-                    llm_models_source = "llm_channels"
+                llm_models_source = "llm_channels"
 
         if not llm_model_list:
             llm_model_list = cls._legacy_keys_to_model_list(
@@ -1532,7 +1517,6 @@ class Config:
 
         return _LLMEnvironmentConfig(
             litellm_model=litellm_model,
-            litellm_config_path=litellm_config_path,
             llm_models_source=llm_models_source,
             llm_channels=llm_channels,
             llm_channel_names=llm_channel_names,
@@ -1549,59 +1533,6 @@ class Config:
             agent_context_compression_trigger_tokens=compression_trigger_tokens,
             agent_context_protected_turns=protected_turns,
         )
-
-    @classmethod
-    def _parse_litellm_yaml(
-        cls,
-        config_path: str,
-    ) -> List[Dict[str, Any]]:
-        """Parse a standard LiteLLM config YAML file into Router model_list.
-
-        Supports the ``os.environ/VAR_NAME`` syntax for secret references.
-        Returns an empty list on any error (logged, never raises).
-        """
-        import logging
-        _logger = logging.getLogger(__name__)
-        try:
-            import yaml
-        except ImportError:
-            _logger.warning("PyYAML not installed; LITELLM_CONFIG ignored. Install with: pip install pyyaml")
-            return []
-
-        path = Path(config_path)
-        if not path.is_absolute():
-            path = Path(__file__).parent.parent / path
-        if not path.exists():
-            _logger.warning(f"LITELLM_CONFIG file not found: {path}")
-            return []
-
-        try:
-            with open(path, encoding='utf-8') as f:
-                yaml_config = yaml.safe_load(f) or {}
-        except Exception as e:
-            _logger.warning(f"Failed to parse LITELLM_CONFIG: {e}")
-            return []
-
-        model_list = yaml_config.get('model_list', [])
-        if not isinstance(model_list, list):
-            _logger.warning("LITELLM_CONFIG: model_list must be a list")
-            return []
-
-        # Resolve os.environ/ references in string params
-        for entry in model_list:
-            params = entry.get('litellm_params', {})
-            for key in list(params.keys()):
-                val = params.get(key)
-                if isinstance(val, str) and val.startswith('os.environ/'):
-                    env_name = val.split('/', 1)[1]
-                    params[key] = os.getenv(env_name, '')
-
-        _logger.info(
-            "LITELLM_CONFIG: loaded %s model deployment(s) from %s",
-            len(model_list),
-            path,
-        )
-        return model_list
 
     @classmethod
     def _parse_llm_channels(cls, channels_str: str) -> List[Dict[str, Any]]:
@@ -2116,8 +2047,7 @@ class Config:
     def validate_structured(self) -> list[ConfigIssue]:
         """Return structured validation issues with severity levels.
 
-        Covers all three LLM configuration tiers introduced by PR #494:
-        - LITELLM_CONFIG (YAML)
+        Covers the LLM configuration sources:
         - LLM_CHANNELS (env)
         - Legacy per-provider keys
 
@@ -2192,21 +2122,12 @@ class Config:
     def _validate_llm_configuration(self) -> list[ConfigIssue]:
         issues: list[ConfigIssue] = []
         # --- LLM availability ---
-        # llm_model_list is populated for YAML / channels / managed legacy keys.
+        # llm_model_list is populated for channels / managed legacy keys.
         # Other LiteLLM-native providers (for example cohere/*) run through the
         # direct litellm env path and therefore do not populate llm_model_list.
         has_direct_env_model = bool(self.litellm_model) and _uses_direct_env_provider(self.litellm_model)
         if not self.llm_model_list and not has_direct_env_model:
-            if self.litellm_config_path:
-                issues.append(ConfigIssue(
-                    severity="error",
-                    message=(
-                        "已配置 LITELLM_CONFIG，但未解析出可用模型。"
-                        "请检查 YAML 中的 model_list、litellm_params 和环境变量引用。"
-                    ),
-                    field="LITELLM_CONFIG",
-                ))
-            elif self.llm_channel_names:
+            if self.llm_channel_names:
                 issues.append(ConfigIssue(
                     severity="error",
                     message=(
@@ -2222,10 +2143,9 @@ class Config:
                     message=(
                         "未配置任何可用的 AI 模型接入。请至少配置 ANSPIRE_API_KEYS、"
                         "GEMINI_API_KEY、OPENAI_API_KEY 或 DEEPSEEK_API_KEY 中的一个，"
-                        "或配置 "
-                        "LITELLM_CONFIG / LLM_CHANNELS 可用模型渠道。"
+                        "或配置 LLM_CHANNELS 可用模型渠道。"
                     ),
-                    field="LITELLM_CONFIG",
+                    field="LLM_CHANNELS",
                 ))
         elif not self.litellm_model:
             issues.append(ConfigIssue(

@@ -187,35 +187,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
     # ------------------------------------------------------------------
     # AI Model – Multi-channel LLM configuration
     # ------------------------------------------------------------------
-    "LITELLM_CONFIG": {
-        "title": "Advanced Model Routing Config",
-        "description": "Path to an advanced model routing YAML file (expert use). When valid/parseable and yields a model_list, it takes priority over channels and legacy keys; otherwise channels/legacy are used as fallback.",
-        "category": "ai_model",
-        "data_type": "string",
-        "ui_control": "text",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": None,
-        "options": [],
-        "validation": {},
-        "display_order": 3,
-        "help_key": "settings.ai_model.LITELLM_CONFIG",
-        "examples": [
-            "LITELLM_CONFIG=./litellm_config.yaml",
-        ],
-        "docs": [
-            {
-                "label": "LLM 配置指南：YAML 模式",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/LLM_CONFIG_GUIDE.md#方式三litellm-原生-yaml-配置适合专家或复杂路由",
-            },
-            {
-                "label": "LiteLLM proxy config（官方）",
-                "href": "https://docs.litellm.ai/docs/proxy/configs",
-            },
-        ],
-        "warning_codes": ["yaml_config_overrides_channel_editor"],
-    },
     "LLM_CHANNELS": {
         "title": "LLM Channels",
         "description": "Channel names (comma-separated). Managed by the channel editor above.",

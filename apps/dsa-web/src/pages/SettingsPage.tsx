@@ -355,9 +355,6 @@ const SettingsPage: React.FC = () => {
   const hasConfiguredChannels = Boolean(
     (rawActiveItemMap.get("LLM_CHANNELS") || "").trim(),
   );
-  const hasLitellmConfig = Boolean(
-    (rawActiveItemMap.get("LITELLM_CONFIG") || "").trim(),
-  );
 
   // UI rendering rule only: hide channel-managed and legacy provider-specific
   // LLM keys from generic fields when channel mode is active. This does not
@@ -392,7 +389,6 @@ const SettingsPage: React.FC = () => {
           }
           if (
             hasConfiguredChannels &&
-            !hasLitellmConfig &&
             AI_MODEL_HIDDEN_KEYS.has(item.key)
           ) {
             return false;

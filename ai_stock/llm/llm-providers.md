@@ -18,15 +18,11 @@ than upgrading either package independently.
 | --- | --- | --- |
 | Legacy provider variables | A simple single-provider setup | `LITELLM_MODEL` and the provider's existing API key |
 | Channels | Multiple providers or Web-based configuration | `LLM_CHANNELS` and `LLM_<CHANNEL>_*` |
-| LiteLLM YAML | Advanced routing aliases or custom deployments | `LITELLM_CONFIG` and `LITELLM_MODEL` |
 
-Configuration precedence is **YAML → Channels → legacy provider settings**.
-YAML takes precedence only when its path can be read and it contains a usable
-`model_list`; otherwise DSA falls back to the next configuration source. The
-configuration loader does not rewrite or remove lower-priority settings.
+Configuration precedence is **Channels → legacy provider settings**.
+The configuration loader does not rewrite or remove lower-priority settings.
 DSA does not maintain provider-specific denylist rules for retired model names
-or endpoints. YAML deployments are passed through to LiteLLM, and channels use
-generic protocol resolution. This does not add provider presets or guarantee
+or endpoints. Channels use generic protocol resolution. This does not add provider presets or guarantee
 that a route is available; configure only providers and endpoints you intend
 to use.
 
@@ -87,7 +83,7 @@ to skip a channel.
 Existing plural AI key settings continue to use their first nonempty key; other
 keys are ignored for AI requests. To replace it, save a single key in the
 provider or channel editor. The shared `ANSPIRE_API_KEYS` list remains available
-for news search, but only its first key is used for AI. In channel and YAML
+for news search, but only its first key is used for AI. In channel
 configurations, deployments with the same provider protocol and base URL use
 the first key for that endpoint; separate endpoints keep separate keys. A
 warning is logged when different keys are configured for the same endpoint.
@@ -116,8 +112,7 @@ They are not an exhaustive list of models or a compatibility certification.
 Provider-specific model names and available endpoints change. Use the provider
 documentation and account console as the source of truth. Useful references
 include [LiteLLM providers](https://docs.litellm.ai/docs/providers),
-[LiteLLM OpenAI-compatible providers](https://docs.litellm.ai/docs/providers/openai_compatible),
-and the [LiteLLM YAML configuration reference](https://docs.litellm.ai/docs/proxy/configs).
+and [LiteLLM OpenAI-compatible providers](https://docs.litellm.ai/docs/providers/openai_compatible).
 
 ## OpenAI-compatible model names and URLs
 
@@ -133,14 +128,6 @@ and the [LiteLLM YAML configuration reference](https://docs.litellm.ai/docs/prox
 - For native LiteLLM providers, use their provider prefix (such as
   `gemini/model` or `deepseek/model`) and provider-specific
   settings.
-
-For custom aliases, YAML `model_name` is the alias selected by
-`LITELLM_MODEL`; `litellm_params.model` is the model identifier sent to the
-provider. See the [YAML example](litellm_config.example.yaml) for a minimal
-configuration. DSA parses the `model_list` from the YAML and creates its own
-LiteLLM Router; LiteLLM Proxy server settings such as `router_settings` are not
-read from the file. If an alias names different models, only its first model
-is used; configure distinct aliases to select different models explicitly.
 
 ## Troubleshooting
 
@@ -168,11 +155,12 @@ concluding the cause. For the current implementation, see
   primary, Agent, or vision model.
 - In `.env`, restore the previous `LLM_*`, `LITELLM_MODEL`,
   `AGENT_LITELLM_MODEL`, and `VISION_MODEL` values.
-- To return from YAML to Channels or legacy configuration, unset
-  `LITELLM_CONFIG` and restart the backend. To return from Channels to legacy
-  settings, unset `LLM_CHANNELS`.
+- To return from Channels to legacy settings, unset `LLM_CHANNELS`.
 - Restore a previously exported system-configuration backup if one is available.
 
 Configuration changes made for this guide require no database migration. If a
 documentation change itself needs to be reverted, revert the documentation
 change; runtime configuration and provider credentials are unaffected.
+
+The removed `LITELLM_CONFIG` setting is ignored. Migrate any models previously
+defined in that file to channels or provider settings before restarting.

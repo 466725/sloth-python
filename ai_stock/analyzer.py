@@ -2169,13 +2169,13 @@ class GeminiAnalyzer:
 """
 
     def _has_channel_config(self, config: Config) -> bool:
-        """Check if multi-channel config (channels / YAML / legacy model_list) is active."""
+        """Check if multi-channel config is active."""
         return bool(config.llm_model_list) and not all(
             e.get('model_name', '').startswith('__legacy_') for e in config.llm_model_list
         )
 
     def _init_litellm(self) -> None:
-        """Initialize litellm Router from channels / YAML / legacy keys."""
+        """Initialize litellm Router from channels / legacy keys."""
         config = self._get_runtime_config()
         litellm_model = config.litellm_model
         if not litellm_model:
@@ -2184,7 +2184,7 @@ class GeminiAnalyzer:
 
         self._litellm_available = True
 
-        # --- Channel / YAML path: build Router from pre-built model_list ---
+        # --- Channel path: build Router from pre-built model_list ---
         if self._has_channel_config(config):
             model_list = config.llm_model_list
             try:
@@ -2201,7 +2201,7 @@ class GeminiAnalyzer:
                     e['litellm_params']['model'] for e in model_list
                 ))
                 logger.info(
-                    f"Analyzer LLM: Router initialized from channels/YAML — "
+                    f"Analyzer LLM: Router initialized from channels — "
                     f"{len(model_list)} deployment(s), models: {unique_models}"
                 )
                 return
