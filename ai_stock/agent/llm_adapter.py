@@ -13,13 +13,11 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 import litellm
-from litellm import Router
 
 from ai_stock.config import (
     extra_litellm_params,
     get_api_keys_for_model,
     get_config,
-    get_configured_llm_models,
     get_effective_agent_primary_model,
 )
 from ai_stock.agent.provider_trace import (
@@ -255,23 +253,17 @@ class LLMToolAdapter:
     """Unified adapter for tool-calling via LiteLLM.
 
     Supports providers (Gemini, OpenAI, DeepSeek, etc.) through
-    a single litellm.completion() interface with optional channel routing.
+    a single litellm.completion() interface.
     """
 
     def __init__(self, config=None):
         config = config or get_config()
         self._config = config
-        self._router = None
         self._litellm_available = False
         self._init_litellm()
-    def _has_channel_config(self) -> bool:
-        """Check if multi-channel config is active."""
-        return bool(self._config.llm_model_list) and not all(
-            e.get('model_name', '').startswith('__legacy_') for e in self._config.llm_model_list
-        )
 
     def _init_litellm(self) -> None:
-        """Initialize litellm Router from channels / legacy keys."""
+        """Initialize LiteLLM for the configured provider."""
         config = self._config
         litellm_model = get_effective_agent_primary_model(config)
         if not litellm_model:
@@ -279,23 +271,6 @@ class LLMToolAdapter:
             return
 
         self._litellm_available = True
-
-        # --- Channel path ---
-        if self._has_channel_config():
-            model_list = config.llm_model_list
-            self._router = Router(
-                model_list=model_list,
-                routing_strategy="simple-shuffle",
-                num_retries=2,
-            )
-            unique_models = list(dict.fromkeys(
-                e['litellm_params']['model'] for e in model_list
-            ))
-            logger.info(
-                f"Agent LLM: Router initialized from channels — "
-                f"{len(model_list)} deployment(s), models: {unique_models}"
-            )
-            return
 
         # --- Legacy path ---
         keys = get_api_keys_for_model(litellm_model, config)
@@ -311,7 +286,7 @@ class LLMToolAdapter:
     @property
     def is_available(self) -> bool:
         """True if litellm is configured and at least one API key is present."""
-        return self._router is not None or self._litellm_available
+        return self._litellm_available
 
     @property
     def primary_provider(self) -> str:
@@ -378,8 +353,8 @@ class LLMToolAdapter:
         model = get_effective_agent_primary_model(self._config)
         if not model:
             error_msg = (
-                "No LLM configured. Please set LITELLM_MODEL, LLM_CHANNELS, "
-                "or provider API keys before using Agent."
+                "No LLM configured. Please set LITELLM_MODEL or "
+                "provider API keys before using Agent."
             )
             logger.error(error_msg)
             return LLMResponse(content=error_msg, provider="error")
@@ -430,16 +405,11 @@ class LLMToolAdapter:
         if tools:
             call_kwargs["tools"] = tools
 
-        # Use the channel Router where configured, direct litellm for other models.
-        use_channel_router = self._has_channel_config()
-        _router_model_names = set(get_configured_llm_models(self._config.llm_model_list))
-        uses_router = bool(use_channel_router and self._router and model in _router_model_names)
         recovery_model_list = self._config.llm_model_list
-        if not uses_router:
-            keys = get_api_keys_for_model(model, self._config)
-            if keys:
-                call_kwargs["api_key"] = keys[0]
-            call_kwargs.update(extra_litellm_params(model, self._config))
+        keys = get_api_keys_for_model(model, self._config)
+        if keys:
+            call_kwargs["api_key"] = keys[0]
+        call_kwargs.update(extra_litellm_params(model, self._config))
         call_kwargs = apply_litellm_generation_params(
             call_kwargs,
             model,
@@ -449,26 +419,13 @@ class LLMToolAdapter:
         register_fallback_model_pricing(
             resolve_fallback_litellm_wire_models(model, self._config.llm_model_list)
         )
-        if use_channel_router and self._router and model in _router_model_names:
-            # Channel path: Router manages all models in its model_list
-            response = call_litellm_with_param_recovery(
-                lambda kwargs: self._router.completion(**kwargs),
-                model=model,
-                call_kwargs=call_kwargs,
-                model_list=recovery_model_list,
-                logger=logger,
-            )
-        else:
-            # Legacy/direct-env path: direct call (also handles direct-env
-            # providers like groq/ or bedrock/ that are not in the Router
-            # model_list even when channel mode is active)
-            response = call_litellm_with_param_recovery(
-                lambda kwargs: litellm.completion(**kwargs),
-                model=model,
-                call_kwargs=call_kwargs,
-                model_list=self._config.llm_model_list,
-                logger=logger,
-            )
+        response = call_litellm_with_param_recovery(
+            lambda kwargs: litellm.completion(**kwargs),
+            model=model,
+            call_kwargs=call_kwargs,
+            model_list=self._config.llm_model_list,
+            logger=logger,
+        )
 
         return self._parse_litellm_response(
             response,

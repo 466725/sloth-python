@@ -344,7 +344,7 @@ def build_agent_executor(config=None, skills: Optional[List[str]] = None):
     from ai_stock.agent.executor import AgentExecutor
     # Intentionally do not mutate config routing fields here. We only coerce
     # execution params (max_steps/timeout_seconds) from config values; provider,
-    # model, base URL and channel routes stay unchanged and are consumed by
+    # model and base URL stay unchanged and are consumed by
     # downstream adapter logic as-is.
     return AgentExecutor(
         tool_registry=registry,

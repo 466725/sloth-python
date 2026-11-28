@@ -5,7 +5,7 @@ Covers:
 - generate_text() returns the LLM response on success
 - generate_text() propagates model failures
 - market_analyzer calls generate_text(), not private analyzer attributes
-- Any provider configuration (Gemini / Anthropic / OpenAI / LLM_CHANNELS)
+- Any provider configuration (Gemini / Anthropic / OpenAI)
   does NOT trigger AttributeError (regression guard for the old bypass bug)
 """
 import json
@@ -106,7 +106,6 @@ class TestAnalyzerGenerateText:
             mock_cfg.return_value = cfg
             from ai_stock.analyzer import GeminiAnalyzer
             analyzer = GeminiAnalyzer.__new__(GeminiAnalyzer)
-            analyzer._router = None
             return analyzer
 
     def test_legacy_market_group_normalizes_supported_markets(self):
@@ -1141,7 +1140,6 @@ class TestMarketAnalyzerBypassFix:
             from ai_stock.market_analyzer import MarketAnalyzer
 
             analyzer = GeminiAnalyzer.__new__(GeminiAnalyzer)
-            analyzer._router = None
             analyzer._litellm_available = True
             analyzer.generate_text = MagicMock(return_value=return_value)
 

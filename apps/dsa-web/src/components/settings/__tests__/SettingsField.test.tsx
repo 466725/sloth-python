@@ -6,6 +6,39 @@ import { UI_LANGUAGE_STORAGE_KEY } from '../../../utils/uiLanguage';
 import { SettingsField } from '../SettingsField';
 
 describe('SettingsField', () => {
+  it('displays and updates the unified temperature slider', () => {
+    const onChange = vi.fn();
+    render(
+      <SettingsField
+        item={{
+          key: 'LLM_TEMPERATURE',
+          value: '0.25',
+          rawValueExists: true,
+          isMasked: false,
+          schema: {
+            key: 'LLM_TEMPERATURE',
+            title: 'Temperature',
+            category: 'ai_model',
+            dataType: 'number',
+            uiControl: 'number',
+            isSensitive: false,
+            isRequired: false,
+            isEditable: true,
+            options: [],
+            validation: {},
+            displayOrder: 1,
+          },
+        }}
+        value="0.25"
+        onChange={onChange}
+      />,
+    );
+    const slider = screen.getByRole('slider');
+    expect(slider).toHaveValue('0.25');
+    fireEvent.change(slider, { target: { value: '0.3' } });
+    expect(onChange).toHaveBeenCalledWith('LLM_TEMPERATURE', '0.3');
+  });
+
   it.each([
     ['en', 'Gemini Model', 'Model', 'View Gemini Model configuration help'],
     ['zh', 'Gemini 模型', '模型', '查看 Gemini 模型 配置说明'],
@@ -517,7 +550,7 @@ describe('SettingsField', () => {
                   validation: {},
                   displayOrder: 10,
                   title: 'Primary model',
-                  helpKey: 'settings.llm_channel.primary_model',
+                  helpKey: 'settings.ai_model.LITELLM_MODEL',
                   description: 'Primary model description',
                 },
               }}
@@ -542,7 +575,7 @@ describe('SettingsField', () => {
                   validation: {},
                   displayOrder: 11,
                   title: 'Vision model',
-                  helpKey: 'settings.llm_channel.primary_model',
+                  helpKey: 'settings.ai_model.LITELLM_MODEL',
                   description: 'Vision model description',
                 },
               }}

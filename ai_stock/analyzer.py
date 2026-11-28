@@ -20,7 +20,6 @@ from typing import Optional, Dict, Any, List, Tuple, Callable
 
 import litellm
 from json_repair import repair_json
-from litellm import Router
 
 from ai_stock.agent.llm_adapter import (
     get_thinking_extra_body,
@@ -34,7 +33,6 @@ from ai_stock.config import (
     extra_litellm_params,
     get_api_keys_for_model,
     get_config,
-    get_configured_llm_models,
     resolve_news_window_days,
 )
 from ai_stock.llm.generation_params import apply_litellm_generation_params
@@ -2075,7 +2073,6 @@ class GeminiAnalyzer:
         self._default_skill_policy_override = default_skill_policy
         self._use_legacy_default_prompt_override = use_legacy_default_prompt
         self._resolved_prompt_state: Optional[Dict[str, Any]] = None
-        self._router = None
         self._litellm_available = False
         self._init_litellm()
         if not self._litellm_available:
@@ -2168,14 +2165,8 @@ class GeminiAnalyzer:
 - 所有面向用户的人类可读文本值必须使用中文。
 """
 
-    def _has_channel_config(self, config: Config) -> bool:
-        """Check if multi-channel config is active."""
-        return bool(config.llm_model_list) and not all(
-            e.get('model_name', '').startswith('__legacy_') for e in config.llm_model_list
-        )
-
     def _init_litellm(self) -> None:
-        """Initialize litellm Router from channels / legacy keys."""
+        """Initialize LiteLLM for the configured provider."""
         config = self._get_runtime_config()
         litellm_model = config.litellm_model
         if not litellm_model:
@@ -2183,28 +2174,6 @@ class GeminiAnalyzer:
             return
 
         self._litellm_available = True
-
-        # --- Channel path: build Router from pre-built model_list ---
-        if self._has_channel_config(config):
-            model_list = config.llm_model_list
-            try:
-                self._router = Router(
-                    model_list=model_list,
-                    routing_strategy="simple-shuffle",
-                    num_retries=2,
-                )
-            except TypeError:
-                logger.debug("Analyzer LLM: Router constructor signature not compatible; fallback to direct mode")
-                self._router = None
-            else:
-                unique_models = list(dict.fromkeys(
-                    e['litellm_params']['model'] for e in model_list
-                ))
-                logger.info(
-                    f"Analyzer LLM: Router initialized from channels — "
-                    f"{len(model_list)} deployment(s), models: {unique_models}"
-                )
-                return
 
         # --- Legacy path: use the provider's single key ---
         keys = get_api_keys_for_model(litellm_model, config)
@@ -2218,7 +2187,7 @@ class GeminiAnalyzer:
 
     def is_available(self) -> bool:
         """Check if LiteLLM is properly configured with at least one API key."""
-        return self._router is not None or self._litellm_available
+        return self._litellm_available
 
     def _dispatch_litellm_completion(
         self,
@@ -2226,15 +2195,11 @@ class GeminiAnalyzer:
         call_kwargs: Dict[str, Any],
         *,
         config: Config,
-        use_channel_router: bool,
-        router_model_names: set[str],
     ) -> Any:
-        """Dispatch a LiteLLM completion through router or direct fallback."""
+        """Dispatch a LiteLLM completion to the configured provider."""
         wire_models = resolve_fallback_litellm_wire_models(model, config.llm_model_list)
         register_fallback_model_pricing(wire_models)
         effective_kwargs = dict(call_kwargs)
-        if use_channel_router and self._router and model in router_model_names:
-            return self._router.completion(**effective_kwargs)
         keys = get_api_keys_for_model(model, config)
         if keys:
             effective_kwargs["api_key"] = keys[0]
@@ -2442,10 +2407,7 @@ class GeminiAnalyzer:
         if not config.litellm_model:
             raise RuntimeError("No LLM model configured. Set LITELLM_MODEL in settings.")
 
-        use_channel_router = self._has_channel_config(config)
-
         effective_system_prompt = system_prompt or self.TEXT_SYSTEM_PROMPT
-        router_model_names = set(get_configured_llm_models(config.llm_model_list))
         model = config.litellm_model
         recovery_model_list = config.llm_model_list
         usage_model, usage_provider = resolved_model_provider_identity(model, recovery_model_list)
@@ -2474,18 +2436,16 @@ class GeminiAnalyzer:
             }
             if extra:
                 call_kwargs["extra_body"] = extra
-            uses_router = bool(use_channel_router and self._router and model in router_model_names)
-            if not uses_router:
-                try:
-                    keys = get_api_keys_for_model(model, config)
-                except AttributeError:
-                    keys = []
-                if keys:
-                    call_kwargs["api_key"] = keys[0]
-                try:
-                    call_kwargs.update(extra_litellm_params(model, config))
-                except AttributeError:
-                    pass
+            try:
+                keys = get_api_keys_for_model(model, config)
+            except AttributeError:
+                keys = []
+            if keys:
+                call_kwargs["api_key"] = keys[0]
+            try:
+                call_kwargs.update(extra_litellm_params(model, config))
+            except AttributeError:
+                pass
             call_kwargs = apply_litellm_generation_params(
                 call_kwargs, model, requested_temperature, model_list=recovery_model_list,
             )
@@ -2496,8 +2456,7 @@ class GeminiAnalyzer:
                 try:
                     stream_response = call_litellm_with_param_recovery(
                         lambda kwargs: self._dispatch_litellm_completion(
-                            model, kwargs, config=config, use_channel_router=use_channel_router,
-                            router_model_names=router_model_names,
+                            model, kwargs, config=config,
                         ),
                         model=model,
                         call_kwargs={**call_kwargs, "stream": True},
@@ -2534,8 +2493,7 @@ class GeminiAnalyzer:
 
             response = call_litellm_with_param_recovery(
                 lambda kwargs: self._dispatch_litellm_completion(
-                    model, kwargs, config=config, use_channel_router=use_channel_router,
-                    router_model_names=router_model_names,
+                    model, kwargs, config=config,
                 ),
                 model=model, call_kwargs=call_kwargs, model_list=recovery_model_list, logger=logger,
             )
@@ -2569,7 +2527,7 @@ class GeminiAnalyzer:
 
         External callers (e.g. MarketAnalyzer) must use this method instead of
         calling _call_litellm() directly or accessing private attributes such as
-        _litellm_available, _router, _model, or _use_openai.
+        _litellm_available, _model, or _use_openai.
 
         Args:
             prompt:      Text prompt to send to the LLM.

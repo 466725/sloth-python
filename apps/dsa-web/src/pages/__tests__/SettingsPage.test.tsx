@@ -77,23 +77,6 @@ vi.mock('../../utils/constants', async () => {
 });
 
 vi.mock('../../components/settings', () => ({
-  LLMChannelEditor: ({
-    items,
-    onSaved,
-  }: {
-    items: Array<{ key: string; value: string }>;
-    onSaved: (items: Array<{ key: string; value: string }>) => void;
-  }) => (
-    <div>
-      <div data-testid="llm-channel-editor-items">{items.map((item) => item.key).join(',')}</div>
-      <button
-        type="button"
-        onClick={() => onSaved([{ key: 'LLM_CHANNELS', value: 'primary,backup' }])}
-      >
-        save llm channels
-      </button>
-    </div>
-  ),
   NotificationTestPanel: ({ items }: { items: Array<{ key: string; value: string }> }) => (
     <div>通知测试面板:{items.map((item) => item.key).join(',')}</div>
   ),
@@ -143,6 +126,7 @@ vi.mock('../../components/settings', () => ({
     item,
     compact,
     labelPrefix,
+    value,
   }: {
     item: {
       key: string;
@@ -153,8 +137,9 @@ vi.mock('../../components/settings', () => ({
     };
     compact?: boolean;
     labelPrefix?: string;
+    value: string;
   }) => (
-    <div data-testid={`settings-field-${item.key}`} data-compact={compact || undefined} data-prefix={labelPrefix}>
+    <div data-testid={`settings-field-${item.key}`} data-compact={compact || undefined} data-prefix={labelPrefix} data-value={value}>
       <div>{item.key}</div>
       {item.schema?.description ? <p>{item.schema.description}</p> : null}
       {item.schema?.options?.map((option) => {
@@ -254,15 +239,15 @@ function buildSystemConfigState(overrides: ConfigOverride = {}) {
       system: [],
       ai_model: [
         {
-          key: 'LLM_CHANNELS',
-          value: 'primary',
+          key: 'LLM_TEMPERATURE',
+          value: '0.7',
           rawValueExists: true,
           isMasked: false,
           schema: {
-            key: 'LLM_CHANNELS',
+            key: 'LLM_TEMPERATURE',
             category: 'ai_model',
-            dataType: 'string',
-            uiControl: 'textarea',
+            dataType: 'number',
+            uiControl: 'number',
             isSensitive: false,
             isRequired: false,
             isEditable: true,
@@ -703,17 +688,6 @@ describe('SettingsPage', () => {
     expect(screen.queryByText(/Images, CSV\/Excel files, and clipboard text/)).not.toBeInTheDocument();
   });
 
-  it('refreshes server state after llm channel editor saves', async () => {
-    useSystemConfigMock.mockReturnValue(buildSystemConfigState({ activeCategory: 'ai_model' }));
-
-    render(<SettingsPage />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'save llm channels' }));
-
-    expect(refreshAfterExternalSave).toHaveBeenCalledWith(['LLM_CHANNELS']);
-    expect(load).toHaveBeenCalledTimes(1);
-  });
-
   it.each([
     ['en', 'Current'],
     ['zh', '当前设置'],
@@ -757,12 +731,30 @@ describe('SettingsPage', () => {
     }
   });
 
+  it('displays the inferred provider temperature when the unified value is empty', () => {
+    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
+      activeCategory: 'ai_model',
+      itemsByCategory: {
+        ...buildSystemConfigState().itemsByCategory,
+        ai_model: [
+          { key: 'LITELLM_MODEL', value: '' },
+          { key: 'DEEPSEEK_API_KEY', value: 'test-key' },
+          { key: 'LLM_TEMPERATURE', value: '' },
+          { key: 'GEMINI_TEMPERATURE', value: '0.2' },
+          { key: 'OPENAI_TEMPERATURE', value: '0.4' },
+        ],
+      },
+    }));
+    render(<SettingsPage />);
+    expect(screen.getByTestId('settings-field-LLM_TEMPERATURE')).toHaveAttribute('data-value', '0.4');
+  });
+
   it('saves generic settings without feature-specific side effects', async () => {
     save.mockResolvedValue({ success: true });
     useSystemConfigMock.mockReturnValue(buildSystemConfigState({
       hasDirty: true,
       dirtyCount: 1,
-      getChangedItems: () => [{ key: 'LLM_CHANNELS', value: 'primary,backup' }],
+      getChangedItems: () => [{ key: 'LLM_TEMPERATURE', value: '0.5' }],
     }));
 
     render(<SettingsPage />);
@@ -770,140 +762,6 @@ describe('SettingsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /保存配置/ }));
 
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-  });
-
-  it('passes LLM channel support keys to the channel editor without rendering them as generic fields', async () => {
-    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
-      activeCategory: 'ai_model',
-      itemsByCategory: {
-        ...buildSystemConfigState().itemsByCategory,
-        ai_model: [
-          {
-            key: 'LLM_CHANNELS',
-            value: 'my_proxy',
-            rawValueExists: true,
-            isMasked: false,
-            schema: {
-              key: 'LLM_CHANNELS',
-              category: 'ai_model',
-              dataType: 'string',
-              uiControl: 'textarea',
-              isSensitive: false,
-              isRequired: false,
-              isEditable: true,
-              options: [],
-              validation: {},
-              displayOrder: 1,
-            },
-          },
-          {
-            key: 'LITELLM_MODEL',
-            value: 'gpt-5.0',
-            rawValueExists: true,
-            isMasked: false,
-            schema: {
-              key: 'LITELLM_MODEL',
-              category: 'ai_model',
-              dataType: 'string',
-              uiControl: 'text',
-              isSensitive: false,
-              isRequired: false,
-              isEditable: true,
-              options: [],
-              validation: {},
-              displayOrder: 2,
-            },
-          },
-          {
-            key: 'OPENAI_BASE_URL',
-            value: 'https://api.openai.com/v1',
-            rawValueExists: true,
-            isMasked: false,
-            schema: {
-              key: 'OPENAI_BASE_URL',
-              category: 'ai_model',
-              dataType: 'string',
-              uiControl: 'text',
-              isSensitive: false,
-              isRequired: false,
-              isEditable: true,
-              options: [],
-              validation: {},
-              displayOrder: 3,
-            },
-          },
-          {
-            key: 'OPENAI_MODEL',
-            value: 'gpt-5.0',
-            rawValueExists: true,
-            isMasked: false,
-            schema: {
-              key: 'OPENAI_MODEL',
-              category: 'ai_model',
-              isMasked: false,
-              dataType: 'string',
-              uiControl: 'text',
-              isRequired: false,
-              isEditable: true,
-              options: [],
-              validation: {},
-              displayOrder: 4,
-            },
-          },
-          {
-            key: 'LLM_MY_PROXY_API_KEY',
-            value: 'sk-test',
-            rawValueExists: true,
-            isMasked: false,
-            schema: {
-              key: 'LLM_MY_PROXY_API_KEY',
-              category: 'ai_model',
-              dataType: 'string',
-              uiControl: 'password',
-              isSensitive: true,
-              isRequired: false,
-              isEditable: true,
-              options: [],
-              validation: {},
-              displayOrder: 9000,
-            },
-          },
-          {
-            key: 'LLM_MY_PROXY_MODELS',
-            value: 'gpt-5.5',
-            rawValueExists: true,
-            isMasked: false,
-            schema: {
-              key: 'LLM_MY_PROXY_MODELS',
-              category: 'ai_model',
-              dataType: 'string',
-              uiControl: 'text',
-              isSensitive: false,
-              isRequired: false,
-              isEditable: true,
-              options: [],
-              validation: {},
-              displayOrder: 9000,
-            },
-          },
-        ],
-      },
-    }));
-
-    render(<SettingsPage />);
-
-    const llmEditorItems = await screen.findByTestId('llm-channel-editor-items');
-    expect(llmEditorItems).toHaveTextContent('LLM_CHANNELS');
-    expect(llmEditorItems).toHaveTextContent('LITELLM_MODEL');
-    expect(llmEditorItems).toHaveTextContent('OPENAI_BASE_URL');
-    expect(llmEditorItems).toHaveTextContent('OPENAI_MODEL');
-    expect(llmEditorItems).toHaveTextContent('LLM_MY_PROXY_API_KEY');
-    expect(llmEditorItems).toHaveTextContent('LLM_MY_PROXY_MODELS');
-    expect(screen.queryByTestId('settings-field-LITELLM_MODEL')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('settings-field-OPENAI_BASE_URL')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('settings-field-OPENAI_MODEL')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('settings-field-LLM_MY_PROXY_API_KEY')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('settings-field-LLM_MY_PROXY_MODELS')).not.toBeInTheDocument();
   });
 
   it('renders notification test panel before notification fields', () => {

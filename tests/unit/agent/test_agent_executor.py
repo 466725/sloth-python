@@ -1345,7 +1345,7 @@ class TestAgentExecutor(unittest.TestCase):
         registry = _make_registry_with_echo()
         adapter = _make_mock_adapter()
         adapter.call_with_tools.return_value = LLMResponse(
-            content="No LLM configured. Please set LITELLM_MODEL, LLM_CHANNELS, or provider API keys before using Agent.",
+            content="No LLM configured. Please set LITELLM_MODEL or provider API keys before using Agent.",
             tool_calls=[],
             usage={"total_tokens": 1},
             provider="error",
@@ -1359,7 +1359,7 @@ class TestAgentExecutor(unittest.TestCase):
         self.assertEqual(result.content, "")
         self.assertEqual(
             result.error,
-            "No LLM configured. Please set LITELLM_MODEL, LLM_CHANNELS, or provider API keys before using Agent.",
+            "No LLM configured. Please set LITELLM_MODEL or provider API keys before using Agent.",
         )
         self.assertEqual(result.total_steps, 1)
         self.assertEqual(result.total_tokens, 1)

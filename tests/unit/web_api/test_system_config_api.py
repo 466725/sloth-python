@@ -16,9 +16,7 @@ ensure_litellm_stub()
 
 from api.v1.endpoints import system_config
 from api.v1.schemas.system_config import (
-    DiscoverLLMChannelModelsRequest,
     ImportSystemConfigRequest,
-    TestLLMChannelRequest,
     TestNotificationChannelRequest,
     UpdateSystemConfigRequest,
 )
@@ -126,21 +124,26 @@ class SystemConfigApiTestCase(unittest.TestCase):
             self.assertNotIn("OPENAI_VISION_MODEL", items)
         self.assertIn("OPENAI_VISION_MODEL=old-model", self.env_path.read_text(encoding="utf-8"))
 
-    def test_removed_routing_config_does_not_skip_channel_validation(self) -> None:
-        path = Path(self.temp_dir.name) / "models.yaml"
-        path.write_text(
-            "model_list:\n  - model_name: openai/old\n    litellm_params:\n      model: openai/old\n",
-            encoding="utf-8",
+    def test_removed_llm_channels_are_hidden_without_rewriting_env(self) -> None:
+        self._rewrite_env("LLM_CHANNELS=primary", "LLM_PRIMARY_API_KEY=old-key")
+        for include_schema in (True, False):
+            items = {item["key"] for item in self.service.get_config(include_schema=include_schema)["items"]}
+            self.assertNotIn("LLM_CHANNELS", items)
+            self.assertNotIn("LLM_PRIMARY_API_KEY", items)
+        self.assertIn("LLM_CHANNELS=primary", self.env_path.read_text(encoding="utf-8"))
+
+    def test_temperature_is_saved_and_loaded(self) -> None:
+        payload = self.service.get_config(include_schema=True)
+        self.service.update(
+            config_version=payload["config_version"],
+            items=[{"key": "LLM_TEMPERATURE", "value": "0.3"}],
+            reload_now=False,
         )
-        self._rewrite_env(f"LITELLM_CONFIG={path}")
-        validation = self.service.validate(items=[
-            {"key": "LLM_CHANNELS", "value": "primary"},
-            {"key": "LLM_PRIMARY_PROTOCOL", "value": "openai"},
-            {"key": "LLM_PRIMARY_MODELS", "value": "current"},
-            {"key": "LITELLM_MODEL", "value": "openai/old"},
-        ])
-        self.assertFalse(validation["valid"])
-        self.assertIn("unknown_model", {issue["code"] for issue in validation["issues"]})
+        saved = self.manager.read_config_map()
+        self.assertEqual(saved["LLM_TEMPERATURE"], "0.3")
+        with patch("ai_stock.config.setup_env"), patch.dict(os.environ, saved, clear=True):
+            self.assertEqual(Config._load_from_env().llm_temperature, 0.3)
+
 
     def test_get_config_masks_llm_usage_hmac_secret(self) -> None:
         self._rewrite_env(
@@ -534,41 +537,6 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual(import_ctx.exception.status_code, 500)
         self.assertEqual(import_ctx.exception.detail["error"], "internal_error")
 
-    def test_test_llm_channel_endpoint_returns_service_payload(self) -> None:
-        with patch.object(
-                self.service,
-                "test_llm_channel",
-                return_value={
-                    "success": True,
-                    "message": "LLM channel test succeeded",
-                    "error": None,
-                    "error_code": None,
-                    "stage": "chat_completion",
-                    "retryable": False,
-                    "details": {},
-                    "resolved_protocol": "openai",
-                    "resolved_model": "openai/gpt-4o-mini",
-                    "latency_ms": 123,
-                },
-        ) as mock_test:
-            payload = system_config.test_llm_channel(
-                request=TestLLMChannelRequest(
-                    name="primary",
-                    protocol="openai",
-                    base_url="https://api.example.com/v1",
-                    api_key="sk-test",
-                    models=["gpt-4o-mini"],
-                    capability_checks=["json", "stream"],
-                ),
-                service=self.service,
-            ).model_dump()
-
-        self.assertTrue(payload["success"])
-        self.assertEqual(payload["resolved_model"], "openai/gpt-4o-mini")
-        self.assertEqual(payload["stage"], "chat_completion")
-        self.assertEqual(payload["capability_results"], {})
-        mock_test.assert_called_once()
-        self.assertEqual(mock_test.call_args.kwargs["capability_checks"], ["json", "stream"])
 
     def test_test_notification_channel_endpoint_returns_service_payload(self) -> None:
         with patch.object(
@@ -621,55 +589,6 @@ class SystemConfigApiTestCase(unittest.TestCase):
         ):
             with self.subTest(channel=channel), self.assertRaises(ValidationError):
                 TestNotificationChannelRequest(channel=channel, items=[])
-
-    def test_validate_returns_user_facing_model_message_without_internal_env_key_name(self) -> None:
-        validation = self.service.validate(
-            items=[
-                {"key": "LLM_CHANNELS", "value": "primary"},
-                {"key": "LLM_PRIMARY_PROTOCOL", "value": "openai"},
-                {"key": "LLM_PRIMARY_API_KEY", "value": "sk-test-value"},
-                {"key": "LLM_PRIMARY_MODELS", "value": "gpt-4o-mini"},
-                {"key": "LITELLM_MODEL", "value": "openai/gpt-4o"},
-            ]
-        )
-
-        self.assertFalse(validation["valid"])
-        issue = next(issue for issue in validation["issues"] if issue["key"] == "LITELLM_MODEL")
-        self.assertEqual(issue["code"], "unknown_model")
-        self.assertNotIn("LITELLM_MODEL", issue["message"])
-        self.assertIn("primary model", issue["message"].lower())
-
-    def test_discover_llm_channel_models_endpoint_returns_service_payload(self) -> None:
-        with patch.object(
-                self.service,
-                "discover_llm_channel_models",
-                return_value={
-                    "success": True,
-                    "message": "LLM channel model discovery succeeded",
-                    "error": None,
-                    "error_code": None,
-                    "stage": "model_discovery",
-                    "retryable": False,
-                    "details": {"model_count": 2},
-                    "resolved_protocol": "openai",
-                    "models": ["model-plus", "model-turbo"],
-                    "latency_ms": 88,
-                },
-        ) as mock_discover:
-            payload = system_config.discover_llm_channel_models(
-                request=DiscoverLLMChannelModelsRequest(
-                    name="primary",
-                    protocol="openai",
-                    base_url="https://api.example.com/v1",
-                    api_key="sk-test",
-                ),
-                service=self.service,
-            ).model_dump()
-
-        self.assertTrue(payload["success"])
-        self.assertEqual(payload["models"], ["model-plus", "model-turbo"])
-        self.assertEqual(payload["stage"], "model_discovery")
-        mock_discover.assert_called_once()
 
 
 if __name__ == "__main__":

@@ -10,7 +10,6 @@ A股自选股智能分析系统 - 配置管理模块
 3. 提供类型安全的配置访问接口
 """
 
-import json
 import logging
 import os
 import re
@@ -59,7 +58,6 @@ class ConfigIssue:
 
 
 _MANAGED_LITELLM_KEY_PROVIDERS = {"gemini", "vertex_ai", "openai", "deepseek"}
-SUPPORTED_LLM_CHANNEL_PROTOCOLS = ("openai", "gemini", "vertex_ai", "deepseek")
 _FALSEY_ENV_VALUES = {"0", "false", "no", "off"}
 # Fallback defaults used when ANSPIRE_API_KEYS is reused as legacy OpenAI-compatible source.
 # These are compatibility examples; actual availability should be validated by Anspire console/model entitlement.
@@ -98,12 +96,10 @@ class AgentContextCompressionPreset:
 
 @dataclass(frozen=True)
 class _LLMEnvironmentConfig:
-    """Resolved LLM settings assembled from channels and legacy keys."""
+    """Resolved LLM settings assembled from provider keys."""
 
     litellm_model: str
     llm_models_source: str
-    llm_channels: list[dict[str, Any]]
-    llm_channel_names: list[str]
     llm_model_list: list[dict[str, Any]]
     gemini_api_keys: list[str]
     openai_api_keys: list[str]
@@ -308,8 +304,8 @@ def parse_agent_context_compression_int(
     return parsed
 
 
-def canonicalize_llm_channel_protocol(value: Optional[str]) -> str:
-    """Normalize a protocol label into a LiteLLM provider identifier."""
+def canonicalize_llm_provider(value: Optional[str]) -> str:
+    """Normalize a provider label into a LiteLLM provider identifier."""
     candidate = (value or "").strip().lower().replace("-", "_")
     aliases = {
         "openai_compatible": "openai",
@@ -319,72 +315,6 @@ def canonicalize_llm_channel_protocol(value: Optional[str]) -> str:
         "vertexai": "vertex_ai",
     }
     return aliases.get(candidate, candidate)
-
-
-def resolve_llm_channel_protocol(
-    protocol: Optional[str],
-    *,
-    base_url: Optional[str] = None,
-    models: Optional[List[str]] = None,
-    channel_name: Optional[str] = None,
-) -> str:
-    """Resolve the effective protocol for a channel."""
-    explicit = canonicalize_llm_channel_protocol(protocol)
-    if explicit in SUPPORTED_LLM_CHANNEL_PROTOCOLS:
-        return explicit
-
-    for model in models or []:
-        if "/" not in model:
-            continue
-        prefix = canonicalize_llm_channel_protocol(model.split("/", 1)[0])
-        if prefix in SUPPORTED_LLM_CHANNEL_PROTOCOLS:
-            return prefix
-
-    # Infer from channel name (e.g. "deepseek" -> deepseek, "gemini" -> gemini)
-    if channel_name:
-        name_protocol = canonicalize_llm_channel_protocol(channel_name)
-        if name_protocol in SUPPORTED_LLM_CHANNEL_PROTOCOLS:
-            return name_protocol
-
-    if base_url:
-        return "openai"
-
-    return ""
-
-
-def normalize_llm_channel_model(model: str, protocol: Optional[str], base_url: Optional[str] = None) -> str:
-    """Attach a provider prefix when the model omits it."""
-    normalized_model = model.strip()
-    if not normalized_model:
-        return normalized_model
-
-    resolved_protocol = resolve_llm_channel_protocol(protocol, base_url=base_url, models=[normalized_model])
-
-    if "/" in normalized_model:
-        # The model already has a slash, e.g. 'deepseek-ai/DeepSeek-V3'.
-        # Check if the prefix is a known LiteLLM provider; if so, keep it.
-        # Otherwise, prepend the resolved protocol so LiteLLM routes via the
-        # correct handler.
-        raw_prefix, remainder = normalized_model.split("/", 1)
-        prefix = raw_prefix.lower()
-        canonical_prefix = canonicalize_llm_channel_protocol(prefix)
-        known_providers = _MANAGED_LITELLM_KEY_PROVIDERS | set(SUPPORTED_LLM_CHANNEL_PROTOCOLS) | {
-            "cohere", "huggingface", "bedrock", "sagemaker", "azure",
-            "replicate", "together_ai", "palm", "text-completion-openai",
-            "command-r", "groq", "cerebras", "fireworks_ai", "friendliai",
-        }
-        if prefix in known_providers:
-            return normalized_model
-        if canonical_prefix in known_providers:
-            return f"{canonical_prefix}/{remainder}"
-        # Not a real provider prefix — add one so LiteLLM routes correctly.
-        if resolved_protocol:
-            return f"{resolved_protocol}/{normalized_model}"
-        return normalized_model
-
-    if not resolved_protocol:
-        return normalized_model
-    return f"{resolved_protocol}/{normalized_model}"
 
 
 def get_configured_llm_models(model_list: List[Dict[str, Any]]) -> List[str]:
@@ -623,15 +553,9 @@ class Config:
     # Unified temperature for all LLM calls (LLM_TEMPERATURE); legacy per-provider temps are fallback only
     llm_temperature: float = 0.7
 
-    # --- Multi-channel LLM config (new) ---
-    # Internal metadata: which config layer actually produced llm_model_list
+    # Provider configuration metadata and resolved keys
     llm_models_source: str = "legacy_env"
-    # LLM_CHANNELS: list of channel dicts, each with name/base_url/api_keys/models
-    llm_channels: List[Dict[str, Any]] = field(default_factory=list)
-    # Raw channel names requested through LLM_CHANNELS, including channels that
-    # were skipped during parsing because required channel fields were missing.
-    llm_channel_names: List[str] = field(default_factory=list)
-    # Pre-built LiteLLM Router model_list (populated from channels or legacy keys)
+    # Provider keys represented as model entries for shared helpers.
     llm_model_list: List[Dict[str, Any]] = field(default_factory=list)
     # Legacy plural fields contain at most one LLM key.
     gemini_api_keys: List[str] = field(default_factory=list)
@@ -1065,8 +989,6 @@ class Config:
             litellm_model=llm_environment.litellm_model,
             llm_temperature=resolve_unified_llm_temperature(llm_environment.litellm_model),
             llm_models_source=llm_environment.llm_models_source,
-            llm_channels=llm_environment.llm_channels,
-            llm_channel_names=llm_environment.llm_channel_names,
             llm_model_list=llm_environment.llm_model_list,
             gemini_api_keys=llm_environment.gemini_api_keys,
             openai_api_keys=llm_environment.openai_api_keys,
@@ -1368,7 +1290,7 @@ class Config:
 
     @classmethod
     def _load_llm_environment_config(cls) -> _LLMEnvironmentConfig:
-        """Resolve LLM keys, channels, model selection, and Agent settings."""
+        """Resolve LLM keys, model selection, and Agent settings."""
         # Multi-key values take precedence over their legacy single-key aliases.
         gemini_key = _first_llm_key(os.getenv('GEMINI_API_KEYS', ''), 'GEMINI_API_KEYS')
         gemini_api_keys = [gemini_key] if gemini_key else []
@@ -1402,19 +1324,8 @@ class Config:
             os.getenv('ANSPIRE_LLM_BASE_URL') or ANSPIRE_LLM_BASE_URL_DEFAULT
         ).strip()
         anspire_llm_model = os.getenv('ANSPIRE_LLM_MODEL', '').strip()
-        anspire_channel_disabled = False
-        for raw_channel in os.getenv('LLM_CHANNELS', '').split(','):
-            if raw_channel.strip().lower() != "anspire":
-                continue
-            channel_enabled = os.getenv('LLM_ANSPIRE_ENABLED')
-            if channel_enabled is not None and channel_enabled.strip():
-                anspire_channel_disabled = not parse_env_bool(channel_enabled, default=True)
-            else:
-                anspire_channel_disabled = not anspire_llm_enabled
-            break
         use_legacy_anspire = bool(
             anspire_llm_enabled
-            and not anspire_channel_disabled
             and anspire_api_keys
             and not openai_api_keys
         )
@@ -1446,30 +1357,12 @@ class Config:
                 )
 
         llm_models_source = "legacy_env"
-        llm_channels: list[dict[str, Any]] = []
-        llm_channel_names: list[str] = []
-        llm_model_list: list[dict[str, Any]] = []
-        channels_raw = os.getenv('LLM_CHANNELS', '').strip()
-        if channels_raw:
-            llm_channel_names = [
-                name.strip().lower()
-                for name in channels_raw.split(',')
-                if name.strip()
-            ]
-            llm_channels = cls._parse_llm_channels(channels_raw)
-            llm_model_list = _single_key_deployments(cls._channels_to_model_list(llm_channels))
-            if llm_model_list:
-                llm_models_source = "llm_channels"
-
-        if not llm_model_list:
-            llm_model_list = cls._legacy_keys_to_model_list(
-                gemini_api_keys,
-                openai_api_keys,
-                openai_base_url,
-                deepseek_api_keys,
-            )
-            if llm_model_list:
-                llm_models_source = "legacy_env"
+        llm_model_list = cls._legacy_keys_to_model_list(
+            gemini_api_keys,
+            openai_api_keys,
+            openai_base_url,
+            deepseek_api_keys,
+        )
 
         if (
             inferred_legacy_deepseek_model
@@ -1481,12 +1374,6 @@ class Config:
                 "deepseek-chat will be deprecated on 2026-07-24,\n"
                 "please migrate to deepseek-v4-flash."
             )
-
-        if not litellm_model and llm_channels:
-            for channel in llm_channels:
-                if channel.get('models'):
-                    litellm_model = channel['models'][0]
-                    break
 
         agent_litellm_model = normalize_agent_litellm_model(
             os.getenv('AGENT_LITELLM_MODEL', ''),
@@ -1515,8 +1402,6 @@ class Config:
         return _LLMEnvironmentConfig(
             litellm_model=litellm_model,
             llm_models_source=llm_models_source,
-            llm_channels=llm_channels,
-            llm_channel_names=llm_channel_names,
             llm_model_list=llm_model_list,
             gemini_api_keys=gemini_api_keys,
             openai_api_keys=openai_api_keys,
@@ -1531,135 +1416,6 @@ class Config:
             agent_context_protected_turns=protected_turns,
         )
 
-    @classmethod
-    def _parse_llm_channels(cls, channels_str: str) -> List[Dict[str, Any]]:
-        """Parse LLM_CHANNELS env var and per-channel env vars.
-
-        Format:
-            LLM_CHANNELS=anspire,deepseek,gemini
-            LLM_ANSPIRE_PROTOCOL=openai
-            LLM_ANSPIRE_BASE_URL=https://open-gateway.anspire.cn/v6
-            LLM_ANSPIRE_API_KEY=sk-xxx
-            LLM_ANSPIRE_MODELS=Doubao-Seed-2.0-lite
-            LLM_ANSPIRE_ENABLED=true
-        """
-        import logging
-        _logger = logging.getLogger(__name__)
-
-        channels: List[Dict[str, Any]] = []
-        for raw_name in channels_str.split(','):
-            ch_name = raw_name.strip()
-            if not ch_name:
-                continue
-            ch_lower = ch_name.lower()
-            ch_upper = ch_name.upper()
-
-            base_url = os.getenv(f'LLM_{ch_upper}_BASE_URL', '').strip() or None
-            if ch_lower == "anspire" and not base_url:
-                base_url = (
-                    os.getenv('ANSPIRE_LLM_BASE_URL') or ANSPIRE_LLM_BASE_URL_DEFAULT
-                ).strip() or None
-            protocol_raw = os.getenv(f'LLM_{ch_upper}_PROTOCOL', '').strip()
-            if ch_lower == "anspire" and not protocol_raw:
-                protocol_raw = "openai"
-            enabled_raw = os.getenv(f'LLM_{ch_upper}_ENABLED')
-            if ch_lower == "anspire" and (enabled_raw is None or not enabled_raw.strip()):
-                enabled_raw = os.getenv('ANSPIRE_LLM_ENABLED')
-            enabled = parse_env_bool(enabled_raw, default=True)
-
-            # Existing plural settings retain their first key for compatibility.
-            api_keys_raw = os.getenv(f'LLM_{ch_upper}_API_KEYS', '')
-            api_key = _first_llm_key(api_keys_raw, f'LLM_{ch_upper}_API_KEYS')
-            api_keys = [api_key] if api_key else []
-            if not api_keys:
-                single_key = _first_llm_key(os.getenv(f'LLM_{ch_upper}_API_KEY', ''), f'LLM_{ch_upper}_API_KEY')
-                if single_key:
-                    api_keys = [single_key]
-            if not api_keys and ch_lower == "anspire":
-                anspire_keys_raw = os.getenv('ANSPIRE_API_KEYS', '')
-                api_key = _first_llm_key(anspire_keys_raw, 'ANSPIRE_API_KEYS')
-                api_keys = [api_key] if api_key else []
-
-            # Models
-            models_raw = os.getenv(f'LLM_{ch_upper}_MODELS', '')
-            raw_models = [m.strip() for m in models_raw.split(',') if m.strip()]
-            if not raw_models and ch_lower == "anspire":
-                anspire_model = (
-                    os.getenv('ANSPIRE_LLM_MODEL') or ANSPIRE_LLM_MODEL_DEFAULT
-                ).strip()
-                if anspire_model:
-                    raw_models = [anspire_model]
-            protocol = resolve_llm_channel_protocol(protocol_raw, base_url=base_url, models=raw_models, channel_name=ch_name)
-            models = [normalize_llm_channel_model(m, protocol, base_url) for m in raw_models]
-
-            # Extra headers (JSON string, optional)
-            extra_headers_raw = os.getenv(f'LLM_{ch_upper}_EXTRA_HEADERS', '').strip()
-            extra_headers = None
-            if extra_headers_raw:
-                try:
-                    extra_headers = json.loads(extra_headers_raw)
-                except json.JSONDecodeError:
-                    _logger.warning(f"LLM_{ch_upper}_EXTRA_HEADERS: invalid JSON, ignored")
-
-            if not enabled:
-                _logger.info(f"LLM channel '{ch_name}': disabled, skipped")
-                continue
-
-            if protocol_raw and canonicalize_llm_channel_protocol(protocol_raw) not in SUPPORTED_LLM_CHANNEL_PROTOCOLS:
-                _logger.warning(
-                    "LLM_%s_PROTOCOL=%s is unsupported; auto-detected protocol=%s",
-                    ch_upper,
-                    protocol_raw,
-                    protocol or "unknown",
-                )
-
-            if not api_keys:
-                _logger.warning(f"LLM channel '{ch_name}': no API key configured, skipped")
-                continue
-            if not models:
-                _logger.warning(f"LLM channel '{ch_name}': no models configured, skipped")
-                continue
-
-            channels.append({
-                'name': ch_name.lower(),
-                'protocol': protocol,
-                'enabled': enabled,
-                'base_url': base_url,
-                'api_keys': api_keys,
-                'models': models,
-                'extra_headers': extra_headers,
-            })
-            _logger.info(f"LLM channel '{ch_name}': {len(models)} model(s), {len(api_keys)} key(s)")
-
-        return channels
-
-    @classmethod
-    def _channels_to_model_list(cls, channels: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """Convert parsed LLM channels to LiteLLM Router model_list format.
-
-        Mapping follows:
-        - LiteLLM providers: https://docs.litellm.ai/docs/providers
-        - LiteLLM model_list 语义: https://docs.litellm.ai/docs/proxy/configs#the-model_list-key
-        """
-        model_list: List[Dict[str, Any]] = []
-        for ch in channels:
-            for model_name in ch['models']:
-                for api_key in ch['api_keys'][:1]:
-                    litellm_params: Dict[str, Any] = {
-                        'model': model_name,
-                        'api_key': api_key,
-                    }
-                    if ch['base_url']:
-                        litellm_params['api_base'] = ch['base_url']
-                    headers = dict(ch.get('extra_headers') or {})
-                    if headers:
-                        litellm_params['extra_headers'] = headers
-
-                    model_list.append({
-                        'model_name': model_name,
-                        'litellm_params': litellm_params,
-                    })
-        return model_list
 
     @classmethod
     def _legacy_keys_to_model_list(
@@ -2045,7 +1801,6 @@ class Config:
         """Return structured validation issues with severity levels.
 
         Covers the LLM configuration sources:
-        - LLM_CHANNELS (env)
         - Legacy per-provider keys
 
         Returns:
@@ -2119,31 +1874,19 @@ class Config:
     def _validate_llm_configuration(self) -> list[ConfigIssue]:
         issues: list[ConfigIssue] = []
         # --- LLM availability ---
-        # llm_model_list is populated for channels / managed legacy keys.
+        # llm_model_list is populated for managed provider keys.
         # Other LiteLLM-native providers (for example cohere/*) run through the
         # direct litellm env path and therefore do not populate llm_model_list.
         has_direct_env_model = bool(self.litellm_model) and _uses_direct_env_provider(self.litellm_model)
         if not self.llm_model_list and not has_direct_env_model:
-            if self.llm_channel_names:
-                issues.append(ConfigIssue(
-                    severity="error",
-                    message=(
-                        "已配置 LLM_CHANNELS，但未解析出可用模型渠道。"
-                        "请检查对应 LLM_<CHANNEL>_API_KEY(S)、"
-                        "LLM_<CHANNEL>_MODELS、LLM_<CHANNEL>_PROTOCOL 或 Base URL。"
-                    ),
-                    field="LLM_CHANNELS",
-                ))
-            else:
-                issues.append(ConfigIssue(
-                    severity="error",
-                    message=(
-                        "未配置任何可用的 AI 模型接入。请至少配置 ANSPIRE_API_KEYS、"
-                        "GEMINI_API_KEY、OPENAI_API_KEY 或 DEEPSEEK_API_KEY 中的一个，"
-                        "或配置 LLM_CHANNELS 可用模型渠道。"
-                    ),
-                    field="LLM_CHANNELS",
-                ))
+            issues.append(ConfigIssue(
+                severity="error",
+                message=(
+                    "未配置任何可用的 AI 模型接入。请至少配置 ANSPIRE_API_KEYS、"
+                    "GEMINI_API_KEY、OPENAI_API_KEY 或 DEEPSEEK_API_KEY 中的一个。"
+                ),
+                field="LITELLM_MODEL",
+            ))
         elif not self.litellm_model:
             issues.append(ConfigIssue(
                 severity="info",
@@ -2154,56 +1897,10 @@ class Config:
                 field="LITELLM_MODEL",
             ))
 
-        available_router_models = get_configured_llm_models(self.llm_model_list)
-        available_router_model_set = set(available_router_models)
-
         configured_agent_primary_model = bool((self.agent_litellm_model or "").strip())
         effective_agent_primary_model = get_effective_agent_primary_model(self)
 
-        if available_router_model_set:
-            if (
-                self.litellm_model
-                and not _uses_direct_env_provider(self.litellm_model)
-                and self.litellm_model not in available_router_model_set
-            ):
-                issues.append(ConfigIssue(
-                    severity="error",
-                    message=(
-                        "已配置的主模型未出现在当前渠道或高级模型路由配置中。"
-                        f" 当前可用模型：{', '.join(available_router_models[:6])}"
-                    ),
-                    field="LITELLM_MODEL",
-                ))
-
-            if (
-                configured_agent_primary_model
-                and effective_agent_primary_model
-                and not _uses_direct_env_provider(effective_agent_primary_model)
-                and effective_agent_primary_model not in available_router_model_set
-            ):
-                issues.append(ConfigIssue(
-                    severity="error",
-                    message=(
-                        "已配置的 Agent 主模型未出现在当前渠道或高级模型路由配置中。"
-                        f" 当前可用模型：{', '.join(available_router_models[:6])}"
-                    ),
-                    field="AGENT_LITELLM_MODEL",
-                ))
-
-            if (
-                self.vision_model
-                and not _uses_direct_env_provider(self.vision_model)
-                and self.vision_model not in available_router_model_set
-            ):
-                issues.append(ConfigIssue(
-                    severity="warning",
-                    message=(
-                        "VISION_MODEL 未出现在当前渠道声明中。"
-                        f" 当前可用模型：{', '.join(available_router_models[:6])}"
-                    ),
-                    field="VISION_MODEL",
-                ))
-        elif (
+        if (
             configured_agent_primary_model
             and effective_agent_primary_model
             and not self._has_runtime_source_for_model(effective_agent_primary_model)
@@ -2212,7 +1909,7 @@ class Config:
                 severity="error",
                 message=(
                     "已配置 Agent 主模型，但未找到可用的运行时来源"
-                    "（启用渠道或匹配的 API Key）。"
+                    "（匹配的 API Key）。"
                 ),
                 field="AGENT_LITELLM_MODEL",
             ))
@@ -2361,20 +2058,8 @@ def get_config() -> Config:
 # ============================================================
 
 def get_api_keys_for_model(model: str, config: Config) -> List[str]:
-    """Return at most one key for a direct call, matching configured endpoints."""
+    """Return at most one provider key for a direct call."""
     provider = _get_litellm_provider(model)
-    target_params = {
-        "model": model,
-        "api_base": getattr(config, "openai_base_url", None) if provider == "openai" else None,
-    }
-    target_endpoint = _llm_endpoint_identity(target_params)
-    for entry in getattr(config, "llm_model_list", []):
-        if str(entry.get("model_name", "")).startswith("__legacy_"):
-            continue
-        params = entry.get("litellm_params")
-        if isinstance(params, dict) and _llm_endpoint_identity(params) == target_endpoint:
-            key = params.get("api_key")
-            return [key] if isinstance(key, str) and key else []
     if provider in {"gemini", "vertex_ai"}:
         return [k for k in config.gemini_api_keys[:1] if k]
     if provider == "deepseek":
@@ -2386,11 +2071,7 @@ def get_api_keys_for_model(model: str, config: Config) -> List[str]:
 
 
 def extra_litellm_params(model: str, config: Config) -> Dict[str, Any]:
-    """Build extra litellm params for a model (legacy path only).
-
-    When llm_model_list is populated, the Router already carries api_base
-    and headers per-deployment, so this is not called.
-    """
+    """Build extra LiteLLM parameters for a direct provider call."""
     params: Dict[str, Any] = {}
     # deepseek/ provider: litellm auto-resolves api_base, no manual override needed
     if model.startswith("deepseek/"):

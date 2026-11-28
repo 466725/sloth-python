@@ -70,6 +70,25 @@ function renderFieldControl(
   const controlType = schema?.uiControl ?? 'text';
   const isMultiValue = isMultiValueField(item);
 
+  if (item.key === 'LLM_TEMPERATURE') {
+    return (
+      <div className="flex items-center gap-3">
+        <input
+          id={controlId}
+          type="range"
+          min="0"
+          max="2"
+          step="any"
+          value={value || '0.7'}
+          disabled={disabled || !schema?.isEditable}
+          onChange={(event) => onChange(event.target.value)}
+          className="settings-input-checkbox h-1.5 flex-1 cursor-pointer rounded-full bg-border/60"
+        />
+        <span className="w-8 text-right text-sm text-secondary-text">{value || '0.7'}</span>
+      </div>
+    );
+  }
+
   if (controlType === 'textarea') {
     return (
       <textarea

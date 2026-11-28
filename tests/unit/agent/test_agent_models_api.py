@@ -16,7 +16,6 @@ def _build_config(**overrides):
     config = Config(
         litellm_model="gemini/gemini-2.5-flash",
         llm_model_list=[],
-        llm_channels=[],
         llm_models_source="legacy_env",
         openai_base_url=None,
     )
@@ -26,42 +25,15 @@ def _build_config(**overrides):
 
 
 class AgentModelsApiTestCase(unittest.TestCase):
-    def test_models_endpoint_returns_channel_deployments_with_api_base(self) -> None:
-        config = _build_config(
-            llm_channels=[{"name": "openai"}],
-            llm_models_source="llm_channels",
-            llm_model_list=[
-                {
-                    "model_name": "openai/gpt-4o-mini",
-                    "litellm_params": {
-                        "model": "openai/gpt-4o-mini",
-                        "api_key": "secret-1",
-                        "api_base": "https://api.example.com/v1",
-                    },
-                }
-            ],
-        )
-
-        deployments = list_agent_model_deployments(config)
-
-        self.assertEqual(deployments[0]["source"], "llm_channels")
-        self.assertEqual(deployments[0]["api_base"], "https://api.example.com/v1")
 
     def test_models_endpoint_uses_agent_primary_override_for_primary_marker(self) -> None:
         config = _build_config(
             litellm_model="gemini/gemini-2.5-flash",
-            litellm_fallback_models=["openai/gpt-4o-mini"],
             agent_litellm_model="openai/gpt-4o-mini",
-            llm_channels=[{"name": "mixed"}],
-            llm_models_source="llm_channels",
             llm_model_list=[
                 {
-                    "model_name": "gemini/gemini-2.5-flash",
-                    "litellm_params": {"model": "gemini/gemini-2.5-flash", "api_key": "secret-g"},
-                },
-                {
-                    "model_name": "openai/gpt-4o-mini",
-                    "litellm_params": {"model": "openai/gpt-4o-mini", "api_key": "secret-o"},
+                    "model_name": "__legacy_openai__",
+                    "litellm_params": {"model": "__legacy_openai__", "api_key": "secret-o"},
                 },
             ],
         )
@@ -71,8 +43,7 @@ class AgentModelsApiTestCase(unittest.TestCase):
 
         self.assertTrue(by_model["openai/gpt-4o-mini"]["is_primary"])
         self.assertFalse(by_model["openai/gpt-4o-mini"]["is_fallback"])
-        self.assertFalse(by_model["gemini/gemini-2.5-flash"]["is_primary"])
-        self.assertFalse(by_model["gemini/gemini-2.5-flash"]["is_fallback"])
+        self.assertNotIn("gemini/gemini-2.5-flash", by_model)
 
     def test_models_endpoint_resolves_legacy_placeholders_to_real_models(self) -> None:
         config = _build_config(
@@ -171,12 +142,11 @@ class AgentModelsApiTestCase(unittest.TestCase):
 
 
 class AgentModelsEndpointTestCase(unittest.TestCase):
-    def test_endpoint_returns_sorted_models_without_secrets(self) -> None:
+    def test_endpoint_returns_selected_model_without_secrets(self) -> None:
         config = _build_config(
-            llm_channels=[{"name": "primary"}, {"name": "secondary"}],
             llm_model_list=[
                 {
-                    "model_name": "openai/gpt-4o-mini",
+                    "model_name": "__legacy_openai__",
                     "litellm_params": {
                         "model": "openai/gpt-4o-mini",
                         "api_key": "secret-openai",
@@ -184,7 +154,7 @@ class AgentModelsEndpointTestCase(unittest.TestCase):
                     },
                 },
                 {
-                    "model_name": "gemini/gemini-2.5-flash",
+                    "model_name": "__legacy_gemini__",
                     "litellm_params": {
                         "model": "gemini/gemini-2.5-flash",
                         "api_key": "secret-gemini",
@@ -196,11 +166,9 @@ class AgentModelsEndpointTestCase(unittest.TestCase):
         with patch("api.v1.endpoints.agent.get_config", return_value=config):
             payload = asyncio.run(agent.get_agent_models()).model_dump()
 
-        self.assertEqual(len(payload["models"]), 2)
+        self.assertEqual(len(payload["models"]), 1)
         self.assertEqual(payload["models"][0]["model"], "gemini/gemini-2.5-flash")
         self.assertTrue(payload["models"][0]["is_primary"])
-        self.assertEqual(payload["models"][1]["model"], "openai/gpt-4o-mini")
-        self.assertFalse(payload["models"][1]["is_fallback"])
         self.assertNotIn("api_key", str(payload))
 
 
@@ -320,27 +288,6 @@ class AgentSkillsEndpointTestCase(unittest.TestCase):
         self.assertEqual(executor.chat.call_args.kwargs["context"]["skills"], [])
         self.assertEqual(payload["content"], "ok")
 class AgentModelsSourceDetectionTestCase(unittest.TestCase):
-    @patch("ai_stock.config.setup_env")
-    def test_load_from_env_ignores_removed_yaml_setting_with_channels(
-        self,
-        _mock_setup_env,
-    ) -> None:
-        env = {
-            "LITELLM_CONFIG": "config/missing.yaml",
-            "LLM_CHANNELS": "primary",
-            "LLM_PRIMARY_API_KEY": "channel-secret-key",
-            "LLM_PRIMARY_MODELS": "openai/gpt-4o-mini",
-            "OPENAI_API_KEY": "",
-            "GEMINI_API_KEY": "",
-            "ANTHROPIC_API_KEY": "",
-            "DEEPSEEK_API_KEY": "",
-        }
-
-        with patch.dict(os.environ, env, clear=True):
-            config = Config._load_from_env()
-
-        self.assertEqual(config.llm_models_source, "llm_channels")
-        self.assertEqual(config.llm_model_list[0]["litellm_params"]["model"], "openai/gpt-4o-mini")
 
     @patch("ai_stock.config.setup_env")
     def test_load_from_env_ignores_removed_yaml_setting_with_legacy_keys(
@@ -349,7 +296,6 @@ class AgentModelsSourceDetectionTestCase(unittest.TestCase):
     ) -> None:
         env = {
             "LITELLM_CONFIG": "config/missing.yaml",
-            "LLM_CHANNELS": "",
             "OPENAI_API_KEY": "legacy-openai-key",
             "LITELLM_MODEL": "gpt-4o-mini",
             "GEMINI_API_KEY": "",

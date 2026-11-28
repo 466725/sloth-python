@@ -114,7 +114,7 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
     # ------------------------------------------------------------------
     "LITELLM_MODEL": {
         "title": "Primary Model",
-        "description": "Primary model in provider/model format (e.g. gemini/gemini-3.1-pro-preview, deepseek/deepseek-v4-flash). If empty, it is auto-inferred from available API keys or channel declarations.",
+        "description": "Primary model in provider/model format (e.g. gemini/gemini-3.1-pro-preview, deepseek/deepseek-v4-flash). If empty, it is auto-inferred from available API keys.",
         "category": "ai_model",
         "data_type": "string",
         "ui_control": "text",
@@ -183,45 +183,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
             },
         ],
         "warning_codes": ["inherits_primary_when_empty"],
-    },
-    # ------------------------------------------------------------------
-    # AI Model – Multi-channel LLM configuration
-    # ------------------------------------------------------------------
-    "LLM_CHANNELS": {
-        "title": "LLM Channels",
-        "description": "Channel names (comma-separated). Managed by the channel editor above.",
-        "category": "ai_model",
-        "data_type": "string",
-        "ui_control": "text",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": None,
-        "options": [],
-        "validation": {},
-        "display_order": 4,
-        "help_key": "settings.ai_model.LLM_CHANNELS",
-        "examples": [
-            "LLM_CHANNELS=deepseek,anspire",
-            "LLM_DEEPSEEK_BASE_URL=https://api.deepseek.com",
-            "LLM_DEEPSEEK_API_KEY=sk-xxxx",
-            "LLM_DEEPSEEK_MODELS=deepseek-v4-flash,deepseek-v4-pro",
-        ],
-        "docs": [
-            {
-                "label": "LLM 配置指南：渠道模式",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/LLM_CONFIG_GUIDE.md#方式二渠道channels模式配置适合进阶多模型",
-            },
-            {
-                "label": "LLM 服务商配置速查",
-                "href": "https://github.com/466725/sloth-python/blob/main/ai_stock/llm/llm-providers.md",
-            },
-            {
-                "label": "LiteLLM OpenAI-compatible（官方）",
-                "href": "https://docs.litellm.ai/docs/providers/openai_compatible",
-            },
-        ],
-        "warning_codes": ["channels_override_legacy_keys"],
     },
     "LLM_TEMPERATURE": {
         "title": "Temperature",
@@ -301,7 +262,7 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
     },
     "ANSPIRE_LLM_ENABLED": {
         "title": "Anspire LLM Enabled",
-        "description": "Use the first ANSPIRE_API_KEYS key for the OpenAI-compatible Anspire LLM gateway when no higher-priority LLM channel or OpenAI-compatible key is configured.",
+        "description": "Use the first ANSPIRE_API_KEYS key for the OpenAI-compatible Anspire LLM gateway when no OpenAI-compatible key is configured.",
         "category": "ai_model",
         "data_type": "boolean",
         "ui_control": "switch",
@@ -346,7 +307,7 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
     # ------------------------------------------------------------------
     "DEEPSEEK_API_KEY": {
         "title": "DeepSeek API Key",
-        "description": "Official DeepSeek API key (from https://platform.deepseek.com). For compatibility, a key set alone still auto-infers deepseek/deepseek-chat and logs a deprecation warning; new configs should migrate to deepseek/deepseek-v4-flash. Also works in multi-channel mode.",
+        "description": "Official DeepSeek API key (from https://platform.deepseek.com). For compatibility, a key set alone still auto-infers deepseek/deepseek-chat and logs a deprecation warning; new configs should migrate to deepseek/deepseek-v4-flash.",
         "category": "ai_model",
         "data_type": "string",
         "ui_control": "password",

@@ -15,7 +15,6 @@ import {
   EmptyState,
 } from "../components/common";
 import {
-  LLMChannelEditor,
   NotificationTestPanel,
   SettingsCategoryNav,
   SettingsAlert,
@@ -278,7 +277,6 @@ const SettingsPage: React.FC = () => {
     save,
     resetDraft,
     setDraftValue,
-    refreshAfterExternalSave,
     configVersion,
     maskToken,
   } = useSystemConfig();
@@ -352,51 +350,27 @@ const SettingsPage: React.FC = () => {
   const rawActiveItemMap = new Map(
     rawActiveItems.map((item) => [item.key, String(item.value ?? "")]),
   );
-  const hasConfiguredChannels = Boolean(
-    (rawActiveItemMap.get("LLM_CHANNELS") || "").trim(),
-  );
-
-  // UI rendering rule only: hide channel-managed and legacy provider-specific
-  // LLM keys from generic fields when channel mode is active. This does not
-  // alter save/refresh payloads or config migration/rollback behavior.
-  const LLM_CHANNEL_KEY_RE =
-    /^LLM_[A-Z0-9_]+_(PROTOCOL|BASE_URL|API_KEY|API_KEYS|MODELS|EXTRA_HEADERS|ENABLED)$/;
-  const AI_MODEL_HIDDEN_KEYS = new Set([
-    "LLM_CHANNELS",
-    "LLM_TEMPERATURE",
-    "LITELLM_MODEL",
-    "AGENT_LITELLM_MODEL",
-    "DEEPSEEK_API_KEY",
-    "DEEPSEEK_API_KEYS",
-    "GEMINI_API_KEY",
-    "GEMINI_API_KEYS",
-    "GEMINI_MODEL",
-    "GEMINI_TEMPERATURE",
-    "OPENAI_API_KEY",
-    "OPENAI_API_KEYS",
-    "OPENAI_BASE_URL",
-    "OPENAI_MODEL",
-    "OPENAI_TEMPERATURE",
-    "VISION_MODEL",
-  ]);
-  const AGENT_HIDDEN_KEYS = new Set<string>();
-  const activeItems =
-    activeCategory === "ai_model"
-      ? rawActiveItems.filter((item) => {
-          if (hasConfiguredChannels && LLM_CHANNEL_KEY_RE.test(item.key)) {
-            return false;
-          }
-          if (
-            hasConfiguredChannels &&
-            AI_MODEL_HIDDEN_KEYS.has(item.key)
-          ) {
-            return false;
-          }
-          return true;
-        })
-      : activeCategory === "agent"
-        ? rawActiveItems.filter((item) => !AGENT_HIDDEN_KEYS.has(item.key))
-        : rawActiveItems;
+  const primaryModel = rawActiveItemMap.get("LITELLM_MODEL") || "";
+  const provider = primaryModel.includes("/")
+    ? primaryModel.split("/")[0]
+    : primaryModel
+      ? "openai"
+      : rawActiveItemMap.get("GEMINI_API_KEY")
+        ? "gemini"
+        : rawActiveItemMap.get("DEEPSEEK_API_KEY")
+          ? "deepseek"
+          : "openai";
+  const preferredTemperatureKey = provider === "gemini" || provider === "vertex_ai"
+    ? "GEMINI_TEMPERATURE"
+    : provider === "openai" || provider === "deepseek"
+      ? "OPENAI_TEMPERATURE"
+      : "";
+  const temperature = rawActiveItemMap.get("LLM_TEMPERATURE")
+    || rawActiveItemMap.get(preferredTemperatureKey)
+    || rawActiveItemMap.get("GEMINI_TEMPERATURE")
+    || rawActiveItemMap.get("OPENAI_TEMPERATURE")
+    || "0.7";
+  const activeItems = rawActiveItems;
   const aiModelGroups = [
     { title: t("settings.aiModelCurrentGroup"), prefix: null },
     { title: "Anspire", prefix: "ANSPIRE_" },
@@ -611,7 +585,7 @@ const SettingsPage: React.FC = () => {
               <SettingsField
                 key={item.key}
                 item={item}
-                value={item.value}
+                value={item.key === "LLM_TEMPERATURE" ? temperature : item.value}
                 disabled={isSaving}
                 onChange={setDraftValue}
                 issues={issueByKey[item.key] || []}
@@ -889,24 +863,6 @@ const SettingsPage: React.FC = () => {
                     />
                   ) : null}
                 </div>
-              </SettingsSectionCard>
-            ) : null}
-            {activeCategory === "ai_model" ? (
-              <SettingsSectionCard
-                title={t("settings.llmAccess")}
-                description={t("settings.llmAccessDescription")}
-              >
-                <LLMChannelEditor
-                  items={rawActiveItems}
-                  configVersion={configVersion}
-                  maskToken={maskToken}
-                  onSaved={async (updatedItems) => {
-                    await refreshAfterExternalSave(
-                      updatedItems.map((item) => item.key),
-                    );
-                  }}
-                  disabled={isSaving || isLoading}
-                />
               </SettingsSectionCard>
             ) : null}
             {activeCategory === "notification" ? (

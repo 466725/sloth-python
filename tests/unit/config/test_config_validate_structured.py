@@ -39,7 +39,6 @@ def _make_config(**kwargs) -> Config:
         searxng_public_instances_enabled=True,
         email_sender="sender@example.com",
         email_password="app-password",
-        llm_channels=[],
         gemini_api_key=None,
         openai_api_key=None,
         openai_base_url=None,
@@ -199,51 +198,11 @@ class TestValidateStructuredLLM:
 
         issues = cfg.validate_structured()
 
-        error = next(i for i in issues if i.severity == "error" and i.field == "LLM_CHANNELS")
+        error = next(i for i in issues if i.severity == "error" and i.field == "LITELLM_MODEL")
         assert "未配置任何可用的 AI 模型接入" in error.message
         assert "ANSPIRE_API_KEYS" in error.message
         assert "DEEPSEEK_API_KEY" in error.message
 
-    @patch("ai_stock.config.setup_env")
-    def test_declared_llm_channels_without_models_reports_channel_error(
-        self,
-        _mock_setup_env,
-    ):
-        with patch.dict(
-            "os.environ",
-            {
-                "LLM_CHANNELS": "primary",
-                "LLM_PRIMARY_API_KEY": "sk-primary-test-value",
-            },
-            clear=True,
-        ):
-            cfg = Config._load_from_env()
-
-        issues = cfg.validate_structured()
-
-        error = next(i for i in issues if i.severity == "error" and i.field == "LLM_CHANNELS")
-        assert "已配置 LLM_CHANNELS" in error.message
-        assert "LLM_<CHANNEL>_MODELS" in error.message
-        assert not any(i.severity == "error" and i.field == "ANSPIRE_API_KEYS" for i in issues)
-
-    def test_llm_channels_only_no_error(self):
-        """LLM_CHANNELS populated via llm_model_list must NOT trigger an error.
-
-        This is the primary regression guard: a user who only configures
-        LLM_CHANNELS (no legacy *_API_KEY) should not see 'AI 功能不可用'.
-        """
-        channel_model_list = [
-            {"model_name": "openai/gpt-4o-mini", "litellm_params": {"api_key": "sk-chan", "api_base": "https://api.example.com/v1"}},
-        ]
-        cfg = _make_config(
-            llm_model_list=channel_model_list,
-            litellm_model="openai/gpt-4o-mini",
-            gemini_api_keys=[],
-            openai_api_keys=[],
-            deepseek_api_keys=[],
-        )
-        issues = cfg.validate_structured()
-        assert not any(i.severity == "error" and "LLM" in i.message for i in issues)
 
     def test_legacy_gemini_key_no_error(self):
         """Legacy GEMINI_API_KEY path: llm_model_list populated = no error."""
@@ -287,28 +246,6 @@ class TestValidateStructuredLLM:
         issues = cfg.validate_structured()
         assert not any(i.severity == "error" and "LLM" in i.message for i in issues)
 
-    def test_configured_primary_model_missing_from_channels_is_error(self):
-        cfg = _make_config(
-            llm_model_list=[
-                {"model_name": "openai/gpt-4o-mini", "litellm_params": {"model": "openai/gpt-4o-mini", "api_key": "sk-test"}},
-            ],
-            litellm_model="openai/gpt-4o",
-        )
-        issues = cfg.validate_structured()
-        matching_issues = [i for i in issues if i.severity == "error" and i.field == "LITELLM_MODEL"]
-        assert matching_issues
-        assert all("LITELLM_MODEL" not in i.message for i in matching_issues)
-        assert any("主模型" in i.message for i in matching_issues)
-
-    def test_configured_agent_primary_model_missing_from_channels_is_error(self):
-        cfg = _make_config(
-            llm_model_list=[
-                {"model_name": "openai/gpt-4o-mini", "litellm_params": {"model": "openai/gpt-4o-mini", "api_key": "sk-test"}},
-            ],
-            agent_litellm_model="openai/gpt-4o",
-        )
-        issues = cfg.validate_structured()
-        assert any(i.severity == "error" and i.field == "AGENT_LITELLM_MODEL" for i in issues)
 
     def test_configured_agent_primary_model_without_runtime_source_is_error(self):
         cfg = _make_config(
@@ -319,16 +256,6 @@ class TestValidateStructuredLLM:
         )
         issues = cfg.validate_structured()
         assert any(i.severity == "error" and i.field == "AGENT_LITELLM_MODEL" for i in issues)
-
-    def test_configured_vision_model_missing_from_channels_is_warning(self):
-        cfg = _make_config(
-            llm_model_list=[
-                {"model_name": "openai/gpt-4o-mini", "litellm_params": {"model": "openai/gpt-4o-mini", "api_key": "sk-test"}},
-            ],
-            vision_model="openai/gpt-4o",
-        )
-        issues = cfg.validate_structured()
-        assert any(i.severity == "warning" and i.field == "VISION_MODEL" for i in issues)
 
 
 # ---------------------------------------------------------------------------
@@ -358,10 +285,6 @@ class TestValidateStructuredNotification:
             and "邮件通知配置不完整" in i.message
             for i in issues
         )
-
-
-
-
 
 
     def test_invalid_notification_noise_config_reports_errors(self):
@@ -474,7 +397,6 @@ class TestVisionKeyValidation:
 # ---------------------------------------------------------------------------
 # Env alias compatibility
 # ---------------------------------------------------------------------------
-
 
 
 # ---------------------------------------------------------------------------

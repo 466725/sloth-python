@@ -56,15 +56,15 @@ const sampleLlmConfig = {
   items: [
     ...sampleConfig.items,
     {
-      key: 'LLM_CHANNELS',
-      value: 'primary',
+      key: 'LLM_TEMPERATURE',
+      value: '0.7',
       rawValueExists: true,
       isMasked: false,
       schema: {
-        key: 'LLM_CHANNELS',
+        key: 'LLM_TEMPERATURE',
         category: 'ai_model',
-        dataType: 'string',
-        uiControl: 'textarea',
+        dataType: 'number',
+        uiControl: 'number',
         isSensitive: false,
         isRequired: false,
         isEditable: true,

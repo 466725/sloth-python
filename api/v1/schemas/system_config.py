@@ -7,7 +7,6 @@ from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-LLMCapabilityCheck = Literal["json", "tools", "vision", "stream"]
 NotificationTestChannel = Literal["email"]
 
 
@@ -175,48 +174,6 @@ class ValidateSystemConfigResponse(BaseModel):
     issues: List[ConfigValidationIssue]
 
 
-class TestLLMChannelRequest(BaseModel):
-    """Request payload for testing one LLM channel."""
-    __test__ = False
-
-    name: str = "channel"
-    protocol: str = "openai"
-    base_url: str = ""
-    api_key: str = ""
-    models: List[str] = Field(default_factory=list)
-    enabled: bool = True
-    timeout_seconds: float = 20.0
-    capability_checks: List[LLMCapabilityCheck] = Field(default_factory=list)
-
-
-class LLMCapabilityCheckResult(BaseModel):
-    """Runtime capability smoke result for one requested check."""
-
-    status: Literal["passed", "failed", "skipped"]
-    message: str
-    error_code: Optional[str] = None
-    stage: str
-    retryable: bool = False
-    latency_ms: Optional[int] = None
-    details: Dict[str, Any] = Field(default_factory=dict)
-
-
-class TestLLMChannelResponse(BaseModel):
-    """Response payload for one LLM channel connectivity test."""
-
-    success: bool
-    message: str
-    error: Optional[str] = None
-    error_code: Optional[str] = None
-    stage: Optional[str] = None
-    retryable: Optional[bool] = None
-    details: Dict[str, Any] = Field(default_factory=dict)
-    resolved_protocol: Optional[str] = None
-    resolved_model: Optional[str] = None
-    latency_ms: Optional[int] = None
-    capability_results: Dict[str, LLMCapabilityCheckResult] = Field(default_factory=dict)
-
-
 class NotificationTestAttempt(BaseModel):
     """One notification delivery attempt result."""
     __test__ = False
@@ -254,32 +211,6 @@ class TestNotificationChannelResponse(BaseModel):
     retryable: bool = False
     latency_ms: Optional[int] = None
     attempts: List[NotificationTestAttempt] = Field(default_factory=list)
-
-
-class DiscoverLLMChannelModelsRequest(BaseModel):
-    """Request payload for discovering models from one LLM channel."""
-
-    name: str = "channel"
-    protocol: str = "openai"
-    base_url: str = ""
-    api_key: str = ""
-    models: List[str] = Field(default_factory=list)
-    timeout_seconds: float = 20.0
-
-
-class DiscoverLLMChannelModelsResponse(BaseModel):
-    """Response payload for one LLM channel model discovery request."""
-
-    success: bool
-    message: str
-    error: Optional[str] = None
-    error_code: Optional[str] = None
-    stage: Optional[str] = None
-    retryable: Optional[bool] = None
-    details: Dict[str, Any] = Field(default_factory=dict)
-    resolved_protocol: Optional[str] = None
-    models: List[str] = Field(default_factory=list)
-    latency_ms: Optional[int] = None
 
 
 class SystemConfigValidationErrorResponse(BaseModel):

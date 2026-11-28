@@ -1,4 +1,3 @@
-export * from './LLMChannelEditor';
 export * from './SettingsAlert';
 export * from './NotificationTestPanel';
 export * from './SettingsField';

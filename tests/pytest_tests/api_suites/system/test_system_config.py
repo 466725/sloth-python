@@ -2,9 +2,8 @@
 
 All tests run against the throwaway ``.env`` created by the package
 ``conftest``; configuration writes therefore never touch the developer's real
-settings. Connectivity tests (LLM channel, notification channel, model
-discovery) are exercised with deliberately incomplete configuration so the
-service short-circuits before any outbound request.
+settings. Notification tests use incomplete configuration so the service
+short-circuits before any outbound request.
 """
 
 from __future__ import annotations
@@ -345,33 +344,6 @@ class TestImportSystemConfig(BaseAPITest):
         self.assert_error(response, 403, "env_backup_access_denied")
 
 
-class TestTestLLMChannel(BaseAPITest):
-    """``POST /api/v1/system/config/llm/test-channel``."""
-
-    ENDPOINT = "/api/v1/system/config/llm/test-channel"
-    METHOD = "post"
-
-    def test_reports_an_incomplete_channel_without_calling_out(
-        self, api_client: TestClient, api_spec: dict[str, Any]
-    ) -> None:
-        """A channel without credentials fails during local validation."""
-        response = api_client.post(
-            self.ENDPOINT,
-            json={"name": "suite", "protocol": "openai", "base_url": "", "api_key": ""},
-        )
-
-        body = self.assert_matches_spec(api_spec, response)
-        assert body["success"] is False
-        assert body["error_code"] == "invalid_config"
-        assert body["retryable"] is False
-        assert body["details"]["issue_code"] == "missing_api_key"
-
-    def test_rejects_a_non_numeric_timeout(self, api_client: TestClient) -> None:
-        """``timeout_seconds`` must be a number."""
-        response = api_client.post(self.ENDPOINT, json={"name": "suite", "timeout_seconds": "soon"})
-
-        self.assert_validation_error(response, field="timeout_seconds")
-
 class TestTestNotificationChannel(BaseAPITest):
     """``POST /api/v1/system/config/notification/test-channel``."""
 
@@ -404,32 +376,5 @@ class TestTestNotificationChannel(BaseAPITest):
     def test_rejects_a_timeout_below_the_minimum(self, api_client: TestClient) -> None:
         """``timeout_seconds`` is bounded to a sensible range."""
         response = api_client.post(self.ENDPOINT, json={"channel": "email", "timeout_seconds": 0.1})
-
-        self.assert_validation_error(response, field="timeout_seconds")
-
-class TestDiscoverLLMChannelModels(BaseAPITest):
-    """``POST /api/v1/system/config/llm/discover-models``."""
-
-    ENDPOINT = "/api/v1/system/config/llm/discover-models"
-    METHOD = "post"
-
-    def test_reports_an_incomplete_channel_without_calling_out(
-        self, api_client: TestClient, api_spec: dict[str, Any]
-    ) -> None:
-        """Discovery requires a base URL and fails locally without one."""
-        response = api_client.post(
-            self.ENDPOINT,
-            json={"name": "suite", "protocol": "openai", "base_url": "", "api_key": "key"},
-        )
-
-        body = self.assert_matches_spec(api_spec, response)
-        assert body["success"] is False
-        assert body["error_code"] == "invalid_config"
-        assert body["details"]["issue_code"] == "missing_base_url"
-        assert body["models"] == []
-
-    def test_rejects_a_non_numeric_timeout(self, api_client: TestClient) -> None:
-        """``timeout_seconds`` must be a number."""
-        response = api_client.post(self.ENDPOINT, json={"name": "suite", "timeout_seconds": "soon"})
 
         self.assert_validation_error(response, field="timeout_seconds")

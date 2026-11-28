@@ -1773,8 +1773,7 @@ class TestAgentConstructionChain(unittest.TestCase):
         self.assertIsNotNone(executor.tool_registry)
         self.assertIsNotNone(executor.llm_adapter)
 
-    @patch("ai_stock.agent.llm_adapter.Router")
-    def test_llm_adapter_reports_primary_failure_without_switching_models(self, _mock_router):
+    def test_llm_adapter_reports_primary_failure_without_switching_models(self):
         """An Agent model failure is reported without trying another model."""
         mock_cfg = MagicMock()
         mock_cfg.agent_litellm_model = "gpt-4o-mini"
@@ -1808,8 +1807,7 @@ class TestAgentConstructionChain(unittest.TestCase):
         self.assertIn("primary failed", result.content)
         self.assertNotIn("test-secret", result.content)
 
-    @patch("ai_stock.agent.llm_adapter.Router")
-    def test_llm_adapter_omits_temperature_for_gpt5_family(self, _mock_router):
+    def test_llm_adapter_omits_temperature_for_gpt5_family(self):
         """Agent direct LiteLLM calls should omit temperature for strict default-temperature models."""
         mock_cfg = SimpleNamespace(
             agent_litellm_model="",
@@ -1826,7 +1824,6 @@ class TestAgentConstructionChain(unittest.TestCase):
 
         from ai_stock.agent.llm_adapter import LLMToolAdapter
         adapter = LLMToolAdapter(config=mock_cfg)
-        adapter._router = None
         response = SimpleNamespace(
             choices=[
                 SimpleNamespace(
@@ -1850,8 +1847,30 @@ class TestAgentConstructionChain(unittest.TestCase):
         self.assertEqual(result.content, "agent ok")
         self.assertNotIn("temperature", mock_completion.call_args.kwargs)
 
-    @patch("ai_stock.agent.llm_adapter.Router")
-    def test_llm_adapter_recovers_from_unsupported_temperature(self, _mock_router):
+    def test_llm_adapter_uses_anspire_gateway_and_temperature(self):
+        from ai_stock.config import ANSPIRE_LLM_BASE_URL_DEFAULT, Config
+        from ai_stock.agent.llm_adapter import LLMToolAdapter
+
+        with patch("ai_stock.config.setup_env"), patch.dict(
+            os.environ,
+            {"ANSPIRE_API_KEYS": "anspire-test-key", "LLM_TEMPERATURE": "0.3"},
+            clear=True,
+        ):
+            config = Config._load_from_env()
+        adapter = LLMToolAdapter(config=config)
+        response = SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content="ok", tool_calls=[]))],
+            usage=SimpleNamespace(prompt_tokens=1, completion_tokens=1, total_tokens=2),
+        )
+        with patch("ai_stock.agent.llm_adapter.litellm.completion", return_value=response) as completion:
+            result = adapter.call_text([{"role": "user", "content": "hi"}])
+
+        self.assertEqual(result.content, "ok")
+        self.assertEqual(completion.call_args.kwargs["api_key"], "anspire-test-key")
+        self.assertEqual(completion.call_args.kwargs["api_base"], ANSPIRE_LLM_BASE_URL_DEFAULT)
+        self.assertEqual(completion.call_args.kwargs["temperature"], 0.3)
+
+    def test_llm_adapter_recovers_from_unsupported_temperature(self):
         """Agent direct LiteLLM calls should retry once with a request-scoped parameter repair."""
         from ai_stock.llm.generation_params import clear_litellm_generation_param_recovery_cache
 
@@ -1871,7 +1890,6 @@ class TestAgentConstructionChain(unittest.TestCase):
 
         from ai_stock.agent.llm_adapter import LLMToolAdapter
         adapter = LLMToolAdapter(config=mock_cfg)
-        adapter._router = None
         response = SimpleNamespace(
             choices=[
                 SimpleNamespace(
@@ -1900,96 +1918,8 @@ class TestAgentConstructionChain(unittest.TestCase):
         self.assertEqual(mock_completion.call_args_list[0].kwargs["temperature"], 0.2)
         self.assertNotIn("temperature", mock_completion.call_args_list[1].kwargs)
 
-    @patch("ai_stock.agent.llm_adapter.Router")
-    def test_llm_adapter_channel_router_recovery_cache_is_scoped_to_endpoint(self, mock_router):
-        """Channel Router recoveries should not leak across base URLs."""
-        from ai_stock.llm.generation_params import clear_litellm_generation_param_recovery_cache
 
-        clear_litellm_generation_param_recovery_cache()
-        response = SimpleNamespace(
-            choices=[
-                SimpleNamespace(
-                    message=SimpleNamespace(
-                        content="agent ok",
-                        tool_calls=[],
-                    )
-                )
-            ],
-            usage=SimpleNamespace(prompt_tokens=1, completion_tokens=2, total_tokens=3),
-        )
-        strict_router = MagicMock()
-        flex_router = MagicMock()
-        strict_router.completion.side_effect = [
-            RuntimeError("Unsupported parameter: temperature is not supported"),
-            response,
-        ]
-        flex_router.completion.return_value = response
-        mock_router.side_effect = [strict_router, flex_router]
-
-        strict_cfg = SimpleNamespace(
-            agent_litellm_model="",
-            litellm_model="openai/shared-model",
-            litellm_fallback_models=[],
-            llm_model_list=[{
-                "model_name": "openai/shared-model",
-                "litellm_params": {
-                    "model": "openai/shared-model",
-                    "api_base": "https://strict.example/v1",
-                    "api_key": "sk-strict-key",
-                },
-            }],
-            llm_temperature=0.2,
-            gemini_api_keys=[],
-            anthropic_api_keys=[],
-            openai_api_keys=[],
-            deepseek_api_keys=[],
-            openai_base_url="https://strict.example/v1",
-        )
-        flex_cfg = SimpleNamespace(
-            agent_litellm_model="",
-            litellm_model="openai/shared-model",
-            litellm_fallback_models=[],
-            llm_model_list=[{
-                "model_name": "openai/shared-model",
-                "litellm_params": {
-                    "model": "openai/shared-model",
-                    "api_base": "https://flex.example/v1",
-                    "api_key": "sk-flex-key",
-                },
-            }],
-            llm_temperature=0.2,
-            gemini_api_keys=[],
-            anthropic_api_keys=[],
-            openai_api_keys=[],
-            deepseek_api_keys=[],
-            openai_base_url="https://flex.example/v1",
-        )
-
-        from ai_stock.agent.llm_adapter import LLMToolAdapter
-
-        strict_adapter = LLMToolAdapter(config=strict_cfg)
-        strict_result = strict_adapter._call_litellm_model(
-            [{"role": "user", "content": "hi"}],
-            [],
-            "openai/shared-model",
-            temperature=0.2,
-        )
-        flex_adapter = LLMToolAdapter(config=flex_cfg)
-        flex_result = flex_adapter._call_litellm_model(
-            [{"role": "user", "content": "hi"}],
-            [],
-            "openai/shared-model",
-            temperature=0.2,
-        )
-
-        self.assertEqual(strict_result.content, "agent ok")
-        self.assertEqual(flex_result.content, "agent ok")
-        self.assertEqual(strict_router.completion.call_args_list[0].kwargs["temperature"], 0.2)
-        self.assertNotIn("temperature", strict_router.completion.call_args_list[1].kwargs)
-        self.assertEqual(flex_router.completion.call_args.kwargs["temperature"], 0.2)
-
-    @patch("ai_stock.agent.llm_adapter.Router")
-    def test_llm_adapter_reports_missing_configuration_without_generic_none_error(self, _mock_router):
+    def test_llm_adapter_reports_missing_configuration_without_generic_none_error(self):
         """Missing Agent model config should return a stable, actionable error message."""
         mock_cfg = SimpleNamespace(
             agent_litellm_model="",
@@ -2012,7 +1942,7 @@ class TestAgentConstructionChain(unittest.TestCase):
         self.assertEqual(result.provider, "error")
         self.assertEqual(
             result.content,
-            "No LLM configured. Please set LITELLM_MODEL, LLM_CHANNELS, or provider API keys before using Agent.",
+            "No LLM configured. Please set LITELLM_MODEL or provider API keys before using Agent.",
         )
 
 

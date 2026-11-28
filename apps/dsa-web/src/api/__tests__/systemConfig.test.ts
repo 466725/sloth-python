@@ -33,37 +33,6 @@ describe('systemConfigApi', () => {
     });
   });
 
-  it('omits capability_checks from basic LLM channel test payloads', async () => {
-    await systemConfigApi.testLLMChannel({
-      name: 'openai',
-      protocol: 'openai',
-      baseUrl: 'https://api.openai.com/v1',
-      apiKey: 'sk-test',
-      models: ['gpt-4o-mini'],
-    });
-
-    expect(post).toHaveBeenCalledWith(
-      '/api/v1/system/config/llm/test-channel',
-      expect.not.objectContaining({ capability_checks: expect.anything() }),
-    );
-  });
-
-  it('sends capability_checks only for explicit runtime capability checks', async () => {
-    await systemConfigApi.testLLMChannel({
-      name: 'openai',
-      protocol: 'openai',
-      baseUrl: 'https://api.openai.com/v1',
-      apiKey: 'sk-test',
-      models: ['gpt-4o-mini'],
-      capabilityChecks: ['json', 'stream'],
-    });
-
-    expect(post).toHaveBeenCalledWith(
-      '/api/v1/system/config/llm/test-channel',
-      expect.objectContaining({ capability_checks: ['json', 'stream'] }),
-    );
-  });
-
   it('sends notification channel test payloads with snake_case fields', async () => {
     post.mockResolvedValueOnce({
       data: {
