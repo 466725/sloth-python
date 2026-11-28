@@ -21,7 +21,6 @@ from ai_stock.config import (
     _get_litellm_provider,
     _uses_direct_env_provider,
     canonicalize_llm_provider,
-    normalize_agent_litellm_model,
     normalize_news_strategy_profile,
     parse_env_bool,
     parse_env_int,
@@ -103,6 +102,7 @@ class SystemConfigService:
         "LITELLM_CONFIG",
         "OPENAI_VISION_MODEL",
         "LLM_CHANNELS",
+        "AGENT_LITELLM_MODEL",
         "GEMINI_MODEL_FALLBACK",
         "VISION_PROVIDER_PRIORITY",
     }
@@ -405,7 +405,7 @@ class SystemConfigService:
         """Return read-only first-run setup status without mutating runtime state."""
         effective_map = self._build_setup_effective_config_map()
         llm_check = self._build_setup_primary_llm_check(effective_map)
-        agent_check = self._build_setup_agent_llm_check(effective_map, llm_check)
+        agent_check = self._build_setup_agent_llm_check(llm_check)
         checks = [
             llm_check,
             agent_check,
@@ -674,7 +674,6 @@ class SystemConfigService:
         """Explain when save payload clears stale runtime model references."""
         runtime_labels = {
             "LITELLM_MODEL": "主模型",
-            "AGENT_LITELLM_MODEL": "Agent 主模型",
             "VISION_MODEL": "Vision 模型",
         }
         cleared_labels: List[str] = []
@@ -692,7 +691,7 @@ class SystemConfigService:
             f"检测到已同步清理失效的运行时模型引用：{cleaned_text}。"
             "如需恢复，请先补回对应渠道模型列表后重新选择；"
             "也可用桌面端导出备份或手动 .env 还原之前的 LLM_* / "
-            "LITELLM_MODEL / AGENT_LITELLM_MODEL / VISION_MODEL / LLM_TEMPERATURE。"
+            "LITELLM_MODEL / VISION_MODEL / LLM_TEMPERATURE。"
         )
         return [warning]
 
@@ -1361,7 +1360,6 @@ class SystemConfigService:
             "STOCK_LIST",
             "DATABASE_PATH",
             "LITELLM_MODEL",
-            "AGENT_LITELLM_MODEL",
             "VISION_MODEL",
             "OPENAI_BASE_URL",
             "FEISHU_STREAM_ENABLED",
@@ -1496,58 +1494,25 @@ class SystemConfigService:
 
     def _build_setup_agent_llm_check(
         self,
-        effective_map: Dict[str, str],
         primary_check: Dict[str, Any],
     ) -> Dict[str, Any]:
-        agent_model_raw = (effective_map.get("AGENT_LITELLM_MODEL") or "").strip()
-        if not agent_model_raw:
-            if primary_check["status"] == "configured":
-                return self._setup_check(
-                    "llm_agent",
-                    "Agent 渠道",
-                    "agent",
-                    True,
-                    "inherited",
-                    "未单独配置 Agent 主模型，将继承 LLM 主渠道。",
-                )
+        if primary_check["status"] == "configured":
             return self._setup_check(
                 "llm_agent",
                 "Agent 渠道",
                 "agent",
                 True,
-                "needs_action",
-                "Agent 未配置独立模型，且 LLM 主渠道尚不可用。",
-                "请先补齐 LLM 主渠道配置。",
+                "inherited",
+                "Agent 使用与普通分析相同的主模型。",
             )
-
-        agent_model = normalize_agent_litellm_model(agent_model_raw)
-        if _uses_direct_env_provider(agent_model):
-            return self._setup_check(
-                "llm_agent",
-                "Agent 渠道",
-                "agent",
-                True,
-                "configured",
-                f"已配置 Agent 主模型: {agent_model}",
-            )
-        if self._has_setup_runtime_source_for_model(agent_model, effective_map):
-            return self._setup_check(
-                "llm_agent",
-                "Agent 渠道",
-                "agent",
-                True,
-                "configured",
-                f"已配置 Agent 主模型: {agent_model}",
-            )
-
         return self._setup_check(
             "llm_agent",
             "Agent 渠道",
             "agent",
             True,
             "needs_action",
-            f"Agent 主模型 {agent_model} 缺少可用渠道或匹配的 API Key。",
-            "请调整 AGENT_LITELLM_MODEL 或补齐对应渠道配置。",
+            "主模型尚不可用。",
+            "请先配置主模型或对应的 API Key。",
         )
 
     def _build_setup_stock_list_check(self, effective_map: Dict[str, str]) -> Dict[str, Any]:

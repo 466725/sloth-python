@@ -107,7 +107,6 @@ class _LLMEnvironmentConfig:
     openai_base_url: Optional[str]
     openai_model: str
     anspire_api_keys: list[str]
-    agent_litellm_model: str
     vision_model: str
     agent_context_compression_profile: str
     agent_context_compression_trigger_tokens: int
@@ -472,35 +471,6 @@ def _uses_direct_env_provider(model: str) -> bool:
     )
 
 
-def normalize_agent_litellm_model(
-    model: str,
-    configured_models: Optional[set[str]] = None,
-) -> str:
-    """Normalize AGENT_LITELLM_MODEL while preserving configured router aliases."""
-    normalized_model = (model or "").strip()
-    if not normalized_model:
-        return ""
-    if "/" not in normalized_model:
-        if configured_models and normalized_model in configured_models:
-            return normalized_model
-        return f"openai/{normalized_model}"
-    return normalized_model
-
-
-def get_effective_agent_primary_model(config: "Config") -> str:
-    """Return the effective Agent primary model with fallback inheritance."""
-    configured_router_models = set(
-        get_configured_llm_models(getattr(config, "llm_model_list", []) or [])
-    )
-    configured_agent_model = normalize_agent_litellm_model(
-        getattr(config, "agent_litellm_model", ""),
-        configured_models=configured_router_models,
-    )
-    if configured_agent_model:
-        return configured_agent_model
-    return (getattr(config, "litellm_model", "") or "").strip()
-
-
 def setup_env(override: bool = False):
     """
     Initialize environment variables from .env file.
@@ -605,7 +575,6 @@ class Config:
     bias_threshold: float = 5.0  # 乖离率阈值（%），超过此值提示不追高
 
     # === Agent 模式配置 ===
-    agent_litellm_model: str = ""  # Optional Agent-only primary model; empty inherits LITELLM_MODEL
     agent_mode: bool = False
     _agent_mode_explicit: bool = False  # True when AGENT_MODE was explicitly set in env
     agent_max_steps: int = AGENT_MAX_STEPS_DEFAULT
@@ -1042,7 +1011,6 @@ class Config:
             ),
             newsnow_base_url=((os.getenv('NEWSNOW_BASE_URL') or '').strip().rstrip('/') or 'https://newsnow.busiyi.world'),
             bias_threshold=parse_env_float(os.getenv('BIAS_THRESHOLD'), 5.0, field_name='BIAS_THRESHOLD', minimum=1.0),
-            agent_litellm_model=llm_environment.agent_litellm_model,
             agent_mode=os.getenv('AGENT_MODE', 'false').lower() == 'true',
             _agent_mode_explicit=os.getenv('AGENT_MODE') is not None,
             agent_max_steps=parse_env_int(
@@ -1375,10 +1343,6 @@ class Config:
                 "please migrate to deepseek-v4-flash."
             )
 
-        agent_litellm_model = normalize_agent_litellm_model(
-            os.getenv('AGENT_LITELLM_MODEL', ''),
-            configured_models=set(get_configured_llm_models(llm_model_list)),
-        )
         vision_model = os.getenv('VISION_MODEL') or ""
         compression_profile = normalize_agent_context_compression_profile(
             os.getenv('AGENT_CONTEXT_COMPRESSION_PROFILE')
@@ -1409,7 +1373,6 @@ class Config:
             openai_base_url=openai_base_url,
             openai_model=openai_model,
             anspire_api_keys=anspire_api_keys,
-            agent_litellm_model=agent_litellm_model,
             vision_model=vision_model,
             agent_context_compression_profile=compression_profile,
             agent_context_compression_trigger_tokens=compression_trigger_tokens,
@@ -1748,7 +1711,7 @@ class Config:
         Decision table:
 
         +-----------------------+----------------------------------+---------+
-        | AGENT_MODE env        | effective Agent primary model set| Result  |
+        | AGENT_MODE env        | primary model set                | Result  |
         +-----------------------+----------------------------------+---------+
         | ``true``              | any                              | True    |
         | ``false`` (explicit)  | any                              | False   |
@@ -1758,14 +1721,13 @@ class Config:
 
         This keeps backward compatibility: users who never touch
         ``AGENT_MODE`` get agent features automatically once they configure an
-        Agent-effective model, while ``AGENT_MODE=false`` acts as an explicit
+        primary model, while ``AGENT_MODE=false`` acts as an explicit
         kill-switch.
         """
         # Explicit AGENT_MODE takes full precedence
         if self._agent_mode_explicit:
             return self.agent_mode
-        # Auto-detect: Agent inherits global model when AGENT_LITELLM_MODEL is empty.
-        return bool(get_effective_agent_primary_model(self))
+        return bool(self.litellm_model)
 
     def refresh_stock_list(self) -> None:
         """
@@ -1858,19 +1820,6 @@ class Config:
                 ))
         return issues
 
-    def _has_runtime_source_for_model(self, model: str) -> bool:
-        """Check whether the model's provider has a configured legacy API key."""
-        if not model or _uses_direct_env_provider(model):
-            return True
-        provider = _get_litellm_provider(model)
-        if provider in {"gemini", "vertex_ai"}:
-            return any(k and len(k) >= 8 for k in (self.gemini_api_keys or []))
-        if provider == "deepseek":
-            return any(k and len(k) >= 8 for k in (self.deepseek_api_keys or []))
-        if provider == "openai":
-            return any(k and len(k) >= 8 for k in (self.openai_api_keys or []))
-        return False
-
     def _validate_llm_configuration(self) -> list[ConfigIssue]:
         issues: list[ConfigIssue] = []
         # --- LLM availability ---
@@ -1897,22 +1846,6 @@ class Config:
                 field="LITELLM_MODEL",
             ))
 
-        configured_agent_primary_model = bool((self.agent_litellm_model or "").strip())
-        effective_agent_primary_model = get_effective_agent_primary_model(self)
-
-        if (
-            configured_agent_primary_model
-            and effective_agent_primary_model
-            and not self._has_runtime_source_for_model(effective_agent_primary_model)
-        ):
-            issues.append(ConfigIssue(
-                severity="error",
-                message=(
-                    "已配置 Agent 主模型，但未找到可用的运行时来源"
-                    "（匹配的 API Key）。"
-                ),
-                field="AGENT_LITELLM_MODEL",
-            ))
         return issues
 
     def _validate_search_configuration(self) -> list[ConfigIssue]:

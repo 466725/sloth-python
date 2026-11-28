@@ -1030,7 +1030,6 @@ class TestAgentExecutor(unittest.TestCase):
             agent_context_compression_trigger_tokens=999999,
             agent_context_protected_turns=1,
             llm_model_list=[],
-            agent_litellm_model="deepseek/deepseek-chat",
             litellm_model="deepseek/deepseek-chat",
             litellm_fallback_models=[],
         )

@@ -26,14 +26,14 @@ def _build_config(**overrides):
 
 class AgentModelsApiTestCase(unittest.TestCase):
 
-    def test_models_endpoint_uses_agent_primary_override_for_primary_marker(self) -> None:
+    def test_models_endpoint_uses_primary_model_and_ignores_removed_override(self) -> None:
         config = _build_config(
             litellm_model="gemini/gemini-2.5-flash",
             agent_litellm_model="openai/gpt-4o-mini",
             llm_model_list=[
                 {
-                    "model_name": "__legacy_openai__",
-                    "litellm_params": {"model": "__legacy_openai__", "api_key": "secret-o"},
+                    "model_name": "__legacy_gemini__",
+                    "litellm_params": {"model": "__legacy_gemini__", "api_key": "secret-g"},
                 },
             ],
         )
@@ -41,9 +41,9 @@ class AgentModelsApiTestCase(unittest.TestCase):
         deployments = list_agent_model_deployments(config)
         by_model = {item["model"]: item for item in deployments}
 
-        self.assertTrue(by_model["openai/gpt-4o-mini"]["is_primary"])
-        self.assertFalse(by_model["openai/gpt-4o-mini"]["is_fallback"])
-        self.assertNotIn("gemini/gemini-2.5-flash", by_model)
+        self.assertTrue(by_model["gemini/gemini-2.5-flash"]["is_primary"])
+        self.assertFalse(by_model["gemini/gemini-2.5-flash"]["is_fallback"])
+        self.assertNotIn("openai/gpt-4o-mini", by_model)
 
     def test_models_endpoint_resolves_legacy_placeholders_to_real_models(self) -> None:
         config = _build_config(

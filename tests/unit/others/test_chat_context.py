@@ -40,7 +40,6 @@ def _config(
         agent_context_compression_trigger_tokens=trigger,
         agent_context_protected_turns=protected,
         llm_model_list=[],
-        agent_litellm_model="openai/test-model",
         litellm_model="openai/test-model",
         litellm_fallback_models=[],
     )
@@ -246,8 +245,8 @@ def test_bundle_injects_trace_for_configured_fallback_model_with_trace_metadata(
         estimated_tokens=10,
     )
     config = _config(enabled=False)
-    config.agent_litellm_model = "deepseek/deepseek-chat"
     config.litellm_model = "deepseek/deepseek-chat"
+    config.agent_litellm_model = "openai/ignored-model"
 
     bundle = build_agent_chat_context_bundle(session_id, MagicMock(), config)
 
@@ -291,7 +290,6 @@ def test_bundle_drops_trace_for_unselected_model() -> None:
         estimated_tokens=10,
     )
     config = _config(enabled=False)
-    config.agent_litellm_model = "openai/test-model"
     config.litellm_model = "openai/test-model"
     config.litellm_fallback_models = ["deepseek/deepseek-chat"]
     adapter = LLMToolAdapter.__new__(LLMToolAdapter)
@@ -335,8 +333,7 @@ def test_bundle_matches_selected_slashless_router_alias_by_resolved_provider() -
         estimated_tokens=10,
     )
     config = _config(enabled=False)
-    config.agent_litellm_model = "gpt4o"
-    config.litellm_model = "anthropic/claude-test"
+    config.litellm_model = "gpt4o"
     config.llm_model_list = [
         {
             "model_name": "gpt4o",
@@ -580,5 +577,5 @@ def test_summary_failure_with_old_summary_returns_candidate() -> None:
 
 
 def test_token_estimator_falls_back_to_character_heuristic() -> None:
-    with patch("ai_stock.agent.chat_context.get_effective_agent_primary_model", side_effect=RuntimeError("no model")):
+    with patch("litellm.token_counter", side_effect=RuntimeError("no model"), create=True):
         assert estimate_text_tokens("abcdefg", _config()) == math.ceil(7 / 3)

@@ -154,36 +154,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         ],
         "warning_codes": ["provider_prefix_required"],
     },
-    "AGENT_LITELLM_MODEL": {
-        "title": "Agent Primary Model",
-        "description": "Optional Agent-only primary model in provider/model format. When empty, Agent inherits the primary model. Bare model names are normalized to openai/<model>.",
-        "category": "ai_model",
-        "data_type": "string",
-        "ui_control": "text",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": None,
-        "options": [],
-        "validation": {},
-        "display_order": 2,
-        "help_key": "settings.ai_model.AGENT_LITELLM_MODEL",
-        "examples": [
-            "AGENT_LITELLM_MODEL=deepseek/deepseek-v4-pro",
-            "AGENT_LITELLM_MODEL=gemini/gemini-3.1-pro-preview",
-        ],
-        "docs": [
-            {
-                "label": "LLM 配置指南",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/LLM_CONFIG_GUIDE.md",
-            },
-            {
-                "label": "完整指南：AI 模型配置",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#ai-模型配置",
-            },
-        ],
-        "warning_codes": ["inherits_primary_when_empty"],
-    },
     "LLM_TEMPERATURE": {
         "title": "Temperature",
         "description": "Unified sampling temperature for all LLM calls. Range [0.0, 2.0], default 0.7.",

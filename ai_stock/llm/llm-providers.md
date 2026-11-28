@@ -19,8 +19,14 @@ for AI; the shared list remains available to news search.
 `LLM_TEMPERATURE` controls sampling for analysis and Agent requests. When
 unset, the corresponding provider temperature is used, followed by the other
 provider temperature and finally `0.7`. Some models do not support temperature.
-`AGENT_LITELLM_MODEL` can override the model for Agent requests, while
-`VISION_MODEL` selects a vision model.
+Agent requests use the same primary model as regular analysis. `VISION_MODEL`
+selects a vision model.
+
+The removed `AGENT_LITELLM_MODEL` setting is ignored and is not deleted from
+`.env`. To retain its model, set `LITELLM_MODEL` to that value; this changes
+the primary model for both regular analysis and Agent workflows.
+已移除的 `AGENT_LITELLM_MODEL` 配置会被忽略，不会自动从 `.env` 删除。如需
+继续使用该模型，请将其设置为 `LITELLM_MODEL`，普通分析和 Agent 将使用同一模型。
 
 AI model channels, channel connection tests, model discovery and capability
 tests have been removed. Existing `LLM_CHANNELS` and `LLM_<NAME>_*` values are

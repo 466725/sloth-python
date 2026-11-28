@@ -31,7 +31,6 @@ def _fake_litellm_response(content: str = "agent ok") -> SimpleNamespace:
 
 def _fake_agent_config(**overrides) -> SimpleNamespace:
     config = {
-        "agent_litellm_model": "",
         "litellm_model": "openai/mimo-alpha",
         "litellm_fallback_models": [],
         "llm_model_list": [],

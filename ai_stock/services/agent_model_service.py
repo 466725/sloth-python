@@ -5,8 +5,6 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
-from ai_stock.config import get_effective_agent_primary_model
-
 
 _PLACEHOLDER_TO_PROVIDER = {
     "__legacy_gemini__": "gemini",
@@ -25,7 +23,7 @@ def _get_model_provider(model_name: str) -> str:
 
 
 def _build_legacy_deployments(config) -> List[Dict[str, Any]]:
-    primary_model = get_effective_agent_primary_model(config)
+    primary_model = (config.litellm_model or "").strip()
     if not primary_model:
         return []
 

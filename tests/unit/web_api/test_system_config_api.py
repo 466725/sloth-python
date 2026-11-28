@@ -124,6 +124,18 @@ class SystemConfigApiTestCase(unittest.TestCase):
             self.assertNotIn("OPENAI_VISION_MODEL", items)
         self.assertIn("OPENAI_VISION_MODEL=old-model", self.env_path.read_text(encoding="utf-8"))
 
+    def test_removed_agent_model_is_hidden_without_rewriting_env(self) -> None:
+        self._rewrite_env("AGENT_LITELLM_MODEL=openai/old-model")
+        schema_keys = {
+            field["key"] for category in self.service.get_schema()["categories"] for field in category["fields"]
+        }
+        self.assertNotIn("AGENT_LITELLM_MODEL", schema_keys)
+        self.assertIn("LITELLM_MODEL", schema_keys)
+        for include_schema in (True, False):
+            items = {item["key"] for item in self.service.get_config(include_schema=include_schema)["items"]}
+            self.assertNotIn("AGENT_LITELLM_MODEL", items)
+        self.assertIn("AGENT_LITELLM_MODEL=openai/old-model", self.env_path.read_text(encoding="utf-8"))
+
     def test_removed_llm_channels_are_hidden_without_rewriting_env(self) -> None:
         self._rewrite_env("LLM_CHANNELS=primary", "LLM_PRIMARY_API_KEY=old-key")
         for include_schema in (True, False):
@@ -213,6 +225,7 @@ class SystemConfigApiTestCase(unittest.TestCase):
             "\n".join(
                 [
                     "LITELLM_MODEL=gemini/gemini-3-flash-preview",
+                    "AGENT_LITELLM_MODEL=openai/unavailable-old-model",
                     "GEMINI_API_KEY=secret-key-value",
                     "STOCK_LIST=600519",
                 ]

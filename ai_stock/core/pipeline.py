@@ -1206,14 +1206,14 @@ class StockAnalysisPipeline:
             llm_started_at = time.monotonic()
             try:
                 record_llm_run_started(
-                    model=getattr(self.config, "agent_litellm_model", None),
+                    model=getattr(self.config, "litellm_model", None),
                     call_type="agent_analysis",
                 )
                 agent_result = executor.run(message, context=initial_context)
             except Exception as exc:
                 record_llm_run(
                     success=False,
-                    model=getattr(self.config, "agent_litellm_model", None),
+                    model=getattr(self.config, "litellm_model", None),
                     call_type="agent_analysis",
                     duration_ms=int((time.monotonic() - llm_started_at) * 1000),
                     error_type=type(exc).__name__,

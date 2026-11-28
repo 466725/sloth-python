@@ -15,29 +15,18 @@ type SettingsHelpMap = Record<string, SettingsHelpContent>;
 const settingsHelpZhCN: SettingsHelpMap = {
   'settings.ai_model.LITELLM_MODEL': {
     title: '主模型',
-    summary: '指定普通分析流程默认使用的 LLM 模型。',
+    summary: '指定普通分析和 Agent 使用的 LLM 模型。',
     usage: '推荐使用 provider/model 格式，例如 deepseek/deepseek-v4-flash 或 gemini/gemini-3.1-pro-preview。',
     valueNotes: [
       '如果留空，系统会尝试根据已配置的 API Key 自动推断。',
-      'Agent 可通过 AGENT_LITELLM_MODEL 单独指定模型；留空时继承主模型。',
+      'Agent 使用相同的主模型。',
     ],
     impact: [
-      '影响普通个股分析、大盘复盘、报告生成，以及未单独覆盖模型的 Agent 调用。',
+      '影响普通个股分析、大盘复盘、报告生成及 Agent 调用。',
     ],
     notes: [
       '无 provider 前缀时，LiteLLM 可能无法判断应该使用哪组 API Key。',
     ],
-  },
-  'settings.ai_model.AGENT_LITELLM_MODEL': {
-    title: 'Agent 主模型',
-    summary: '为问股、策略 Agent 等 Agent 链路单独指定模型。',
-    usage: '使用 provider/model 格式。留空时继承普通分析主模型；裸模型名会按兼容逻辑归一到 openai/<model>。',
-    valueNotes: [
-      '适合给 Agent 使用推理能力更强或上下文更长的模型。',
-      '该字段只影响 Agent 链路，不会改变普通个股分析的主模型。',
-    ],
-    impact: ['影响 Agent 问答、策略选择和相关工具调用的模型选择。'],
-    notes: ['请确认已配置该模型对应服务商的 API Key。'],
   },
   'settings.ai_model.LLM_TEMPERATURE': {
     title: 'Temperature',
@@ -714,24 +703,16 @@ const settingsHelpZhCN: SettingsHelpMap = {
 const settingsHelpEnUS: SettingsHelpMap = {
   'settings.ai_model.LITELLM_MODEL': {
     title: 'Primary Model',
-    summary: 'Selects the default LLM model for regular analysis flows.',
+    summary: 'Selects the LLM model for regular analysis and Agent workflows.',
     usage: 'Use provider/model format, such as deepseek/deepseek-v4-flash or gemini/gemini-3.1-pro-preview.',
     valueNotes: [
       'When empty, the system tries to infer a model from available API keys.',
-      'Agent can use AGENT_LITELLM_MODEL; when empty, it inherits the primary model.',
+      'Agent uses the same primary model.',
     ],
-    impact: ['Affects regular stock analysis, market review, report generation, and Agent calls without a dedicated model.'],
+    impact: ['Affects stock analysis, market review, report generation, and Agent calls.'],
     notes: [
       'Without a provider prefix, LiteLLM may not know which API key to use.',
     ],
-  },
-  'settings.ai_model.AGENT_LITELLM_MODEL': {
-    title: 'Agent Primary Model',
-    summary: 'Sets a dedicated model for Agent workflows.',
-    usage: 'Use provider/model format. When empty, Agent inherits the regular primary model.',
-    valueNotes: ['Useful when Agent needs stronger reasoning or longer context.', 'Only affects Agent flows.'],
-    impact: ['Affects Agent chat, strategy selection, and Agent tool calls.'],
-    notes: ['Make sure the model provider has a configured API key.'],
   },
   'settings.ai_model.LLM_TEMPERATURE': {
     title: 'Temperature',

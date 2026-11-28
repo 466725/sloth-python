@@ -18,7 +18,6 @@ from ai_stock.config import (
     extra_litellm_params,
     get_api_keys_for_model,
     get_config,
-    get_effective_agent_primary_model,
 )
 from ai_stock.agent.provider_trace import (
     TRACE_MODEL_KEY,
@@ -265,7 +264,7 @@ class LLMToolAdapter:
     def _init_litellm(self) -> None:
         """Initialize LiteLLM for the configured provider."""
         config = self._config
-        litellm_model = get_effective_agent_primary_model(config)
+        litellm_model = (config.litellm_model or "").strip()
         if not litellm_model:
             logger.warning("Agent LLM: no effective primary model configured")
             return
@@ -291,7 +290,7 @@ class LLMToolAdapter:
     @property
     def primary_provider(self) -> str:
         """Provider name extracted from litellm_model prefix."""
-        model = get_effective_agent_primary_model(self._config)
+        model = (self._config.litellm_model or "").strip()
         if "/" in model:
             return model.split("/")[0]
         return model or "none"
@@ -350,7 +349,7 @@ class LLMToolAdapter:
         timeout: Optional[float] = None,
     ) -> LLMResponse:
         """Shared completion path for both tool and text-only calls."""
-        model = get_effective_agent_primary_model(self._config)
+        model = (self._config.litellm_model or "").strip()
         if not model:
             error_msg = (
                 "No LLM configured. Please set LITELLM_MODEL or "

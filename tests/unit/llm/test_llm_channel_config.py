@@ -16,7 +16,6 @@ from ai_stock.config import (
     ANSPIRE_LLM_MODEL_DEFAULT,
     Config,
     get_api_keys_for_model,
-    get_effective_agent_primary_model,
     normalize_litellm_temperature,
 )
 from ai_stock.llm.generation_params import (
@@ -166,32 +165,18 @@ class LLMChannelConfigTestCase(unittest.TestCase):
 
 
     @patch("ai_stock.config.setup_env")
-    def test_agent_model_empty_inherits_primary_model(self, _mock_setup_env) -> None:
+    def test_removed_agent_model_setting_is_ignored(self, _mock_setup_env) -> None:
         env = {
             "OPENAI_API_KEY": "sk-test-value",
             "OPENAI_MODEL": "gpt-4o-mini",
-            "AGENT_LITELLM_MODEL": "",
+            "AGENT_LITELLM_MODEL": "deepseek/deepseek-chat",
         }
 
         with patch.dict(os.environ, env, clear=True):
             config = Config._load_from_env()
 
-        self.assertEqual(config.agent_litellm_model, "")
-        self.assertEqual(get_effective_agent_primary_model(config), "openai/gpt-4o-mini")
-
-    @patch("ai_stock.config.setup_env")
-    def test_agent_model_without_provider_prefix_is_normalized(self, _mock_setup_env) -> None:
-        env = {
-            "OPENAI_API_KEY": "sk-test-value",
-            "OPENAI_MODEL": "gpt-4o-mini",
-            "AGENT_LITELLM_MODEL": "deepseek-chat",
-        }
-
-        with patch.dict(os.environ, env, clear=True):
-            config = Config._load_from_env()
-
-        self.assertEqual(config.agent_litellm_model, "openai/deepseek-chat")
-        self.assertEqual(get_effective_agent_primary_model(config), "openai/deepseek-chat")
+        self.assertFalse(hasattr(config, "agent_litellm_model"))
+        self.assertEqual(config.litellm_model, "openai/gpt-4o-mini")
 
     @patch("ai_stock.config.setup_env")
     def test_legacy_fallback_settings_are_ignored(self, _mock_setup_env) -> None:
@@ -205,7 +190,7 @@ class LLMChannelConfigTestCase(unittest.TestCase):
         with patch.dict(os.environ, env, clear=True):
             config = Config._load_from_env()
 
-        self.assertEqual(get_effective_agent_primary_model(config), "openai/gpt-4o-mini")
+        self.assertEqual(config.litellm_model, "gemini/gemini-2.5-flash")
         self.assertFalse(hasattr(config, "litellm_fallback_models"))
 
 

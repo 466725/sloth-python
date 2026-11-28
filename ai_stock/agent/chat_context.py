@@ -10,7 +10,6 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from ai_stock.config import (
     get_agent_context_compression_preset,
-    get_effective_agent_primary_model,
 )
 from ai_stock.agent.provider_trace import (
     TRACE_MODEL_KEY,
@@ -85,7 +84,7 @@ def estimate_text_tokens(text: str, config: Any) -> int:
     try:
         import litellm  # type: ignore
 
-        model = get_effective_agent_primary_model(config)
+        model = (config.litellm_model or "").strip()
         count = litellm.token_counter(model=model, text=normalized_text)
         return max(0, int(count or 0))
     except Exception as exc:
@@ -139,7 +138,7 @@ def build_agent_chat_context_bundle(
     state = _build_visible_history_state(session_id, llm_adapter, config)
     diagnostics = TraceDiagnostics(visible_tokens=state.visible_tokens)
     db = get_db()
-    candidate_models = [get_effective_agent_primary_model(config)]
+    candidate_models = [(config.litellm_model or "").strip()]
     candidate_trace_targets = _build_trace_match_targets(candidate_models, config)
     turns = db.get_agent_provider_turns(session_id, must_roundtrip_only=True)
     traces_by_anchor: Dict[int, List[Dict[str, Any]]] = {}
@@ -319,7 +318,7 @@ def _build_visible_history_state(
         if should_persist_usage_telemetry(usage):
             persist_llm_usage(
                 usage,
-                getattr(response, "model", "") or get_effective_agent_primary_model(config) or "unknown",
+                getattr(response, "model", "") or (config.litellm_model or "").strip() or "unknown",
                 call_type="agent",
             )
         messages = [build_summary_message(summary_text)] + _to_chat_messages(protected_tail, include_ids=True)

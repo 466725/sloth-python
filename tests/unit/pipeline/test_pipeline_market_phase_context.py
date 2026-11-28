@@ -694,6 +694,8 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
 
     def test_agent_history_snapshot_includes_diagnostic_summary(self):
         pipeline = _make_pipeline(agent_mode=True, save_context_snapshot=True)
+        pipeline.config.litellm_model = "gemini/primary"
+        pipeline.config.agent_litellm_model = "openai/ignored"
         pipeline._ensure_agent_history = MagicMock()
 
         from ai_stock.agent.executor import AgentResult
@@ -718,7 +720,8 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
             trigger_source="system",
         )
         try:
-            with patch("ai_stock.agent.factory.build_agent_executor", return_value=executor):
+            with patch("ai_stock.agent.factory.build_agent_executor", return_value=executor), \
+                    patch("ai_stock.core.pipeline.record_llm_run_started") as started:
                 result = pipeline._analyze_with_agent(
                     code="600519",
                     report_type=ReportType.SIMPLE,
@@ -728,6 +731,7 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
                     chip_data=None,
                 )
 
+            started.assert_called_once_with(model="gemini/primary", call_type="agent_analysis")
             self.assertIsNotNone(result)
             save_kwargs = pipeline.db.save_analysis_history.call_args.kwargs
             context_snapshot = save_kwargs["context_snapshot"]

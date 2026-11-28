@@ -53,7 +53,6 @@ class TestAgentConfig(unittest.TestCase):
         from ai_stock.config import AGENT_MAX_STEPS_DEFAULT, Config
         Config._instance = None
         config = Config._load_from_env()
-        self.assertEqual(config.agent_litellm_model, "")
         self.assertFalse(config.agent_mode)
         self.assertEqual(config.agent_max_steps, AGENT_MAX_STEPS_DEFAULT)
         self.assertEqual(config.agent_skills, [])
@@ -96,25 +95,33 @@ class TestAgentConfig(unittest.TestCase):
         config = Config._load_from_env()
         self.assertEqual(config.agent_skills, ['dragon_head', 'shrink_pullback'])
 
-    @patch.dict(os.environ, {'AGENT_LITELLM_MODEL': 'gpt-4o-mini'}, clear=True)
-    def test_agent_is_available_when_agent_primary_model_is_configured(self):
-        """Agent availability auto-detection should use effective Agent primary model."""
+    @patch.dict(os.environ, {'LITELLM_MODEL': 'openai/gpt-4o-mini', 'AGENT_LITELLM_MODEL': 'gemini/old'}, clear=True)
+    def test_agent_is_available_when_primary_model_is_configured(self):
+        """Agent availability uses the primary model, ignoring the removed setting."""
         from ai_stock.config import Config
         Config._instance = None
         config = Config._load_from_env()
-        self.assertEqual(config.agent_litellm_model, 'openai/gpt-4o-mini')
+        self.assertEqual(config.litellm_model, 'openai/gpt-4o-mini')
+        self.assertFalse(hasattr(config, 'agent_litellm_model'))
         self.assertTrue(config.is_agent_available())
+
+    @patch.dict(os.environ, {'AGENT_LITELLM_MODEL': 'openai/old-model'}, clear=True)
+    def test_removed_agent_model_alone_does_not_enable_agent(self):
+        from ai_stock.config import Config
+        with patch("ai_stock.config.setup_env"):
+            config = Config._load_from_env()
+        self.assertEqual(config.litellm_model, "")
+        self.assertFalse(config.is_agent_available())
 
     def test_agent_inherits_legacy_provider_model(self):
         """Legacy provider configuration still selects the Agent model."""
-        from ai_stock.config import Config, get_effective_agent_primary_model
+        from ai_stock.config import Config
 
         test_cases = [
             (
                 {
                     "GEMINI_API_KEY": "gemini-test-key",
                     "GEMINI_MODEL": "gemini-2.5-flash",
-                    "AGENT_LITELLM_MODEL": "",
                 },
                 "gemini/gemini-2.5-flash",
             ),
@@ -122,14 +129,12 @@ class TestAgentConfig(unittest.TestCase):
                 {
                     "OPENAI_API_KEY": "sk-test-value",
                     "OPENAI_MODEL": "gpt-4o-mini",
-                    "AGENT_LITELLM_MODEL": "",
                 },
                 "openai/gpt-4o-mini",
             ),
             (
                 {
                     "DEEPSEEK_API_KEY": "deepseek-test-key",
-                    "AGENT_LITELLM_MODEL": "",
                 },
                 "deepseek/deepseek-chat",
             ),
@@ -140,7 +145,8 @@ class TestAgentConfig(unittest.TestCase):
                 with self.subTest(expected_models=expected_models), patch.dict(os.environ, env, clear=True):
                     Config._instance = None
                     config = Config._load_from_env()
-                    self.assertEqual(get_effective_agent_primary_model(config), expected_models)
+                    self.assertEqual(config.litellm_model, expected_models)
+                    self.assertTrue(config.is_agent_available())
 
         Config._instance = None
 
@@ -1776,7 +1782,7 @@ class TestAgentConstructionChain(unittest.TestCase):
     def test_llm_adapter_reports_primary_failure_without_switching_models(self):
         """An Agent model failure is reported without trying another model."""
         mock_cfg = MagicMock()
-        mock_cfg.agent_litellm_model = "gpt-4o-mini"
+        mock_cfg.agent_litellm_model = "openai/gpt-4o-mini"
         mock_cfg.litellm_model = "gemini/gemini-2.5-flash"
         mock_cfg.litellm_fallback_models = ["openai/gpt-4o-mini", "anthropic/claude-3-5-sonnet-20241022"]
         mock_cfg.llm_model_list = []
@@ -1794,7 +1800,7 @@ class TestAgentConstructionChain(unittest.TestCase):
 
         def fake_call(_messages, _tools, model, **_kwargs):
             calls.append(model)
-            if model == "openai/gpt-4o-mini":
+            if model == "gemini/gemini-2.5-flash":
                 raise RuntimeError("primary failed, api_key=test-secret")
             return MagicMock(content="ok")
 
@@ -1802,7 +1808,7 @@ class TestAgentConstructionChain(unittest.TestCase):
 
         result = adapter.call_completion(messages=[{"role": "user", "content": "hi"}], tools=[])
 
-        self.assertEqual(calls, ["openai/gpt-4o-mini"])
+        self.assertEqual(calls, ["gemini/gemini-2.5-flash"])
         self.assertEqual(result.provider, "error")
         self.assertIn("primary failed", result.content)
         self.assertNotIn("test-secret", result.content)
@@ -1810,7 +1816,6 @@ class TestAgentConstructionChain(unittest.TestCase):
     def test_llm_adapter_omits_temperature_for_gpt5_family(self):
         """Agent direct LiteLLM calls should omit temperature for strict default-temperature models."""
         mock_cfg = SimpleNamespace(
-            agent_litellm_model="",
             litellm_model="openai/gpt5.5-ferr",
             litellm_fallback_models=[],
             llm_model_list=[],
@@ -1876,7 +1881,6 @@ class TestAgentConstructionChain(unittest.TestCase):
 
         clear_litellm_generation_param_recovery_cache()
         mock_cfg = SimpleNamespace(
-            agent_litellm_model="",
             litellm_model="openai/custom-temp-locked-agent",
             litellm_fallback_models=[],
             llm_model_list=[],
@@ -1922,7 +1926,6 @@ class TestAgentConstructionChain(unittest.TestCase):
     def test_llm_adapter_reports_missing_configuration_without_generic_none_error(self):
         """Missing Agent model config should return a stable, actionable error message."""
         mock_cfg = SimpleNamespace(
-            agent_litellm_model="",
             litellm_model="",
             litellm_fallback_models=[],
             llm_model_list=[],
