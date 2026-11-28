@@ -156,6 +156,21 @@ class SystemConfigApiTestCase(unittest.TestCase):
         with patch("ai_stock.config.setup_env"), patch.dict(os.environ, saved, clear=True):
             self.assertEqual(Config._load_from_env().llm_temperature, 0.3)
 
+    def test_removed_provider_temperatures_are_hidden_without_rewriting_env(self) -> None:
+        self._rewrite_env("GEMINI_TEMPERATURE=0.2", "OPENAI_TEMPERATURE=1.5")
+        removed = {"GEMINI_TEMPERATURE", "OPENAI_TEMPERATURE"}
+        schema_keys = {
+            field["key"] for category in self.service.get_schema()["categories"] for field in category["fields"]
+        }
+        self.assertTrue(removed.isdisjoint(schema_keys))
+        self.assertIn("LLM_TEMPERATURE", schema_keys)
+        for include_schema in (True, False):
+            items = {item["key"] for item in self.service.get_config(include_schema=include_schema)["items"]}
+            self.assertTrue(removed.isdisjoint(items))
+        saved = self.env_path.read_text(encoding="utf-8")
+        self.assertIn("GEMINI_TEMPERATURE=0.2", saved)
+        self.assertIn("OPENAI_TEMPERATURE=1.5", saved)
+
 
     def test_get_config_masks_llm_usage_hmac_secret(self) -> None:
         self._rewrite_env(

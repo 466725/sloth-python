@@ -731,7 +731,7 @@ describe('SettingsPage', () => {
     }
   });
 
-  it('displays the inferred provider temperature when the unified value is empty', () => {
+  it('displays only the unified temperature setting', () => {
     useSystemConfigMock.mockReturnValue(buildSystemConfigState({
       activeCategory: 'ai_model',
       itemsByCategory: {
@@ -740,13 +740,13 @@ describe('SettingsPage', () => {
           { key: 'LITELLM_MODEL', value: '' },
           { key: 'DEEPSEEK_API_KEY', value: 'test-key' },
           { key: 'LLM_TEMPERATURE', value: '' },
-          { key: 'GEMINI_TEMPERATURE', value: '0.2' },
-          { key: 'OPENAI_TEMPERATURE', value: '0.4' },
         ],
       },
     }));
     render(<SettingsPage />);
-    expect(screen.getByTestId('settings-field-LLM_TEMPERATURE')).toHaveAttribute('data-value', '0.4');
+    expect(screen.getByTestId('settings-field-LLM_TEMPERATURE')).toHaveAttribute('data-value', '');
+    expect(screen.queryByTestId('settings-field-GEMINI_TEMPERATURE')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('settings-field-OPENAI_TEMPERATURE')).not.toBeInTheDocument();
   });
 
   it('saves generic settings without feature-specific side effects', async () => {

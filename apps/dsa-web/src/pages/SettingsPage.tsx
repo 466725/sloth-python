@@ -347,29 +347,6 @@ const SettingsPage: React.FC = () => {
   }, [canCheckDesktopUpdate, desktopRuntimeApi, t]);
 
   const rawActiveItems = itemsByCategory[activeCategory] || [];
-  const rawActiveItemMap = new Map(
-    rawActiveItems.map((item) => [item.key, String(item.value ?? "")]),
-  );
-  const primaryModel = rawActiveItemMap.get("LITELLM_MODEL") || "";
-  const provider = primaryModel.includes("/")
-    ? primaryModel.split("/")[0]
-    : primaryModel
-      ? "openai"
-      : rawActiveItemMap.get("GEMINI_API_KEY")
-        ? "gemini"
-        : rawActiveItemMap.get("DEEPSEEK_API_KEY")
-          ? "deepseek"
-          : "openai";
-  const preferredTemperatureKey = provider === "gemini" || provider === "vertex_ai"
-    ? "GEMINI_TEMPERATURE"
-    : provider === "openai" || provider === "deepseek"
-      ? "OPENAI_TEMPERATURE"
-      : "";
-  const temperature = rawActiveItemMap.get("LLM_TEMPERATURE")
-    || rawActiveItemMap.get(preferredTemperatureKey)
-    || rawActiveItemMap.get("GEMINI_TEMPERATURE")
-    || rawActiveItemMap.get("OPENAI_TEMPERATURE")
-    || "0.7";
   const activeItems = rawActiveItems;
   const aiModelGroups = [
     { title: t("settings.aiModelCurrentGroup"), prefix: null },
@@ -585,7 +562,7 @@ const SettingsPage: React.FC = () => {
               <SettingsField
                 key={item.key}
                 item={item}
-                value={item.key === "LLM_TEMPERATURE" ? temperature : item.value}
+                value={item.value}
                 disabled={isSaving}
                 onChange={setDraftValue}
                 issues={issueByKey[item.key] || []}

@@ -376,41 +376,6 @@ def normalize_litellm_temperature(
     )
 
 
-def resolve_unified_llm_temperature(model: str) -> float:
-    """Resolve the raw unified LLM temperature with backward-compatible fallbacks."""
-    llm_temperature_raw = os.getenv("LLM_TEMPERATURE")
-    if llm_temperature_raw and llm_temperature_raw.strip():
-        try:
-            return float(llm_temperature_raw)
-        except (ValueError, TypeError):
-            pass
-
-    provider_temperature_env = {
-        "gemini": "GEMINI_TEMPERATURE",
-        "vertex_ai": "GEMINI_TEMPERATURE",
-        "openai": "OPENAI_TEMPERATURE",
-        "deepseek": "OPENAI_TEMPERATURE",
-    }
-    preferred_env = provider_temperature_env.get(_get_litellm_provider(model))
-    if preferred_env:
-        preferred_value = os.getenv(preferred_env)
-        if preferred_value and preferred_value.strip():
-            try:
-                return float(preferred_value)
-            except (ValueError, TypeError):
-                pass
-
-    for env_name in ("GEMINI_TEMPERATURE", "OPENAI_TEMPERATURE"):
-        env_value = os.getenv(env_name)
-        if env_value and env_value.strip():
-            try:
-                return float(env_value)
-            except (ValueError, TypeError):
-                continue
-
-    return 0.7
-
-
 def _get_litellm_provider(model: str) -> str:
     """Extract the LiteLLM provider prefix from a model string."""
     if not model:
@@ -520,7 +485,7 @@ class Config:
     # LiteLLM unified model config (provider/model format, e.g. gemini/gemini-3.1-pro-preview)
     litellm_model: str = ""  # Primary model; must include provider prefix when set explicitly
 
-    # Unified temperature for all LLM calls (LLM_TEMPERATURE); legacy per-provider temps are fallback only
+    # Unified temperature for all LLM calls
     llm_temperature: float = 0.7
 
     # Provider configuration metadata and resolved keys
@@ -535,7 +500,6 @@ class Config:
     # Legacy single-key fields (kept for backward compatibility; gemini_api_keys[0] when set)
     gemini_api_key: Optional[str] = None
     gemini_model: str = "gemini-3.1-pro-preview"  # 主模型
-    gemini_temperature: float = 0.7  # 温度参数（0.0-2.0，控制输出随机性，默认0.7）
 
     # Gemini API 请求配置（防止 429 限流）
     gemini_request_delay: float = 2.0  # 请求间隔（秒）
@@ -546,7 +510,6 @@ class Config:
     openai_api_key: Optional[str] = None
     openai_base_url: Optional[str] = None  # 如: https://api.openai.com/v1
     openai_model: str = "gpt-5.5"  # OpenAI 兼容模型名称
-    openai_temperature: float = 0.7  # OpenAI 温度参数（0.0-2.0，默认0.7）
 
     # === Vision 配置 ===
     # VISION_MODEL: litellm model string used for image understanding calls.
@@ -956,7 +919,7 @@ class Config:
                 default=True,
             ),
             litellm_model=llm_environment.litellm_model,
-            llm_temperature=resolve_unified_llm_temperature(llm_environment.litellm_model),
+            llm_temperature=parse_env_float(os.getenv('LLM_TEMPERATURE'), 0.7, field_name='LLM_TEMPERATURE'),
             llm_models_source=llm_environment.llm_models_source,
             llm_model_list=llm_environment.llm_model_list,
             gemini_api_keys=llm_environment.gemini_api_keys,
@@ -964,7 +927,6 @@ class Config:
             deepseek_api_keys=llm_environment.deepseek_api_keys,
             gemini_api_key=os.getenv('GEMINI_API_KEY'),
             gemini_model=os.getenv('GEMINI_MODEL', 'gemini-3.1-pro-preview'),
-            gemini_temperature=parse_env_float(os.getenv('GEMINI_TEMPERATURE'), 0.7, field_name='GEMINI_TEMPERATURE'),
             gemini_request_delay=parse_env_float(os.getenv('GEMINI_REQUEST_DELAY'), 2.0, field_name='GEMINI_REQUEST_DELAY', minimum=0.0),
             gemini_max_retries=parse_env_int(os.getenv('GEMINI_MAX_RETRIES'), 5, field_name='GEMINI_MAX_RETRIES', minimum=0),
             gemini_retry_delay=parse_env_float(os.getenv('GEMINI_RETRY_DELAY'), 5.0, field_name='GEMINI_RETRY_DELAY', minimum=0.0),
@@ -972,7 +934,6 @@ class Config:
             openai_api_key=llm_environment.openai_api_keys[0] if llm_environment.openai_api_keys else None,
             openai_base_url=llm_environment.openai_base_url,
             openai_model=llm_environment.openai_model,
-            openai_temperature=parse_env_float(os.getenv('OPENAI_TEMPERATURE'), 0.7, field_name='OPENAI_TEMPERATURE'),
             # Vision model configuration
             vision_model=llm_environment.vision_model,
             anspire_api_keys=llm_environment.anspire_api_keys,

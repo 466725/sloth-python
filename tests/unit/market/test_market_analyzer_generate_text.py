@@ -1133,6 +1133,7 @@ class TestMarketAnalyzerBypassFix:
             cfg.market_review_region = "cn"
             cfg.market_review_color_scheme = "green_up"
             cfg.report_language = "zh"
+            cfg.llm_temperature = 0.4
             mock_cfg.return_value = cfg
             mock_cfg2.return_value = cfg
 
@@ -1208,7 +1209,7 @@ class TestMarketAnalyzerBypassFix:
         ma.analyzer.generate_text.assert_called_once()
         _, kwargs = ma.analyzer.generate_text.call_args
         assert kwargs["max_tokens"] == 8192
-        assert kwargs["temperature"] == 0.7
+        assert kwargs["temperature"] == 0.4
 
     def test_generate_template_review_uses_english_shell_for_cn_when_report_language_is_en(self):
         from ai_stock.market_analyzer import MarketOverview, MarketIndex

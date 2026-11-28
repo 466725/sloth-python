@@ -397,7 +397,6 @@ def _generate_summary(
     try:
         response = llm_adapter.call_text(
             build_summary_messages(previous_summary, to_summarize),
-            temperature=0,
             max_tokens=max_tokens,
             timeout=SUMMARY_LLM_TIMEOUT_SECONDS,
         )

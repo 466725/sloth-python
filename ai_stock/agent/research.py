@@ -271,14 +271,12 @@ class ResearchAgent:
         self,
         messages: List[Dict[str, Any]],
         *,
-        temperature: float,
         max_tokens: int,
         timeout: int,
     ) -> Dict[str, Any]:
         """Run a text-only LLM completion via the shared adapter."""
         response = self.llm_adapter.call_text(
             messages,
-            temperature=temperature,
             max_tokens=max_tokens,
             timeout=timeout,
         )
@@ -318,7 +316,6 @@ Return a JSON object:
                 return {"questions": [query], "tokens": 0, "timed_out": True}
             completion = self._call_text_completion(
                 messages,
-                temperature=0.3,
                 max_tokens=400,
                 timeout=step_timeout,
             )
@@ -446,7 +443,6 @@ Use Markdown formatting.  Be concise but thorough.
                 return {"content": "", "tokens": 0, "timed_out": True}
             completion = self._call_text_completion(
                 messages,
-                temperature=0.3,
                 max_tokens=2000,
                 timeout=step_timeout,
             )

@@ -16,11 +16,16 @@ when no OpenAI key is configured. `ANSPIRE_LLM_BASE_URL` and
 `ANSPIRE_LLM_MODEL` can override its defaults. The first Anspire key is used
 for AI; the shared list remains available to news search.
 
-`LLM_TEMPERATURE` controls sampling for analysis and Agent requests. When
-unset, the corresponding provider temperature is used, followed by the other
-provider temperature and finally `0.7`. Some models do not support temperature.
+`LLM_TEMPERATURE` controls sampling for all providers and defaults to `0.7`.
+Some models require their own default or do not support temperature.
 Agent requests use the same primary model as regular analysis. `VISION_MODEL`
 selects a vision model.
+
+The removed `GEMINI_TEMPERATURE` and `OPENAI_TEMPERATURE` settings are ignored
+and left in `.env`. To retain a previous value, set `LLM_TEMPERATURE` to it.
+所有服务商共用 `LLM_TEMPERATURE`，默认值为 `0.7`。已移除的
+`GEMINI_TEMPERATURE` 和 `OPENAI_TEMPERATURE` 会被忽略，不会自动从 `.env`
+删除；如需保留旧值，请将其设置为 `LLM_TEMPERATURE`。部分模型不支持温度设置。
 
 The removed `AGENT_LITELLM_MODEL` setting is ignored and is not deleted from
 `.env`. To retain its model, set `LITELLM_MODEL` to that value; this changes

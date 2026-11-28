@@ -103,6 +103,8 @@ class SystemConfigService:
         "OPENAI_VISION_MODEL",
         "LLM_CHANNELS",
         "AGENT_LITELLM_MODEL",
+        "GEMINI_TEMPERATURE",
+        "OPENAI_TEMPERATURE",
         "GEMINI_MODEL_FALLBACK",
         "VISION_PROVIDER_PRIORITY",
     }

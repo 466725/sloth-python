@@ -1949,6 +1949,7 @@ class TestResearchAgentFilteredRegistry(unittest.TestCase):
 
         self.assertEqual(result["questions"], ["Q1", "Q2"])
         llm_adapter.call_text.assert_called_once()
+        self.assertNotIn("temperature", llm_adapter.call_text.call_args.kwargs)
 
     def test_synthesise_report_uses_shared_adapter(self):
         from ai_stock.agent.research import ResearchAgent
@@ -1969,6 +1970,7 @@ class TestResearchAgentFilteredRegistry(unittest.TestCase):
 
         self.assertEqual(result["content"], "Final research report")
         llm_adapter.call_text.assert_called_once()
+        self.assertNotIn("temperature", llm_adapter.call_text.call_args.kwargs)
 
     def test_research_marks_synthesis_fallback_as_failure(self):
         from ai_stock.agent.research import ResearchAgent

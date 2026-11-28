@@ -1875,6 +1875,29 @@ class TestAgentConstructionChain(unittest.TestCase):
         self.assertEqual(completion.call_args.kwargs["api_base"], ANSPIRE_LLM_BASE_URL_DEFAULT)
         self.assertEqual(completion.call_args.kwargs["temperature"], 0.3)
 
+    def test_llm_adapter_uses_global_temperature_for_each_provider(self):
+        from ai_stock.config import Config
+        from ai_stock.agent.llm_adapter import LLMToolAdapter
+
+        cases = [
+            {"ANSPIRE_API_KEYS": "anspire-test-key"},
+            {"DEEPSEEK_API_KEY": "deepseek-test-key", "LITELLM_MODEL": "deepseek/deepseek-chat"},
+            {"GEMINI_API_KEY": "gemini-test-key", "LITELLM_MODEL": "gemini/gemini-2.5-flash"},
+            {"OPENAI_API_KEY": "openai-test-key", "LITELLM_MODEL": "openai/gpt-4o"},
+        ]
+        response = SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content="ok", tool_calls=[]))],
+            usage=SimpleNamespace(prompt_tokens=1, completion_tokens=1, total_tokens=2),
+        )
+        for provider_env in cases:
+            env = {**provider_env, "LLM_TEMPERATURE": "0.4", "GEMINI_TEMPERATURE": "0.1", "OPENAI_TEMPERATURE": "1.5"}
+            with self.subTest(provider=provider_env), patch("ai_stock.config.setup_env"), patch.dict(os.environ, env, clear=True):
+                adapter = LLMToolAdapter(config=Config._load_from_env())
+                with patch("ai_stock.agent.llm_adapter.litellm.completion", return_value=response) as completion:
+                    result = adapter.call_text([{"role": "user", "content": "hi"}])
+                self.assertEqual(result.content, "ok")
+                self.assertEqual(completion.call_args.kwargs["temperature"], 0.4)
+
     def test_llm_adapter_recovers_from_unsupported_temperature(self):
         """Agent direct LiteLLM calls should retry once with a request-scoped parameter repair."""
         from ai_stock.llm.generation_params import clear_litellm_generation_param_recovery_cache

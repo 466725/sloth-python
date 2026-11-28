@@ -138,17 +138,25 @@ class LLMChannelConfigTestCase(unittest.TestCase):
 
 
     @patch("ai_stock.config.setup_env")
-    def test_llm_temperature_ignores_invalid_value(self, _mock_setup_env) -> None:
+    def test_llm_temperature_ignores_removed_provider_values(self, _mock_setup_env) -> None:
         env = {
             "GEMINI_API_KEY": "secret-key-value",
-            "LLM_TEMPERATURE": "high",
             "GEMINI_TEMPERATURE": "0.25",
+            "OPENAI_TEMPERATURE": "1.5",
         }
 
         with patch.dict(os.environ, env, clear=True):
             config = Config._load_from_env()
 
-        self.assertAlmostEqual(config.llm_temperature, 0.25)
+        self.assertEqual(config.llm_temperature, 0.7)
+        self.assertFalse(hasattr(config, "gemini_temperature"))
+        self.assertFalse(hasattr(config, "openai_temperature"))
+
+        with patch.dict(os.environ, {**env, "LLM_TEMPERATURE": "high"}, clear=True):
+            with self.assertLogs("ai_stock.config", level="WARNING") as logs:
+                config = Config._load_from_env()
+        self.assertEqual(config.llm_temperature, 0.7)
+        self.assertIn("LLM_TEMPERATURE", " ".join(logs.output))
 
     def test_gpt5_family_temperature_is_omitted_at_request_build_time(self) -> None:
         directive = resolve_litellm_temperature_directive("openai/gpt5.5-ferr")

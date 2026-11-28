@@ -30,7 +30,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
   },
   'settings.ai_model.LLM_TEMPERATURE': {
     title: 'Temperature',
-    summary: '控制模型输出随机性。',
+    summary: '统一控制所有 AI 模型的输出随机性。',
     usage: '取值范围 0.0 到 2.0；越低越稳定，越高越发散。',
     valueNotes: [
       '0 更适合稳定结构化输出。',
@@ -81,12 +81,12 @@ const settingsHelpZhCN: SettingsHelpMap = {
   },
   'settings.ai_model.legacy_provider_params': {
     title: 'Legacy Provider 参数',
-    summary: '为旧版 provider 专用配置路径设置模型名、温度或 token 上限。',
+    summary: '为旧版 provider 专用配置路径设置模型名。',
     usage: '这些字段用于配置对应服务商；统一设置可使用 LITELLM_MODEL、VISION_MODEL 和 LLM_TEMPERATURE。',
     valueNotes: [
       '字段只影响对应 provider。',
     ],
-    impact: ['影响服务商模型选择和采样参数。'],
+    impact: ['影响服务商模型选择。'],
   },
   'settings.ai_model.OPENAI_BASE_URL': {
     title: 'OpenAI 兼容 Base URL',
@@ -716,7 +716,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
   },
   'settings.ai_model.LLM_TEMPERATURE': {
     title: 'Temperature',
-    summary: 'Controls output randomness.',
+    summary: 'Controls output randomness for all AI models.',
     usage: 'Use 0.0 to 2.0. Lower values are more deterministic; higher values are more varied.',
     valueNotes: ['Use low values for stable structured output.', '0.7 is the general default.'],
     impact: ['Affects report wording and structured-output stability.'],
@@ -762,12 +762,12 @@ const settingsHelpEnUS: SettingsHelpMap = {
   },
   'settings.ai_model.legacy_provider_params': {
     title: 'Legacy Provider Parameters',
-    summary: 'Configures model names, temperature, or token limits for legacy provider-specific paths.',
+    summary: 'Configures model names for legacy provider-specific paths.',
     usage: 'Use these provider settings or the unified LITELLM_MODEL, VISION_MODEL, and LLM_TEMPERATURE settings.',
     valueNotes: [
       'These fields affect the matching provider.',
     ],
-    impact: ['Affects provider model selection and sampling parameters.'],
+    impact: ['Affects provider model selection.'],
   },
   'settings.ai_model.OPENAI_BASE_URL': {
     title: 'OpenAI-compatible Base URL',

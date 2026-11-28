@@ -379,6 +379,7 @@ def test_over_trigger_generates_summary_and_updates_covered_message_id() -> None
     assert summary is not None
     assert summary["covered_message_id"] == 4
     assert summary["source_message_count"] == 4
+    assert "temperature" not in adapter.call_text.call_args.kwargs
     assert history[0]["content"].startswith(SUMMARY_USER_PREFIX)
     assert [msg["content"] for msg in history[1:]] == ["u3"]
 
