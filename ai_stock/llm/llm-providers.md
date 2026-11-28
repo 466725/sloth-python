@@ -164,3 +164,5 @@ change; runtime configuration and provider credentials are unaffected.
 
 The removed `LITELLM_CONFIG` setting is ignored. Migrate any models previously
 defined in that file to channels or provider settings before restarting.
+The removed `OPENAI_VISION_MODEL` setting is ignored; use `VISION_MODEL` if
+you want to retain an existing vision model selection.

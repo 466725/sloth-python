@@ -110,12 +110,12 @@ const sampleLlmConfig = {
       },
     },
     {
-      key: 'OPENAI_VISION_MODEL',
-      value: 'gpt-4o-vision',
+      key: 'OPENAI_MODEL',
+      value: 'gpt-4o',
       rawValueExists: true,
       isMasked: false,
       schema: {
-        key: 'OPENAI_VISION_MODEL',
+        key: 'OPENAI_MODEL',
         category: 'ai_model',
         dataType: 'string',
         uiControl: 'text',
@@ -164,8 +164,8 @@ describe('useSystemConfig', () => {
         if (item.key === 'OPENAI_BASE_URL') {
           return { ...item, value: 'https://api.example.org/v1' };
         }
-        if (item.key === 'OPENAI_VISION_MODEL') {
-          return { ...item, value: 'gpt-4o-mini-vision' };
+        if (item.key === 'OPENAI_MODEL') {
+          return { ...item, value: 'gpt-4o-mini' };
         }
         return item;
       }),
@@ -187,7 +187,7 @@ describe('useSystemConfig', () => {
     act(() => {
       result.current.setDraftValue('LITELLM_MODEL', 'qwen/qwen2.5');
       result.current.setDraftValue('OPENAI_BASE_URL', 'https://api.example.org/v1');
-      result.current.setDraftValue('OPENAI_VISION_MODEL', 'gpt-4o-mini-vision');
+      result.current.setDraftValue('OPENAI_MODEL', 'gpt-4o-mini');
     });
 
     expect(result.current.hasDirty).toBe(true);
@@ -201,7 +201,7 @@ describe('useSystemConfig', () => {
       items: [
         { key: 'LITELLM_MODEL', value: 'qwen/qwen2.5' },
         { key: 'OPENAI_BASE_URL', value: 'https://api.example.org/v1' },
-        { key: 'OPENAI_VISION_MODEL', value: 'gpt-4o-mini-vision' },
+        { key: 'OPENAI_MODEL', value: 'gpt-4o-mini' },
       ],
     });
     expect(update).toHaveBeenCalledTimes(1);
@@ -212,11 +212,11 @@ describe('useSystemConfig', () => {
       items: [
         { key: 'LITELLM_MODEL', value: 'qwen/qwen2.5' },
         { key: 'OPENAI_BASE_URL', value: 'https://api.example.org/v1' },
-        { key: 'OPENAI_VISION_MODEL', value: 'gpt-4o-mini-vision' },
+        { key: 'OPENAI_MODEL', value: 'gpt-4o-mini' },
       ],
     });
     expect(result.current.serverItems.find((item) => item.key === 'OPENAI_BASE_URL')?.value).toBe('https://api.example.org/v1');
-    expect(result.current.serverItems.find((item) => item.key === 'OPENAI_VISION_MODEL')?.value).toBe('gpt-4o-mini-vision');
+    expect(result.current.serverItems.find((item) => item.key === 'OPENAI_MODEL')?.value).toBe('gpt-4o-mini');
     expect(result.current.hasDirty).toBe(false);
     expect(result.current.dirtyCount).toBe(0);
   });
@@ -303,7 +303,7 @@ describe('useSystemConfig', () => {
 
     expect(result.current.serverItems.find((item) => item.key === 'LITELLM_MODEL')?.value).toBe('gpt-5.0');
     expect(result.current.serverItems.find((item) => item.key === 'OPENAI_BASE_URL')?.value).toBe('https://api.openai.com/v1');
-    expect(result.current.serverItems.find((item) => item.key === 'OPENAI_VISION_MODEL')?.value).toBe('gpt-4o-vision');
+    expect(result.current.serverItems.find((item) => item.key === 'OPENAI_MODEL')?.value).toBe('gpt-4o');
     expect(result.current.hasDirty).toBe(false);
     expect(result.current.dirtyCount).toBe(0);
   });

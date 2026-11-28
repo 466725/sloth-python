@@ -526,12 +526,12 @@ describe('SettingsField', () => {
             />
             <SettingsField
               item={{
-                key: 'OPENAI_VISION_MODEL',
+                key: 'VISION_MODEL',
                 value: 'gemini/gemini-2.0-flash',
                 rawValueExists: true,
                 isMasked: false,
                 schema: {
-                  key: 'OPENAI_VISION_MODEL',
+                  key: 'VISION_MODEL',
                   category: 'ai_model',
                   dataType: 'string',
                   uiControl: 'text',

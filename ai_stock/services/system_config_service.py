@@ -125,6 +125,7 @@ class SystemConfigService:
         "LLM_MAX_TOKENS",
         "LITELLM_FALLBACK_MODELS",
         "LITELLM_CONFIG",
+        "OPENAI_VISION_MODEL",
         "GEMINI_MODEL_FALLBACK",
         "VISION_PROVIDER_PRIORITY",
     }

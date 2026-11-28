@@ -652,12 +652,10 @@ class Config:
     openai_api_key: Optional[str] = None
     openai_base_url: Optional[str] = None  # 如: https://api.openai.com/v1
     openai_model: str = "gpt-5.5"  # OpenAI 兼容模型名称
-    openai_vision_model: Optional[str] = None  # Deprecated: use VISION_MODEL instead
     openai_temperature: float = 0.7  # OpenAI 温度参数（0.0-2.0，默认0.7）
 
     # === Vision 配置 ===
     # VISION_MODEL: litellm model string used for image understanding calls.
-    # OPENAI_VISION_MODEL remains an alias for older configurations.
     vision_model: str = ""
 
     # === 搜索引擎配置（支持多 Key 负载均衡）===
@@ -1083,9 +1081,8 @@ class Config:
             openai_api_key=llm_environment.openai_api_keys[0] if llm_environment.openai_api_keys else None,
             openai_base_url=llm_environment.openai_base_url,
             openai_model=llm_environment.openai_model,
-            openai_vision_model=os.getenv('OPENAI_VISION_MODEL') or None,
             openai_temperature=parse_env_float(os.getenv('OPENAI_TEMPERATURE'), 0.7, field_name='OPENAI_TEMPERATURE'),
-            # Vision model: VISION_MODEL > OPENAI_VISION_MODEL (alias) > default
+            # Vision model configuration
             vision_model=llm_environment.vision_model,
             anspire_api_keys=llm_environment.anspire_api_keys,
             bocha_api_keys=bocha_api_keys,
@@ -1495,7 +1492,7 @@ class Config:
             os.getenv('AGENT_LITELLM_MODEL', ''),
             configured_models=set(get_configured_llm_models(llm_model_list)),
         )
-        vision_model = os.getenv('VISION_MODEL') or os.getenv('OPENAI_VISION_MODEL') or ""
+        vision_model = os.getenv('VISION_MODEL') or ""
         compression_profile = normalize_agent_context_compression_profile(
             os.getenv('AGENT_CONTEXT_COMPRESSION_PROFILE')
         )
@@ -2296,19 +2293,8 @@ class Config:
 
     def _validate_vision_configuration(self) -> list[ConfigIssue]:
         issues: list[ConfigIssue] = []
-        # --- Deprecated field migration hints ---
-        if os.getenv("OPENAI_VISION_MODEL"):
-            issues.append(ConfigIssue(
-                severity="info",
-                message=(
-                    "OPENAI_VISION_MODEL 已废弃，请改用 VISION_MODEL。"
-                    "当前值已自动迁移，建议更新配置文件以消除此提示。"
-                ),
-                field="OPENAI_VISION_MODEL",
-            ))
-
         # --- Vision key availability ---
-        # Only warn when user explicitly set VISION_MODEL (or OPENAI_VISION_MODEL alias).
+        # Only warn when user explicitly set VISION_MODEL.
         # Skipped when vision_model is empty (Vision not intentionally configured).
         if self.vision_model:
             # Maps provider prefix → the corresponding key list tracked by Config.

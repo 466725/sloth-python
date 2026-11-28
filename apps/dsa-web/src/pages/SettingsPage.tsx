@@ -376,7 +376,6 @@ const SettingsPage: React.FC = () => {
     "OPENAI_API_KEYS",
     "OPENAI_BASE_URL",
     "OPENAI_MODEL",
-    "OPENAI_VISION_MODEL",
     "OPENAI_TEMPERATURE",
     "VISION_MODEL",
   ]);

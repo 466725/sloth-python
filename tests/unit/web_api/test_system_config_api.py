@@ -119,6 +119,13 @@ class SystemConfigApiTestCase(unittest.TestCase):
             self.assertNotIn("LITELLM_CONFIG", items)
         self.assertIn("LITELLM_CONFIG=old-routing.yaml", self.env_path.read_text(encoding="utf-8"))
 
+    def test_removed_openai_vision_model_is_hidden_without_rewriting_env(self) -> None:
+        self._rewrite_env("OPENAI_VISION_MODEL=old-model")
+        for include_schema in (True, False):
+            items = {item["key"] for item in self.service.get_config(include_schema=include_schema)["items"]}
+            self.assertNotIn("OPENAI_VISION_MODEL", items)
+        self.assertIn("OPENAI_VISION_MODEL=old-model", self.env_path.read_text(encoding="utf-8"))
+
     def test_removed_routing_config_does_not_skip_channel_validation(self) -> None:
         path = Path(self.temp_dir.name) / "models.yaml"
         path.write_text(
