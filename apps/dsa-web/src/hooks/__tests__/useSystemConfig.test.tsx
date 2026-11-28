@@ -154,6 +154,28 @@ describe('useSystemConfig', () => {
     expect(result.current.load).toBe(firstLoad);
   });
 
+  it('updates the runtime model after save without persisting an inferred override', async () => {
+    const inferredConfig = {
+      ...sampleLlmConfig,
+      effectivePrimaryModel: 'openai/Doubao-Seed-2.0-lite',
+      items: sampleLlmConfig.items.map((item) =>
+        item.key === 'LITELLM_MODEL' ? { ...item, value: '', rawValueExists: false } : item,
+      ),
+    };
+    getConfig.mockResolvedValueOnce(inferredConfig).mockResolvedValueOnce({
+      ...inferredConfig,
+      effectivePrimaryModel: 'gemini/next-model',
+    });
+    const { result } = renderHook(() => useSystemConfig());
+    await act(async () => { await result.current.load(); });
+    expect(result.current.effectivePrimaryModel).toBe('openai/Doubao-Seed-2.0-lite');
+    expect(result.current.hasDirty).toBe(false);
+    act(() => result.current.setDraftValue('LLM_TEMPERATURE', '0.5'));
+    await act(async () => { await result.current.save(); });
+    expect(update.mock.calls[0][0].items).toEqual([{ key: 'LLM_TEMPERATURE', value: '0.5' }]);
+    expect(result.current.effectivePrimaryModel).toBe('gemini/next-model');
+  });
+
   it('keeps legacy LLM provider fields in save payload without hidden-field migration', async () => {
     const savedConfig = {
       ...sampleLlmConfig,

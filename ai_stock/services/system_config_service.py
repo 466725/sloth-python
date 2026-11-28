@@ -314,6 +314,7 @@ class SystemConfigService:
             "config_version": self._manager.get_config_version(),
             "mask_token": mask_token,
             "items": items,
+            "effective_primary_model": Config.get_instance().litellm_model,
             "updated_at": self._manager.get_updated_at(),
         }
 

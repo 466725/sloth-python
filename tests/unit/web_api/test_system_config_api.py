@@ -78,6 +78,30 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual(item_map["GEMINI_API_KEY"]["value"], "secret-key-value")
         self.assertFalse(item_map["GEMINI_API_KEY"]["is_masked"])
 
+    def test_config_reports_runtime_primary_model_without_persisting_inference(self) -> None:
+        self._rewrite_env("")
+        cases = [
+            ({"ANSPIRE_API_KEYS": "anspire-test-key"}, "openai/Doubao-Seed-2.0-lite"),
+            ({"GEMINI_API_KEY": "gemini-test-key"}, "gemini/gemini-3.1-pro-preview"),
+            ({"DEEPSEEK_API_KEY": "deepseek-test-key"}, "deepseek/deepseek-chat"),
+            ({}, ""),
+        ]
+        for env, expected in cases:
+            with self.subTest(env=env), patch.dict(os.environ, env, clear=True), patch("ai_stock.config.setup_env"):
+                Config.reset_instance()
+                payload = system_config.get_system_config(include_schema=True, service=self.service)
+                self.assertEqual(payload.effective_primary_model, expected)
+                item = next(item for item in payload.items if item.key == "LITELLM_MODEL")
+                self.assertEqual(item.value, "")
+                self.assertNotIn("LITELLM_MODEL", self.manager.read_config_map())
+
+    def test_config_reports_active_model_even_when_saved_override_differs(self) -> None:
+        self._rewrite_env("LITELLM_MODEL=gemini/new-model")
+        with patch.object(Config, "get_instance", return_value=Config(litellm_model="openai/active-model")):
+            payload = self.service.get_config()
+        self.assertEqual(payload["effective_primary_model"], "openai/active-model")
+        self.assertEqual(next(item["value"] for item in payload["items"] if item["key"] == "LITELLM_MODEL"), "gemini/new-model")
+
     def test_provider_endpoint_display_reflects_environment_and_alias(self) -> None:
         self._rewrite_env("OPENAI_API_BASE=https://openai.example/v1")
         with patch.dict(os.environ, {

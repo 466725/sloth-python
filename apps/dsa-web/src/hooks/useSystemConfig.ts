@@ -68,6 +68,7 @@ export function useSystemConfig() {
   const [configVersion, setConfigVersion] = useState<string>('');
   const [maskToken, setMaskToken] = useState<string>('******');
   const [serverItems, setServerItems] = useState<SystemConfigItem[]>([]);
+  const [effectivePrimaryModel, setEffectivePrimaryModel] = useState('');
 
   // UI state
   const [draftValues, setDraftValues] = useState<Record<string, string>>({});
@@ -172,6 +173,7 @@ export function useSystemConfig() {
       items: SystemConfigItem[],
       version: string,
       token: string,
+      effectiveModel: string,
       options?: { preserveDirty?: boolean; committedKeys?: string[] },
     ) => {
       const sorted = sortItemsByOrder(items);
@@ -182,6 +184,7 @@ export function useSystemConfig() {
       setServerItems(sorted);
       setConfigVersion(version);
       setMaskToken(token || '******');
+      setEffectivePrimaryModel(effectiveModel);
 
       setDraftValues((prevDraft) => {
         const nextDraft: Record<string, string> = {};
@@ -221,7 +224,7 @@ export function useSystemConfig() {
 
     try {
       const config = await systemConfigApi.getConfig(true);
-      applyServerPayload(config.items, config.configVersion, config.maskToken);
+      applyServerPayload(config.items, config.configVersion, config.maskToken, config.effectivePrimaryModel ?? '');
       setToast(null);
       return true;
     } catch (error: unknown) {
@@ -256,7 +259,7 @@ export function useSystemConfig() {
   const refreshAfterExternalSave = useCallback(
     async (committedKeys: string[]) => {
       const config = await systemConfigApi.getConfig(true);
-      applyServerPayload(config.items, config.configVersion, config.maskToken, {
+      applyServerPayload(config.items, config.configVersion, config.maskToken, config.effectivePrimaryModel ?? '', {
         preserveDirty: true,
         committedKeys,
       });
@@ -327,7 +330,7 @@ export function useSystemConfig() {
       });
 
       const refreshed = await systemConfigApi.getConfig(true);
-      applyServerPayload(refreshed.items, refreshed.configVersion, refreshed.maskToken);
+      applyServerPayload(refreshed.items, refreshed.configVersion, refreshed.maskToken, refreshed.effectivePrimaryModel ?? '');
 
       const warningText = updateResult.warnings?.length
         ? `；警告：${updateResult.warnings.join('；')}`
@@ -382,6 +385,7 @@ export function useSystemConfig() {
     // Server state
     configVersion,
     maskToken,
+    effectivePrimaryModel,
     serverItems,
     categories,
     itemsByCategory,
@@ -392,6 +396,7 @@ export function useSystemConfig() {
     setActiveCategory,
     hasDirty,
     dirtyCount: dirtyKeys.length,
+    isPrimaryModelDirty: dirtyKeys.includes('LITELLM_MODEL'),
     toast,
     clearToast,
 

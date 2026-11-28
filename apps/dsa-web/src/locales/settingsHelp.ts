@@ -19,6 +19,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
     usage: '推荐使用 provider/model 格式，例如 deepseek/deepseek-v4-flash 或 gemini/gemini-3.1-pro-preview。',
     valueNotes: [
       '如果留空，系统会尝试根据已配置的 API Key 自动推断。',
+      '留空时显示当前使用的模型；点击输入框可设置覆盖值。',
       'Agent 使用相同的主模型。',
     ],
     impact: [
@@ -707,6 +708,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
     usage: 'Use provider/model format, such as deepseek/deepseek-v4-flash or gemini/gemini-3.1-pro-preview.',
     valueNotes: [
       'When empty, the system tries to infer a model from available API keys.',
+      'When blank, the current model is displayed; focus the field to set an override.',
       'Agent uses the same primary model.',
     ],
     impact: ['Affects stock analysis, market review, report generation, and Agent calls.'],

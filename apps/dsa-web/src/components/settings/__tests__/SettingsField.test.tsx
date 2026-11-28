@@ -6,6 +6,53 @@ import { UI_LANGUAGE_STORAGE_KEY } from '../../../utils/uiLanguage';
 import { SettingsField } from '../SettingsField';
 
 describe('SettingsField', () => {
+  it('shows the active inferred primary model without setting an override', () => {
+    const onChange = vi.fn();
+    const item = {
+      key: 'LITELLM_MODEL',
+      value: '',
+      rawValueExists: false,
+      isMasked: false,
+      schema: {
+        key: 'LITELLM_MODEL',
+        category: 'ai_model' as const,
+        dataType: 'string' as const,
+        uiControl: 'text' as const,
+        isSensitive: false,
+        isRequired: false,
+        isEditable: true,
+        options: [],
+        validation: {},
+        displayOrder: 1,
+      },
+    };
+    const { rerender } = render(
+      <SettingsField item={item} value="" onChange={onChange} effectivePrimaryModel="openai/Doubao-Seed-2.0-lite" />,
+    );
+    const input = screen.getByLabelText('主模型');
+    expect(input).toHaveValue('openai/Doubao-Seed-2.0-lite');
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.focus(input);
+    expect(input).toHaveValue('');
+    expect(input).toHaveAttribute('placeholder', 'openai/Doubao-Seed-2.0-lite');
+    fireEvent.blur(input);
+    expect(input).toHaveValue('openai/Doubao-Seed-2.0-lite');
+    expect(onChange).not.toHaveBeenCalled();
+    rerender(<SettingsField item={item} value="" onChange={onChange} effectivePrimaryModel="gemini/new-model" />);
+    expect(input).toHaveValue('gemini/new-model');
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'deepseek/custom' } });
+    expect(onChange).toHaveBeenCalledWith('LITELLM_MODEL', 'deepseek/custom');
+    fireEvent.blur(input);
+    rerender(<SettingsField item={item} value="gemini/pending" onChange={onChange} effectivePrimaryModel="openai/active" />);
+    expect(input).toHaveValue('openai/active');
+    fireEvent.focus(input);
+    expect(input).toHaveValue('gemini/pending');
+    rerender(<SettingsField item={item} value="gemini/edited" onChange={onChange} effectivePrimaryModel="openai/active" primaryModelDirty />);
+    fireEvent.blur(input);
+    expect(input).toHaveValue('gemini/edited');
+  });
+
   it('displays and updates the unified temperature slider', () => {
     const onChange = vi.fn();
     render(

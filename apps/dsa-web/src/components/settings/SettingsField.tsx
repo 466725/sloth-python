@@ -54,6 +54,8 @@ interface SettingsFieldProps {
   labelPrefix?: string;
   maskOnBlur?: boolean;
   titleOverride?: string;
+  effectivePrimaryModel?: string;
+  primaryModelDirty?: boolean;
 }
 
 function renderFieldControl(
@@ -67,11 +69,31 @@ function renderFieldControl(
   language: UiLanguage,
   t: (key: UiTextKey) => string,
   maskOnBlur: boolean,
+  effectivePrimaryModel: string,
+  isEditingPrimary: boolean,
+  setEditingPrimary: (editing: boolean) => void,
+  primaryModelDirty: boolean,
 ) {
   const schema = item.schema;
   const commonClass = 'input-surface input-focus-glow h-11 w-full rounded-xl border bg-transparent px-4 text-sm transition-all focus:outline-none disabled:cursor-not-allowed disabled:opacity-60';
   const controlType = schema?.uiControl ?? 'text';
   const isMultiValue = isMultiValueField(item);
+
+  if (item.key === 'LITELLM_MODEL') {
+    return (
+      <input
+        id={controlId}
+        type="text"
+        className={commonClass}
+        value={isEditingPrimary ? value : primaryModelDirty ? value || effectivePrimaryModel : effectivePrimaryModel || value}
+        placeholder={isEditingPrimary ? effectivePrimaryModel : undefined}
+        disabled={disabled || !schema?.isEditable}
+        onFocus={() => setEditingPrimary(true)}
+        onBlur={() => setEditingPrimary(false)}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    );
+  }
 
   if (item.key === 'LLM_TEMPERATURE') {
     return (
@@ -233,6 +255,8 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
   labelPrefix,
   maskOnBlur = false,
   titleOverride,
+  effectivePrimaryModel = '',
+  primaryModelDirty = false,
 }) => {
   const { language, t } = useUiLanguage();
   const schema = item.schema;
@@ -248,6 +272,7 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
     : getFieldDescriptionZh(item.key, schema?.description);
   const hasError = issues.some((issue) => issue.severity === 'error');
   const [isPasswordEditable, setIsPasswordEditable] = useState(false);
+  const [isEditingPrimary, setEditingPrimary] = useState(false);
   const controlId = `setting-${item.key}`;
 
   return (
@@ -301,8 +326,17 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
           language,
           t,
           maskOnBlur,
+          effectivePrimaryModel,
+          isEditingPrimary,
+          setEditingPrimary,
+          primaryModelDirty,
         )}
       </div>
+
+      {item.key === 'LITELLM_MODEL' && effectivePrimaryModel
+        && (!value || (!primaryModelDirty && value !== effectivePrimaryModel)) ? (
+        <p className="mt-2 text-xs text-muted-text">{t('settings.primaryModelAutomatic')}</p>
+      ) : null}
 
       {!compact && schema?.isSensitive ? (
         <p className="mt-3 text-[11px] leading-5 text-secondary-text">

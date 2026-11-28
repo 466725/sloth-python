@@ -80,6 +80,7 @@ export interface SystemConfigResponse {
   configVersion: string;
   maskToken: string;
   items: SystemConfigItem[];
+  effectivePrimaryModel?: string;
   updatedAt?: string;
 }
 

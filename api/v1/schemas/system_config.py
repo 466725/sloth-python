@@ -81,6 +81,7 @@ class SystemConfigResponse(BaseModel):
     config_version: str
     mask_token: str
     items: List[SystemConfigItem]
+    effective_primary_model: str = ""
     updated_at: Optional[str] = None
 
 

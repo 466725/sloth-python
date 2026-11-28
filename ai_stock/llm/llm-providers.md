@@ -3,6 +3,10 @@
 Configure the provider directly in Web settings or `.env`. Choose one model
 with `LITELLM_MODEL` in `provider/model` format, and set its provider API key.
 When the model is blank, DSA infers one from configured provider keys.
+Web settings display the current runtime model even when no override is saved;
+focus the field to enter an override, or leave it blank for automatic selection.
+主模型未设置时，网页设置会显示当前运行模型；点击输入框可设置覆盖值，
+留空则根据已配置的密钥自动选择。
 
 | Provider | API key | Example model |
 | --- | --- | --- |

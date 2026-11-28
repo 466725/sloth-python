@@ -281,6 +281,8 @@ const SettingsPage: React.FC = () => {
     setDraftValue,
     configVersion,
     maskToken,
+    effectivePrimaryModel,
+    isPrimaryModelDirty,
   } = useSystemConfig();
 
   useEffect(() => {
@@ -356,7 +358,7 @@ const SettingsPage: React.FC = () => {
   const anspireValues = (anspireKey?.value || "").split(",");
   const firstAnspireKey = anspireValues[0] || "";
   const otherAnspireKeys = anspireValues.slice(1);
-  const selectedModel = aiByKey.get("LITELLM_MODEL")?.value.trim() || "";
+  const selectedModel = aiByKey.get("LITELLM_MODEL")?.value.trim() || effectivePrimaryModel || "";
   const openaiKey = aiByKey.get("OPENAI_API_KEY")?.value.trim() || "";
   const valueOrDefault = (key: string, fallback: string) => {
     const item = aiByKey.get(key);
@@ -605,6 +607,8 @@ const SettingsPage: React.FC = () => {
                 key={item.key}
                 item={item}
                 value={item.value}
+                effectivePrimaryModel={item.key === "LITELLM_MODEL" ? effectivePrimaryModel : undefined}
+                primaryModelDirty={item.key === "LITELLM_MODEL" && isPrimaryModelDirty}
                 disabled={isSaving}
                 onChange={setDraftValue}
                 issues={issueByKey[item.key] || []}
