@@ -253,6 +253,8 @@ class SystemConfigService:
             **runtime_config_map,
             **saved_config_map,
         }
+        if not config_map.get("OPENAI_BASE_URL"):
+            config_map["OPENAI_BASE_URL"] = saved_config_map.get("OPENAI_API_BASE") or os.getenv("OPENAI_API_BASE", "")
         for single_key, legacy_key in self._LEGACY_LLM_MULTI_KEYS.items():
             legacy_values = self._split_csv(config_map.get(legacy_key, ""))
             if legacy_values:

@@ -52,6 +52,8 @@ interface SettingsFieldProps {
   issues?: ConfigValidationIssue[];
   compact?: boolean;
   labelPrefix?: string;
+  maskOnBlur?: boolean;
+  titleOverride?: string;
 }
 
 function renderFieldControl(
@@ -64,6 +66,7 @@ function renderFieldControl(
   controlId: string,
   language: UiLanguage,
   t: (key: UiTextKey) => string,
+  maskOnBlur: boolean,
 ) {
   const schema = item.schema;
   const commonClass = 'input-surface input-focus-glow h-11 w-full rounded-xl border bg-transparent px-4 text-sm transition-all focus:outline-none disabled:cursor-not-allowed disabled:opacity-60';
@@ -144,6 +147,7 @@ function renderFieldControl(
                 <Input
                   type="password"
                   allowTogglePassword
+                  maskOnBlur={maskOnBlur}
                   iconType={iconType}
                   id={index === 0 ? controlId : `${controlId}-${index}`}
                   readOnly={!isPasswordEditable}
@@ -193,6 +197,7 @@ function renderFieldControl(
       <Input
         type="password"
         allowTogglePassword
+        maskOnBlur={maskOnBlur}
         iconType={iconType}
         id={controlId}
         readOnly={!isPasswordEditable}
@@ -226,13 +231,15 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
   issues = [],
   compact = false,
   labelPrefix,
+  maskOnBlur = false,
+  titleOverride,
 }) => {
   const { language, t } = useUiLanguage();
   const schema = item.schema;
   const isMultiValue = isMultiValueField(item);
   const helpContent = getSettingsHelpContent(schema?.helpKey, schema?.description, language);
   const fallbackTitle = schema?.title ?? item.key;
-  const title = language === 'zh' ? getFieldTitleZh(item.key, fallbackTitle) : fallbackTitle;
+  const title = titleOverride ?? (language === 'zh' ? getFieldTitleZh(item.key, fallbackTitle) : fallbackTitle);
   const redundantPrefix = labelPrefix && title.startsWith(`${labelPrefix} `)
     ? `${labelPrefix} `
     : '';
@@ -293,6 +300,7 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
           controlId,
           language,
           t,
+          maskOnBlur,
         )}
       </div>
 

@@ -181,6 +181,36 @@ describe('SettingsField', () => {
     expect(onChange).toHaveBeenCalledWith('OPENAI_API_KEY', 'updated-secret');
   });
 
+  it('masks a revealed provider key when focus leaves the control', () => {
+    render(
+      <SettingsField
+        item={{
+          key: 'OPENAI_API_KEY',
+          value: 'example-key',
+          rawValueExists: true,
+          isMasked: false,
+          schema: {
+            key: 'OPENAI_API_KEY', category: 'ai_model', dataType: 'string',
+            uiControl: 'password', isSensitive: true, isRequired: false,
+            isEditable: true, options: [], validation: {}, displayOrder: 1,
+          },
+        }}
+        value="example-key"
+        onChange={vi.fn()}
+        maskOnBlur
+      />,
+    );
+    const input = screen.getByLabelText('OpenAI API Key');
+    fireEvent.focus(input);
+    const toggle = screen.getByRole('button', { name: '显示内容' });
+    fireEvent.blur(input, { relatedTarget: toggle });
+    fireEvent.focus(toggle, { relatedTarget: input });
+    fireEvent.click(toggle);
+    expect(input).toHaveAttribute('type', 'text');
+    fireEvent.blur(toggle);
+    expect(input).toHaveAttribute('type', 'password');
+  });
+
   it('renders multi-value sensitive fields with external delete actions', () => {
     const onChange = vi.fn();
 

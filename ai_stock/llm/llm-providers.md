@@ -16,6 +16,18 @@ when no OpenAI key is configured. `ANSPIRE_LLM_BASE_URL` and
 `ANSPIRE_LLM_MODEL` can override its defaults. The first Anspire key is used
 for AI; the shared list remains available to news search.
 
+Web settings show each provider's base URL and model as read-only values.
+The selected primary model is shown for its provider; otherwise the provider's
+default is shown. Custom model and endpoint overrides remain available in `.env`
+and through Primary Model. The Anspire API key is shared with news search.
+When other Anspire search keys exist, replace the first key before saving or
+remove the remaining keys in Data sources.
+
+网页设置中各服务商的地址和模型为只读；当前服务商显示所选主模型，其余显示
+默认模型。仍可通过 `.env` 和主模型配置自定义模型和地址。Anspire API Key 与
+新闻搜索共用；如果还有其他 Anspire 搜索密钥，请先替换第一个密钥，或在数据源
+设置中移除其余密钥后再保存。
+
 `LLM_TEMPERATURE` controls sampling for all providers and defaults to `0.7`.
 Some models require their own default or do not support temperature.
 Agent requests use the same primary model as regular analysis. `VISION_MODEL`

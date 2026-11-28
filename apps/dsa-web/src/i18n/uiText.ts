@@ -448,6 +448,8 @@ const zh = {
   'report.watchlist': '自选',
 
   'settings.actionSuccess': '操作成功',
+  'settings.anspireKeyRequired': '请填写 Anspire API Key，或先在数据源设置中移除其余 Anspire 搜索密钥。',
+  'settings.anspireSingleKey': 'AI 模型只能填写一个 Anspire API Key。',
   'settings.activePanelDescription': '使用统一字段卡片维护当前分类的系统配置。',
   'settings.activePanelTitle': '当前分类配置项',
   'settings.aiModelCurrentGroup': '当前设置',
@@ -998,6 +1000,8 @@ const en: Record<UiTextKey, string> = {
   'report.watchlist': 'Watchlist',
 
   'settings.actionSuccess': 'Success',
+  'settings.anspireKeyRequired': 'Enter an Anspire API key, or first remove the remaining Anspire search keys in Data sources.',
+  'settings.anspireSingleKey': 'Enter only one Anspire API key for AI.',
   'settings.activePanelDescription': 'Use unified field cards to maintain this configuration category.',
   'settings.activePanelTitle': 'Current category fields',
   'settings.aiModelCurrentGroup': 'Current',

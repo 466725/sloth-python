@@ -78,6 +78,19 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual(item_map["GEMINI_API_KEY"]["value"], "secret-key-value")
         self.assertFalse(item_map["GEMINI_API_KEY"]["is_masked"])
 
+    def test_provider_endpoint_display_reflects_environment_and_alias(self) -> None:
+        self._rewrite_env("OPENAI_API_BASE=https://openai.example/v1")
+        with patch.dict(os.environ, {
+            "GEMINI_API_BASE": "https://gemini.example",
+            "DEEPSEEK_API_BASE": "https://deepseek.example",
+        }, clear=True):
+            items = {item["key"]: item for item in self.service.get_config(include_schema=True)["items"]}
+        self.assertEqual(items["GEMINI_API_BASE"]["value"], "https://gemini.example")
+        self.assertFalse(items["GEMINI_API_BASE"]["schema"]["is_editable"])
+        self.assertEqual(items["DEEPSEEK_API_BASE"]["value"], "https://deepseek.example")
+        self.assertFalse(items["DEEPSEEK_API_BASE"]["schema"]["is_editable"])
+        self.assertEqual(items["OPENAI_BASE_URL"]["value"], "https://openai.example/v1")
+
     def test_existing_multi_key_is_displayed_and_replaced_by_single_key(self) -> None:
         self._rewrite_env("OPENAI_API_KEYS=first-test-key,second-test-key", "OPENAI_API_KEY=older-test-key")
         with patch.dict(os.environ, {}, clear=True):

@@ -127,6 +127,7 @@ vi.mock('../../components/settings', () => ({
     compact,
     labelPrefix,
     value,
+    onChange,
   }: {
     item: {
       key: string;
@@ -138,9 +139,13 @@ vi.mock('../../components/settings', () => ({
     compact?: boolean;
     labelPrefix?: string;
     value: string;
+    onChange: (key: string, value: string) => void;
   }) => (
     <div data-testid={`settings-field-${item.key}`} data-compact={compact || undefined} data-prefix={labelPrefix} data-value={value}>
       <div>{item.key}</div>
+      {item.key === 'ANSPIRE_API_KEYS' ? (
+        <input aria-label="Anspire key editor" value={value} onChange={(event) => onChange(item.key, event.target.value)} />
+      ) : null}
       {item.schema?.description ? <p>{item.schema.description}</p> : null}
       {item.schema?.options?.map((option) => {
         const label = typeof option === 'string' ? option : option.label;
@@ -695,14 +700,15 @@ describe('SettingsPage', () => {
     localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, language);
     const keys = [
       'ANSPIRE_LLM_ENABLED', 'DEEPSEEK_API_KEY', 'LLM_USAGE_HMAC_SECRET',
-      'ANSPIRE_LLM_MODEL', 'GEMINI_API_KEY', 'OPENAI_MODEL',
+      'ANSPIRE_LLM_MODEL', 'GEMINI_API_KEY', 'OPENAI_API_KEY', 'OPENAI_MODEL',
       'LITELLM_MODEL', 'LLM_USAGE_HMAC_KEY_VERSION', 'FUTURE_SETTING',
     ];
     useSystemConfigMock.mockReturnValue(buildSystemConfigState({
       activeCategory: 'ai_model',
       itemsByCategory: {
         ...buildSystemConfigState().itemsByCategory,
-        ai_model: keys.map((key) => ({ key, value: '' })),
+        ai_model: keys.map((key) => ({ key, value: '', schema: { validation: {} } })),
+        data_source: [{ key: 'ANSPIRE_API_KEYS', value: 'first-key,news-key', schema: { validation: { multiValue: true } } }],
       },
     }));
 
@@ -710,10 +716,10 @@ describe('SettingsPage', () => {
 
     const expectedGroups: Array<[string, string[]]> = [
       [currentTitle, ['LLM_USAGE_HMAC_SECRET', 'LITELLM_MODEL', 'LLM_USAGE_HMAC_KEY_VERSION', 'FUTURE_SETTING']],
-      ['Anspire', ['ANSPIRE_LLM_ENABLED', 'ANSPIRE_LLM_MODEL']],
+      ['Anspire', ['ANSPIRE_API_KEYS']],
       ['DeepSeek', ['DEEPSEEK_API_KEY']],
       ['Gemini', ['GEMINI_API_KEY']],
-      ['OpenAI', ['OPENAI_MODEL']],
+      ['OpenAI', ['OPENAI_API_KEY']],
     ];
     expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent))
       .toEqual(expectedGroups.map(([title]) => title));
@@ -729,6 +735,56 @@ describe('SettingsPage', () => {
         expect(screen.getAllByTestId(`settings-field-${key}`)).toHaveLength(1);
       }
     }
+    for (const [title] of expectedGroups.slice(1)) {
+      const section = screen.getByRole('region', { name: title });
+      const inputs = within(section).getAllByRole('textbox');
+      expect(inputs[0]).toHaveAttribute('readonly');
+      expect(inputs[1]).toHaveAttribute('readonly');
+      expect((inputs[0] as HTMLInputElement).value).toMatch(/^https:\/\//);
+      expect(inputs[1]).not.toHaveValue('');
+    }
+    expect(screen.queryByTestId('settings-field-ANSPIRE_LLM_ENABLED')).not.toBeInTheDocument();
+    expect(screen.getByTestId('settings-field-ANSPIRE_API_KEYS')).toHaveAttribute('data-value', 'first-key');
+    fireEvent.change(screen.getByLabelText('Anspire key editor'), { target: { value: 'replacement' } });
+    expect(setDraftValue).toHaveBeenCalledWith('ANSPIRE_API_KEYS', 'replacement,news-key');
+    setDraftValue.mockClear();
+    fireEvent.change(screen.getByLabelText('Anspire key editor'), { target: { value: 'one,two' } });
+    expect(setDraftValue).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
+  it('prevents saving an empty shared Anspire key while news keys remain', async () => {
+    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
+      hasDirty: true,
+      dirtyCount: 1,
+      activeCategory: 'ai_model',
+      itemsByCategory: {
+        ...buildSystemConfigState().itemsByCategory,
+        data_source: [{ key: 'ANSPIRE_API_KEYS', value: ',news-key', schema: { validation: { multiValue: true } } }],
+      },
+    }));
+    render(<SettingsPage />);
+    fireEvent.click(screen.getByRole('button', { name: /保存配置/ }));
+    expect(save).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Anspire');
+  });
+
+  it('shows the selected primary model for its provider', () => {
+    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
+      activeCategory: 'ai_model',
+      itemsByCategory: {
+        ...buildSystemConfigState().itemsByCategory,
+        ai_model: [
+          { key: 'LITELLM_MODEL', value: 'gemini/custom-model', schema: { validation: {} } },
+          { key: 'GEMINI_API_KEY', value: '', schema: { validation: {} } },
+          { key: 'GEMINI_API_BASE', value: 'https://gemini.example', schema: { validation: {} } },
+        ],
+      },
+    }));
+    render(<SettingsPage />);
+    const section = screen.getByRole('region', { name: 'Gemini' });
+    expect(within(section).getByLabelText('Base URL')).toHaveValue('https://gemini.example');
+    expect(within(section).getByLabelText('模型')).toHaveValue('gemini/custom-model');
   });
 
   it('displays only the unified temperature setting', () => {

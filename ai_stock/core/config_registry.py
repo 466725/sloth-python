@@ -275,6 +275,20 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
     # ------------------------------------------------------------------
     # AI Model – DeepSeek official (independent from OpenAI-compatible)
     # ------------------------------------------------------------------
+    "DEEPSEEK_API_BASE": {
+        "title": "DeepSeek Base URL",
+        "description": "DeepSeek API endpoint used by LiteLLM.",
+        "category": "ai_model",
+        "data_type": "string",
+        "ui_control": "text",
+        "is_sensitive": False,
+        "is_required": False,
+        "is_editable": False,
+        "default_value": "https://api.deepseek.com/beta",
+        "options": [],
+        "validation": {},
+        "display_order": 5,
+    },
     "DEEPSEEK_API_KEY": {
         "title": "DeepSeek API Key",
         "description": "Official DeepSeek API key (from https://platform.deepseek.com). For compatibility, a key set alone still auto-infers deepseek/deepseek-chat and logs a deprecation warning; new configs should migrate to deepseek/deepseek-v4-flash.",
@@ -723,6 +737,20 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
             },
         ],
         "warning_codes": ["secret_value"],
+    },
+    "GEMINI_API_BASE": {
+        "title": "Gemini Base URL",
+        "description": "Gemini API endpoint used by LiteLLM.",
+        "category": "ai_model",
+        "data_type": "string",
+        "ui_control": "text",
+        "is_sensitive": False,
+        "is_required": False,
+        "is_editable": False,
+        "default_value": "https://generativelanguage.googleapis.com",
+        "options": [],
+        "validation": {},
+        "display_order": 15,
     },
     "GEMINI_MODEL": {
         "title": "Gemini Model",

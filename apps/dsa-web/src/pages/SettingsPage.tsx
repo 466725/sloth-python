@@ -238,6 +238,8 @@ const SettingsPage: React.FC = () => {
   const [isExportingEnv, setIsExportingEnv] = useState(false);
   const [isImportingEnv, setIsImportingEnv] = useState(false);
   const [showImportConfirm, setShowImportConfirm] = useState(false);
+  const [anspireKeyError, setAnspireKeyError] = useState(false);
+  const [anspireSingleKeyError, setAnspireSingleKeyError] = useState(false);
   const [desktopUpdateState, setDesktopUpdateState] =
     useState<DesktopUpdateState | null>(null);
   const [isCheckingDesktopUpdate, setIsCheckingDesktopUpdate] = useState(false);
@@ -348,12 +350,48 @@ const SettingsPage: React.FC = () => {
 
   const rawActiveItems = itemsByCategory[activeCategory] || [];
   const activeItems = rawActiveItems;
-  const aiModelGroups = [
-    { title: t("settings.aiModelCurrentGroup"), prefix: null },
-    { title: "Anspire", prefix: "ANSPIRE_" },
-    { title: "DeepSeek", prefix: "DEEPSEEK_" },
-    { title: "Gemini", prefix: "GEMINI_" },
-    { title: "OpenAI", prefix: "OPENAI_" },
+  const aiItems = itemsByCategory.ai_model || [];
+  const aiByKey = new Map(aiItems.map((item) => [item.key, item]));
+  const anspireKey = (itemsByCategory.data_source || []).find((item) => item.key === "ANSPIRE_API_KEYS");
+  const anspireValues = (anspireKey?.value || "").split(",");
+  const firstAnspireKey = anspireValues[0] || "";
+  const otherAnspireKeys = anspireValues.slice(1);
+  const selectedModel = aiByKey.get("LITELLM_MODEL")?.value.trim() || "";
+  const openaiKey = aiByKey.get("OPENAI_API_KEY")?.value.trim() || "";
+  const valueOrDefault = (key: string, fallback: string) => {
+    const item = aiByKey.get(key);
+    return item?.value.trim() || item?.schema?.defaultValue || fallback;
+  };
+  const openaiSelected = selectedModel && (!selectedModel.includes("/") || selectedModel.startsWith("openai/"));
+  const anspireSelected = Boolean(openaiSelected && firstAnspireKey.trim() && !openaiKey);
+  const providerGroups = [
+    {
+      title: "Anspire",
+      keyItem: anspireKey,
+      baseUrl: valueOrDefault("ANSPIRE_LLM_BASE_URL", "https://open-gateway.anspire.cn/v6"),
+      model: anspireSelected
+        ? selectedModel
+        : aiByKey.get("ANSPIRE_LLM_MODEL")?.value.trim() || aiByKey.get("OPENAI_MODEL")?.value.trim()
+          || valueOrDefault("ANSPIRE_LLM_MODEL", "Doubao-Seed-2.0-lite"),
+    },
+    {
+      title: "DeepSeek",
+      keyItem: aiByKey.get("DEEPSEEK_API_KEY"),
+      baseUrl: valueOrDefault("DEEPSEEK_API_BASE", "https://api.deepseek.com/beta"),
+      model: selectedModel.startsWith("deepseek/") ? selectedModel : "deepseek/deepseek-chat",
+    },
+    {
+      title: "Gemini",
+      keyItem: aiByKey.get("GEMINI_API_KEY"),
+      baseUrl: valueOrDefault("GEMINI_API_BASE", "https://generativelanguage.googleapis.com"),
+      model: selectedModel.startsWith("gemini/") ? selectedModel : valueOrDefault("GEMINI_MODEL", "gemini-3.1-pro-preview"),
+    },
+    {
+      title: "OpenAI",
+      keyItem: aiByKey.get("OPENAI_API_KEY"),
+      baseUrl: valueOrDefault("OPENAI_BASE_URL", "https://api.openai.com/v1"),
+      model: openaiSelected && !anspireSelected ? selectedModel : valueOrDefault("OPENAI_MODEL", "gpt-5.5"),
+    },
   ];
   const isEnvBackupAllowed = isDesktopRuntime;
   const envBackupActionDisabled =
@@ -467,6 +505,11 @@ const SettingsPage: React.FC = () => {
   };
 
   const handleSaveConfig = async () => {
+    if (!firstAnspireKey.trim() && otherAnspireKeys.some((key) => key.trim())) {
+      setAnspireKeyError(true);
+      return;
+    }
+    setAnspireKeyError(false);
     const result = await save();
     if (!result.success) {
       return;
@@ -543,20 +586,19 @@ const SettingsPage: React.FC = () => {
         ) || t("settings.activePanelDescription")
       }
     >
-      {activeCategory === "ai_model" ? aiModelGroups.map((group) => {
-        const items = activeItems.filter((item) =>
-          group.prefix
-            ? item.key.startsWith(group.prefix)
-            : !aiModelGroups.some((provider) => provider.prefix && item.key.startsWith(provider.prefix)),
-        );
-        return items.length ? (
+      {activeCategory === "ai_model" ? (
+        <>
+        {(() => {
+          const items = activeItems.filter((item) =>
+            !["ANSPIRE_", "DEEPSEEK_", "GEMINI_", "OPENAI_"].some((prefix) => item.key.startsWith(prefix)),
+          );
+          return items.length ? (
           <section
-            key={group.title}
-            aria-labelledby={`ai-settings-${group.prefix || "current"}`}
+            aria-labelledby="ai-settings-current"
             className="space-y-4 rounded-[1.15rem] border border-[var(--settings-border)] bg-[var(--settings-surface)] p-4 shadow-soft-card"
           >
-            <h3 id={`ai-settings-${group.prefix || "current"}`} className="text-sm font-semibold text-foreground">
-              {group.title}
+            <h3 id="ai-settings-current" className="text-sm font-semibold text-foreground">
+              {t("settings.aiModelCurrentGroup")}
             </h3>
             {items.map((item) => (
               <SettingsField
@@ -567,12 +609,67 @@ const SettingsPage: React.FC = () => {
                 onChange={setDraftValue}
                 issues={issueByKey[item.key] || []}
                 compact
-                labelPrefix={group.prefix ? group.title : undefined}
               />
             ))}
           </section>
-        ) : null;
-      }) : activeItems.map((item) => (
+          ) : null;
+        })()}
+        {providerGroups.map((group) => {
+          const item = group.keyItem;
+          if (!item?.schema) return null;
+          const isAnspire = group.title === "Anspire";
+          const keyItem = isAnspire
+            ? { ...item, schema: { ...item.schema, validation: {} } }
+            : item;
+          return (
+            <section
+              key={group.title}
+              aria-labelledby={`ai-settings-${group.title}`}
+              className="space-y-4 rounded-[1.15rem] border border-[var(--settings-border)] bg-[var(--settings-surface)] p-4 shadow-soft-card"
+            >
+              <h3 id={`ai-settings-${group.title}`} className="text-sm font-semibold text-foreground">{group.title}</h3>
+              {[
+                { label: "Base URL", value: group.baseUrl },
+                { label: uiLanguage === "zh" ? "模型" : "Model", value: group.model },
+              ].map(({ label, value }) => (
+                <label key={label} className="block space-y-2">
+                  <span className="text-sm font-semibold text-foreground">{label}</span>
+                  <input
+                    className="input-surface h-11 w-full rounded-xl border bg-transparent px-4 text-sm"
+                    value={value}
+                    readOnly
+                  />
+                </label>
+              ))}
+              <SettingsField
+                item={keyItem}
+                value={isAnspire ? firstAnspireKey : item.value}
+                onChange={(key, value) => {
+                  if (isAnspire) {
+                    if (value.includes(",")) {
+                      setAnspireSingleKeyError(true);
+                      return;
+                    }
+                    setAnspireSingleKeyError(false);
+                    setAnspireKeyError(false);
+                    setDraftValue(key, [value, ...otherAnspireKeys].join(","));
+                  } else {
+                    setDraftValue(key, value);
+                  }
+                }}
+                disabled={isSaving}
+                issues={issueByKey[item.key] || []}
+                compact
+                labelPrefix={group.title}
+                titleOverride={`${group.title} API Key`}
+                maskOnBlur
+              />
+              {isAnspire && anspireSingleKeyError ? <p role="alert" className="text-xs text-danger">{t("settings.anspireSingleKey")}</p> : null}
+            </section>
+          );
+        })}
+        </>
+      ) : activeItems.map((item) => (
         <SettingsField
           key={item.key}
           item={item}
@@ -608,7 +705,7 @@ const SettingsPage: React.FC = () => {
             <Button
               type="button"
               variant="settings-secondary"
-              onClick={resetDraft}
+              onClick={() => { setAnspireKeyError(false); setAnspireSingleKeyError(false); resetDraft(); }}
               disabled={isLoading || isSaving}
             >
               {t("settings.reset")}
@@ -630,6 +727,7 @@ const SettingsPage: React.FC = () => {
           </div>
         </div>
 
+        {anspireKeyError ? <p role="alert" className="mt-3 text-xs text-danger">{t("settings.anspireKeyRequired")}</p> : null}
         {saveError ? (
           <ApiErrorAlert
             className="mt-3"

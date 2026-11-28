@@ -18,6 +18,8 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   passwordVisible?: boolean;
   /** Notifies the parent when visibility changes in controlled mode. */
   onPasswordVisibleChange?: (visible: boolean) => void;
+  /** Hide a revealed password when focus leaves the control. */
+  maskOnBlur?: boolean;
 }
 
 export const Input = ({ 
@@ -31,6 +33,7 @@ export const Input = ({
   iconType = 'none',
   passwordVisible,
   onPasswordVisibleChange,
+  maskOnBlur = false,
   ...props 
 }: InputProps) => {
   const { t } = useUiLanguage();
@@ -100,7 +103,15 @@ export const Input = ({
   const finalTrailingAction = trailingAction || defaultTrailingAction;
 
   return (
-    <div className="flex flex-col">
+    <div
+      className="flex flex-col"
+      onBlur={(event) => {
+        if (maskOnBlur && !event.currentTarget.contains(event.relatedTarget)) {
+          setIsPasswordVisible(false);
+          onPasswordVisibleChange?.(false);
+        }
+      }}
+    >
       {label ? (
         <label
           htmlFor={inputId}
