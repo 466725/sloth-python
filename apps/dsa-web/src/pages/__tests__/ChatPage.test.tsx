@@ -202,6 +202,22 @@ afterEach(() => {
 });
 
 describe('ChatPage', () => {
+  it('shows localized model and temperature for replies that recorded them', async () => {
+    mockStoreState.messages = [
+      { id: '1', role: 'assistant', content: 'New answer', aiModel: 'openai/example', temperature: 0 },
+      { id: '2', role: 'assistant', content: 'Old answer' },
+      { id: '3', role: 'assistant', content: 'Default answer', aiModel: 'openai/gpt-5', temperature: null },
+    ];
+    renderLocalizedChat();
+
+    expect(await screen.findByText('AI model: openai/example · Temperature: 0')).toBeInTheDocument();
+    expect(screen.getByText('AI model: openai/gpt-5 · Temperature: Provider default')).toBeInTheDocument();
+    expect(screen.getAllByText(/AI model:/)).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Chinese' }));
+    expect(screen.getByText('AI 模型: openai/example · 温度: 0')).toBeInTheDocument();
+    expect(screen.getByText('AI 模型: openai/gpt-5 · 温度: 服务商默认')).toBeInTheDocument();
+  });
+
   it('renders the empty Ask interface and built-in strategies in persisted English', async () => {
     mockStoreState.sessions = [];
     mockGetWatchlist.mockResolvedValue(['600519']);

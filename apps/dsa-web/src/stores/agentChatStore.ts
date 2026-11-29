@@ -26,6 +26,8 @@ export interface Message {
   id: string;
   role: 'user' | 'assistant';
   content: string;
+  aiModel?: string | null;
+  temperature?: number | null;
   skills?: string[];
   skill?: string;
   skillNames?: string[];
@@ -49,6 +51,8 @@ type StreamFailureEvent = {
 type ChatStreamEvent = ProgressStep & StreamFailureEvent & {
   messages?: ChatSessionMessage[];
   session_id?: string;
+  ai_model?: string | null;
+  temperature?: number | null;
 };
 
 function restoreMessages(saved: ChatSessionMessage[], current: Message[]): Message[] {
@@ -58,6 +62,8 @@ function restoreMessages(saved: ChatSessionMessage[], current: Message[]): Messa
     id: message.id,
     role: message.role,
     content: message.content,
+    aiModel: message.ai_model,
+    temperature: message.temperature,
   }));
 }
 
@@ -166,11 +172,7 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
           const msgs = await agentApi.getChatSessionMessages(savedId);
           if (msgs.length > 0) {
             set({
-              messages: msgs.map((m) => ({
-                id: m.id,
-                role: m.role,
-                content: m.content,
-              })),
+              messages: restoreMessages(msgs, []),
             });
           }
         } else {
@@ -209,11 +211,7 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
         return;
       }
       set({
-        messages: msgs.map((m) => ({
-          id: m.id,
-          role: m.role,
-          content: m.content,
-        })),
+        messages: restoreMessages(msgs, []),
       });
     } catch {
       // Ignore
@@ -295,6 +293,8 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
       const decoder = new TextDecoder();
       let buf = '';
       let finalContent: string | null = null;
+      let finalModel: string | null | undefined;
+      let finalTemperature: number | null | undefined;
       const processLine = (line: string) => {
         if (!line.startsWith('data: ')) return;
 
@@ -314,6 +314,8 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
             throw getParsedApiError('Analysis stream did not return saved conversation history');
           }
           finalContent = event.content ?? '';
+          finalModel = event.ai_model;
+          finalTemperature = event.temperature;
           return;
         }
 
@@ -370,6 +372,8 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
               id: (Date.now() + 1).toString(),
               role: 'assistant',
               content: finalContent || '（无内容）',
+              aiModel: finalModel,
+              temperature: finalTemperature,
               skills: payload.skills,
               skill: payload.skills?.[0],
               skillNames,

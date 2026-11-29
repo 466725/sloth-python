@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional
 
 from ai_stock.config import get_config
+from ai_stock.llm.analysis_metadata import current_analysis_llm, track_analysis_llm
 from ai_stock.agent.chat_context import build_agent_chat_context_bundle
 from ai_stock.agent.llm_adapter import LLMToolAdapter
 from ai_stock.agent.provider_trace import extract_provider_trace_turns
@@ -53,6 +54,8 @@ class AgentResult:
     model: str = ""                            # comma-separated models used (supports fallback)
     error: Optional[str] = None
     messages: List[Dict[str, Any]] = field(default_factory=list)
+    ai_model: Optional[str] = None
+    temperature: Optional[float] = None
 
 
 # ============================================================
@@ -544,6 +547,7 @@ class AgentExecutor:
 
         return self._run_loop(messages, tool_decls, parse_dashboard=True)
 
+    @track_analysis_llm
     def chat(self, message: str, session_id: str, progress_callback: Optional[Callable] = None, context: Optional[Dict[str, Any]] = None) -> AgentResult:
         """Execute the agent loop for a free-form chat message.
 
@@ -650,7 +654,16 @@ class AgentExecutor:
 
         # Persist assistant reply (or error note) for context continuity
         if result.success:
-            assistant_message_id = conversation_manager.add_message(session_id, "assistant", result.content)
+            metadata = current_analysis_llm()
+            if metadata and metadata.model:
+                result.ai_model = metadata.model
+                result.temperature = metadata.temperature
+                assistant_message_id = conversation_manager.add_message(
+                    session_id, "assistant", result.content,
+                    ai_model=metadata.model, temperature=metadata.temperature,
+                )
+            else:
+                assistant_message_id = conversation_manager.add_message(session_id, "assistant", result.content)
             self._persist_provider_trace(
                 session_id=session_id,
                 run_id=run_id,

@@ -953,6 +953,11 @@ const ChatPage: React.FC = () => {
                             {text.export}
                           </button>
                         </div>
+                        {msg.aiModel && (
+                          <div className="chat-message-metadata">
+                            {text.aiModel}: {msg.aiModel} · {text.temperature}: {msg.temperature ?? text.providerDefault}
+                          </div>
+                        )}
                         <div className="chat-prose">
                           <Markdown remarkPlugins={[remarkGfm]}>
                             {msg.content}

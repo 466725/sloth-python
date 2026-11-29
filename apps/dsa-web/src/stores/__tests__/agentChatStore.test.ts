@@ -105,7 +105,7 @@ describe('agentChatStore.startStream', () => {
     const saved = [
       ...history,
       { id: '3', role: 'user', content: analysisTopic.prompt_variants[0], created_at: null },
-      { id: '4', role: 'assistant', content: 'New answer', created_at: null },
+      { id: '4', role: 'assistant', content: 'New answer', created_at: null, ai_model: 'openai/topic', temperature: 0.4 },
     ];
     vi.mocked(agentApi.chatStream).mockImplementation(async (payload) => {
       expect(payload.session_id).toBe('topic-session');
@@ -122,6 +122,9 @@ describe('agentChatStore.startStream', () => {
       message: analysisTopic.prompt_variants[0], analysis_topic: analysisTopic,
     });
 
+    expect(useAgentChatStore.getState().messages.at(-1)).toMatchObject({
+      aiModel: 'openai/topic', temperature: 0.4,
+    });
     expect(agentApi.resolveAnalysisSession).toHaveBeenCalledWith(analysisTopic, { signal: expect.any(AbortSignal) });
     expect(useAgentChatStore.getState().sessionId).toBe('topic-session');
     expect(localStorage.getItem('dsa_chat_session_id')).toBe('topic-session');
@@ -189,7 +192,7 @@ describe('agentChatStore.startStream', () => {
       createStreamResponse([
         'data: {"type":"thinking","step":1,"message":"分析中"}',
         'data: {"type":"tool_done","tool":"quote","display_name":"行情","success":true,"duration":0.3}',
-        'data: {"type":"done","success":true,"content":"最终分析结果"}',
+        'data: {"type":"done","success":true,"content":"最终分析结果","ai_model":"openai/example","temperature":0}',
       ]),
     );
 
@@ -210,9 +213,25 @@ describe('agentChatStore.startStream', () => {
       role: 'assistant',
       content: '最终分析结果',
       skillName: '趋势技能',
+      aiModel: 'openai/example',
+      temperature: 0,
     });
+
     expect(state.messages[1].thinkingSteps).toHaveLength(2);
     expect(state.progressSteps).toEqual([]);
+  });
+
+  it('restores persisted AI metadata when switching conversations', async () => {
+    vi.mocked(agentApi.getChatSessionMessages).mockResolvedValue([
+      { id: '1', role: 'assistant', content: 'answer', created_at: null, ai_model: 'openai/example', temperature: 0.3 },
+    ]);
+
+    await useAgentChatStore.getState().switchSession('saved-session');
+
+    expect(useAgentChatStore.getState().messages[0]).toMatchObject({
+      aiModel: 'openai/example',
+      temperature: 0.3,
+    });
   });
 
   it('preserves multiple selected skills on streamed user and assistant messages', async () => {

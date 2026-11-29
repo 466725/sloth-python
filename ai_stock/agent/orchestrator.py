@@ -45,6 +45,7 @@ from ai_stock.agent.stock_scope import resolve_stock_scope
 from ai_stock.agent.tools.registry import ToolRegistry
 from ai_stock.agent.chat_context import build_visible_chat_history
 from ai_stock.config import AGENT_MAX_STEPS_DEFAULT, get_config
+from ai_stock.llm.analysis_metadata import current_analysis_llm, track_analysis_llm
 from ai_stock.report.report_language import normalize_report_language
 
 if TYPE_CHECKING:
@@ -297,6 +298,7 @@ class AgentOrchestrator:
             error=orch_result.error,
         )
 
+    @track_analysis_llm
     def chat(
         self,
         message: str,
@@ -336,8 +338,15 @@ class AgentOrchestrator:
         )
 
         # Persist assistant response
+        metadata = current_analysis_llm()
         if orch_result.success:
-            conversation_manager.add_message(session_id, "assistant", orch_result.content)
+            if metadata and metadata.model:
+                conversation_manager.add_message(
+                    session_id, "assistant", orch_result.content,
+                    ai_model=metadata.model, temperature=metadata.temperature,
+                )
+            else:
+                conversation_manager.add_message(session_id, "assistant", orch_result.content)
         else:
             conversation_manager.add_message(
                 session_id, "assistant",
@@ -354,6 +363,8 @@ class AgentOrchestrator:
             provider=orch_result.provider,
             model=orch_result.model,
             error=orch_result.error,
+            ai_model=metadata.model if orch_result.success and metadata else None,
+            temperature=metadata.temperature if orch_result.success and metadata else None,
         )
 
     # -----------------------------------------------------------------

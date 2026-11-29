@@ -104,6 +104,8 @@ class ChatResponse(BaseModel):
     content: str
     session_id: str
     error: Optional[str] = None
+    ai_model: Optional[str] = None
+    temperature: Optional[float] = None
 
 
 def _resolve_chat_session(request: ChatRequest) -> str:
@@ -267,7 +269,9 @@ async def agent_chat(request: ChatRequest):
             success=result.success,
             content=result.content,
             session_id=session_id,
-            error=result.error
+            error=result.error,
+            ai_model=getattr(result, "ai_model", None),
+            temperature=getattr(result, "temperature", None),
         )
             
     except Exception as e:
@@ -519,6 +523,8 @@ async def agent_chat_stream(request: ChatRequest):
                     "error": result.error,
                     "total_steps": result.total_steps,
                     "session_id": session_id,
+                    "ai_model": getattr(result, "ai_model", None),
+                    "temperature": getattr(result, "temperature", None),
                     **({"messages": retained_messages} if retained_messages is not None else {}),
                 }),
                 loop,

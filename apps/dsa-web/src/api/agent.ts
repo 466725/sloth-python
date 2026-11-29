@@ -33,6 +33,8 @@ export interface ChatResponse {
   content: string;
   session_id: string;
   error?: string;
+  ai_model?: string | null;
+  temperature?: number | null;
 }
 
 export interface SkillInfo {
@@ -59,6 +61,8 @@ export interface ChatSessionMessage {
   role: "user" | "assistant";
   content: string;
   created_at: string | null;
+  ai_model?: string | null;
+  temperature?: number | null;
 }
 
 export const agentApi = {

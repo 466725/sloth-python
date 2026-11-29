@@ -87,6 +87,29 @@ class TestStorage(unittest.TestCase):
             self.assertEqual(row, ("600519", None, None))
             DatabaseManager.reset_instance()
 
+    def test_existing_conversation_gains_nullable_llm_columns(self):
+        DatabaseManager.reset_instance()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            db_path = os.path.join(temp_dir, "old_conversation.db")
+            with closing(sqlite3.connect(db_path)) as connection, connection:
+                connection.execute(
+                    "CREATE TABLE conversation_messages ("
+                    "id INTEGER PRIMARY KEY, session_id VARCHAR(100), role VARCHAR(20), "
+                    "content TEXT, created_at DATETIME)"
+                )
+                connection.execute(
+                    "INSERT INTO conversation_messages (id, session_id, role, content) "
+                    "VALUES (1, 's', 'assistant', 'old reply')"
+                )
+
+            db = DatabaseManager(db_url=f"sqlite:///{db_path}")
+            db._ensure_conversation_message_llm_columns()
+            messages = db.get_conversation_messages("s")
+            self.assertEqual(messages[0]["content"], "old reply")
+            self.assertIsNone(messages[0]["ai_model"])
+            self.assertIsNone(messages[0]["temperature"])
+            DatabaseManager.reset_instance()
+
     def test_schema_migration_record_handles_concurrent_initialization(self):
         DatabaseManager.reset_instance()
         temp_dir = tempfile.TemporaryDirectory()

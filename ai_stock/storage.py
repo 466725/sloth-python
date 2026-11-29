@@ -500,6 +500,8 @@ class ConversationMessage(Base):
     session_id = Column(String(100), index=True, nullable=False)
     role = Column(String(20), nullable=False)  # user, assistant, system
     content = Column(Text, nullable=False)
+    ai_model = Column(String(255), nullable=True)
+    temperature = Column(Float, nullable=True)
     created_at = Column(DateTime, default=datetime.now, index=True)
 
 
@@ -976,6 +978,7 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
             # 创建所有表
             Base.metadata.create_all(self._engine)
             self._ensure_analysis_history_llm_columns()
+            self._ensure_conversation_message_llm_columns()
             self._ensure_llm_usage_telemetry_columns()
             self._ensure_intelligence_item_scope_values()
             self._ensure_schema_migration_record()
@@ -1131,8 +1134,15 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
 
     def _ensure_analysis_history_llm_columns(self) -> None:
         """Add nullable AI metadata columns to existing analysis history tables."""
+        self._ensure_llm_metadata_columns(AnalysisHistory.__tablename__)
+
+    def _ensure_conversation_message_llm_columns(self) -> None:
+        """Add nullable AI metadata columns to existing conversation tables."""
+        self._ensure_llm_metadata_columns(ConversationMessage.__tablename__)
+
+    def _ensure_llm_metadata_columns(self, table_name: str) -> None:
         existing = {
-            column["name"] for column in inspect(self._engine).get_columns(AnalysisHistory.__tablename__)
+            column["name"] for column in inspect(self._engine).get_columns(table_name)
         }
         for column, column_type in (("ai_model", "VARCHAR(255)"), ("temperature", "FLOAT")):
             if column in existing:
@@ -1142,7 +1152,7 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
                 try:
                     with self._engine.begin() as connection:
                         connection.exec_driver_sql(
-                            f"ALTER TABLE {AnalysisHistory.__tablename__} ADD COLUMN {column} {column_type}"
+                            f"ALTER TABLE {table_name} ADD COLUMN {column} {column_type}"
                         )
                     break
                 except OperationalError as exc:
@@ -2598,12 +2608,18 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
             )
         )
 
-    def save_conversation_message(self, session_id: str, role: str, content: str) -> int:
+    def save_conversation_message(
+        self, session_id: str, role: str, content: str, *,
+        ai_model: Optional[str] = None, temperature: Optional[float] = None,
+    ) -> int:
         """
         保存 Agent 对话消息
         """
         with self.session_scope() as session:
-            msg = ConversationMessage(session_id=session_id, role=role, content=content)
+            msg = ConversationMessage(
+                session_id=session_id, role=role, content=content,
+                ai_model=ai_model, temperature=temperature,
+            )
             session.add(msg)
             session.flush()
             if (
@@ -2946,6 +2962,8 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
                     "role": msg.role,
                     "content": msg.content,
                     "created_at": msg.created_at.isoformat() if msg.created_at else None,
+                    "ai_model": msg.ai_model,
+                    "temperature": msg.temperature,
                 }
                 for msg in messages
             ]

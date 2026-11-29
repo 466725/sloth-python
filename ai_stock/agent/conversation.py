@@ -24,9 +24,17 @@ class ConversationSession:
     last_active: datetime = field(default_factory=datetime.now)
     turn_lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
-    def add_message(self, role: str, content: str) -> int:
+    def add_message(
+        self, role: str, content: str, *,
+        ai_model: Optional[str] = None, temperature: Optional[float] = None,
+    ) -> int:
         """Add a message to the session history."""
-        message_id = get_db().save_conversation_message(self.session_id, role, content)
+        if ai_model is None:
+            message_id = get_db().save_conversation_message(self.session_id, role, content)
+        else:
+            message_id = get_db().save_conversation_message(
+                self.session_id, role, content, ai_model=ai_model, temperature=temperature,
+            )
         self.last_active = datetime.now()
         return message_id
 
@@ -62,10 +70,15 @@ class ConversationManager:
 
             return self._sessions[session_id]
 
-    def add_message(self, session_id: str, role: str, content: str) -> int:
+    def add_message(
+        self, session_id: str, role: str, content: str, *,
+        ai_model: Optional[str] = None, temperature: Optional[float] = None,
+    ) -> int:
         """Add a message to a session."""
         session = self.get_or_create(session_id)
-        return session.add_message(role, content)
+        if ai_model is None:
+            return session.add_message(role, content)
+        return session.add_message(role, content, ai_model=ai_model, temperature=temperature)
 
     def get_history(self, session_id: str) -> List[Dict[str, Any]]:
         """Get message history for a session."""

@@ -11,6 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from ai_stock.config import Config
+from ai_stock.llm.analysis_metadata import record_analysis_llm
 from ai_stock.storage import DatabaseManager
 from api.app import create_app
 
@@ -18,6 +19,61 @@ from api.app import create_app
 def teardown_function() -> None:
     DatabaseManager.reset_instance()
     Config.reset_instance()
+
+
+@pytest.mark.parametrize("orchestrated", [False, True])
+@pytest.mark.parametrize("temperature", [0.0, None])
+def test_chat_stream_persists_final_request_metadata(
+    tmp_path: Path, orchestrated: bool, temperature: float | None,
+) -> None:
+    from ai_stock.agent.executor import AgentExecutor, AgentResult
+    from ai_stock.agent.orchestrator import AgentOrchestrator, OrchestratorResult
+
+    db = DatabaseManager(db_url=f"sqlite:///{tmp_path / 'chat_metadata.db'}")
+    config = SimpleNamespace(is_agent_available=lambda: True)
+
+    def complete(*args, **kwargs):
+        record_analysis_llm("openai/history-model", temperature)
+        if orchestrated:
+            return OrchestratorResult(success=True, content="answer")
+        return AgentResult(success=True, content="answer")
+
+    if orchestrated:
+        executor = AgentOrchestrator.__new__(AgentOrchestrator)
+        executor.config = config
+        executor.llm_adapter = SimpleNamespace(_config=config)
+        executor._build_context = MagicMock(return_value=SimpleNamespace(meta={}, session_id=""))
+        executor._execute_pipeline = MagicMock(side_effect=complete)
+        context_patch = patch("ai_stock.agent.orchestrator.build_visible_chat_history", return_value=[])
+    else:
+        executor = AgentExecutor.__new__(AgentExecutor)
+        executor.skill_instructions = ""
+        executor.default_skill_policy = ""
+        executor.use_legacy_default_prompt = False
+        executor.tool_registry = MagicMock()
+        executor.llm_adapter = SimpleNamespace(_config=config)
+        executor._run_loop = MagicMock(side_effect=complete)
+        executor._persist_provider_trace = MagicMock()
+        context_patch = patch(
+            "ai_stock.agent.executor.build_agent_chat_context_bundle",
+            return_value=SimpleNamespace(context_messages=[]),
+        )
+
+    with context_patch, patch("api.v1.endpoints.agent.get_config", return_value=config), \
+            patch("api.v1.endpoints.agent._build_executor", return_value=executor):
+        client = TestClient(create_app(static_dir=tmp_path / "static"))
+        response = client.post(
+            "/api/v1/agent/chat/stream",
+            json={"message": "analyze", "session_id": "metadata-session"},
+        )
+        history = client.get("/api/v1/agent/chat/sessions/metadata-session").json()["messages"]
+
+    done = json.loads(next(line[6:] for line in response.text.splitlines() if line.startswith("data: ")))
+    assert done["ai_model"] == "openai/history-model"
+    assert done["temperature"] == temperature
+    assert history[-1]["ai_model"] == "openai/history-model"
+    assert history[-1]["temperature"] == temperature
+    assert db.get_conversation_messages("metadata-session")[-1]["content"] == "answer"
 
 
 def test_chat_session_messages_api_does_not_expose_provider_trace(tmp_path: Path) -> None:

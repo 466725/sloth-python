@@ -1402,6 +1402,13 @@ textarea {
   gap: 0.5rem;
 }
 
+.chat-message-metadata {
+  margin-bottom: 0.375rem;
+  color: var(--home-action-ai-text);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .chat-message-actions {
     pointer-events: none;

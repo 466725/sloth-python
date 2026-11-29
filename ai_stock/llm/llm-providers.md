@@ -51,6 +51,11 @@ combined market reviews record the final successful request.
 如果请求未指定温度，由于服务商默认值未知，该字段为 NULL。旧记录保持 NULL；
 合并市场复盘记录最后一次成功请求。
 
+New Ask replies also save and display the final successful AI request's model
+and temperature. Earlier replies have no recorded values and remain unlabeled.
+新的问股回复也会保存并显示最后一次成功 AI 请求的模型和温度；旧回复没有记录，
+不会显示这些信息。
+
 The removed `AGENT_LITELLM_MODEL` setting is ignored and is not deleted from
 `.env`. To retain its model, set `LITELLM_MODEL` to that value; this changes
 the primary model for both regular analysis and Agent workflows.
