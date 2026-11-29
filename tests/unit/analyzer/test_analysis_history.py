@@ -15,6 +15,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 # Keep this test runnable when optional LLM runtime deps are not installed.
@@ -42,7 +43,8 @@ from ai_stock.storage import (
     DecisionSignalOutcomeRecord,
     DecisionSignalRecord,
 )
-from ai_stock.analyzer import AnalysisResult
+from ai_stock.analyzer import AnalysisResult, GeminiAnalyzer
+from ai_stock.llm.analysis_metadata import record_analysis_llm, track_analysis_llm
 from ai_stock.daily_market_context_guardrail import apply_daily_market_context_guardrail
 from ai_stock.services.history_service import HistoryService
 
@@ -204,6 +206,61 @@ class AnalysisHistoryTestCase(unittest.TestCase):
             self.assertEqual(row.secondary_buy, 120.0)
             self.assertEqual(row.stop_loss, 110.0)
             self.assertEqual(row.take_profit, 150.0)
+
+    def test_save_history_tracks_final_call_and_isolates_nested_analyses(self) -> None:
+        @track_analysis_llm
+        def nested() -> None:
+            record_analysis_llm("openai/nested", 0.1)
+
+        @track_analysis_llm
+        def save() -> int:
+            record_analysis_llm("openai/initial", 0.2)
+            nested()
+            record_analysis_llm("openai/final", 0.0)
+            return self.db.save_analysis_history(
+                result=self._build_result(),
+                query_id="metadata",
+                report_type="simple",
+                news_content=None,
+            )
+
+        saved = save()
+        row = self.db.get_analysis_history_by_id(saved)
+        self.assertEqual(row.ai_model, "openai/final")
+        self.assertEqual(row.temperature, 0.0)
+
+        other_id = self._save_history("no-ai")
+        other_row = self.db.get_analysis_history_by_id(other_id)
+        self.assertIsNone(other_row.ai_model)
+        self.assertIsNone(other_row.temperature)
+
+    def test_save_history_persists_streamed_analysis_request(self) -> None:
+        analyzer = GeminiAnalyzer.__new__(GeminiAnalyzer)
+        analyzer._config_override = SimpleNamespace(
+            litellm_model="openai/history-model",
+            llm_model_list=[],
+        )
+
+        @track_analysis_llm
+        def analyze_and_save() -> int:
+            analyzer._call_litellm("prompt", {"temperature": 0.4}, stream=True)
+            return self.db.save_analysis_history(
+                result=self._build_result(),
+                query_id="streamed",
+                report_type="simple",
+                news_content=None,
+            )
+
+        with patch("ai_stock.analyzer.get_api_keys_for_model", return_value=[]), \
+                patch("ai_stock.analyzer.extra_litellm_params", return_value={}), \
+                patch.object(analyzer, "_dispatch_litellm_completion", return_value=object()), \
+                patch.object(analyzer, "_consume_litellm_stream", return_value=("ok", {})), \
+                patch("ai_stock.analyzer.attach_message_hmacs", return_value={}):
+            saved = analyze_and_save()
+
+        row = self.db.get_analysis_history_by_id(saved)
+        self.assertEqual(row.ai_model, "openai/history-model")
+        self.assertEqual(row.temperature, 0.4)
 
     def test_history_display_preserves_phase_for_unsupported_market_code(self) -> None:
         result = self._build_result()

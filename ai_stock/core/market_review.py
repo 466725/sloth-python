@@ -17,6 +17,7 @@ from typing import Any, Dict, Optional
 import uuid
 
 from ai_stock.config import get_config
+from ai_stock.llm.analysis_metadata import track_analysis_llm
 from ai_stock.report.notification import NotificationService
 from ai_stock.market_analyzer import MarketAnalyzer
 from ai_stock.report.report_language import normalize_report_language
@@ -126,6 +127,7 @@ def _resolve_market_review_regions(raw_region: Optional[str]) -> list[str]:
     return ['cn']
 
 
+@track_analysis_llm
 def run_market_review(
     notifier: NotificationService,
     analyzer: Optional[GeminiAnalyzer] = None,

@@ -2,6 +2,8 @@
 """Tests for fallback LiteLLM pricing registration."""
 
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -13,6 +15,9 @@ except ModuleNotFoundError:
     ensure_litellm_stub()
 
 from ai_stock.agent import llm_adapter
+from ai_stock.analyzer import GeminiAnalyzer
+from ai_stock.llm.analysis_metadata import current_analysis_llm, record_analysis_llm, track_analysis_llm
+from ai_stock.llm.generation_params import clear_litellm_generation_param_recovery_cache
 
 
 def _fake_litellm_response(content: str = "agent ok") -> SimpleNamespace:
@@ -46,6 +51,74 @@ def _fake_agent_config(**overrides) -> SimpleNamespace:
 
 
 class LiteLLMFallbackPricingTestCase(unittest.TestCase):
+    def test_concurrent_analysis_metadata_is_isolated(self) -> None:
+        barrier = Barrier(2)
+
+        @track_analysis_llm
+        def analyze(model, temperature):
+            record_analysis_llm(model, temperature)
+            barrier.wait(timeout=5)
+            metadata = current_analysis_llm()
+            return metadata.model, metadata.temperature
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            first = pool.submit(analyze, "openai/first", 0.2)
+            second = pool.submit(analyze, "openai/second", 0.8)
+            self.assertEqual(first.result(), ("openai/first", 0.2))
+            self.assertEqual(second.result(), ("openai/second", 0.8))
+
+    def test_analysis_records_successful_retry_temperature(self) -> None:
+        clear_litellm_generation_param_recovery_cache()
+        analyzer = GeminiAnalyzer.__new__(GeminiAnalyzer)
+        analyzer._config_override = _fake_agent_config(litellm_model="openai/temp-retry-history")
+
+        @track_analysis_llm
+        def call():
+            analyzer._call_litellm("prompt", {"temperature": 0.3})
+            metadata = current_analysis_llm()
+            return metadata.model, metadata.temperature
+
+        error = RuntimeError(
+            "Unsupported value: 'temperature' does not support 0.3 with this model. "
+            "Only the default (1.0) value is supported."
+        )
+        with patch.object(analyzer, "_dispatch_litellm_completion", side_effect=[error, object()]), \
+                patch.object(analyzer, "_extract_completion_text", return_value="ok"), \
+                patch.object(analyzer, "_normalize_usage", return_value={}):
+            self.assertEqual(call(), ("openai/temp-retry-history", 1.0))
+
+    def test_agent_records_omitted_temperature_after_retry(self) -> None:
+        clear_litellm_generation_param_recovery_cache()
+        adapter = llm_adapter.LLMToolAdapter.__new__(llm_adapter.LLMToolAdapter)
+        adapter._config = _fake_agent_config(litellm_model="openai/agent-history-retry")
+
+        @track_analysis_llm
+        def call():
+            adapter._call_litellm_model([{"role": "user", "content": "hi"}], [], adapter._config.litellm_model)
+            metadata = current_analysis_llm()
+            return metadata.model, metadata.temperature
+
+        with patch.object(llm_adapter.litellm, "completion", side_effect=[
+            RuntimeError("Unsupported parameter: temperature is not supported"),
+            _fake_litellm_response(),
+        ]):
+            self.assertEqual(call(), ("openai/agent-history-retry", None))
+
+    def test_streamed_analysis_records_request_metadata(self) -> None:
+        analyzer = GeminiAnalyzer.__new__(GeminiAnalyzer)
+        analyzer._config_override = _fake_agent_config(litellm_model="openai/history-stream")
+
+        @track_analysis_llm
+        def call():
+            analyzer._call_litellm("prompt", {"temperature": 0.4}, stream=True)
+            metadata = current_analysis_llm()
+            return metadata.model, metadata.temperature
+
+        with patch.object(analyzer, "_dispatch_litellm_completion", return_value=object()), \
+                patch.object(analyzer, "_consume_litellm_stream", return_value=("ok", {})), \
+                patch("ai_stock.analyzer.attach_message_hmacs", return_value={}):
+            self.assertEqual(call(), ("openai/history-stream", 0.4))
+
     def test_register_fallback_pricing_registers_unknown_openai_model(self) -> None:
         registered = []
 

@@ -59,6 +59,7 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 
 from ai_stock.agent.provider_trace import PROVIDER_TRACE_RETENTION_LIMIT
 from ai_stock.config import get_config
+from ai_stock.llm.analysis_metadata import current_analysis_llm
 from ai_stock.utils.sniper_points import extract_sniper_points, parse_sniper_value
 
 logger = logging.getLogger(__name__)
@@ -328,6 +329,8 @@ class AnalysisHistory(Base):
     raw_result = Column(Text)
     news_content = Column(Text)
     context_snapshot = Column(Text)
+    ai_model = Column(String(255), nullable=True)
+    temperature = Column(Float, nullable=True)
 
     # 狙击点位（用于回测）
     ideal_buy = Column(Float)
@@ -972,6 +975,7 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
 
             # 创建所有表
             Base.metadata.create_all(self._engine)
+            self._ensure_analysis_history_llm_columns()
             self._ensure_llm_usage_telemetry_columns()
             self._ensure_intelligence_item_scope_values()
             self._ensure_schema_migration_record()
@@ -1124,6 +1128,30 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
                     index_columns.append(column_name)
                 unique_indexes.append(index_columns)
             return unique_indexes
+
+    def _ensure_analysis_history_llm_columns(self) -> None:
+        """Add nullable AI metadata columns to existing analysis history tables."""
+        existing = {
+            column["name"] for column in inspect(self._engine).get_columns(AnalysisHistory.__tablename__)
+        }
+        for column, column_type in (("ai_model", "VARCHAR(255)"), ("temperature", "FLOAT")):
+            if column in existing:
+                continue
+            max_retries = self._sqlite_write_retry_max if self._is_sqlite_engine else 0
+            for attempt in range(max_retries + 1):
+                try:
+                    with self._engine.begin() as connection:
+                        connection.exec_driver_sql(
+                            f"ALTER TABLE {AnalysisHistory.__tablename__} ADD COLUMN {column} {column_type}"
+                        )
+                    break
+                except OperationalError as exc:
+                    if self._is_sqlite_engine and self._is_sqlite_duplicate_column_error(exc, column):
+                        break
+                    if self._is_sqlite_engine and self._is_sqlite_locked_error(exc) and attempt < max_retries:
+                        time.sleep(self._sqlite_write_retry_base_delay * (2 ** attempt))
+                        continue
+                    raise
 
     def _ensure_llm_usage_telemetry_columns(self) -> None:
         """Add nullable P0a usage telemetry columns to existing SQLite DBs."""
@@ -1704,6 +1732,7 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
         if save_snapshot and context_snapshot is not None:
             context_text = self._safe_json_dumps(context_snapshot)
 
+        llm_metadata = current_analysis_llm()
         try:
             def _write(session: Session) -> int:
                 history = AnalysisHistory(
@@ -1718,6 +1747,8 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
                     raw_result=self._safe_json_dumps(raw_result),
                     news_content=news_content,
                     context_snapshot=context_text,
+                    ai_model=llm_metadata.model if llm_metadata else getattr(result, "model_used", None),
+                    temperature=llm_metadata.temperature if llm_metadata else None,
                     ideal_buy=sniper_points.get("ideal_buy"),
                     secondary_buy=sniper_points.get("secondary_buy"),
                     stop_loss=sniper_points.get("stop_loss"),

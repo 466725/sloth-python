@@ -37,6 +37,7 @@ from ai_stock.config import (
 )
 from ai_stock.llm.generation_params import apply_litellm_generation_params
 from ai_stock.llm.errors import call_litellm_with_param_recovery
+from ai_stock.llm.analysis_metadata import record_analysis_llm
 from ai_stock.llm.usage import (
     attach_legacy_message_stability_audit,
     attach_message_hmacs,
@@ -2450,14 +2451,20 @@ class GeminiAnalyzer:
                 call_kwargs, model, requested_temperature, model_list=recovery_model_list,
             )
 
+            effective_temperature: Optional[float] = None
+
+            def _dispatch(kwargs: Dict[str, Any]) -> Any:
+                nonlocal effective_temperature
+                response = self._dispatch_litellm_completion(model, kwargs, config=config)
+                effective_temperature = kwargs.get("temperature")
+                return response
+
             stream_text: Optional[str] = None
             stream_usage: Dict[str, Any] = {}
             if stream:
                 try:
                     stream_response = call_litellm_with_param_recovery(
-                        lambda kwargs: self._dispatch_litellm_completion(
-                            model, kwargs, config=config,
-                        ),
+                        _dispatch,
                         model=model,
                         call_kwargs={**call_kwargs, "stream": True},
                         model_list=recovery_model_list,
@@ -2489,12 +2496,11 @@ class GeminiAnalyzer:
                 stream_usage = _attach_usage_audit(stream_usage, call_kwargs["messages"])
                 if response_validator is not None:
                     response_validator(stream_text)
+                record_analysis_llm(usage_model or model, effective_temperature)
                 return stream_text, model, stream_usage
 
             response = call_litellm_with_param_recovery(
-                lambda kwargs: self._dispatch_litellm_completion(
-                    model, kwargs, config=config,
-                ),
+                _dispatch,
                 model=model, call_kwargs=call_kwargs, model_list=recovery_model_list, logger=logger,
             )
             content = self._extract_completion_text(response)
@@ -2511,6 +2517,7 @@ class GeminiAnalyzer:
                 usage = _attach_usage_audit(usage, call_kwargs["messages"])
             if response_validator is not None:
                 response_validator(content)
+            record_analysis_llm(usage_model or model, effective_temperature)
             return content, model, usage
         except Exception as e:
             error_detail = sanitize_diagnostic_text(e) or type(e).__name__

@@ -43,6 +43,14 @@ and left in `.env`. To retain a previous value, set `LLM_TEMPERATURE` to it.
 `GEMINI_TEMPERATURE` 和 `OPENAI_TEMPERATURE` 会被忽略，不会自动从 `.env`
 删除；如需保留旧值，请将其设置为 `LLM_TEMPERATURE`。部分模型不支持温度设置。
 
+New `analysis_history` rows record the model and temperature from the final
+successful AI request used for the report. When temperature is omitted, its
+value is NULL because the provider default is unknown. Existing rows remain NULL;
+combined market reviews record the final successful request.
+新的 `analysis_history` 记录保存生成报告时最后一次成功 AI 请求的模型和温度。
+如果请求未指定温度，由于服务商默认值未知，该字段为 NULL。旧记录保持 NULL；
+合并市场复盘记录最后一次成功请求。
+
 The removed `AGENT_LITELLM_MODEL` setting is ignored and is not deleted from
 `.env`. To retain its model, set `LITELLM_MODEL` to that value; this changes
 the primary model for both regular analysis and Agent workflows.

@@ -5,6 +5,7 @@ import os
 import sqlite3
 import tempfile
 import threading
+from contextlib import closing
 from datetime import date
 from unittest.mock import patch
 
@@ -66,6 +67,25 @@ class TestStorage(unittest.TestCase):
         self.assertEqual(count, 1)
 
         DatabaseManager.reset_instance()
+
+    def test_existing_analysis_history_gains_nullable_llm_columns(self):
+        DatabaseManager.reset_instance()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            db_path = os.path.join(temp_dir, "old_history.db")
+            with closing(sqlite3.connect(db_path)) as connection, connection:
+                connection.execute(
+                    "CREATE TABLE analysis_history (id INTEGER PRIMARY KEY, code VARCHAR(10))"
+                )
+                connection.execute("INSERT INTO analysis_history (id, code) VALUES (1, '600519')")
+
+            db = DatabaseManager(db_url=f"sqlite:///{db_path}")
+            db._ensure_analysis_history_llm_columns()
+            with closing(sqlite3.connect(db_path)) as connection:
+                row = connection.execute(
+                    "SELECT code, ai_model, temperature FROM analysis_history WHERE id = 1"
+                ).fetchone()
+            self.assertEqual(row, ("600519", None, None))
+            DatabaseManager.reset_instance()
 
     def test_schema_migration_record_handles_concurrent_initialization(self):
         DatabaseManager.reset_instance()

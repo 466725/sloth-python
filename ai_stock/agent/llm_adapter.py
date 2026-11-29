@@ -27,6 +27,7 @@ from ai_stock.agent.provider_trace import (
     trace_model_matches,
 )
 from ai_stock.llm.errors import call_litellm_with_param_recovery
+from ai_stock.llm.analysis_metadata import record_analysis_llm
 from ai_stock.llm.generation_params import apply_litellm_generation_params, resolve_litellm_wire_model
 from ai_stock.llm.usage import attach_message_hmacs, extract_usage_payload, normalize_litellm_usage
 from ai_stock.services.run_diagnostics import sanitize_diagnostic_text
@@ -418,20 +419,31 @@ class LLMToolAdapter:
         register_fallback_model_pricing(
             resolve_fallback_litellm_wire_models(model, self._config.llm_model_list)
         )
+        effective_temperature: Optional[float] = None
+
+        def _dispatch(kwargs: Dict[str, Any]) -> Any:
+            nonlocal effective_temperature
+            response = litellm.completion(**kwargs)
+            effective_temperature = kwargs.get("temperature")
+            return response
+
         response = call_litellm_with_param_recovery(
-            lambda kwargs: litellm.completion(**kwargs),
+            _dispatch,
             model=model,
             call_kwargs=call_kwargs,
             model_list=self._config.llm_model_list,
             logger=logger,
         )
 
-        return self._parse_litellm_response(
+        parsed = self._parse_litellm_response(
             response,
             model,
             openai_messages,
             model_list=recovery_model_list,
         )
+        usage_model, _ = resolved_model_provider_identity(model, recovery_model_list)
+        record_analysis_llm(usage_model or model, effective_temperature)
+        return parsed
 
     def _get_temperature(self) -> float:
         """Return the raw configured temperature before per-model normalization."""

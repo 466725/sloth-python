@@ -23,6 +23,7 @@ from typing import List, Dict, Any, Optional, Tuple, Callable
 import pandas as pd
 
 from ai_stock.config import FUNDAMENTAL_STAGE_TIMEOUT_SECONDS_DEFAULT, get_config, Config
+from ai_stock.llm.analysis_metadata import track_analysis_llm
 from ai_stock.storage import get_db
 from ai_stock.stock_data import DataFetcherManager
 from ai_stock.stock_data.base import is_bse_code, normalize_stock_code
@@ -334,6 +335,7 @@ class StockAnalysisPipeline:
             logger.error(f"{stock_name}({code}) {error_msg}")
             return False, error_msg
     
+    @track_analysis_llm
     def analyze_stock(
         self,
         code: str,

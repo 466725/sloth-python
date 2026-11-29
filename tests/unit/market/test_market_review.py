@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 from types import ModuleType, SimpleNamespace
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from tests.unit.llm.litellm_stub import ensure_litellm_stub
 
@@ -41,6 +41,7 @@ def _build_optional_module_stubs() -> dict[str, ModuleType]:
 sys.modules.update(_build_optional_module_stubs())
 import ai_stock.core.market_review as market_review_module
 from ai_stock.config import Config
+from ai_stock.llm.analysis_metadata import record_analysis_llm
 from ai_stock.storage import AnalysisHistory, DatabaseManager
 
 run_market_review = market_review_module.run_market_review
@@ -53,6 +54,42 @@ class MarketReviewLocalizationTestCase(unittest.TestCase):
         notifier.is_available.return_value = True
         notifier.send.return_value = True
         return notifier
+
+    def test_combined_review_saves_final_ai_request_metadata(self) -> None:
+        class FakeMarketAnalyzer:
+            def __init__(self, *, region, **kwargs):
+                self.region = region
+
+            def run_daily_review_with_snapshot(self):
+                record_analysis_llm(f"openai/{self.region}", 0.3 if self.region == "cn" else 0.6)
+                return SimpleNamespace(
+                    report=f"{self.region} review",
+                    market_light_snapshot={},
+                    structured_payload={},
+                )
+
+        with tempfile.TemporaryDirectory() as temp_dir, patch.dict(
+            os.environ, {"DATABASE_PATH": os.path.join(temp_dir, "market.db")}
+        ), patch.object(market_review_module, "MarketAnalyzer", FakeMarketAnalyzer):
+            Config._instance = None
+            DatabaseManager.reset_instance()
+            try:
+                report = run_market_review(
+                    notifier=self._make_notifier(),
+                    config=SimpleNamespace(report_language="en", market_review_region="both"),
+                    send_notification=False,
+                    save_report_file=False,
+                    query_id="combined-review",
+                )
+                self.assertIsNotNone(report)
+                db = DatabaseManager.get_instance()
+                with db.get_session() as session:
+                    row = session.query(AnalysisHistory).filter_by(query_id="combined-review").one()
+                    self.assertEqual(row.ai_model, "openai/us")
+                    self.assertEqual(row.temperature, 0.6)
+            finally:
+                DatabaseManager.reset_instance()
+                Config._instance = None
 
     def test_resolve_market_review_regions_returns_ordered_non_empty_list(self) -> None:
         cases = [
