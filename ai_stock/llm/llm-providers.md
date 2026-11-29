@@ -15,12 +15,17 @@ focus the field to enter an override, or leave it blank for automatic selection.
 | Gemini | `GEMINI_API_KEY` | `gemini/gemini-3.1-pro-preview` |
 | OpenAI | `OPENAI_API_KEY` | `openai/gpt-5.5` |
 
-For Anspire, `ANSPIRE_LLM_ENABLED` enables its OpenAI-compatible gateway
-when no OpenAI key is configured. `ANSPIRE_LLM_BASE_URL` and
+For Anspire, `ANSPIRE_LLM_ENABLED` enables its OpenAI-compatible gateway.
+Without an explicit selection it is used when no OpenAI key is configured.
+`ANSPIRE_LLM_BASE_URL` and
 `ANSPIRE_LLM_MODEL` can override its defaults. The first Anspire key is used
 for AI; the shared list remains available to news search.
 
 Web settings show each provider's base URL and model as read-only values.
+Use Enable to switch providers immediately; the selected provider must have an
+API key. This saves its edited key, if any, without saving other pending edits.
+The selection writes `LLM_ACTIVE_PROVIDER` and `LITELLM_MODEL` to `.env`.
+Clear `LLM_ACTIVE_PROVIDER` to restore legacy automatic OpenAI/Anspire routing.
 The selected primary model is shown for its provider; otherwise the provider's
 default is shown. Custom model and endpoint overrides remain available in `.env`
 and through Primary Model. The Anspire API key is shared with news search.
@@ -31,6 +36,9 @@ remove the remaining keys in Data sources.
 默认模型。仍可通过 `.env` 和主模型配置自定义模型和地址。Anspire API Key 与
 新闻搜索共用；如果还有其他 Anspire 搜索密钥，请先替换第一个密钥，或在数据源
 设置中移除其余密钥后再保存。
+点击“启用”可立即切换服务商，所选服务商必须有 API Key；其已编辑的密钥会
+一并保存，其他未保存的修改不受影响。切换会写入 `LLM_ACTIVE_PROVIDER` 和
+`LITELLM_MODEL`；清空前者可恢复原有的 OpenAI/Anspire 自动路由。
 
 `LLM_TEMPERATURE` controls sampling for all providers and defaults to `0.7`.
 Some models require their own default or do not support temperature.

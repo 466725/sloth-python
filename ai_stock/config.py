@@ -99,6 +99,8 @@ class _LLMEnvironmentConfig:
     """Resolved LLM settings assembled from provider keys."""
 
     litellm_model: str
+    effective_llm_provider: str
+    explicit_llm_provider: str
     llm_models_source: str
     llm_model_list: list[dict[str, Any]]
     gemini_api_keys: list[str]
@@ -484,6 +486,8 @@ class Config:
     # === AI 分析配置 ===
     # LiteLLM unified model config (provider/model format, e.g. gemini/gemini-3.1-pro-preview)
     litellm_model: str = ""  # Primary model; must include provider prefix when set explicitly
+    effective_llm_provider: str = ""
+    explicit_llm_provider: str = ""
 
     # Unified temperature for all LLM calls
     llm_temperature: float = 0.7
@@ -919,6 +923,8 @@ class Config:
                 default=True,
             ),
             litellm_model=llm_environment.litellm_model,
+            effective_llm_provider=llm_environment.effective_llm_provider,
+            explicit_llm_provider=llm_environment.explicit_llm_provider,
             llm_temperature=parse_env_float(os.getenv('LLM_TEMPERATURE'), 0.7, field_name='LLM_TEMPERATURE'),
             llm_models_source=llm_environment.llm_models_source,
             llm_model_list=llm_environment.llm_model_list,
@@ -1253,15 +1259,22 @@ class Config:
             os.getenv('ANSPIRE_LLM_BASE_URL') or ANSPIRE_LLM_BASE_URL_DEFAULT
         ).strip()
         anspire_llm_model = os.getenv('ANSPIRE_LLM_MODEL', '').strip()
+        active_provider = os.getenv('LLM_ACTIVE_PROVIDER', '').strip().lower()
+        if active_provider not in {"", "anspire", "deepseek", "gemini", "openai"}:
+            raise ValueError("LLM_ACTIVE_PROVIDER must be anspire, deepseek, gemini, openai, or empty")
         use_legacy_anspire = bool(
-            anspire_llm_enabled
-            and anspire_api_keys
-            and not openai_api_keys
+            active_provider == "anspire"
+            or (
+                active_provider != "openai"
+                and anspire_llm_enabled
+                and anspire_api_keys
+                and not openai_api_keys
+            )
         )
         if use_legacy_anspire:
             if len(anspire_api_keys) > 1:
                 logger.warning("ANSPIRE_API_KEYS contains multiple keys; only the first will be used for AI")
-            openai_api_keys = anspire_api_keys[:1]
+            openai_api_keys = anspire_api_keys[:1] if anspire_llm_enabled else []
             openai_base_url = anspire_llm_base_url
 
         litellm_model = os.getenv('LITELLM_MODEL', '').strip()
@@ -1284,6 +1297,10 @@ class Config:
                 litellm_model = (
                     openai_model if '/' in openai_model else f'openai/{openai_model}'
                 )
+
+        effective_provider = _get_litellm_provider(litellm_model).lower()
+        if effective_provider == "openai" and use_legacy_anspire:
+            effective_provider = "anspire"
 
         llm_models_source = "legacy_env"
         llm_model_list = cls._legacy_keys_to_model_list(
@@ -1326,6 +1343,8 @@ class Config:
 
         return _LLMEnvironmentConfig(
             litellm_model=litellm_model,
+            effective_llm_provider=effective_provider,
+            explicit_llm_provider=active_provider,
             llm_models_source=llm_models_source,
             llm_model_list=llm_model_list,
             gemini_api_keys=gemini_api_keys,
@@ -1959,6 +1978,8 @@ def get_api_keys_for_model(model: str, config: Config) -> List[str]:
     if provider == "deepseek":
         return [k for k in config.deepseek_api_keys[:1] if k]
     if provider == "openai":
+        if config.explicit_llm_provider in {"anspire", "openai"} and not config.openai_api_keys:
+            raise ValueError(f"No API key configured for selected AI provider {config.explicit_llm_provider}")
         return [k for k in config.openai_api_keys[:1] if k]
     # Other LiteLLM-native providers – API key resolved from env vars
     return []

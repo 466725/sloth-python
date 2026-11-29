@@ -310,11 +310,13 @@ class SystemConfigService:
             )
         )
 
+        runtime_config = Config.get_instance()
         return {
             "config_version": self._manager.get_config_version(),
             "mask_token": mask_token,
             "items": items,
-            "effective_primary_model": Config.get_instance().litellm_model,
+            "effective_primary_model": runtime_config.litellm_model,
+            "effective_primary_provider": runtime_config.effective_llm_provider,
             "updated_at": self._manager.get_updated_at(),
         }
 
@@ -1411,8 +1413,16 @@ class SystemConfigService:
         if normalized == "deepseek":
             return cls._has_any_config_value(effective_map, ("DEEPSEEK_API_KEYS", "DEEPSEEK_API_KEY"))
         if normalized == "openai":
+            selected = (effective_map.get("LLM_ACTIVE_PROVIDER") or "").strip().lower()
+            if selected == "anspire":
+                return (
+                    cls._anspire_legacy_llm_enabled(effective_map)
+                    and cls._has_any_config_value(effective_map, ("ANSPIRE_API_KEYS",))
+                )
             if cls._has_any_config_value(effective_map, ("OPENAI_API_KEYS", "OPENAI_API_KEY")):
                 return True
+            if selected == "openai":
+                return False
             return (
                 cls._anspire_legacy_llm_enabled(effective_map)
                 and cls._has_any_config_value(effective_map, ("ANSPIRE_API_KEYS",))

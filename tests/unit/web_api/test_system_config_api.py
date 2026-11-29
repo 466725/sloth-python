@@ -20,7 +20,7 @@ from api.v1.schemas.system_config import (
     TestNotificationChannelRequest,
     UpdateSystemConfigRequest,
 )
-from ai_stock.config import Config
+from ai_stock.config import ANSPIRE_LLM_BASE_URL_DEFAULT, Config, get_api_keys_for_model
 from ai_stock.core.config_manager import ConfigManager
 from ai_stock.services.system_config_service import SystemConfigService
 
@@ -81,19 +81,78 @@ class SystemConfigApiTestCase(unittest.TestCase):
     def test_config_reports_runtime_primary_model_without_persisting_inference(self) -> None:
         self._rewrite_env("")
         cases = [
-            ({"ANSPIRE_API_KEYS": "anspire-test-key"}, "openai/Doubao-Seed-2.0-lite"),
-            ({"GEMINI_API_KEY": "gemini-test-key"}, "gemini/gemini-3.1-pro-preview"),
-            ({"DEEPSEEK_API_KEY": "deepseek-test-key"}, "deepseek/deepseek-chat"),
-            ({}, ""),
+            ({"ANSPIRE_API_KEYS": "anspire-test-key"}, "openai/Doubao-Seed-2.0-lite", "anspire"),
+            ({"GEMINI_API_KEY": "gemini-test-key"}, "gemini/gemini-3.1-pro-preview", "gemini"),
+            ({"DEEPSEEK_API_KEY": "deepseek-test-key"}, "deepseek/deepseek-chat", "deepseek"),
+            ({}, "", ""),
         ]
-        for env, expected in cases:
+        for env, expected, provider in cases:
             with self.subTest(env=env), patch.dict(os.environ, env, clear=True), patch("ai_stock.config.setup_env"):
                 Config.reset_instance()
                 payload = system_config.get_system_config(include_schema=True, service=self.service)
                 self.assertEqual(payload.effective_primary_model, expected)
+                self.assertEqual(payload.effective_primary_provider, provider)
                 item = next(item for item in payload.items if item.key == "LITELLM_MODEL")
                 self.assertEqual(item.value, "")
                 self.assertNotIn("LITELLM_MODEL", self.manager.read_config_map())
+
+    def test_provider_selection_is_validated_and_persisted(self) -> None:
+        self.assertFalse(self.service.validate([{"key": "LLM_ACTIVE_PROVIDER", "value": "other"}])["valid"])
+        payload = self.service.get_config(include_schema=True)
+        self.service.update(
+            config_version=payload["config_version"],
+            items=[
+                {"key": "LLM_ACTIVE_PROVIDER", "value": "anspire"},
+                {"key": "LITELLM_MODEL", "value": "openai/doubao"},
+            ],
+            reload_now=False,
+        )
+        self.assertEqual(self.manager.read_config_map()["LLM_ACTIVE_PROVIDER"], "anspire")
+
+    def test_switching_providers_reloads_and_routes_runtime_config(self) -> None:
+        self._rewrite_env(
+            "ANSPIRE_API_KEYS=anspire-key,search-key",
+            "OPENAI_API_KEY=openai-key",
+            "DEEPSEEK_API_KEY=deepseek-key",
+            "GEMINI_API_KEY=gemini-key",
+            "OPENAI_BASE_URL=https://openai.example/v1",
+        )
+        env = {
+            "ENV_FILE": str(self.env_path),
+            "DATABASE_PATH": str(Path(self.temp_dir.name) / "system_config_api_test.db"),
+            "DSA_DESKTOP_MODE": "true",
+        }
+        cases = [
+            ("anspire", "openai/doubao", "anspire-key"),
+            ("openai", "openai/gpt-5.5", "openai-key"),
+            ("gemini", "gemini/model", "gemini-key"),
+            ("deepseek", "deepseek/model", "deepseek-key"),
+            ("anspire", "openai/doubao", "anspire-key"),
+        ]
+        with patch.dict(os.environ, env, clear=True), patch.object(SystemConfigService, "_reload_runtime_singletons"):
+            for provider, model, key in cases:
+                with self.subTest(provider=provider):
+                    payload = self.service.get_config(include_schema=True)
+                    result = self.service.update(
+                        config_version=payload["config_version"],
+                        items=[
+                            {"key": "LLM_ACTIVE_PROVIDER", "value": provider},
+                            {"key": "LITELLM_MODEL", "value": model},
+                            *([{"key": "ANSPIRE_LLM_ENABLED", "value": "true"}] if provider == "anspire" else []),
+                        ],
+                        reload_now=True,
+                    )
+                    self.assertTrue(result["reload_triggered"])
+                    runtime = self.service.get_config(include_schema=True)
+                    self.assertEqual(runtime["effective_primary_provider"], provider)
+                    self.assertEqual(runtime["effective_primary_model"], model)
+                    config = Config.get_instance()
+                    self.assertEqual(get_api_keys_for_model(model, config), [key])
+                    self.assertEqual(config.anspire_api_keys, ["anspire-key", "search-key"])
+                    if provider == "anspire":
+                        self.assertEqual(config.openai_base_url, ANSPIRE_LLM_BASE_URL_DEFAULT)
+                    elif provider == "openai":
+                        self.assertEqual(config.openai_base_url, "https://openai.example/v1")
 
     def test_config_reports_active_model_even_when_saved_override_differs(self) -> None:
         self._rewrite_env("LITELLM_MODEL=gemini/new-model")

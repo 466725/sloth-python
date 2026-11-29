@@ -22,6 +22,7 @@ type SaveResult = {
   success: boolean;
   message?: string;
   issues?: ConfigValidationIssue[];
+  activationFailed?: boolean;
 };
 
 const CATEGORY_DISPLAY_ORDER: Record<string, number> = {
@@ -69,6 +70,7 @@ export function useSystemConfig() {
   const [maskToken, setMaskToken] = useState<string>('******');
   const [serverItems, setServerItems] = useState<SystemConfigItem[]>([]);
   const [effectivePrimaryModel, setEffectivePrimaryModel] = useState('');
+  const [effectivePrimaryProvider, setEffectivePrimaryProvider] = useState('');
 
   // UI state
   const [draftValues, setDraftValues] = useState<Record<string, string>>({});
@@ -174,6 +176,7 @@ export function useSystemConfig() {
       version: string,
       token: string,
       effectiveModel: string,
+      effectiveProvider: string,
       options?: { preserveDirty?: boolean; committedKeys?: string[] },
     ) => {
       const sorted = sortItemsByOrder(items);
@@ -185,6 +188,7 @@ export function useSystemConfig() {
       setConfigVersion(version);
       setMaskToken(token || '******');
       setEffectivePrimaryModel(effectiveModel);
+      setEffectivePrimaryProvider(effectiveProvider);
 
       setDraftValues((prevDraft) => {
         const nextDraft: Record<string, string> = {};
@@ -224,7 +228,7 @@ export function useSystemConfig() {
 
     try {
       const config = await systemConfigApi.getConfig(true);
-      applyServerPayload(config.items, config.configVersion, config.maskToken, config.effectivePrimaryModel ?? '');
+      applyServerPayload(config.items, config.configVersion, config.maskToken, config.effectivePrimaryModel ?? '', config.effectivePrimaryProvider ?? '');
       setToast(null);
       return true;
     } catch (error: unknown) {
@@ -259,7 +263,7 @@ export function useSystemConfig() {
   const refreshAfterExternalSave = useCallback(
     async (committedKeys: string[]) => {
       const config = await systemConfigApi.getConfig(true);
-      applyServerPayload(config.items, config.configVersion, config.maskToken, config.effectivePrimaryModel ?? '', {
+      applyServerPayload(config.items, config.configVersion, config.maskToken, config.effectivePrimaryModel ?? '', config.effectivePrimaryProvider ?? '', {
         preserveDirty: true,
         committedKeys,
       });
@@ -291,17 +295,19 @@ export function useSystemConfig() {
       });
   }, [dirtyKeys, draftValues, serverItemByKey]);
 
-  const save = useCallback(async (): Promise<SaveResult> => {
-    if (!hasDirty) {
+  const save = useCallback(async (specificItems?: SystemConfigUpdateItem[]): Promise<SaveResult> => {
+    if (!specificItems && !hasDirty) {
       setToast({ type: 'success', message: '当前没有可保存的修改。' });
       return { success: true, message: '当前没有可保存的修改' };
     }
 
     setIsSaving(true);
     setSaveError(null);
+    setToast(null);
     setRetryAction(null);
 
-    const changedItems = getChangedItems();
+    const changedItems = specificItems ?? getChangedItems();
+    let updateCompleted = false;
 
     try {
       const validateResult = await systemConfigApi.validate({ items: changedItems });
@@ -314,7 +320,7 @@ export function useSystemConfig() {
           rawMessage: '配置校验未通过，请先修正表单错误。',
           category: 'http_error',
         }));
-        setRetryAction('save');
+        setRetryAction(specificItems ? null : 'save');
         return {
           success: false,
           message: '配置校验未通过',
@@ -328,9 +334,23 @@ export function useSystemConfig() {
         reloadNow: true,
         items: changedItems,
       });
+      updateCompleted = true;
 
       const refreshed = await systemConfigApi.getConfig(true);
-      applyServerPayload(refreshed.items, refreshed.configVersion, refreshed.maskToken, refreshed.effectivePrimaryModel ?? '');
+      applyServerPayload(
+        refreshed.items, refreshed.configVersion, refreshed.maskToken,
+        refreshed.effectivePrimaryModel ?? '', refreshed.effectivePrimaryProvider ?? '',
+        specificItems ? { preserveDirty: true, committedKeys: changedItems.map((item) => item.key) } : undefined,
+      );
+      const requestedProvider = specificItems?.find((item) => item.key === 'LLM_ACTIVE_PROVIDER')?.value;
+      const requestedModel = specificItems?.find((item) => item.key === 'LITELLM_MODEL')?.value;
+      if (requestedProvider && (
+        !updateResult.reloadTriggered ||
+        refreshed.effectivePrimaryProvider !== requestedProvider ||
+        refreshed.effectivePrimaryModel !== requestedModel
+      )) {
+        return { success: false, activationFailed: true };
+      }
 
       const warningText = updateResult.warnings?.length
         ? `；警告：${updateResult.warnings.join('；')}`
@@ -354,8 +374,8 @@ export function useSystemConfig() {
       }
 
       setToast({ type: 'error', error: getParsedApiError(error) });
-      setRetryAction('save');
-      return { success: false, message: '保存失败' };
+      setRetryAction(specificItems ? null : 'save');
+      return { success: false, message: '保存失败', activationFailed: Boolean(specificItems && updateCompleted) };
     } finally {
       setIsSaving(false);
     }
@@ -386,6 +406,7 @@ export function useSystemConfig() {
     configVersion,
     maskToken,
     effectivePrimaryModel,
+    effectivePrimaryProvider,
     serverItems,
     categories,
     itemsByCategory,

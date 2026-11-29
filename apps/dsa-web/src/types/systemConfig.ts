@@ -81,6 +81,7 @@ export interface SystemConfigResponse {
   maskToken: string;
   items: SystemConfigItem[];
   effectivePrimaryModel?: string;
+  effectivePrimaryProvider?: string;
   updatedAt?: string;
 }
 

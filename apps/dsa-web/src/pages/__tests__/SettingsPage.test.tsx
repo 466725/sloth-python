@@ -233,6 +233,8 @@ type ConfigState = {
   refreshAfterExternalSave: typeof refreshAfterExternalSave;
   configVersion: string;
   maskToken: string;
+  effectivePrimaryModel?: string;
+  effectivePrimaryProvider?: string;
 };
 
 type ConfigOverride = Partial<ConfigState>;
@@ -345,6 +347,7 @@ describe('SettingsPage', () => {
       isFallbackVersion: false,
     });
     load.mockResolvedValue(true);
+    save.mockResolvedValue({ success: true });
     exportEnv.mockResolvedValue({
       content: 'STOCK_LIST=600519\n',
       configVersion: 'v1',
@@ -785,6 +788,90 @@ describe('SettingsPage', () => {
     const section = screen.getByRole('region', { name: 'Gemini' });
     expect(within(section).getByLabelText('Base URL')).toHaveValue('https://gemini.example');
     expect(within(section).getByLabelText('模型')).toHaveValue('gemini/custom-model');
+  });
+
+  it.each([
+    ['Anspire', 'ANSPIRE_API_KEYS', 'anspire', 'openai/Doubao-Seed-2.0-lite'],
+    ['DeepSeek', 'DEEPSEEK_API_KEY', 'deepseek', 'deepseek/deepseek-chat'],
+    ['Gemini', 'GEMINI_API_KEY', 'gemini', 'gemini/gemini-3.1-pro-preview'],
+    ['OpenAI', 'OPENAI_API_KEY', 'openai', 'openai/gpt-5.5'],
+  ])('enables %s with its key and normalized model', async (title, key, provider, model) => {
+    localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'en');
+    const keys = ['LITELLM_MODEL', 'DEEPSEEK_API_KEY', 'GEMINI_API_KEY', 'OPENAI_API_KEY', 'LLM_ACTIVE_PROVIDER'];
+    const items = keys.map((itemKey) => ({
+      key: itemKey,
+      value: itemKey === 'LITELLM_MODEL' ? 'deepseek/deepseek-custom' : 'test-key',
+      schema: { validation: {} },
+    }));
+    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
+      activeCategory: 'ai_model',
+      effectivePrimaryProvider: title === 'DeepSeek' ? 'gemini' : 'deepseek',
+      effectivePrimaryModel: title === 'DeepSeek' ? 'gemini/current' : 'deepseek/deepseek-custom',
+      itemsByCategory: {
+        ...buildSystemConfigState().itemsByCategory,
+        ai_model: title === 'DeepSeek'
+          ? items.map((item) => item.key === 'LITELLM_MODEL' ? { ...item, value: 'gemini/current' } : item)
+          : items,
+        data_source: [{ key: 'ANSPIRE_API_KEYS', value: 'first-key,news-key', schema: { validation: { multiValue: true } } }],
+      },
+      getChangedItems: () => [{ key, value: key === 'ANSPIRE_API_KEYS' ? 'first-key,news-key' : 'test-key' }, { key: 'LLM_TEMPERATURE', value: '0.5' }],
+    }));
+    render(<UiLanguageProvider><SettingsPage /></UiLanguageProvider>);
+
+    const section = screen.getByRole('region', { name: title });
+    const enable = within(section).getByRole('button', { name: `Enable ${title}` });
+    expect(enable).toHaveAttribute('data-variant', 'settings-primary');
+    fireEvent.click(enable);
+    await waitFor(() => expect(save).toHaveBeenCalledWith([
+      { key: 'LLM_ACTIVE_PROVIDER', value: provider },
+      { key: 'LITELLM_MODEL', value: model },
+      { key, value: key === 'ANSPIRE_API_KEYS' ? 'first-key,news-key' : 'test-key' },
+      ...(provider === 'anspire' ? [{ key: 'ANSPIRE_LLM_ENABLED', value: 'true' }] : []),
+    ]));
+    expect(screen.queryByTestId('settings-field-LLM_ACTIVE_PROVIDER')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['en', 'OpenAI enabled', 'Enable Gemini', 'Enter an API key for Gemini first.'],
+    ['zh', 'OpenAI 已启用', '启用 Gemini', '请先填写 Gemini API Key。'],
+  ])('shows the actual active provider and rejects missing keys in %s', (language, enabledLabel, enableLabel, error) => {
+    localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, language);
+    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
+      activeCategory: 'ai_model',
+      effectivePrimaryProvider: 'openai',
+      effectivePrimaryModel: 'openai/gpt-5.5',
+      itemsByCategory: {
+        ...buildSystemConfigState().itemsByCategory,
+        ai_model: [
+          { key: 'LITELLM_MODEL', value: 'gemini/unsaved-model', schema: { validation: {} } },
+          { key: 'OPENAI_API_KEY', value: 'configured', schema: { validation: {} } },
+          { key: 'GEMINI_API_KEY', value: '', schema: { validation: {} } },
+        ],
+      },
+    }));
+    render(<UiLanguageProvider><SettingsPage /></UiLanguageProvider>);
+    const enabled = screen.getByRole('button', { name: enabledLabel });
+    expect(enabled).toBeDisabled();
+    expect(enabled).toHaveAttribute('data-variant', 'settings-secondary');
+    fireEvent.click(screen.getByRole('button', { name: enableLabel }));
+    expect(screen.getByRole('alert')).toHaveTextContent(error);
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('reports when a saved provider switch is not active', async () => {
+    localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'en');
+    save.mockResolvedValue({ success: false, activationFailed: true });
+    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
+      activeCategory: 'ai_model',
+      effectivePrimaryProvider: 'openai',
+      itemsByCategory: {
+        ...buildSystemConfigState().itemsByCategory,
+        ai_model: [{ key: 'GEMINI_API_KEY', value: 'test-key', schema: { validation: {} } }],
+      },
+    }));
+    render(<UiLanguageProvider><SettingsPage /></UiLanguageProvider>);
+    fireEvent.click(screen.getByRole('button', { name: 'Enable Gemini' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Settings were saved, but Gemini activation could not be confirmed.');
   });
 
   it('displays only the unified temperature setting', () => {

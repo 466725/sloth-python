@@ -82,6 +82,7 @@ class SystemConfigResponse(BaseModel):
     mask_token: str
     items: List[SystemConfigItem]
     effective_primary_model: str = ""
+    effective_primary_provider: str = ""
     updated_at: Optional[str] = None
 
 

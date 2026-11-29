@@ -136,6 +136,56 @@ class LLMChannelConfigTestCase(unittest.TestCase):
         params = config.llm_model_list[0]["litellm_params"]
         self.assertEqual(params["api_base"], ANSPIRE_LLM_BASE_URL_DEFAULT)
 
+    @patch("ai_stock.config.setup_env")
+    def test_explicit_provider_routes_each_model_with_both_openai_keys(self, _mock_setup_env) -> None:
+        env = {
+            "ANSPIRE_API_KEYS": "anspire-first,anspire-search",
+            "OPENAI_API_KEY": "openai-key",
+            "OPENAI_BASE_URL": "https://openai.example/v1",
+            "DEEPSEEK_API_KEY": "deepseek-key",
+            "GEMINI_API_KEY": "gemini-key",
+            "LLM_TEMPERATURE": "0.3",
+        }
+        cases = [
+            ("anspire", "openai/doubao", "anspire-first", ANSPIRE_LLM_BASE_URL_DEFAULT),
+            ("openai", "openai/gpt-5.5", "openai-key", "https://openai.example/v1"),
+            ("deepseek", "deepseek/deepseek-chat", "deepseek-key", None),
+            ("gemini", "gemini/gemini-test", "gemini-key", None),
+        ]
+        for provider, model, key, base in cases:
+            with self.subTest(provider=provider), patch.dict(
+                os.environ, {**env, "LLM_ACTIVE_PROVIDER": provider, "LITELLM_MODEL": model}, clear=True
+            ):
+                config = Config._load_from_env()
+                self.assertEqual(config.effective_llm_provider, provider)
+                self.assertEqual(get_api_keys_for_model(model, config), [key])
+                self.assertEqual(config.anspire_api_keys, ["anspire-first", "anspire-search"])
+                self.assertEqual(config.llm_temperature, 0.3)
+                if base:
+                    self.assertEqual(config.openai_base_url, base)
+
+    @patch("ai_stock.config.setup_env")
+    def test_explicit_provider_never_uses_other_openai_compatible_key(self, _mock_setup_env) -> None:
+        cases = [
+            {"LLM_ACTIVE_PROVIDER": "anspire", "OPENAI_API_KEY": "openai-key"},
+            {"LLM_ACTIVE_PROVIDER": "anspire", "OPENAI_API_KEY": "openai-key",
+             "ANSPIRE_API_KEYS": "anspire-key", "ANSPIRE_LLM_ENABLED": "false"},
+            {"LLM_ACTIVE_PROVIDER": "openai", "ANSPIRE_API_KEYS": "anspire-key"},
+        ]
+        for env in cases:
+            with self.subTest(env=env), patch.dict(os.environ, {**env, "LITELLM_MODEL": "openai/model"}, clear=True):
+                config = Config._load_from_env()
+                with self.assertRaisesRegex(ValueError, "No API key configured"):
+                    get_api_keys_for_model("openai/model", config)
+
+    @patch("ai_stock.config.setup_env")
+    def test_auto_routing_still_prefers_openai_when_both_keys_exist(self, _mock_setup_env) -> None:
+        env = {"ANSPIRE_API_KEYS": "anspire-key", "OPENAI_API_KEY": "openai-key", "LITELLM_MODEL": "openai/model"}
+        with patch.dict(os.environ, env, clear=True):
+            config = Config._load_from_env()
+        self.assertEqual(config.effective_llm_provider, "openai")
+        self.assertEqual(get_api_keys_for_model("openai/model", config), ["openai-key"])
+
 
     @patch("ai_stock.config.setup_env")
     def test_llm_temperature_ignores_removed_provider_values(self, _mock_setup_env) -> None:

@@ -112,6 +112,20 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
     # ------------------------------------------------------------------
     # AI Model – LiteLLM unified config
     # ------------------------------------------------------------------
+    "LLM_ACTIVE_PROVIDER": {
+        "title": "Active AI Provider",
+        "description": "Explicit provider selection for the current model; empty preserves automatic selection.",
+        "category": "ai_model",
+        "data_type": "string",
+        "ui_control": "text",
+        "is_sensitive": False,
+        "is_required": False,
+        "is_editable": True,
+        "default_value": None,
+        "options": [],
+        "validation": {"enum": ["anspire", "deepseek", "gemini", "openai"]},
+        "display_order": 0,
+    },
     "LITELLM_MODEL": {
         "title": "Primary Model",
         "description": "Primary model in provider/model format (e.g. gemini/gemini-3.1-pro-preview, deepseek/deepseek-v4-flash). If empty, it is auto-inferred from available API keys.",

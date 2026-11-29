@@ -176,6 +176,62 @@ describe('useSystemConfig', () => {
     expect(result.current.effectivePrimaryModel).toBe('gemini/next-model');
   });
 
+  it('saves only switch fields and preserves unrelated drafts', async () => {
+    update.mockResolvedValue({ reloadTriggered: true, warnings: [] });
+    const refreshed = {
+      ...sampleLlmConfig,
+      configVersion: 'v2',
+      effectivePrimaryModel: 'gemini/model',
+      effectivePrimaryProvider: 'gemini',
+      items: sampleLlmConfig.items.map((item) =>
+        item.key === 'LITELLM_MODEL' ? { ...item, value: 'gemini/model' } : item,
+      ),
+    };
+    getConfig.mockResolvedValueOnce(sampleLlmConfig).mockResolvedValueOnce(refreshed);
+    const { result } = renderHook(() => useSystemConfig());
+    await act(async () => { await result.current.load(); });
+    act(() => result.current.setDraftValue('LLM_TEMPERATURE', '0.4'));
+    const switchItems = [
+      { key: 'LLM_ACTIVE_PROVIDER', value: 'gemini' },
+      { key: 'LITELLM_MODEL', value: 'gemini/model' },
+    ];
+    await act(async () => { await result.current.save(switchItems); });
+    expect(update.mock.calls[0][0].items).toEqual(switchItems);
+    expect(result.current.getChangedItems()).toEqual([{ key: 'LLM_TEMPERATURE', value: '0.4' }]);
+    expect(result.current.effectivePrimaryProvider).toBe('gemini');
+    expect(result.current.configVersion).toBe('v2');
+  });
+
+  it('reports a saved switch that did not become active', async () => {
+    getConfig.mockResolvedValue(sampleLlmConfig);
+    update.mockResolvedValue({ reloadTriggered: false, warnings: [] });
+    const { result } = renderHook(() => useSystemConfig());
+    await act(async () => { await result.current.load(); });
+    let outcome: Awaited<ReturnType<typeof result.current.save>> | undefined;
+    await act(async () => {
+      outcome = await result.current.save([
+        { key: 'LLM_ACTIVE_PROVIDER', value: 'gemini' },
+        { key: 'LITELLM_MODEL', value: 'gemini/model' },
+      ]);
+    });
+    expect(outcome).toEqual({ success: false, activationFailed: true });
+    expect(result.current.retryAction).toBeNull();
+  });
+
+  it('allows a failed switch to be retried without saving unrelated drafts', async () => {
+    getConfig.mockResolvedValue(sampleLlmConfig);
+    validate.mockResolvedValueOnce({ valid: false, issues: [] }).mockResolvedValueOnce({ valid: true, issues: [] });
+    const { result } = renderHook(() => useSystemConfig());
+    await act(async () => { await result.current.load(); });
+    act(() => result.current.setDraftValue('LLM_TEMPERATURE', '0.4'));
+    const switchItems = [{ key: 'LITELLM_MODEL', value: 'gemini/model' }];
+    await act(async () => { await result.current.save(switchItems); });
+    expect(result.current.retryAction).toBeNull();
+    await act(async () => { await result.current.save(switchItems); });
+    expect(update.mock.calls[0][0].items).toEqual(switchItems);
+    expect(result.current.getChangedItems()).toEqual([{ key: 'LLM_TEMPERATURE', value: '0.4' }]);
+  });
+
   it('keeps legacy LLM provider fields in save payload without hidden-field migration', async () => {
     const savedConfig = {
       ...sampleLlmConfig,

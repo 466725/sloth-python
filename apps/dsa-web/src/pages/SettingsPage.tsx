@@ -240,6 +240,8 @@ const SettingsPage: React.FC = () => {
   const [showImportConfirm, setShowImportConfirm] = useState(false);
   const [anspireKeyError, setAnspireKeyError] = useState(false);
   const [anspireSingleKeyError, setAnspireSingleKeyError] = useState(false);
+  const [providerKeyError, setProviderKeyError] = useState("");
+  const [providerActivationError, setProviderActivationError] = useState("");
   const [desktopUpdateState, setDesktopUpdateState] =
     useState<DesktopUpdateState | null>(null);
   const [isCheckingDesktopUpdate, setIsCheckingDesktopUpdate] = useState(false);
@@ -282,7 +284,9 @@ const SettingsPage: React.FC = () => {
     configVersion,
     maskToken,
     effectivePrimaryModel,
+    effectivePrimaryProvider,
     isPrimaryModelDirty,
+    getChangedItems,
   } = useSystemConfig();
 
   useEffect(() => {
@@ -365,7 +369,7 @@ const SettingsPage: React.FC = () => {
     return item?.value.trim() || item?.schema?.defaultValue || fallback;
   };
   const openaiSelected = selectedModel && (!selectedModel.includes("/") || selectedModel.startsWith("openai/"));
-  const anspireSelected = Boolean(openaiSelected && firstAnspireKey.trim() && !openaiKey);
+  const anspireSelected = Boolean(openaiSelected && effectivePrimaryProvider === "anspire");
   const providerGroups = [
     {
       title: "Anspire",
@@ -373,7 +377,8 @@ const SettingsPage: React.FC = () => {
       baseUrl: valueOrDefault("ANSPIRE_LLM_BASE_URL", "https://open-gateway.anspire.cn/v6"),
       model: anspireSelected
         ? selectedModel
-        : aiByKey.get("ANSPIRE_LLM_MODEL")?.value.trim() || aiByKey.get("OPENAI_MODEL")?.value.trim()
+        : aiByKey.get("ANSPIRE_LLM_MODEL")?.value.trim()
+          || (!openaiKey ? aiByKey.get("OPENAI_MODEL")?.value.trim() : "")
           || valueOrDefault("ANSPIRE_LLM_MODEL", "Doubao-Seed-2.0-lite"),
     },
     {
@@ -395,6 +400,27 @@ const SettingsPage: React.FC = () => {
       model: openaiSelected && !anspireSelected ? selectedModel : valueOrDefault("OPENAI_MODEL", "gpt-5.5"),
     },
   ];
+  const enableProvider = async (group: (typeof providerGroups)[number]) => {
+    const keyValue = group.title === "Anspire" ? firstAnspireKey : group.keyItem?.value;
+    if (!keyValue?.trim()) {
+      setProviderKeyError(group.title);
+      return;
+    }
+    setProviderKeyError("");
+    setProviderActivationError("");
+    const provider = group.title.toLowerCase();
+    const prefix = provider === "anspire" ? "openai" : provider;
+    const model = group.model.includes("/") ? group.model : `${prefix}/${group.model}`;
+    const updates = [
+      { key: "LLM_ACTIVE_PROVIDER", value: provider },
+      { key: "LITELLM_MODEL", value: model },
+    ];
+    const changedKey = getChangedItems().find((item) => item.key === group.keyItem?.key);
+    if (changedKey) updates.push(changedKey);
+    if (provider === "anspire") updates.push({ key: "ANSPIRE_LLM_ENABLED", value: "true" });
+    const result = await save(updates);
+    if (result.activationFailed) setProviderActivationError(group.title);
+  };
   const isEnvBackupAllowed = isDesktopRuntime;
   const envBackupActionDisabled =
     isLoading ||
@@ -592,6 +618,7 @@ const SettingsPage: React.FC = () => {
         <>
         {(() => {
           const items = activeItems.filter((item) =>
+            item.key !== "LLM_ACTIVE_PROVIDER" &&
             !["ANSPIRE_", "DEEPSEEK_", "GEMINI_", "OPENAI_"].some((prefix) => item.key.startsWith(prefix)),
           );
           return items.length ? (
@@ -631,7 +658,19 @@ const SettingsPage: React.FC = () => {
               aria-labelledby={`ai-settings-${group.title}`}
               className="space-y-4 rounded-[1.15rem] border border-[var(--settings-border)] bg-[var(--settings-surface)] p-4 shadow-soft-card"
             >
-              <h3 id={`ai-settings-${group.title}`} className="text-sm font-semibold text-foreground">{group.title}</h3>
+              <div className="flex items-center justify-between gap-3">
+                <h3 id={`ai-settings-${group.title}`} className="text-sm font-semibold text-foreground">{group.title}</h3>
+                <Button
+                  variant={effectivePrimaryProvider === group.title.toLowerCase() ? "settings-secondary" : "settings-primary"}
+                  size="sm"
+                  className={effectivePrimaryProvider === group.title.toLowerCase() ? "!border-gray-500 !bg-gray-500 !text-white" : undefined}
+                  disabled={isSaving || isLoading || effectivePrimaryProvider === group.title.toLowerCase()}
+                  aria-label={t(effectivePrimaryProvider === group.title.toLowerCase() ? "settings.providerEnabledLabel" : "settings.providerEnableLabel", { provider: group.title })}
+                  onClick={() => void enableProvider(group)}
+                >
+                  {t(effectivePrimaryProvider === group.title.toLowerCase() ? "settings.providerEnabled" : "settings.providerEnable")}
+                </Button>
+              </div>
               {[
                 { label: "Base URL", value: group.baseUrl },
                 { label: uiLanguage === "zh" ? "模型" : "Model", value: group.model },
@@ -649,6 +688,7 @@ const SettingsPage: React.FC = () => {
                 item={keyItem}
                 value={isAnspire ? firstAnspireKey : item.value}
                 onChange={(key, value) => {
+                  setProviderKeyError("");
                   if (isAnspire) {
                     if (value.includes(",")) {
                       setAnspireSingleKeyError(true);
@@ -669,6 +709,8 @@ const SettingsPage: React.FC = () => {
                 maskOnBlur
               />
               {isAnspire && anspireSingleKeyError ? <p role="alert" className="text-xs text-danger">{t("settings.anspireSingleKey")}</p> : null}
+              {providerKeyError === group.title ? <p role="alert" className="text-xs text-danger">{t("settings.providerKeyRequired", { provider: group.title })}</p> : null}
+              {providerActivationError === group.title ? <p role="alert" className="text-xs text-danger">{t("settings.providerActivationFailed", { provider: group.title })}</p> : null}
             </section>
           );
         })}
