@@ -35,7 +35,6 @@ const requiredLocalizedKeys = [
   'NOTIFICATION_SYSTEM_ERROR_CHANNELS',
   'NOTIFICATION_DEDUP_TTL_SECONDS',
   'NOTIFICATION_COOLDOWN_SECONDS',
-  'NOTIFICATION_QUIET_HOURS',
   'NOTIFICATION_TIMEZONE',
   'NOTIFICATION_MIN_SEVERITY',
   'NOTIFICATION_DAILY_DIGEST_ENABLED',
@@ -65,6 +64,12 @@ describe('systemConfigI18n required key coverage', () => {
     for (const language of ['zh-CN', 'en']) {
       expect(getSettingsHelpContent('settings.notification.telegram', undefined, language)).toBeNull();
       expect(getSettingsHelpContent('settings.notification.webhooks', undefined, language)).toBeNull();
+    }
+  });
+  it('removes quiet-hours help while retaining notification timezone help', () => {
+    for (const language of ['zh-CN', 'en']) {
+      expect(getSettingsHelpContent('settings.notification.quiet_hours', undefined, language)).toBeNull();
+      expect(getSettingsHelpContent('settings.notification.timezone', undefined, language)).not.toBeNull();
     }
   });
   it('provides zh title and description mapping for known missing keys', () => {

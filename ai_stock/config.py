@@ -31,7 +31,6 @@ from ai_stock.report.notification_contracts import is_retired_notification_key
 from ai_stock.report.notification_noise import (
     NOTIFICATION_SEVERITIES,
     is_supported_notification_severity,
-    parse_notification_quiet_hours,
     validate_notification_timezone,
 )
 from ai_stock.llm import generation_params as llm_generation_params
@@ -583,7 +582,6 @@ class Config:
     # 通知降噪机制（Issue #1200 P4）：默认全部关闭，仅对静态通知渠道生效
     notification_dedup_ttl_seconds: int = 0
     notification_cooldown_seconds: int = 0
-    notification_quiet_hours: str = ""
     notification_timezone: str = ""
     notification_min_severity: str = ""
     notification_daily_digest_enabled: bool = False
@@ -1060,7 +1058,6 @@ class Config:
                 field_name='NOTIFICATION_COOLDOWN_SECONDS',
                 minimum=0,
             ),
-            notification_quiet_hours=(os.getenv('NOTIFICATION_QUIET_HOURS') or '').strip(),
             notification_timezone=(os.getenv('NOTIFICATION_TIMEZONE') or '').strip(),
             notification_min_severity=(os.getenv('NOTIFICATION_MIN_SEVERITY') or '').strip().lower(),
             notification_daily_digest_enabled=parse_env_bool(
@@ -1859,16 +1856,6 @@ class Config:
                 message="邮件通知配置不完整：EMAIL_SENDER 和 EMAIL_PASSWORD 必须同时配置。",
                 field="EMAIL_PASSWORD" if has_email_sender else "EMAIL_SENDER",
             ))
-
-        if self.notification_quiet_hours:
-            try:
-                parse_notification_quiet_hours(self.notification_quiet_hours)
-            except ValueError as exc:
-                issues.append(ConfigIssue(
-                    severity="error",
-                    message=f"通知静默时段配置无效：{exc}",
-                    field="NOTIFICATION_QUIET_HOURS",
-                ))
 
         if self.notification_timezone:
             try:

@@ -105,6 +105,7 @@ class SystemConfigService:
         "AGENT_LITELLM_MODEL",
         "GEMINI_TEMPERATURE",
         "OPENAI_TEMPERATURE",
+        "NOTIFICATION_QUIET_HOURS",
         "GEMINI_MODEL_FALLBACK",
         "VISION_PROVIDER_PRIORITY",
     }

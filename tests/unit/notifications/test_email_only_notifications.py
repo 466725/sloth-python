@@ -2,6 +2,7 @@
 # ruff: noqa: E402 -- The LiteLLM stub must be installed before application imports.
 
 from dataclasses import fields
+from datetime import datetime, timezone
 from unittest.mock import patch
 
 import pytest
@@ -15,6 +16,12 @@ from ai_stock.core.config_manager import ConfigManager
 from ai_stock.core.config_registry import build_schema_response, get_registered_field_keys
 from ai_stock.report.notification import NotificationChannel, NotificationService
 from ai_stock.report.notification_contracts import is_retired_notification_key
+from ai_stock.report.notification_noise import (
+    P4_NOISE_ENV_KEYS,
+    evaluate_notification_noise,
+    record_notification_noise,
+    reset_notification_noise_state,
+)
 from ai_stock.services.system_config_service import ConfigValidationError, SystemConfigService
 
 RETIRED_KEYS = (
@@ -138,6 +145,51 @@ def test_email_send_keeps_recipient_groups():
     assert result.success
     assert [attempt.channel for attempt in result.channel_results] == ["email"]
     send.assert_called_once_with("report", receivers=["group@example.com"])
+
+@pytest.mark.parametrize("legacy_value", ["23:00-07:00", "invalid"])
+def test_legacy_quiet_hours_do_not_suppress_email(legacy_value):
+    with (
+        patch("ai_stock.config.setup_env"),
+        patch.dict("os.environ", {
+            "EMAIL_SENDER": "sender@example.com",
+            "EMAIL_PASSWORD": "app-password",
+            "NOTIFICATION_QUIET_HOURS": legacy_value,
+        }, clear=True),
+    ):
+        config = Config._load_from_env()
+    with (
+        patch("ai_stock.report.notification.get_config", return_value=config),
+        patch("ai_stock.report.notification_noise._resolve_now", return_value=datetime(2026, 1, 1, 23, 30)),
+    ):
+        notifier = NotificationService()
+        with patch.object(notifier, "send_to_email", return_value=True) as send:
+            result = notifier.send_with_results("report", route_type="report")
+    assert result.success
+    send.assert_called_once()
+    assert not hasattr(config, "notification_quiet_hours")
+    assert "NOTIFICATION_QUIET_HOURS" not in P4_NOISE_ENV_KEYS
+    assert not any(issue.field == "NOTIFICATION_QUIET_HOURS" for issue in config.validate_structured())
+
+
+@pytest.mark.parametrize(
+    ("config", "reason"),
+    [
+        (Config(notification_dedup_ttl_seconds=60), "dedup"),
+        (Config(notification_cooldown_seconds=60), "cooldown"),
+    ],
+)
+def test_other_notification_noise_controls_still_apply(config, reason):
+    reset_notification_noise_state()
+    now = datetime(2026, 1, 1, 23, 30, tzinfo=timezone.utc)
+    try:
+        first = evaluate_notification_noise(config, content="report", route_type="report", now=now)
+        assert first.should_send
+        record_notification_noise(first, now=now)
+        second = evaluate_notification_noise(config, content="report", route_type="report", now=now)
+        assert not second.should_send
+        assert second.reason_code == reason
+    finally:
+        reset_notification_noise_state()
 
 
 def test_email_failure_is_reported():

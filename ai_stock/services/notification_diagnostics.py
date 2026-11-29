@@ -12,7 +12,6 @@ from ai_stock.report.notification_noise import (
     NOTIFICATION_SEVERITIES,
     P4_NOISE_ENV_KEYS,
     is_supported_notification_severity,
-    parse_notification_quiet_hours,
     validate_notification_timezone,
 )
 from ai_stock.report.notification_routing import (
@@ -254,19 +253,6 @@ def run_notification_diagnostics(config: Config) -> NotificationDiagnosticResult
                         f"{', '.join(disabled_channels)}；这些渠道不会收到该类型通知。"
                     ),
                     key=route_config["env_key"],
-                )
-            )
-
-    if getattr(config, "notification_quiet_hours", ""):
-        try:
-            parse_notification_quiet_hours(config.notification_quiet_hours)
-        except ValueError as exc:
-            errors.append(
-                _issue(
-                    "error",
-                    "invalid_quiet_hours",
-                    f"NOTIFICATION_QUIET_HOURS 配置无效: {exc}",
-                    key="NOTIFICATION_QUIET_HOURS",
                 )
             )
 

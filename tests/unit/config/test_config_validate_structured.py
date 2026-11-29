@@ -278,14 +278,12 @@ class TestValidateStructuredNotification:
 
     def test_invalid_notification_noise_config_reports_errors(self):
         cfg = _make_config(
-            notification_quiet_hours="9:00-18:00",
             notification_timezone="Mars/Olympus",
             notification_min_severity="notice",
         )
         issues = cfg.validate_structured()
         errors = {(i.field, i.severity) for i in issues}
 
-        assert ("NOTIFICATION_QUIET_HOURS", "error") in errors
         assert ("NOTIFICATION_TIMEZONE", "error") in errors
         assert ("NOTIFICATION_MIN_SEVERITY", "error") in errors
 

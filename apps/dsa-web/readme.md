@@ -591,10 +591,11 @@ regular email report. `MARKDOWN_TO_IMAGE_MAX_CHARS` limits conversion size.
 Empty means use the configured email transport. The system-error route remains
 reserved for future producers.
 
-Deduplication, cooldown, quiet hours/timezone, and minimum severity remain
+Deduplication, cooldown, notification timezone, and minimum severity remain
 available through `NOTIFICATION_DEDUP_TTL_SECONDS`,
-`NOTIFICATION_COOLDOWN_SECONDS`, `NOTIFICATION_QUIET_HOURS`,
-`NOTIFICATION_TIMEZONE`, and `NOTIFICATION_MIN_SEVERITY`.
+`NOTIFICATION_COOLDOWN_SECONDS`, `NOTIFICATION_TIMEZONE`, and
+`NOTIFICATION_MIN_SEVERITY`. Existing `NOTIFICATION_QUIET_HOURS` values are
+ignored and are not removed from `.env`.
 `NOTIFICATION_DAILY_DIGEST_ENABLED` is reserved and does not send a daily digest.
 
 ### Migration and deployment

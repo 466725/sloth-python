@@ -607,16 +607,12 @@ const settingsHelpZhCN: SettingsHelpMap = {
     impact: ['影响通知推送频率和重复控制。'],
     notes: ['动态通知（如告警）有独立的触发和冷却逻辑。'],
   },
-  'settings.notification.quiet_hours': {
-    title: '静默时段',
-    summary: '在指定时间段内抑制通知推送。',
-    usage: 'NOTIFICATION_QUIET_HOURS 使用 HH:MM-HH:MM 格式，支持跨夜；NOTIFICATION_TIMEZONE 指定对应时区。',
-    valueNotes: [
-      '留空关闭静默时段。',
-      '时区留空时使用系统本地时区。',
-    ],
-    impact: ['影响通知推送的时段。'],
-    notes: ['静默时段内的静态通知会被抑制并跳过，不会在时段结束后补发。'],
+  'settings.notification.timezone': {
+    title: '通知时区',
+    summary: '设置通知时间计算使用的时区。',
+    usage: 'NOTIFICATION_TIMEZONE 使用 IANA 时区名称，例如 Asia/Shanghai。',
+    valueNotes: ['留空时使用系统本地时区。'],
+    impact: ['影响通知时间计算的时区。'],
   },
   'settings.notification.MIN_SEVERITY': {
     title: '最低通知等级',
@@ -1272,16 +1268,12 @@ const settingsHelpEnUS: SettingsHelpMap = {
     impact: ['Affects notification push frequency and duplicate control.'],
     notes: ['Dynamic notifications (e.g. alerts) have independent trigger and cooldown logic.'],
   },
-  'settings.notification.quiet_hours': {
-    title: 'Quiet Hours',
-    summary: 'Suppress notification delivery during a specified time window.',
-    usage: 'NOTIFICATION_QUIET_HOURS uses HH:MM-HH:MM format and supports overnight ranges. NOTIFICATION_TIMEZONE specifies the timezone.',
-    valueNotes: [
-      'Leave empty to disable quiet hours.',
-      'When timezone is empty, the local system timezone is used.',
-    ],
-    impact: ['Affects when notifications are delivered.'],
-    notes: ['Static notifications during quiet hours are suppressed and skipped; they are not queued for later delivery.'],
+  'settings.notification.timezone': {
+    title: 'Notification Timezone',
+    summary: 'Sets the timezone used for notification time calculations.',
+    usage: 'NOTIFICATION_TIMEZONE uses an IANA timezone name, such as Asia/Shanghai.',
+    valueNotes: ['Leave empty to use the local system timezone.'],
+    impact: ['Affects the timezone used for notification time calculations.'],
   },
   'settings.notification.MIN_SEVERITY': {
     title: 'Minimum Notification Severity',

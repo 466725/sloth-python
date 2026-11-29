@@ -151,7 +151,7 @@ class TestPipelineEmailGroupImageRouting(unittest.TestCase):
     def test_noise_suppression_precedes_email_image_conversion(self, convert):
         pipeline = self._build_pipeline()
         pipeline.notifier.evaluate_noise_control = MagicMock(
-            return_value=SimpleNamespace(should_send=False, message="quiet hours")
+            return_value=SimpleNamespace(should_send=False, message="cooldown")
         )
 
         pipeline._send_notifications(self._make_results(), ReportType.SIMPLE)

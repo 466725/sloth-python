@@ -2,7 +2,7 @@
 """In-process notification noise-control helpers.
 
 The state in this module is intentionally process-local. It provides a small
-runtime guard for duplicate/cooldown/quiet-hour suppression without adding
+runtime guard for duplicate/cooldown suppression without adding
 persistent storage, file locks, or cross-worker coordination.
 """
 
@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import hashlib
 import logging
-import re
 import threading
 import uuid
 from dataclasses import dataclass
@@ -35,13 +34,11 @@ DEFAULT_NOTIFICATION_SEVERITY_BY_ROUTE = {
 P4_NOISE_ENV_KEYS: Tuple[str, ...] = (
     "NOTIFICATION_DEDUP_TTL_SECONDS",
     "NOTIFICATION_COOLDOWN_SECONDS",
-    "NOTIFICATION_QUIET_HOURS",
     "NOTIFICATION_TIMEZONE",
     "NOTIFICATION_MIN_SEVERITY",
     "NOTIFICATION_DAILY_DIGEST_ENABLED",
 )
 
-_QUIET_HOURS_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)$")
 _INFLIGHT_RESERVATION_SECONDS = 300
 
 
@@ -95,20 +92,6 @@ def normalize_notification_severity(route_type: Optional[str], severity: Optiona
     return DEFAULT_NOTIFICATION_SEVERITY_BY_ROUTE.get(route, "info")
 
 
-def parse_notification_quiet_hours(value: Optional[str]) -> Optional[Tuple[int, int]]:
-    """Parse ``HH:MM-HH:MM`` into start/end minute-of-day values."""
-    raw = str(value or "").strip()
-    if not raw:
-        return None
-
-    match = _QUIET_HOURS_RE.match(raw)
-    if not match:
-        raise ValueError("NOTIFICATION_QUIET_HOURS must be in HH:MM-HH:MM format")
-
-    start_hour, start_minute, end_hour, end_minute = [int(group) for group in match.groups()]
-    return start_hour * 60 + start_minute, end_hour * 60 + end_minute
-
-
 def validate_notification_timezone(value: Optional[str]) -> None:
     """Validate an optional IANA timezone name."""
     raw = str(value or "").strip()
@@ -120,18 +103,6 @@ def validate_notification_timezone(value: Optional[str]) -> None:
         ZoneInfo(raw)
     except ZoneInfoNotFoundError as exc:
         raise ValueError(f"unknown timezone: {raw}") from exc
-
-
-def is_time_in_quiet_hours(now: datetime, quiet_hours: Tuple[int, int]) -> bool:
-    """Return whether *now* falls inside a quiet-hours interval."""
-    start_minute, end_minute = quiet_hours
-    minute_of_day = now.hour * 60 + now.minute
-
-    if start_minute == end_minute:
-        return False
-    if start_minute < end_minute:
-        return start_minute <= minute_of_day < end_minute
-    return minute_of_day >= start_minute or minute_of_day < end_minute
 
 
 def _resolve_now(timezone_name: Optional[str], now: Optional[datetime]) -> datetime:
@@ -257,7 +228,6 @@ def _evaluate_notification_noise(
     resolved_severity = normalize_notification_severity(route, severity)
     dedup_ttl = max(0, int(getattr(config, "notification_dedup_ttl_seconds", 0) or 0))
     cooldown = max(0, int(getattr(config, "notification_cooldown_seconds", 0) or 0))
-    quiet_hours_raw = getattr(config, "notification_quiet_hours", "") or ""
     timezone_name = getattr(config, "notification_timezone", "") or ""
     min_severity_raw = str(getattr(config, "notification_min_severity", "") or "").strip().lower()
 
@@ -284,15 +254,6 @@ def _evaluate_notification_noise(
                 ),
                 **decision_base,
             )
-
-    quiet_hours = parse_notification_quiet_hours(quiet_hours_raw)
-    if quiet_hours and is_time_in_quiet_hours(effective_now, quiet_hours):
-        return NotificationNoiseDecision(
-            should_send=False,
-            reason_code="quiet_hours",
-            message=f"当前时间处于静默时段 {quiet_hours_raw}，已跳过静态通知渠道。",
-            **decision_base,
-        )
 
     dedup_state_key, cooldown_state_key = _build_keys(
         content=content,

@@ -331,6 +331,18 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertIn("", min_severity_schema["validation"]["enum"])
         self.assertIn("warning", min_severity_schema["validation"]["enum"])
 
+    def test_removed_quiet_hours_are_hidden_without_rewriting_env(self) -> None:
+        self._rewrite_env("NOTIFICATION_QUIET_HOURS=23:00-07:00")
+        schema_keys = {
+            field["key"] for category in self.service.get_schema()["categories"] for field in category["fields"]
+        }
+        self.assertNotIn("NOTIFICATION_QUIET_HOURS", schema_keys)
+        self.assertIn("NOTIFICATION_TIMEZONE", schema_keys)
+        for include_schema in (True, False):
+            payload = self.service.get_config(include_schema=include_schema)
+            self.assertNotIn("NOTIFICATION_QUIET_HOURS", {item["key"] for item in payload["items"]})
+        self.assertIn("NOTIFICATION_QUIET_HOURS=23:00-07:00", self.env_path.read_text(encoding="utf-8"))
+
     def test_get_setup_status_returns_readiness_payload(self) -> None:
         self.env_path.write_text(
             "\n".join(
