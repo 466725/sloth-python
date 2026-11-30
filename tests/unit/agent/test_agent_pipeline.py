@@ -1824,6 +1824,7 @@ class TestAgentConstructionChain(unittest.TestCase):
             anthropic_api_keys=[],
             openai_api_keys=[],
             deepseek_api_keys=[],
+            explicit_llm_provider="",
             openai_base_url=None,
         )
 
@@ -1912,6 +1913,7 @@ class TestAgentConstructionChain(unittest.TestCase):
             anthropic_api_keys=[],
             openai_api_keys=[],
             deepseek_api_keys=[],
+            explicit_llm_provider="",
             openai_base_url=None,
         )
 

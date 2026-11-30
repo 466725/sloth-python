@@ -17,11 +17,12 @@ class TestSearchPerformance:
     """Benchmark tests for stock search resolution."""
 
     @pytest.mark.benchmark
-    def test_resolve_name_to_code_fast_path_throughput(self):
+    @patch("ai_stock.services.name_to_code_resolver._get_akshare_name_to_code")
+    def test_resolve_name_to_code_fast_path_throughput(self, mock_akshare):
         """Benchmark the common fast paths without typo/fuzzy fallbacks dominating runtime."""
         inputs = [
             "600519", "00700", "AAPL", "TSLA",
-            "贵州茅台", "腾讯控股", "阿里巴巴",
+            "贵州茅台", "平安银行", "阿里巴巴",
             "aaaaaaa", "1234567",
         ]
 
@@ -40,6 +41,7 @@ class TestSearchPerformance:
 
         print(f"\nAverage fast-path resolution time: {avg_ms:.2f}ms")
         assert avg_ms < 20, f"Fast-path resolution too slow: {avg_ms:.2f}ms"
+        mock_akshare.assert_not_called()
 
     @pytest.mark.benchmark
     @patch("ai_stock.services.name_to_code_resolver._get_akshare_name_to_code", return_value={})
