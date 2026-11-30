@@ -63,6 +63,31 @@ Boolean settings accept `1/true/yes/on` and `0/false/no/off`; invalid values rai
 
 The implementation is split between [`db_wrapper.py`](data_base/db_wrapper.py), which contains the connection and query helpers, and [`sql_queries.py`](data_base/sql_queries.py), which contains named SQL statements.
 
+### SQLAlchemy alternative
+
+[`sqlalchemy_wrapper.py`](data_base/sqlalchemy_wrapper.py) provides the same public
+helpers using SQLAlchemy connections. Existing `utils.data_base` imports continue
+to use the original DB-API wrapper.
+
+```python
+from utils.data_base.sqlalchemy_wrapper import connect_mysql, connection_scope, fetch_all
+
+with connection_scope(connect_mysql) as connection:
+    rows = fetch_all(connection, "SELECT id, name FROM users WHERE active = %s", (1,))
+```
+
+`connect_mysql()` accepts the same settings and MySQL connector overrides and
+returns a SQLAlchemy `Connection`. Closing it closes the physical connection
+(no retained connection pool). Other SQLAlchemy connections, such as those from
+`create_engine("sqlite://").connect()`, work with the query helpers too.
+SQL placeholders remain driver-specific (`%s` for MySQL, `?` for SQLite);
+named mappings use the driver's native syntax. Fetch helpers return tuples or
+plain dictionaries with `as_dict=True`. `cursor_scope()` exposes the underlying
+driver cursor and registers its transaction with SQLAlchemy; cursor options
+such as `dictionary=True` remain driver-specific. `show_tables()` uses SQLAlchemy
+inspection and works across supported database dialects. SQLAlchemy and the
+MySQL connector are already included in the project dependencies.
+
 Configure MySQL access with these environment variables (also listed in [Configuration](#configuration)):
 
 ```env
