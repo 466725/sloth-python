@@ -44,6 +44,7 @@ def _fake_agent_config(**overrides) -> SimpleNamespace:
         "anthropic_api_keys": [],
         "openai_api_keys": [],
         "deepseek_api_keys": [],
+        "explicit_llm_provider": "",
         "openai_base_url": None,
     }
     config.update(overrides)
