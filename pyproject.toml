@@ -2,7 +2,7 @@
 requirements = [
   # Core Configuration & Serialization
   "python-dotenv>=1.2.4",
-  "PyYAML>=6.0.3,<7",
+  "PyYAML>=6.0.4,<7",
 
   # AI, LLM & Language Models
   "anthropic",
