@@ -135,7 +135,8 @@ CHECK constraints and views; then copies all columns in dependency-ordered
 batches. It preserves explicit IDs (including zero), SQLite AUTOINCREMENT
 high-water marks, NULLs, Unicode, binary data, and microsecond timestamps.
 SQLite text/blob columns become MySQL LONGTEXT/LONGBLOB; integers become BIGINT
-and floating-point columns DOUBLE. NUMERIC columns require explicit compatible
+and floating-point columns DOUBLE, returned as floats without Decimal rounding
+during content validation. NUMERIC columns require explicit compatible
 precision/scale, and detected source rounding or invalid Boolean values are
 rejected rather than silently coerced.
 

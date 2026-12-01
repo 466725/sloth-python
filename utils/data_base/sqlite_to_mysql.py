@@ -230,7 +230,7 @@ def build_migration_plan(
             elif isinstance(column.type, Integer):
                 column.type = BigInteger()
             elif isinstance(column.type, Float):
-                column.type = mysql.DOUBLE()
+                column.type = mysql.DOUBLE(asdecimal=False)
             elif isinstance(column.type, DateTime):
                 column.type = mysql.DATETIME(fsp=6)
             elif isinstance(column.type, Time):

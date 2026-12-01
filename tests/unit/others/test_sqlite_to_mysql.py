@@ -237,6 +237,19 @@ def test_canonical_numeric_values_do_not_round_large_decimals():
     ]
 
 
+def test_mysql_float_precision_is_preserved_in_validation(snapshot):
+    with sqlite3.connect(snapshot) as connection:
+        connection.execute("CREATE TABLE metrics (value FLOAT)")
+        connection.execute("INSERT INTO metrics VALUES (?)", (0.12345678901234567,))
+    with open_sqlite_snapshot(snapshot) as source:
+        plan = build_migration_plan(source)
+        value = source.exec_driver_sql("SELECT value FROM metrics").scalar_one()
+        target_type = plan.target.tables["metrics"].c.value.type
+        processor = target_type.result_processor(mysql.dialect(), None)
+        returned = processor(value) if processor else value
+        assert _canonical(returned) == _canonical(value)
+
+
 def test_cli_dry_run_never_connects_to_mysql(snapshot, capsys):
     with patch("utils.data_base.sqlite_to_mysql.connect_mysql") as connect:
         assert main([str(snapshot)]) == 0
