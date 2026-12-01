@@ -87,7 +87,7 @@ requirements = [
   "robotframework-requests",
 
   # Utilities
-  "json-repair>=0.64.2",
+  "json-repair>=0.64.9",
 ]
 
 [tool.uv]
