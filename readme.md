@@ -223,8 +223,36 @@ python -m utils.config.config
 
 The local MySQL service is defined in `docker/docker-compose.yml`. It stores data in the named `mysql-data` Docker volume, so stopping or recreating the container does not remove the database.
 
-The application uses SQLite, separately from the optional MySQL service. Compose
-stores its database at `/app/data/stock_analysis.db`, backed by the host
+DSA uses MySQL when `DATABASE_URL` is set. Use MySQL 8.0.17+ with InnoDB,
+strict SQL mode, foreign-key checks enabled, and an application database/user:
+
+```env
+DATABASE_URL=mysql+mysqlconnector://dsa_user:replace-me@localhost:3306/dsa_migration?charset=utf8mb4
+DOCKER_DATABASE_URL=mysql+mysqlconnector://dsa_user:replace-me@mysql:3306/dsa_migration?charset=utf8mb4
+```
+
+Percent-encode special characters in URL credentials; keep real URLs in your
+local `.env`, never source control. Compose automatically sets `DSA_IN_DOCKER=true`;
+the application then uses `DOCKER_DATABASE_URL` when set, otherwise `DATABASE_URL`.
+Outside Docker, it uses `DATABASE_URL`. Inside Docker, `mysql:3306` addresses the Compose
+database; `localhost` would address the application container itself.
+`SLOTH_MYSQL_*` still configures database utility connections and initial
+MySQL-container provisioning; it does not override DSA's `DATABASE_URL`.
+MySQL connection or schema errors fail explicitly, without falling back to SQLite.
+Long reports use LONGTEXT; prices use DOUBLE; timestamps retain microseconds.
+The two indexed URL columns use 600-character MySQL limits to fit their
+utf8mb4 composite indexes, matching the reviewed migration schema.
+
+Existing SQLite data is not copied automatically. Use the
+[migration utility](utils/readme.md#sqlite-to-mysql-migration), then stop both
+`server` and `analyzer`, take and validate a final consistent snapshot, set both
+URLs, and rebuild/recreate the application services. Start MySQL first and
+verify that it is healthy. Preserve the SQLite backup, but do not dual-write.
+Switching back to SQLite will not include any newer MySQL writes; export or
+reconcile those writes before rollback.
+
+With `DATABASE_URL` unset, SQLite remains supported for isolated tests and
+legacy deployments. Compose stores it at `/app/data/stock_analysis.db`, backed by the host
 `ai_stock/stock_data/stock_analysis.db`. The local `DATABASE_PATH` in `.env`
 does not override this container path. To choose another container path, set
 `DOCKER_DATABASE_PATH` for Compose and ensure its directory is persistently
@@ -293,7 +321,7 @@ The default local connection values are:
 
 Override these local defaults with `SLOTH_MYSQL_DB`, `SLOTH_MYSQL_USER`, `SLOTH_MYSQL_PASSWORD`, and `SLOTH_MYSQL_ROOT_PASSWORD` before the first `docker compose ... up` command. Do not use the default passwords outside local development.
 
-For Python database helper usage and parameterized query examples, see [utils/data_base/README.md](utils/data_base/README.md).
+For Python database helper usage, migration, and parameterized query examples, see [utils/readme.md](utils/readme.md#database-helpers).
 
 <a id="running-tests"></a>
 

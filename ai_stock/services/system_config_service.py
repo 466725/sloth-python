@@ -14,6 +14,10 @@ from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 from urllib.parse import urlparse, urlunparse
 
 import requests
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError, SQLAlchemyError
+from sqlalchemy.pool import NullPool
 
 from ai_stock.config import (
     ANSPIRE_LLM_MODEL_DEFAULT,
@@ -25,6 +29,7 @@ from ai_stock.config import (
     parse_env_bool,
     parse_env_int,
     resolve_news_window_days,
+    resolve_database_url,
     setup_env,
 )
 from ai_stock.core.config_manager import ConfigManager
@@ -88,6 +93,8 @@ class SystemConfigService:
         }
     }
     _SERVER_MASKED_CONFIG_KEYS: Set[str] = {
+        "DATABASE_URL",
+        "DOCKER_DATABASE_URL",
         "ALPHASIFT_INSTALL_SPEC",
         "LLM_USAGE_HMAC_SECRET",
     }
@@ -1367,6 +1374,9 @@ class SystemConfigService:
         if key in {
             "STOCK_LIST",
             "DATABASE_PATH",
+            "DATABASE_URL",
+            "DOCKER_DATABASE_URL",
+            "DSA_IN_DOCKER",
             "LITELLM_MODEL",
             "VISION_MODEL",
             "OPENAI_BASE_URL",
@@ -1576,6 +1586,32 @@ class SystemConfigService:
         )
 
     def _build_setup_storage_check(self, effective_map: Dict[str, str]) -> Dict[str, Any]:
+        database_url = resolve_database_url(effective_map)
+        if database_url:
+            engine = None
+            try:
+                url = make_url(database_url)
+                if url.drivername != "mysql+mysqlconnector" or not url.host or not url.database:
+                    raise ValueError("DATABASE_URL requires mysql+mysqlconnector, a host and database")
+                engine = create_engine(
+                    url, poolclass=NullPool, hide_parameters=True,
+                    connect_args={"connection_timeout": 5},
+                )
+                with engine.connect() as connection:
+                    connection.execute(text("SELECT 1"))
+                return self._setup_check(
+                    "storage", "数据库 / 本地存储", "system", True, "configured",
+                    f"MySQL connection available: {url.host}/{url.database}",
+                )
+            except (ArgumentError, SQLAlchemyError, ValueError):
+                return self._setup_check(
+                    "storage", "数据库 / 本地存储", "system", True, "needs_action",
+                    "MySQL connection unavailable.",
+                    "Check DATABASE_URL, database access and MySQL availability.",
+                )
+            finally:
+                if engine is not None:
+                    engine.dispose()
         db_path = Path((effective_map.get("DATABASE_PATH") or "./ai_stock/stock_data/stock_analysis.db").strip()).expanduser()
         parent = db_path.parent if db_path.parent != Path("") else Path("")
         probe = parent

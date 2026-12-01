@@ -32,12 +32,11 @@ class AlertRepository:
 
     def delete_retired_rules(self) -> int:
         """Remove unsupported rules and stale runtime state."""
-        retired_ids = select(AlertRuleRecord.id).where(
-            or_(
-                AlertRuleRecord.alert_type != "price_change_percent",
-                AlertRuleRecord.target_scope != "single_symbol",
-            )
+        retired_condition = or_(
+            AlertRuleRecord.alert_type != "price_change_percent",
+            AlertRuleRecord.target_scope != "single_symbol",
         )
+        retired_ids = select(AlertRuleRecord.id).where(retired_condition)
         retired_type_ids = select(AlertRuleRecord.id).where(
             AlertRuleRecord.alert_type != "price_change_percent"
         )
@@ -60,7 +59,7 @@ class AlertRepository:
                 execution_options={"synchronize_session": False},
             )
             result = session.execute(
-                delete(AlertRuleRecord).where(AlertRuleRecord.id.in_(retired_ids)),
+                delete(AlertRuleRecord).where(retired_condition),
                 execution_options={"synchronize_session": False},
             )
             session.commit()

@@ -103,9 +103,11 @@ Install `mysql-connector-python` to open MySQL connections. Keep credentials in 
 ### SQLite to MySQL migration
 
 [`sqlite_to_mysql.py`](data_base/sqlite_to_mysql.py) is a standalone SQLAlchemy
-migration utility. **It does not switch DSA to MySQL or make its SQLite-specific
-runtime operations MySQL-compatible.** Complete that application work before
-cutover; keep MySQL-native backups after migration.
+migration utility. **It copies data, but does not switch DSA's runtime
+configuration.** After validating the final snapshot with writers stopped,
+set DSA's `DATABASE_URL` (and `DOCKER_DATABASE_URL` for Compose), as described
+in the [database guide](../readme.md#docker-and-database).
+Keep MySQL-native backups after migration.
 
 1. Make a consistent SQLite snapshot using SQLite's backup API or by stopping
    all writers before copying the database. Do not copy only the main file of
@@ -203,7 +205,7 @@ implicitly commits: empty or partial schema objects can remain. Inspect the
 failure and retry in a fresh dedicated database; the tool never drops objects
 automatically. After a successful rehearsal and runtime compatibility work,
 pause all writers and scheduled jobs, migrate a fresh final snapshot, test the
-application, then cut over. Keep the old SQLite database for rollback, noting
+application using its MySQL URL, then cut over. Keep the old SQLite database for rollback, noting
 that it will not include new writes made after MySQL cutover.
 
 ### Parameterized SQL

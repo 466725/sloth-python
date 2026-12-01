@@ -285,6 +285,26 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual(item_map["LLM_USAGE_HMAC_KEY_VERSION"]["value"], "test-v1")
         self.assertFalse(item_map["LLM_USAGE_HMAC_KEY_VERSION"]["is_masked"])
 
+    def test_database_urls_are_masked_outside_the_settings_schema(self) -> None:
+        self._rewrite_env(
+            "DATABASE_URL=mysql+mysqlconnector://test:synthetic-password@localhost/test",
+            "DOCKER_DATABASE_URL=mysql+mysqlconnector://test:synthetic-password@mysql/test",
+        )
+        payload = self.service.get_config(include_schema=False)
+        items = {item["key"]: item for item in payload["items"]}
+        for key in ("DATABASE_URL", "DOCKER_DATABASE_URL"):
+            self.assertEqual(items[key]["value"], payload["mask_token"])
+            self.assertTrue(items[key]["is_masked"])
+        self.assertNotIn("synthetic-password", str(payload))
+
+    def test_mysql_setup_check_reports_connection_failure_without_credentials(self) -> None:
+        with patch("ai_stock.services.system_config_service.create_engine", side_effect=ValueError("synthetic-password")):
+            result = self.service._build_setup_storage_check(
+                {"DATABASE_URL": "mysql+mysqlconnector://test:synthetic-password@localhost/test"}
+            )
+        self.assertEqual(result["status"], "needs_action")
+        self.assertNotIn("synthetic-password", str(result))
+
     def test_get_config_schema_uses_env_for_stock_list(self) -> None:
         payload = system_config.get_system_config(include_schema=True, service=self.service).model_dump(by_alias=True)
         item_map = {item["key"]: item for item in payload["items"]}

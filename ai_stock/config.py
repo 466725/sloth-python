@@ -14,10 +14,12 @@ import logging
 import os
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Optional, Tuple
+from typing import Any, Dict, List, Literal, Mapping, Optional, Tuple
 from urllib.parse import urlparse
 from dotenv import load_dotenv, dotenv_values
 from dataclasses import dataclass, field
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 
 from ai_stock.report.report_language import (
     is_supported_report_language_value,
@@ -79,6 +81,14 @@ NEWS_STRATEGY_WINDOWS: Dict[str, int] = {
     "medium": 7,
     "long": 30,
 }
+
+
+def resolve_database_url(values: Mapping[str, str]) -> str:
+    if values.get("DSA_IN_DOCKER", "").lower() == "true":
+        docker_url = values.get("DOCKER_DATABASE_URL", "").strip()
+        if docker_url:
+            return docker_url
+    return values.get("DATABASE_URL", "").strip()
 
 
 @dataclass(frozen=True)
@@ -619,6 +629,7 @@ class Config:
     prefetch_realtime_quotes: bool = True
 
     # === 数据库配置 ===
+    database_url: str = field(default="", repr=False)
     database_path: str = "./ai_stock/stock_data/stock_analysis.db"
     sqlite_wal_enabled: bool = True
     sqlite_busy_timeout_ms: int = 5000
@@ -1085,6 +1096,7 @@ class Config:
             ),
             md2img_engine=cls._parse_md2img_engine(os.getenv('MD2IMG_ENGINE', 'wkhtmltoimage')),
             prefetch_realtime_quotes=os.getenv('PREFETCH_REALTIME_QUOTES', 'true').lower() == 'true',
+            database_url=resolve_database_url(os.environ),
             database_path=os.getenv('DATABASE_PATH', './ai_stock/stock_data/stock_analysis.db'),
             sqlite_wal_enabled=os.getenv('SQLITE_WAL_ENABLED', 'true').lower() == 'true',
             sqlite_busy_timeout_ms=parse_env_int(
@@ -1939,9 +1951,19 @@ class Config:
     def get_db_url(self) -> str:
         """
         获取 SQLAlchemy 数据库连接 URL
-        
-        自动创建数据库目录（如果不存在）
+
+        DATABASE_URL selects MySQL; otherwise create the SQLite parent directory.
         """
+        if self.database_url:
+            try:
+                url = make_url(self.database_url)
+            except ArgumentError:
+                raise ValueError("Invalid DATABASE_URL") from None
+            if url.drivername != "mysql+mysqlconnector":
+                raise ValueError("DATABASE_URL must use mysql+mysqlconnector")
+            if not url.host or not url.database:
+                raise ValueError("DATABASE_URL requires a MySQL host and database name")
+            return self.database_url
         db_path = Path(self.database_path)
         db_path.parent.mkdir(parents=True, exist_ok=True)
         return f"sqlite:///{db_path.absolute()}"

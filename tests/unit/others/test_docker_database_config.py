@@ -25,17 +25,22 @@ class TestDockerDatabaseConfig(unittest.TestCase):
             env_file = root / ".env"
             env_file.write_text(
                 "DATABASE_PATH=./ai_stock/stock_data/stock_analysis.db\nSQLITE_WAL_ENABLED=true\n"
+                "DATABASE_URL=mysql+mysqlconnector://test:placeholder@localhost/dsa\n"
+                "DOCKER_DATABASE_URL=mysql+mysqlconnector://test:placeholder@mysql/dsa\n"
             )
             env = os.environ.copy()
 
-            for override, expected, wal_override in (
-                (None, "/app/data/stock_analysis.db", None),
-                ("/app/data/custom.db", "/app/data/custom.db", None),
-                (None, "/app/data/stock_analysis.db", "true"),
+            for override, expected, wal_override, explicit_env in (
+                (None, "/app/data/stock_analysis.db", None, True),
+                ("/app/data/custom.db", "/app/data/custom.db", None, True),
+                (None, "/app/data/stock_analysis.db", "true", True),
+                (None, "/app/data/stock_analysis.db", None, False),
             ):
-                with self.subTest(override=override, wal_override=wal_override):
+                with self.subTest(override=override, wal_override=wal_override, explicit_env=explicit_env):
                     env.pop("DOCKER_DATABASE_PATH", None)
                     env.pop("DOCKER_SQLITE_WAL_ENABLED", None)
+                    env.pop("DATABASE_URL", None)
+                    env.pop("DOCKER_DATABASE_URL", None)
                     if override is not None:
                         env["DOCKER_DATABASE_PATH"] = override
                     if wal_override is not None:
@@ -44,8 +49,7 @@ class TestDockerDatabaseConfig(unittest.TestCase):
                         [
                             "docker",
                             "compose",
-                            "--env-file",
-                            str(env_file),
+                            *(["--env-file", str(env_file)] if explicit_env else []),
                             "-f",
                             str(docker_dir / "docker-compose.yml"),
                             "config",
@@ -56,10 +60,16 @@ class TestDockerDatabaseConfig(unittest.TestCase):
                         text=True,
                         check=True,
                         env=env,
+                        cwd=docker_dir,
                     )
                     services = json.loads(result.stdout)["services"]
                     for service_name in ("server", "analyzer"):
                         service = services[service_name]
+                        self.assertEqual(service["environment"]["DSA_IN_DOCKER"], "true")
+                        self.assertEqual(
+                            service["environment"]["DOCKER_DATABASE_URL"],
+                            "mysql+mysqlconnector://test:placeholder@mysql/dsa",
+                        )
                         self.assertEqual(service["environment"]["DATABASE_PATH"], expected)
                         self.assertEqual(
                             service["environment"]["SQLITE_WAL_ENABLED"], wal_override or "false"

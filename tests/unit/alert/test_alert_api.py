@@ -14,6 +14,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from fastapi.testclient import TestClient
+from sqlalchemy.dialects import mysql
 from sqlalchemy.orm import Session
 
 try:
@@ -166,6 +167,17 @@ class AlertApiTestCase(unittest.TestCase):
                 {row.rule_id for row in session.query(AlertCooldownRecord).all()},
                 {retained["id"]},
             )
+
+    def test_retired_rule_cleanup_avoids_mysql_self_referencing_delete(self) -> None:
+        with patch.object(self.db, "get_session") as get_session:
+            session = get_session.return_value.__enter__.return_value
+            session.execute.return_value.rowcount = 0
+            AlertRepository(self.db)
+        statement = session.execute.call_args_list[-1].args[0]
+        sql = str(statement.compile(dialect=mysql.dialect()))
+        self.assertNotIn("SELECT", sql)
+        self.assertIn("alert_rules.alert_type !=", sql)
+        self.assertIn("alert_rules.target_scope !=", sql)
 
     def test_price_change_threshold_rejects_nonfinite_or_nonpositive_values(self) -> None:
         service = AlertService(self.db)
