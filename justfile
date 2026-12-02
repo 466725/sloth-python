@@ -1,6 +1,6 @@
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command"]
 
-uv := "python -m uv"
+uv := "uv"
 web_dir := join("apps", "dsa-web")
 playwright_dir := join("apps", "dsa-web-playwright-tests")
 cypress_dir := join("apps", "dsa-web-cypress-tests")

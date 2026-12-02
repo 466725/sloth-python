@@ -129,7 +129,25 @@ analysis still needs your own configuration; setup never overwrites `.env`.
 See the [Just workflow guide](tests/testing_guide.md#just-workflows) for individual
 commands, prerequisites, and test isolation details.
 
-### 1. Create and activate a virtual environment
+### 1. Install dependencies with uv
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run
+from the repository root:
+
+```powershell
+uv sync --locked --python 3.14
+uv run --locked python main.py --help
+```
+
+`uv sync` creates or updates `.venv` from `uv.lock`; `uv run` uses that
+environment without activation. Sync is exact by default and removes packages
+not in the selected dependency groups. After editing `pyproject.toml`, run
+`uv lock` and commit the updated `uv.lock` alongside it. Keep the dependency
+list in `requirements.txt` aligned while the pip installation path is supported.
+
+### Alternative: install with pip
+
+Create and activate a virtual environment:
 
 **Windows (PowerShell):**
 
@@ -145,29 +163,21 @@ python3.14 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 2. Install dependencies
-
-Choose one package manager after activating the virtual environment:
-
-**Using pip:**
+Install dependencies:
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-**Using uv:**
-
-```powershell
-uv pip install -r requirements.txt
-```
-
 This installs the packages used by Robot Framework, pytest, Playwright, and the supporting demo utilities.
 
-### 3. Install Playwright browsers
+### 2. Install Playwright browsers
 
 ```powershell
-playwright install
+uv run --locked playwright install
 ```
+
+If using pip instead, run `playwright install` in the activated environment.
 
 <a id="configuration"></a>
 
@@ -679,7 +689,7 @@ sloth-python/
 ├── temps/                      # Generated reports, logs, videos, static build output, and temporary results
 ├── .github/workflows/          # GitHub Actions CI/CD definitions
 ├── .vscode/                    # Workspace settings
-├── pyproject.toml              # Python tooling and pytest configuration
+├── pyproject.toml              # Python dependencies, tooling, and pytest configuration
 ├── readme.md                   # Project overview and quick-start guide
 ├── requirements.txt            # Python dependencies
 ├── contributing.md            # Repository development conventions and workflows

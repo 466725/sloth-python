@@ -24,7 +24,7 @@ The root [justfile](../justfile) provides the DSA workflow on Windows
 Python 3.14, Node.js 24.15+ (24 LTS), npm 10+, and uv:
 
 ```powershell
-python -m pip install uv
+# Install uv separately: https://docs.astral.sh/uv/getting-started/installation/
 just doctor
 just verify
 ```
@@ -97,19 +97,19 @@ your own `.env` for real analysis.
 ### Python tests
 
 Python 3.14 is the minimum and current CI-tested version; later versions are not
-yet covered by the test configuration. Install the repository requirements into
-a virtual environment. From the repository root:
+yet covered by the test configuration. Install [uv](https://docs.astral.sh/uv/getting-started/installation/)
+and sync the locked dependencies from the repository root:
+
+```powershell
+uv sync --locked --python 3.14
+uv run --locked python -m pytest
+```
+
+No activation is needed. Sync removes packages not in the selected dependency
+groups. Alternatively, install the existing requirements with pip:
 
 ```powershell
 py -3.14 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-If PowerShell blocks activation, use the environment's interpreter directly:
-
-```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pytest
 ```
@@ -117,8 +117,10 @@ If PowerShell blocks activation, use the environment's interpreter directly:
 Install Playwright's Python browser when running Python UI tests:
 
 ```powershell
-python -m playwright install chromium
+uv run --locked python -m playwright install chromium
 ```
+
+For the pip alternative, use `.\.venv\Scripts\python.exe -m playwright install chromium`.
 
 ### DSA Web tests
 

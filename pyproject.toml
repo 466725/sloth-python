@@ -1,3 +1,8 @@
+[project]
+name = "sloth-python"
+version = "0.1.0"
+requires-python = ">=3.14"
+
 [dependency-groups]
 requirements = [
   # Core Configuration & Serialization
@@ -91,6 +96,7 @@ requirements = [
 ]
 
 [tool.uv]
+package = false
 default-groups = ["requirements"]
 
 [tool.black]
