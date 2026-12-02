@@ -31,6 +31,15 @@ default:
     - python -m pip install --upgrade pip
     - python -m pip install -r requirements.txt
 
+python-lint:
+  stage: test
+  timeout: 10 minutes
+  cache: []
+  before_script:
+    - python -m pip install ruff==0.17.6
+  script:
+    - python -m ruff check . --select E9,F63,F7,F82
+
 frontend-lint:
   stage: test
   image: node:24-bookworm

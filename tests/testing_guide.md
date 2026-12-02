@@ -284,15 +284,19 @@ The GitHub Actions smoke job runs pytest with `unit or api` markers and a
 selected set of Robot suites. The scheduled/manual regression job runs pytest
 with `not ai` and all suites under `tests/robot_tests/`. A separate frontend
 lint job runs on every CI event using Node.js 24 and `npm ci`, followed by
-`npm run lint -- --max-warnings 0` in `apps/dsa-web`. Use those selections when
-reproducing CI locally. The browser suites described above are run separately
-from those CI jobs.
+`npm run lint -- --max-warnings 0` in `apps/dsa-web`. A Python lint job also
+runs on every CI event with Ruff 0.17.6 and
+`python -m ruff check . --select E9,F63,F7,F82` from the repository root.
+This focused correctness check is not the full configured Ruff rule set; the
+IPython example's F704 exception remains scoped to that file. Use those
+selections when reproducing CI locally. The browser suites described above are
+run separately from those CI jobs.
 
 ### GitLab CI
 
 The root [`.gitlab-ci.yml`](../.gitlab-ci.yml) mirrors
 [GitHub CI](../.github/workflows/ci.yml): Python 3.14, pip installation from
-`requirements.txt`, the same frontend lint and pytest/Robot selections,
+`requirements.txt`, the same Python/frontend lint and pytest/Robot selections,
 10/25/60-minute timeouts, and always-uploaded test artifacts retained for
 14/21 days. The lint job uses `node:24-bookworm`; the test jobs use
 `python:3.14-bookworm`. CI requires a Linux Docker or Kubernetes
@@ -302,10 +306,10 @@ needed. Set the runner's maximum timeout to at least 60 minutes.
 
 | GitLab event | Jobs |
 | --- | --- |
-| Push to `main` or `master` | Frontend lint and smoke |
-| Merge request targeting `main` or `master` | Frontend lint and smoke |
-| **Build > Pipelines > New pipeline** (`web` source) | Frontend lint, smoke and regression |
-| Pipeline schedule (`schedule` source) | Frontend lint and regression |
+| Push to `main` or `master` | Python lint, frontend lint and smoke |
+| Merge request targeting `main` or `master` | Python lint, frontend lint and smoke |
+| **Build > Pipelines > New pipeline** (`web` source) | Python lint, frontend lint, smoke and regression |
+| Pipeline schedule (`schedule` source) | Python lint, frontend lint and regression |
 
 Other branch pushes, tags, and pipeline sources do not create pipelines.
 Interruptible jobs are canceled when GitLab supersedes them with a newer commit.
