@@ -112,6 +112,22 @@ describe('NotificationTestPanel', () => {
     expect(contentInput).toHaveValue('自定义正文');
   });
 
+  it('preserves a deliberately cleared field when the language changes', () => {
+    render(
+      <UiLanguageProvider>
+        <SwitchHarness>
+          <NotificationTestPanel items={items} maskToken="******" />
+        </SwitchHarness>
+      </UiLanguageProvider>,
+    );
+
+    const titleInput = screen.getByLabelText('标题');
+    fireEvent.change(titleInput, { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'switch-en' }));
+    expect(titleInput).toHaveValue('');
+    expect(screen.getByLabelText('Body')).toHaveValue('This is a test notification from the DSA Web settings page.');
+  });
+
   it('renders retryable email timeout diagnostics', async () => {
     testNotificationChannel.mockResolvedValueOnce({
       success: false,

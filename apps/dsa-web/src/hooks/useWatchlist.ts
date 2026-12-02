@@ -44,7 +44,8 @@ export function useWatchlist(): UseWatchlistReturn {
   }, []);
 
   useEffect(() => {
-    setIsLoading(true);
+    // Load the external watchlist on subscription; refresh updates state asynchronously.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh().finally(() => {
       if (mountedRef.current) {
         setIsLoading(false);

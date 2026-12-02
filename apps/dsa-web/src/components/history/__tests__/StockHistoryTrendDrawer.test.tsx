@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UiLanguageProvider } from '../../../contexts/UiLanguageContext';
 import { UI_LANGUAGE_STORAGE_KEY } from '../../../utils/uiLanguage';
@@ -42,6 +42,32 @@ const items: HistoryItem[] = [
 describe('StockHistoryTrendDrawer', () => {
   beforeEach(() => {
     window.localStorage.clear();
+  });
+
+  it('resets the selected history row when the current report changes', () => {
+    const historyItems = [items[0], { ...items[0], id: 2, queryId: 'q-2' }];
+    const props = {
+      items: historyItems,
+      total: 2,
+      hasMore: false,
+      isLoading: false,
+      isLoadingMore: false,
+      filters: { range: 'all', model: 'all', sort: 'desc' } as const,
+      onClose: vi.fn(),
+      onRangeChange: vi.fn(),
+      onLoadMore: vi.fn(),
+      onSelectRecord: vi.fn(),
+      onRetry: vi.fn(),
+    };
+    const { rerender } = render(<StockHistoryTrendDrawer {...props} report={report} />);
+    const rows = screen.getAllByRole('row').slice(1);
+    fireEvent.click(rows[1]);
+    expect(rows[1]).toHaveClass('bg-primary/10');
+    rerender(<StockHistoryTrendDrawer {...props} report={{ ...report, meta: { ...report.meta, id: 3 } }} />);
+    expect(rows[1]).not.toHaveClass('bg-primary/10');
+    rerender(<StockHistoryTrendDrawer {...props} report={report} />);
+    expect(rows[0]).toHaveClass('bg-primary/10');
+    expect(rows[1]).not.toHaveClass('bg-primary/10');
   });
 
   it('uses structured action in summary and rows', () => {

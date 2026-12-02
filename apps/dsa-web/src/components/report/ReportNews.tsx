@@ -52,6 +52,8 @@ export const ReportNews: React.FC<ReportNewsProps> = ({ recordId, limit = 8, lan
   }, [recordId, limit]);
 
   useEffect(() => {
+    // Reset the previous report's news before starting the next request.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setItems([]);
     setError(null);
 

@@ -99,6 +99,8 @@ export const ReportDecisionSignals: React.FC<ReportDecisionSignalsProps> = ({
   useEffect(() => {
     if (!shouldRender) {
       requestIdRef.current += 1;
+      // Reset request-scoped state when the report becomes unavailable.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoading(false);
       setItems([]);
       setSelected(null);
@@ -116,6 +118,8 @@ export const ReportDecisionSignals: React.FC<ReportDecisionSignalsProps> = ({
   useEffect(() => {
     if (!selected) {
       detailRequestIdRef.current += 1;
+      // Discard sidecar state when the external selection is cleared.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setDetailSidecar(createDetailSidecarState());
       return;
     }

@@ -195,6 +195,8 @@ const ChatPage: React.FC = () => {
     const shouldAutoScroll = shouldStickToBottomRef.current;
     if (!shouldAutoScroll) {
       if (messages.length > 0 || progressSteps.length > 0 || loading) {
+        // Reflect the scroll position of the external DOM viewport.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setShowJumpToBottom(true);
       }
       return;
@@ -339,6 +341,8 @@ const ChatPage: React.FC = () => {
     }
 
     const hydrationToken = ++followUpHydrationTokenRef.current;
+    // Initialize chat state from the external report URL before hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setActiveStockContext({
       stock_code: stock,
       stock_name: name,

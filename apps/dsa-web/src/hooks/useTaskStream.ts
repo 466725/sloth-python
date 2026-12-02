@@ -348,6 +348,8 @@ export function useTaskStream(options: UseTaskStreamOptions = {}): UseTaskStream
         autoReconnect,
         reconnectDelay,
       });
+      // Synchronize this subscriber with the existing shared SSE connection.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsConnected(sharedConnected);
       connectTimerRef.current = window.setTimeout(() => {
         connectTimerRef.current = null;

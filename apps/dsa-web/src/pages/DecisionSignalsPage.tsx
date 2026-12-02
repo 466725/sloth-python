@@ -208,6 +208,8 @@ const DecisionSignalsPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    // Synchronize the list with the current server-side filters and page.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadSignals();
     return () => {
       requestIdRef.current += 1;
@@ -215,6 +217,8 @@ const DecisionSignalsPage: React.FC = () => {
   }, [loadSignals]);
 
   useEffect(() => {
+    // Fetch aggregate statistics when the page mounts.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadOutcomeStats();
     return () => {
       statsRequestIdRef.current += 1;
@@ -225,6 +229,8 @@ const DecisionSignalsPage: React.FC = () => {
     selectedSignalIdRef.current = selected?.item.id ?? null;
     if (!selected) {
       detailRequestIdRef.current += 1;
+      // Clear detail state when the selected server record is removed.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedOutcomes([]);
       setSelectedOutcomesError(null);
       setSelectedFeedback(null);

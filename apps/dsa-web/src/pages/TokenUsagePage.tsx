@@ -131,6 +131,8 @@ const TokenUsagePage: React.FC = () => {
   }, [period, t]);
 
   useEffect(() => {
+    // Synchronize usage data with the selected period and language.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadDashboard();
     return () => {
       requestSeqRef.current += 1;

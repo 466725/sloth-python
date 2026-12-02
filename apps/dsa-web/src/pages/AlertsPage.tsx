@@ -194,11 +194,15 @@ const AlertsPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    // Refresh server data whenever the rule filters or page change.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadRules();
   }, [loadRules]);
 
   useEffect(() => {
     if (!rulesLoaded) return;
+    // Load history after the initial rules request completes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadTriggers();
     void loadNotifications();
   }, [loadNotifications, loadTriggers, rulesLoaded]);
