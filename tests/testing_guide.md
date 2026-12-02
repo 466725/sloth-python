@@ -297,8 +297,8 @@ run separately from those CI jobs.
 ### GitLab CI
 
 The root [`.gitlab-ci.yml`](../.gitlab-ci.yml) mirrors
-[GitHub CI](../.github/workflows/ci.yml): Python 3.14, pip installation from
-`requirements.txt`, the same Python/frontend lint and pytest/Robot selections,
+[GitHub CI](../.github/workflows/ci.yml): Python 3.14, `uv sync --locked`
+from `uv.lock`, the same Python/frontend lint and pytest/Robot selections,
 10/25/60-minute timeouts, and always-uploaded test artifacts retained for
 14/21 days. GitLab runs the Python and frontend lint jobs in parallel before
 the test stage; test jobs wait for both lint jobs to succeed. The frontend lint
@@ -317,8 +317,8 @@ needed. Set the runner's maximum timeout to at least 60 minutes.
 
 Other branch pushes, tags, and pipeline sources do not create pipelines.
 Interruptible jobs are canceled when GitLab supersedes them with a newer commit.
-The npm cache is keyed by the frontend lockfile. Pip and Playwright caches are
-keyed by `requirements.txt`; regression installs
+The npm cache is keyed by the frontend lockfile. uv and Playwright caches are
+keyed by `uv.lock`; regression installs
 browser OS dependencies even on cache hits. Java and Allure are installed before
 tests so `after_script` can generate the HTML report after a test failure.
 Report-generation failure emits a warning without overriding the test result.

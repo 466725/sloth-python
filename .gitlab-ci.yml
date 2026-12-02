@@ -14,23 +14,24 @@ stages:
 
 variables:
   ALLURE_VERSION: "2.27.0"
-  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  UV_CACHE_DIR: "$CI_PROJECT_DIR/.cache/uv"
   PLAYWRIGHT_BROWSERS_PATH: "$CI_PROJECT_DIR/.cache/ms-playwright"
 
 default:
   image: python:3.14-bookworm
   interruptible: true
-  cache: &pip_cache
+  cache: &uv_cache
     key:
-      prefix: pip-python314-bookworm
+      prefix: uv-01312-python314-bookworm
       files:
-        - requirements.txt
+        - uv.lock
     paths:
-      - .cache/pip/
+      - .cache/uv/
   before_script:
     - python --version
-    - python -m pip install --upgrade pip
-    - python -m pip install -r requirements.txt
+    - python -m pip install uv==0.13.12
+    - uv sync --locked --python 3.14
+    - export PATH="$CI_PROJECT_DIR/.venv/bin:$PATH"
 
 python-lint:
   stage: lint
@@ -89,11 +90,11 @@ regression-test:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"'
   cache:
-    - *pip_cache
+    - *uv_cache
     - key:
         prefix: playwright-python314-bookworm
         files:
-          - requirements.txt
+          - uv.lock
       paths:
         - .cache/ms-playwright/
   script:
