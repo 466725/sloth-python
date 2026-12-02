@@ -23,7 +23,9 @@ def _create_full_static(repo_root):
     return static_dir
 
 
-def test_prepare_webui_frontend_assets_reuses_prebuilt_static_without_source(tmp_path, monkeypatch, caplog):
+def test_prepare_webui_frontend_assets_reuses_prebuilt_static_without_source(
+    tmp_path, monkeypatch, caplog
+):
     repo_root = _prepare_fake_repo(tmp_path, monkeypatch)
     _create_full_static(repo_root)
 
@@ -40,7 +42,9 @@ def test_prepare_webui_frontend_assets_reuses_prebuilt_static_without_source(tmp
     assert "assets/ 目录不存在或无 CSS/JS 文件" not in caplog.text
 
 
-def test_prepare_webui_frontend_assets_fails_without_static_or_source(tmp_path, monkeypatch, caplog):
+def test_prepare_webui_frontend_assets_fails_without_static_or_source(
+    tmp_path, monkeypatch, caplog
+):
     _prepare_fake_repo(tmp_path, monkeypatch)
 
     monkeypatch.delenv("WEBUI_AUTO_BUILD", raising=False)
@@ -72,7 +76,9 @@ def test_prepare_webui_frontend_assets_warns_when_assets_missing(tmp_path, monke
     assert "WebUI 将因缺少样式与脚本而显示异常" in caplog.text
 
 
-def test_prepare_webui_frontend_assets_auto_build_disabled_warns_when_assets_missing(tmp_path, monkeypatch, caplog):
+def test_prepare_webui_frontend_assets_auto_build_disabled_warns_when_assets_missing(
+    tmp_path, monkeypatch, caplog
+):
     """WEBUI_AUTO_BUILD=false 且 assets 缺失时也应发出警告。"""
     repo_root = _prepare_fake_repo(tmp_path, monkeypatch)
     static_index = repo_root / "temps" / "static" / "index.html"

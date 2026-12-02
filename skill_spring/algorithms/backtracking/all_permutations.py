@@ -14,10 +14,10 @@ def generate_all_permutations(sequence: Sequence[Any]) -> None:
 
 
 def backtrack(
-        sequence: Sequence[Any],
-        path: list[Any],
-        depth: int,
-        used: list[bool],
+    sequence: Sequence[Any],
+    path: list[Any],
+    depth: int,
+    used: list[bool],
 ) -> None:
     if depth == len(sequence):
         print(path)

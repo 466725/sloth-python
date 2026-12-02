@@ -187,7 +187,9 @@ class TestSubprocessBuffering:
         """Test parsing a large minified JSON (simulating the reported issue)."""
 
         async def _test() -> None:
-            large_data = {"metadata": [{"id": i, "value": "x" * 100} for i in range(1000)]}
+            large_data = {
+                "metadata": [{"id": i, "value": "x" * 100} for i in range(1000)]
+            }
             json_obj = {
                 "type": "user",
                 "message": {

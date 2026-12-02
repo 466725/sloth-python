@@ -129,6 +129,7 @@ class TestTriggerAnalysis(BaseAPITest):
         assert body["stock_code"] == "600519"
         assert body["existing_task_id"] == "existing-task"
 
+
 class TestTriggerMarketReview(BaseAPITest):
     """``POST /api/v1/analysis/market-review``."""
 
@@ -171,6 +172,7 @@ class TestTriggerMarketReview(BaseAPITest):
 
         self.assert_validation_error(response, field="send_notification")
 
+
 class TestGetTaskList(BaseAPITest):
     """``GET /api/v1/analysis/tasks``."""
 
@@ -208,6 +210,7 @@ class TestGetTaskList(BaseAPITest):
 
         self.assert_validation_error(response, field="limit")
 
+
 class TestTaskStream(BaseAPITest):
     """``GET /api/v1/analysis/tasks/stream``."""
 
@@ -243,6 +246,7 @@ class TestTaskStream(BaseAPITest):
 
         assert "text/event-stream" in operation["responses"]["200"]["content"]
 
+
 class TestGetAnalysisStatus(BaseAPITest):
     """``GET /api/v1/analysis/status/{task_id}``."""
 
@@ -257,6 +261,7 @@ class TestGetAnalysisStatus(BaseAPITest):
 
         self.assert_not_found(response)
         self.assert_documented_status(api_spec, response)
+
 
 class TestGetTaskRunFlow(BaseAPITest):
     """``GET /api/v1/analysis/tasks/{task_id}/flow``."""

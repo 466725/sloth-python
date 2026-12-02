@@ -155,6 +155,8 @@ def test_build_payload_uses_result_fallbacks_and_optional_catalysts() -> None:
     assert "catalyst_summary" not in payload
     assert payload["trigger_source"] == "system"
     assert payload["confidence"] == 0.4
+
+
 def test_runtime_decision_signal_summary_is_not_serialized_by_analysis_result_to_dict() -> None:
     result = _result()
     setattr(result, "decision_signal_summary", {"action": "sell", "reason": "risk"})
@@ -221,28 +223,37 @@ def test_build_payload_reuses_shared_sniper_fallback_paths(isolated_db) -> None:
 
 def test_build_payload_skips_ambiguous_action_non_stock_and_unknown_market() -> None:
     ambiguous = _result(operation_advice="买盘增强，继续观察", action=None)
-    assert build_decision_signal_payload_from_report(
-        ambiguous,
-        trace_id="trace-1",
-        query_source="api",
-        report_type="simple",
-    ) is None
+    assert (
+        build_decision_signal_payload_from_report(
+            ambiguous,
+            trace_id="trace-1",
+            query_source="api",
+            report_type="simple",
+        )
+        is None
+    )
 
     market_review = _result(operation_advice="买入", action="buy")
-    assert build_decision_signal_payload_from_report(
-        market_review,
-        trace_id="trace-2",
-        query_source="api",
-        report_type="market_review",
-    ) is None
+    assert (
+        build_decision_signal_payload_from_report(
+            market_review,
+            trace_id="trace-2",
+            query_source="api",
+            report_type="market_review",
+        )
+        is None
+    )
 
     unknown_market = _result(code="UNKNOWN", operation_advice="买入", action="buy")
-    assert build_decision_signal_payload_from_report(
-        unknown_market,
-        trace_id="trace-3",
-        query_source="api",
-        report_type="simple",
-    ) is None
+    assert (
+        build_decision_signal_payload_from_report(
+            unknown_market,
+            trace_id="trace-3",
+            query_source="api",
+            report_type="simple",
+        )
+        is None
+    )
 
 
 def test_extract_and_persist_reuses_service_dedup_and_sanitization(isolated_db) -> None:

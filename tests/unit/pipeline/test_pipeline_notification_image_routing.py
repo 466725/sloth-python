@@ -34,7 +34,7 @@ class _FakeNotifier:
         )
         self._should_use_image_for_channel = MagicMock(
             side_effect=lambda channel, image_bytes: (
-                    channel.value in self._markdown_to_image_channels and image_bytes is not None
+                channel.value in self._markdown_to_image_channels and image_bytes is not None
             )
         )
         self._send_email_with_inline_image = MagicMock(return_value=True)
@@ -71,13 +71,17 @@ class TestPipelineEmailGroupImageRouting(unittest.TestCase):
 
         self.assertEqual(pipeline.notifier._send_email_with_inline_image.call_count, 2)
         pipeline.notifier.send_to_email.assert_not_called()
-        called_receivers = [kwargs.get("receivers") for _, kwargs in
-                            pipeline.notifier._send_email_with_inline_image.call_args_list]
+        called_receivers = [
+            kwargs.get("receivers")
+            for _, kwargs in pipeline.notifier._send_email_with_inline_image.call_args_list
+        ]
         self.assertIn(["group@example.com"], called_receivers)
         self.assertIn(None, called_receivers)
 
     @patch("ai_stock.md2img.markdown_to_image", return_value=None)
-    def test_send_notifications_email_group_falls_back_to_text_when_image_unavailable(self, _mock_md2img):
+    def test_send_notifications_email_group_falls_back_to_text_when_image_unavailable(
+        self, _mock_md2img
+    ):
         pipeline = self._build_pipeline()
         results = self._make_results()
 
@@ -85,7 +89,9 @@ class TestPipelineEmailGroupImageRouting(unittest.TestCase):
 
         pipeline.notifier._send_email_with_inline_image.assert_not_called()
         self.assertEqual(pipeline.notifier.send_to_email.call_count, 2)
-        called_receivers = [kwargs.get("receivers") for _, kwargs in pipeline.notifier.send_to_email.call_args_list]
+        called_receivers = [
+            kwargs.get("receivers") for _, kwargs in pipeline.notifier.send_to_email.call_args_list
+        ]
         self.assertIn(["group@example.com"], called_receivers)
         self.assertIn(None, called_receivers)
 
@@ -98,7 +104,9 @@ class TestPipelineEmailGroupImageRouting(unittest.TestCase):
         pipeline._send_notifications(results, ReportType.SIMPLE)
 
         self.assertEqual(pipeline.notifier.send_to_email.call_count, 2)
-        called_receivers = [kwargs.get("receivers") for _, kwargs in pipeline.notifier.send_to_email.call_args_list]
+        called_receivers = [
+            kwargs.get("receivers") for _, kwargs in pipeline.notifier.send_to_email.call_args_list
+        ]
         self.assertIn(["group@example.com"], called_receivers)
         self.assertIn(None, called_receivers)
 
@@ -119,7 +127,9 @@ class TestPipelineEmailGroupImageRouting(unittest.TestCase):
         self.assertEqual(calls[0].kwargs["query_id"], "query-group")
         self.assertEqual(calls[0].kwargs["code"], "000001")
         self.assertEqual(calls[0].kwargs["notification_runs"][0]["status"], "failed")
-        self.assertEqual(calls[0].kwargs["notification_runs"][0]["channel"], "email:group@example.com")
+        self.assertEqual(
+            calls[0].kwargs["notification_runs"][0]["channel"], "email:group@example.com"
+        )
         self.assertEqual(calls[1].kwargs["query_id"], "query-default")
         self.assertEqual(calls[1].kwargs["code"], "600519")
         self.assertEqual(calls[1].kwargs["notification_runs"][0]["status"], "success")

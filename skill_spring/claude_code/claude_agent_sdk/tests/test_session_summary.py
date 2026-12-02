@@ -260,7 +260,9 @@ class TestSummaryEntryToSdkInfo:
 
     def test_empty_summary_returns_none(self) -> None:
         assert (
-            summary_entry_to_sdk_info({"session_id": "s", "mtime": 1, "metadata": {}}, None)
+            summary_entry_to_sdk_info(
+                {"session_id": "s", "mtime": 1, "metadata": {}}, None
+            )
             is None
         )
 
@@ -710,7 +712,11 @@ class TestListSessionsFromStoreFastPath:
                 # Sidecar mtime is also T2 (same clock).
                 full = await super().list_session_summaries(project_key)
                 return [
-                    {"session_id": s["session_id"], "mtime": t2, "metadata": s["metadata"]}
+                    {
+                        "session_id": s["session_id"],
+                        "mtime": t2,
+                        "metadata": s["metadata"],
+                    }
                     for s in full
                 ]
 

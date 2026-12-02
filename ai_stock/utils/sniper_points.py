@@ -38,7 +38,7 @@ def parse_sniper_value(value: Any) -> Optional[float]:
         valid_numbers = []
         for match in re.finditer(r"-?\d+(?:\.\d+)?", segment):
             start_idx = match.start()
-            if start_idx >= 2 and segment[start_idx - 2:start_idx].upper() == "MA":
+            if start_idx >= 2 and segment[start_idx - 2 : start_idx].upper() == "MA":
                 continue
             valid_numbers.append(match.group())
         if valid_numbers:
@@ -58,7 +58,7 @@ def parse_sniper_value(value: Any) -> Optional[float]:
     valid_numbers = []
     for match in re.finditer(r"\d+(?:\.\d+)?", search_text):
         start_idx = match.start()
-        if start_idx >= 2 and search_text[start_idx - 2:start_idx].upper() == "MA":
+        if start_idx >= 2 and search_text[start_idx - 2 : start_idx].upper() == "MA":
             continue
         valid_numbers.append(match.group())
     if valid_numbers:

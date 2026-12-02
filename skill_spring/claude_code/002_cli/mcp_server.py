@@ -46,9 +46,7 @@ def edit_document(
     old_str: str = Field(
         description="The text to replace. Must match exactly, including whitespace"
     ),
-    new_str: str = Field(
-        description="The new text to insert in place of the old text"
-    ),
+    new_str: str = Field(description="The new text to insert in place of the old text"),
 ):
     if doc_id not in docs:
         raise ValueError(f"Doc with id {doc_id} not found")

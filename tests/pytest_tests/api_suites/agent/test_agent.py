@@ -34,6 +34,7 @@ class TestGetAgentModels(BaseAPITest):
 
         self.assert_matches_spec(api_spec, response)
 
+
 class TestGetAgentSkills(BaseAPITest):
     """``GET /api/v1/agent/skills``."""
 
@@ -58,6 +59,7 @@ class TestGetAgentSkills(BaseAPITest):
         body = self.assert_ok(api_client.get(self.ENDPOINT))
 
         assert body["default_skill_id"] in {skill["id"] for skill in body["skills"]}
+
 
 class TestAgentChat(BaseAPITest):
     """``POST /api/v1/agent/chat``."""
@@ -84,6 +86,7 @@ class TestAgentChat(BaseAPITest):
 
         self.assert_validation_error(response, field="message")
 
+
 class TestAgentChatStream(BaseAPITest):
     """``POST /api/v1/agent/chat/stream``."""
 
@@ -102,6 +105,7 @@ class TestAgentChatStream(BaseAPITest):
         response = api_client.post(self.ENDPOINT, json={})
 
         self.assert_validation_error(response, field="message")
+
 
 class TestResolveAnalysisSession(BaseAPITest):
     """``POST /api/v1/agent/chat/analysis-session``."""
@@ -130,6 +134,7 @@ class TestResolveAnalysisSession(BaseAPITest):
 
         self.assert_validation_error(response, field="stock_code")
 
+
 class TestAgentResearch(BaseAPITest):
     """``POST /api/v1/agent/research``."""
 
@@ -148,6 +153,7 @@ class TestAgentResearch(BaseAPITest):
         response = api_client.post(self.ENDPOINT, json={"stock_code": "600519"})
 
         self.assert_validation_error(response, field="question")
+
 
 class TestListChatSessions(BaseAPITest):
     """``GET /api/v1/agent/chat/sessions``."""
@@ -178,6 +184,7 @@ class TestListChatSessions(BaseAPITest):
 
         self.assert_validation_error(response, field="limit")
 
+
 class TestGetChatSessionMessages(BaseAPITest):
     """``GET /api/v1/agent/chat/sessions/{session_id}``."""
 
@@ -202,6 +209,7 @@ class TestGetChatSessionMessages(BaseAPITest):
 
         self.assert_validation_error(response, field="limit")
 
+
 class TestDeleteChatSession(BaseAPITest):
     """``DELETE /api/v1/agent/chat/sessions/{session_id}``."""
 
@@ -216,6 +224,7 @@ class TestDeleteChatSession(BaseAPITest):
 
         self.assert_documented_status(api_spec, response)
         assert response.json() == {"deleted": 0}
+
 
 class TestSendChatToNotification(BaseAPITest):
     """``POST /api/v1/agent/chat/send``."""

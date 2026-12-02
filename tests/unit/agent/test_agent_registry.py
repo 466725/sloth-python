@@ -20,7 +20,7 @@ from tests.unit.llm.litellm_stub import ensure_litellm_stub
 
 ensure_litellm_stub()
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 from ai_stock.agent.tools.registry import (
     ToolRegistry,
@@ -50,14 +50,23 @@ def _builtin_strategy_names() -> set[str]:
 # Helpers
 # ============================================================
 
+
 def _make_tool(name: str = "test_tool", category: str = "data") -> ToolDefinition:
     """Create a simple ToolDefinition for testing."""
     return ToolDefinition(
         name=name,
         description=f"Test tool: {name}",
         parameters=[
-            ToolParameter(name="stock_code", type="string", description="Stock code", required=True),
-            ToolParameter(name="days", type="integer", description="Number of days", required=False, default=30),
+            ToolParameter(
+                name="stock_code", type="string", description="Stock code", required=True
+            ),
+            ToolParameter(
+                name="days",
+                type="integer",
+                description="Number of days",
+                required=False,
+                default=30,
+            ),
         ],
         handler=lambda stock_code, days=30: {"code": stock_code, "days": days},
         category=category,
@@ -79,6 +88,7 @@ def _make_skill(name: str = "test_skill", enabled: bool = True) -> Skill:
 # ============================================================
 # ToolRegistry Tests
 # ============================================================
+
 
 class TestToolRegistry(unittest.TestCase):
     """Test ToolRegistry core operations."""
@@ -195,6 +205,7 @@ class TestToolRegistry(unittest.TestCase):
 # Schema generation tests
 # ============================================================
 
+
 class TestToolDefinitionSchemas(unittest.TestCase):
     """Test schema generation (OpenAI format used by litellm for all providers)."""
 
@@ -227,7 +238,10 @@ class TestToolDefinitionSchemas(unittest.TestCase):
             handler=lambda direction: direction,
         )
         oai = tool.to_openai_tool()
-        self.assertEqual(oai["function"]["parameters"]["properties"]["direction"]["enum"], ["buy", "sell", "hold"])
+        self.assertEqual(
+            oai["function"]["parameters"]["properties"]["direction"]["enum"],
+            ["buy", "sell", "hold"],
+        )
 
     def test_registry_bulk_schemas(self):
         reg = ToolRegistry()
@@ -239,6 +253,7 @@ class TestToolDefinitionSchemas(unittest.TestCase):
 # ============================================================
 # @tool decorator / _infer_parameters tests
 # ============================================================
+
 
 class TestInferParameters(unittest.TestCase):
     """Test _infer_parameters from type hints."""
@@ -296,6 +311,7 @@ class TestInferParameters(unittest.TestCase):
 # ============================================================
 # SkillManager Tests
 # ============================================================
+
 
 class TestSkillManager(unittest.TestCase):
     """Test SkillManager operations."""
@@ -384,6 +400,7 @@ class TestSkillManager(unittest.TestCase):
 # Built-in skills import test
 # ============================================================
 
+
 class TestBuiltinSkills(unittest.TestCase):
     """Verify built-in strategies load from YAML and Markdown bundles."""
 
@@ -418,11 +435,13 @@ class TestBuiltinSkills(unittest.TestCase):
 # Built-in tools import test
 # ============================================================
 
+
 class TestBuiltinToolDefinitions(unittest.TestCase):
     """Verify all tool definitions can be imported and are valid."""
 
     def test_import_data_tools(self):
         from ai_stock.agent.tools.data_tools import ALL_DATA_TOOLS
+
         self.assertGreater(len(ALL_DATA_TOOLS), 0, "ALL_DATA_TOOLS must not be empty")
         for td in ALL_DATA_TOOLS:
             self.assertIsInstance(td, ToolDefinition)
@@ -431,6 +450,7 @@ class TestBuiltinToolDefinitions(unittest.TestCase):
 
     def test_import_analysis_tools(self):
         from ai_stock.agent.tools.analysis_tools import ALL_ANALYSIS_TOOLS
+
         self.assertGreater(len(ALL_ANALYSIS_TOOLS), 0, "ALL_ANALYSIS_TOOLS must not be empty")
         for td in ALL_ANALYSIS_TOOLS:
             self.assertIsInstance(td, ToolDefinition)
@@ -438,6 +458,7 @@ class TestBuiltinToolDefinitions(unittest.TestCase):
 
     def test_import_search_tools(self):
         from ai_stock.agent.tools.search_tools import ALL_SEARCH_TOOLS
+
         self.assertGreater(len(ALL_SEARCH_TOOLS), 0, "ALL_SEARCH_TOOLS must not be empty")
         for td in ALL_SEARCH_TOOLS:
             self.assertIsInstance(td, ToolDefinition)
@@ -445,6 +466,7 @@ class TestBuiltinToolDefinitions(unittest.TestCase):
 
     def test_import_market_tools(self):
         from ai_stock.agent.tools.market_tools import ALL_MARKET_TOOLS
+
         self.assertGreater(len(ALL_MARKET_TOOLS), 0, "ALL_MARKET_TOOLS must not be empty")
         for td in ALL_MARKET_TOOLS:
             self.assertIsInstance(td, ToolDefinition)
@@ -537,7 +559,10 @@ class TestBuiltinToolDefinitions(unittest.TestCase):
         )
 
     def test_backtest_tool_errors_do_not_expose_raw_exception_text(self):
-        from ai_stock.agent.tools.backtest_tools import _handle_get_skill_backtest_summary, _handle_get_stock_backtest_summary
+        from ai_stock.agent.tools.backtest_tools import (
+            _handle_get_skill_backtest_summary,
+            _handle_get_stock_backtest_summary,
+        )
 
         svc = MagicMock()
         svc.get_skill_summary.side_effect = RuntimeError("db path: /tmp/secret.db")
@@ -558,20 +583,27 @@ class TestBuiltinToolDefinitions(unittest.TestCase):
         from ai_stock.agent.tools.market_tools import ALL_MARKET_TOOLS
         from ai_stock.agent.tools.backtest_tools import ALL_BACKTEST_TOOLS
 
-        all_tools = ALL_DATA_TOOLS + ALL_ANALYSIS_TOOLS + ALL_SEARCH_TOOLS + ALL_MARKET_TOOLS + ALL_BACKTEST_TOOLS
+        all_tools = (
+            ALL_DATA_TOOLS
+            + ALL_ANALYSIS_TOOLS
+            + ALL_SEARCH_TOOLS
+            + ALL_MARKET_TOOLS
+            + ALL_BACKTEST_TOOLS
+        )
         for td in all_tools:
             oai = td.to_openai_tool()
             self.assertEqual(oai["type"], "function")
             self.assertIn("parameters", oai["function"])
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()
 
 
 # ============================================================
 # YAML strategy loading tests
 # ============================================================
+
 
 class TestYAMLStrategyLoading(unittest.TestCase):
     """Test loading strategies from YAML files."""
@@ -596,7 +628,9 @@ instructions: |
   这是一个用自然语言编写的测试策略。
   判断标准：当 MA5 > MA10 时买入。
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.yaml', delete=False, encoding='utf-8') as f:
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".yaml", delete=False, encoding="utf-8"
+        ) as f:
             f.write(yaml_content)
             tmp_path = f.name
 
@@ -624,7 +658,9 @@ display_name: 最简策略
 description: 最简描述
 instructions: 用自然语言描述的策略内容
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.yaml', delete=False, encoding='utf-8') as f:
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".yaml", delete=False, encoding="utf-8"
+        ) as f:
             f.write(yaml_content)
             tmp_path = f.name
 
@@ -654,7 +690,9 @@ market_regimes: [trending_up, volatile]
 instructions: |
   这是一个测试技能。
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.yaml', delete=False, encoding='utf-8') as f:
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".yaml", delete=False, encoding="utf-8"
+        ) as f:
             f.write(yaml_content)
             tmp_path = f.name
 
@@ -677,7 +715,9 @@ instructions: |
 name: incomplete
 display_name: 不完整
 """
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.yaml', delete=False, encoding='utf-8') as f:
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".yaml", delete=False, encoding="utf-8"
+        ) as f:
             f.write(yaml_content)
             tmp_path = f.name
 
@@ -690,6 +730,7 @@ display_name: 不完整
     def test_load_nonexistent_file(self):
         """Loading a nonexistent file should raise FileNotFoundError."""
         from ai_stock.agent.skills.base import load_skill_from_yaml
+
         with self.assertRaises(FileNotFoundError):
             load_skill_from_yaml("/nonexistent/path.yaml")
 
@@ -702,7 +743,7 @@ display_name: 不完整
         try:
             # Create two valid YAML files
             for i, name in enumerate(["strategy_a", "strategy_b"]):
-                with open(os.path.join(tmpdir, f"{name}.yaml"), 'w', encoding='utf-8') as f:
+                with open(os.path.join(tmpdir, f"{name}.yaml"), "w", encoding="utf-8") as f:
                     f.write(f"""
 name: {name}
 display_name: 策略{chr(65 + i)}
@@ -711,11 +752,11 @@ instructions: 自然语言策略描述 {name}
 """)
 
             # Create an invalid YAML file (should be skipped)
-            with open(os.path.join(tmpdir, "bad.yaml"), 'w', encoding='utf-8') as f:
+            with open(os.path.join(tmpdir, "bad.yaml"), "w", encoding="utf-8") as f:
                 f.write("name: bad\n")  # missing required fields
 
             # A non-YAML file should be ignored
-            with open(os.path.join(tmpdir, "ignore.txt"), 'w') as f:
+            with open(os.path.join(tmpdir, "ignore.txt"), "w") as f:
                 f.write("not a strategy")
 
             skills = load_skills_from_directory(tmpdir)
@@ -725,6 +766,7 @@ instructions: 自然语言策略描述 {name}
             self.assertEqual(names, {"strategy_a", "strategy_b"})
         finally:
             import shutil
+
             shutil.rmtree(tmpdir)
 
     def test_load_skill_bundle_markdown(self):
@@ -840,7 +882,7 @@ Use RESTful naming and consistent validation.
         # Create a custom directory with an overriding strategy
         tmpdir = tempfile.mkdtemp()
         try:
-            with open(os.path.join(tmpdir, "dragon_head.yaml"), 'w', encoding='utf-8') as f:
+            with open(os.path.join(tmpdir, "dragon_head.yaml"), "w", encoding="utf-8") as f:
                 f.write("""
 name: dragon_head
 display_name: 自定义龙头策略
@@ -854,6 +896,7 @@ instructions: 按照我的规则分析龙头股
             self.assertIn(tmpdir, overridden.source)
         finally:
             import shutil
+
             shutil.rmtree(tmpdir)
 
     def test_builtin_strategies_have_source_field(self):
@@ -863,8 +906,9 @@ instructions: 按照我的规则分析龙头股
         manager = SkillManager()
         manager.load_builtin_strategies()
         for skill in manager.list_skills():
-            self.assertEqual(skill.source, "builtin",
-                             f"Strategy {skill.name} should have source='builtin'")
+            self.assertEqual(
+                skill.source, "builtin", f"Strategy {skill.name} should have source='builtin'"
+            )
 
 
 class TestSkillDefaultResolution(unittest.TestCase):
@@ -879,9 +923,32 @@ class TestSkillDefaultResolution(unittest.TestCase):
         )
 
         skills = [
-            Skill(name="gamma", display_name="Gamma", description="g", instructions="i", default_priority=30),
-            Skill(name="alpha", display_name="Alpha", description="a", instructions="i", default_active=True, default_router=True, default_priority=10, market_regimes=["trending_up"]),
-            Skill(name="beta", display_name="Beta", description="b", instructions="i", default_active=True, default_priority=20, market_regimes=["volatile"]),
+            Skill(
+                name="gamma",
+                display_name="Gamma",
+                description="g",
+                instructions="i",
+                default_priority=30,
+            ),
+            Skill(
+                name="alpha",
+                display_name="Alpha",
+                description="a",
+                instructions="i",
+                default_active=True,
+                default_router=True,
+                default_priority=10,
+                market_regimes=["trending_up"],
+            ),
+            Skill(
+                name="beta",
+                display_name="Beta",
+                description="b",
+                instructions="i",
+                default_active=True,
+                default_priority=20,
+                market_regimes=["volatile"],
+            ),
         ]
 
         self.assertEqual(get_default_active_skill_ids(skills), ["alpha"])
@@ -897,8 +964,20 @@ class TestSkillDefaultResolution(unittest.TestCase):
         )
 
         skills = [
-            Skill(name="zeta", display_name="Zeta", description="z", instructions="i", default_priority=80),
-            Skill(name="eta", display_name="Eta", description="e", instructions="i", default_priority=20),
+            Skill(
+                name="zeta",
+                display_name="Zeta",
+                description="z",
+                instructions="i",
+                default_priority=80,
+            ),
+            Skill(
+                name="eta",
+                display_name="Eta",
+                description="e",
+                instructions="i",
+                default_priority=20,
+            ),
         ]
 
         self.assertEqual(get_default_active_skill_ids(skills), ["eta"])
@@ -921,6 +1000,8 @@ class TestSkillAgent(unittest.TestCase):
 
         with patch("ai_stock.agent.factory.get_skill_manager") as mock_get_skill_manager:
             mock_get_skill_manager.return_value.get.return_value = skill
-            agent = SkillAgent(skill_id="bundle_skill", tool_registry=MagicMock(), llm_adapter=MagicMock())
+            agent = SkillAgent(
+                skill_id="bundle_skill", tool_registry=MagicMock(), llm_adapter=MagicMock()
+            )
 
         self.assertEqual(agent.tool_names, ["analyze_trend"])

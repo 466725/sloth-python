@@ -62,8 +62,12 @@ class SchedulerBackgroundTaskTestCase(unittest.TestCase):
                 return fake_thread
 
             with patch("ai_stock.scheduler.threading.Thread", side_effect=_make_thread):
-                scheduler.add_background_task(lambda: calls.append("ran"), interval_seconds=1, run_immediately=True,
-                                              name="test")
+                scheduler.add_background_task(
+                    lambda: calls.append("ran"),
+                    interval_seconds=1,
+                    run_immediately=True,
+                    name="test",
+                )
 
         self.assertEqual(calls, ["ran"])
 
@@ -74,10 +78,14 @@ class SchedulerBackgroundTaskTestCase(unittest.TestCase):
 
             scheduler = Scheduler(schedule_time="18:00")
             calls = []
-            scheduler.add_background_task(lambda: calls.append("ran"), interval_seconds=60, run_immediately=False,
-                                          name="test")
+            scheduler.add_background_task(
+                lambda: calls.append("ran"), interval_seconds=60, run_immediately=False, name="test"
+            )
 
-            with patch("ai_stock.scheduler.time.time", return_value=scheduler._background_tasks[0]["last_run"] + 10):
+            with patch(
+                "ai_stock.scheduler.time.time",
+                return_value=scheduler._background_tasks[0]["last_run"] + 10,
+            ):
                 scheduler._run_background_tasks()
 
         self.assertEqual(calls, [])
@@ -107,16 +115,25 @@ class SchedulerBackgroundTaskTestCase(unittest.TestCase):
                 scheduler_module.run_with_schedule(
                     task=lambda: None,
                     run_immediately=True,
-                    background_tasks=[{
-                        "task": lambda: None,
-                        "interval_seconds": 60,
-                        "run_immediately": True,
-                        "name": "event_monitor",
-                    }],
+                    background_tasks=[
+                        {
+                            "task": lambda: None,
+                            "interval_seconds": 60,
+                            "run_immediately": True,
+                            "name": "event_monitor",
+                        }
+                    ],
                 )
 
-        self.assertEqual(order[:4],
-                         [("init", "18:00"), ("provider", False), ("background", "event_monitor"), ("daily", True)])
+        self.assertEqual(
+            order[:4],
+            [
+                ("init", "18:00"),
+                ("provider", False),
+                ("background", "event_monitor"),
+                ("daily", True),
+            ],
+        )
 
     def test_scheduler_reloads_daily_job_when_schedule_time_changes(self):
         fake_schedule = _FakeScheduleModule()

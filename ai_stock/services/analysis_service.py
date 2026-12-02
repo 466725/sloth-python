@@ -38,15 +38,15 @@ logger = logging.getLogger(__name__)
 class AnalysisService:
     """
     分析服务
-    
+
     封装股票分析相关的业务逻辑
     """
-    
+
     def __init__(self):
         """初始化分析服务"""
         self.repo = AnalysisRepository()
         self.last_error: Optional[str] = None
-    
+
     def analyze_stock(
         self,
         stock_code: str,
@@ -63,7 +63,7 @@ class AnalysisService:
     ) -> Optional[Dict[str, Any]]:
         """
         执行股票分析
-        
+
         Args:
             stock_code: 股票代码
             report_type: 报告类型 (simple/detailed)
@@ -71,7 +71,7 @@ class AnalysisService:
             query_id: 查询 ID（可选）
             send_notification: 是否发送通知（API 触发默认发送）
             analysis_phase: 请求的分析阶段覆盖（auto/premarket/intraday/postmarket）
-            
+
         Returns:
             分析结果字典，包含:
             - stock_code: 股票代码
@@ -84,7 +84,7 @@ class AnalysisService:
             from ai_stock.config import get_config
             from ai_stock.core.pipeline import StockAnalysisPipeline
             from ai_stock.enums import ReportType
-            
+
             # 生成 query_id
             if query_id is None:
                 query_id = uuid.uuid4().hex
@@ -97,14 +97,14 @@ class AnalysisService:
                     stock_code=stock_code,
                     trigger_source=query_source or "api",
                 )
-            
+
             # 获取配置
             config = get_config()
             normalized_report_language = normalize_report_language(report_language, default="")
             if normalized_report_language:
                 config = copy.copy(config)
                 config.report_language = normalized_report_language
-            
+
             # 创建分析流水线
             pipeline = StockAnalysisPipeline(
                 config=config,
@@ -115,10 +115,10 @@ class AnalysisService:
                 analysis_skills=skills,
                 analysis_phase=analysis_phase,
             )
-            
+
             # 确定报告类型 (API: simple/detailed/full/brief -> ReportType)
             rt = ReportType.from_str(report_type)
-            
+
             # 执行分析
             result = pipeline.process_single_stock(
                 code=stock_code,
@@ -126,53 +126,57 @@ class AnalysisService:
                 single_stock_notify=send_notification,
                 report_type=rt,
             )
-            
+
             if result is None:
                 logger.warning(f"分析股票 {stock_code} 返回空结果")
                 self.last_error = self.last_error or f"分析股票 {stock_code} 返回空结果"
                 return None
 
             if not getattr(result, "success", True):
-                self.last_error = getattr(result, "error_message", None) or f"分析股票 {stock_code} 失败"
+                self.last_error = (
+                    getattr(result, "error_message", None) or f"分析股票 {stock_code} 失败"
+                )
                 logger.warning(f"分析股票 {stock_code} 未成功完成: {self.last_error}")
                 return None
-            
+
             # 构建响应
             return self._build_analysis_response(result, query_id, report_type=rt.value)
-            
+
         except Exception as e:
             self.last_error = str(e)
             logger.error(f"分析股票 {stock_code} 失败: {e}", exc_info=True)
             return None
         finally:
             reset_run_diagnostic_context(locals().get("diag_token"))
-    
+
     def _build_analysis_response(
-        self, 
-        result: Any, 
+        self,
+        result: Any,
         query_id: str,
         report_type: str = "detailed",
     ) -> Dict[str, Any]:
         """
         构建分析响应
-        
+
         Args:
             result: AnalysisResult 对象
             query_id: 查询 ID
             report_type: 归一化后的报告类型
-            
+
         Returns:
             格式化的响应字典
         """
         # 获取狙击点位
         sniper_points = {}
-        if hasattr(result, 'get_sniper_points'):
+        if hasattr(result, "get_sniper_points"):
             sniper_points = result.get_sniper_points() or {}
-        
+
         # 计算情绪标签
         report_language = normalize_report_language(getattr(result, "report_language", "zh"))
         sentiment_label = get_sentiment_label(result.sentiment_score, report_language)
-        stock_name = get_localized_stock_name(getattr(result, "name", None), result.code, report_language)
+        stock_name = get_localized_stock_name(
+            getattr(result, "name", None), result.code, report_language
+        )
         action_fields = build_action_fields(
             operation_advice=getattr(result, "operation_advice", None),
             explicit_action=getattr(result, "action", None),
@@ -181,7 +185,9 @@ class AnalysisService:
         )
         diagnostic_context = get_current_diagnostic_context()
         trace_id = diagnostic_context.trace_id if diagnostic_context is not None else query_id
-        diagnostic_snapshot = diagnostic_context.snapshot() if diagnostic_context is not None else None
+        diagnostic_snapshot = (
+            diagnostic_context.snapshot() if diagnostic_context is not None else None
+        )
         diagnostic_context_snapshot = getattr(result, "diagnostic_context_snapshot", None)
         market_phase_summary = extract_market_phase_summary(diagnostic_context_snapshot)
         if isinstance(diagnostic_context_snapshot, dict):
@@ -199,7 +205,7 @@ class AnalysisService:
             query_id=query_id,
             stock_code=result.code,
         )
-        
+
         # 构建报告结构
         report = {
             "meta": {
@@ -216,10 +222,14 @@ class AnalysisService:
             },
             "summary": {
                 "analysis_summary": result.analysis_summary,
-                "operation_advice": localize_operation_advice(result.operation_advice, report_language),
+                "operation_advice": localize_operation_advice(
+                    result.operation_advice, report_language
+                ),
                 "action": action_fields["action"],
                 "action_label": action_fields["action_label"],
-                "trend_prediction": localize_trend_prediction(result.trend_prediction, report_language),
+                "trend_prediction": localize_trend_prediction(
+                    result.trend_prediction, report_language
+                ),
                 "sentiment_score": result.sentiment_score,
                 "sentiment_label": sentiment_label,
             },
@@ -234,9 +244,9 @@ class AnalysisService:
                 "technical_analysis": result.technical_analysis,
                 "fundamental_analysis": result.fundamental_analysis,
                 "risk_warning": result.risk_warning,
-            }
+            },
         }
-        
+
         return {
             "query_id": query_id,
             "trace_id": trace_id,

@@ -254,17 +254,13 @@ def _build_technical_block(
             [],
         )
 
-    explicit_intraday_overlay = _has_explicit_intraday_overlay(
-        artifacts.enhanced_context
-    )
+    explicit_intraday_overlay = _has_explicit_intraday_overlay(artifacts.enhanced_context)
     has_realtime_overlay = explicit_intraday_overlay or _has_realtime_overlay(
         artifacts.enhanced_context
     )
     warnings = [_REALTIME_OVERLAY_WARNING] if has_realtime_overlay else []
     block_status = (
-        ContextFieldStatus.PARTIAL
-        if has_realtime_overlay
-        else ContextFieldStatus.AVAILABLE
+        ContextFieldStatus.PARTIAL if has_realtime_overlay else ContextFieldStatus.AVAILABLE
     )
     items: Dict[str, AnalysisContextItem] = {
         "trend_result": AnalysisContextItem(
@@ -288,9 +284,7 @@ def _build_technical_block(
             metadata={
                 key: value
                 for key, value in {
-                    "overlay_source": _realtime_overlay_source(
-                        artifacts.enhanced_context
-                    ),
+                    "overlay_source": _realtime_overlay_source(artifacts.enhanced_context),
                     "is_partial_bar": _today_metadata_value(
                         artifacts.enhanced_context, "is_partial_bar", "isPartialBar"
                     ),
@@ -314,20 +308,14 @@ def _build_chip_block(artifacts: PipelineAnalysisArtifacts) -> AnalysisContextBl
     chip = _to_dict(artifacts.chip_data)
     if not chip:
         not_supported = bool((artifacts.metadata or {}).get("chip_not_supported"))
-        status = (
-            ContextFieldStatus.NOT_SUPPORTED
-            if not_supported
-            else ContextFieldStatus.MISSING
-        )
+        status = ContextFieldStatus.NOT_SUPPORTED if not_supported else ContextFieldStatus.MISSING
         return AnalysisContextBlock(
             status=status,
             items={
                 "chip_distribution": AnalysisContextItem(
                     status=status,
                     missing_reason=(
-                        "chip_not_supported"
-                        if not_supported
-                        else "chip_distribution_missing"
+                        "chip_not_supported" if not_supported else "chip_distribution_missing"
                     ),
                 )
             },
@@ -351,7 +339,9 @@ def _build_chip_block(artifacts: PipelineAnalysisArtifacts) -> AnalysisContextBl
 
 
 def _build_fundamentals_block(artifacts: PipelineAnalysisArtifacts) -> AnalysisContextBlock:
-    context = artifacts.fundamental_context if isinstance(artifacts.fundamental_context, dict) else None
+    context = (
+        artifacts.fundamental_context if isinstance(artifacts.fundamental_context, dict) else None
+    )
     if not context:
         return AnalysisContextBlock(
             status=ContextFieldStatus.MISSING,
@@ -371,7 +361,9 @@ def _build_fundamentals_block(artifacts: PipelineAnalysisArtifacts) -> AnalysisC
         else ("fundamentals_not_supported" if raw_status == "not_supported" else None)
     )
     coverage = context.get("coverage") if isinstance(context.get("coverage"), dict) else {}
-    source_chain = context.get("source_chain") if isinstance(context.get("source_chain"), list) else []
+    source_chain = (
+        context.get("source_chain") if isinstance(context.get("source_chain"), list) else []
+    )
     source = _source_from_chain(source_chain)
     metadata = {
         "status": raw_status or None,
@@ -518,9 +510,7 @@ def _to_dict(value: Optional[Any]) -> Dict[str, Any]:
     if callable(to_dict):
         result = to_dict()
         if not isinstance(result, Mapping):
-            raise TypeError(
-                f"{type(value).__name__}.to_dict() must return a mapping"
-            )
+            raise TypeError(f"{type(value).__name__}.to_dict() must return a mapping")
         return dict(result)
     value_dict = getattr(value, "__dict__", None)
     if isinstance(value_dict, dict):
@@ -571,23 +561,28 @@ def _quote_timestamp(
     artifacts: PipelineAnalysisArtifacts,
     quote: Dict[str, Any],
 ) -> Optional[str]:
-    return _metadata_iso_datetime_value(
-        quote,
-        "provider_timestamp",
-        "quote_timestamp",
-    ) or _metadata_iso_datetime_value(
-        artifacts.metadata,
-        "provider_timestamp",
-        "quote_timestamp",
-        "realtime_provider_timestamp",
-    ) or _metadata_iso_datetime_value(
-        quote,
-        "fetched_at",
-        "realtime_fetched_at",
-    ) or _metadata_iso_datetime_value(
-        artifacts.metadata,
-        "fetched_at",
-        "realtime_fetched_at",
+    return (
+        _metadata_iso_datetime_value(
+            quote,
+            "provider_timestamp",
+            "quote_timestamp",
+        )
+        or _metadata_iso_datetime_value(
+            artifacts.metadata,
+            "provider_timestamp",
+            "quote_timestamp",
+            "realtime_provider_timestamp",
+        )
+        or _metadata_iso_datetime_value(
+            quote,
+            "fetched_at",
+            "realtime_fetched_at",
+        )
+        or _metadata_iso_datetime_value(
+            artifacts.metadata,
+            "fetched_at",
+            "realtime_fetched_at",
+        )
     )
 
 
@@ -599,9 +594,7 @@ def _has_explicit_quote_stale_marker(
     for key in ("price_stale", "quote_stale", "is_stale"):
         if bool(metadata.get(key)) or bool(quote.get(key)):
             return True
-    if bool(metadata.get("quote_stale_seconds")) or bool(
-        quote.get("quote_stale_seconds")
-    ):
+    if bool(metadata.get("quote_stale_seconds")) or bool(quote.get("quote_stale_seconds")):
         return True
     return False
 

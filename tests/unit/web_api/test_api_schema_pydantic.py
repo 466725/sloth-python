@@ -37,9 +37,7 @@ DECISION_SIGNAL_SCHEMAS = (
     "DecisionSignalOutcomeStatsResponse",
     "DecisionSignalStatusUpdateRequest",
 )
-P6_SIGNAL_LINKED_PATHS = (
-    "/api/v1/alerts/triggers",
-)
+P6_SIGNAL_LINKED_PATHS = ("/api/v1/alerts/triggers",)
 P6_SIGNAL_LINKED_SCHEMAS = (
     "AlertTriggerItem",
     "AlertTriggerListResponse",
@@ -82,25 +80,31 @@ def test_schema_examples_remain_in_openapi_schema() -> None:
 
 
 def test_analyze_request_supports_legacy_strategies_dict_input() -> None:
-    request = AnalyzeRequest.model_validate({
-        "stock_code": "600519",
-        "strategies": ["bull_trend", "growth_quality"],
-    })
+    request = AnalyzeRequest.model_validate(
+        {
+            "stock_code": "600519",
+            "strategies": ["bull_trend", "growth_quality"],
+        }
+    )
 
     assert request.skills == ["bull_trend", "growth_quality"]
 
 
 def test_request_models_accept_report_language_camel_case_alias() -> None:
-    analyze_request = AnalyzeRequest.model_validate({
-        "stock_code": "600519",
-        "reportLanguage": "en",
-    })
+    analyze_request = AnalyzeRequest.model_validate(
+        {
+            "stock_code": "600519",
+            "reportLanguage": "en",
+        }
+    )
     assert analyze_request.report_language == "en"
 
-    market_review_request = MarketReviewRequest.model_validate({
-        "send_notification": False,
-        "reportLanguage": "en",
-    })
+    market_review_request = MarketReviewRequest.model_validate(
+        {
+            "send_notification": False,
+            "reportLanguage": "en",
+        }
+    )
     assert market_review_request.report_language == "en"
 
 
@@ -112,10 +116,12 @@ def test_analyze_request_analysis_phase_defaults_to_auto() -> None:
 
 def test_analyze_request_rejects_invalid_analysis_phase() -> None:
     try:
-        AnalyzeRequest.model_validate({
-            "stock_code": "600519",
-            "analysis_phase": "lunch_break",
-        })
+        AnalyzeRequest.model_validate(
+            {
+                "stock_code": "600519",
+                "analysis_phase": "lunch_break",
+            }
+        )
     except Exception as exc:
         assert "analysis_phase" in str(exc)
     else:
@@ -140,17 +146,25 @@ def test_decision_signal_static_api_spec_matches_runtime_paths() -> None:
     )
     assert static_spec["components"].get("securitySchemes", {}) == {}
     for schema_name in DECISION_SIGNAL_SCHEMAS:
-        assert static_spec["components"]["schemas"][schema_name] == runtime_spec["components"]["schemas"][schema_name]
+        assert (
+            static_spec["components"]["schemas"][schema_name]
+            == runtime_spec["components"]["schemas"][schema_name]
+        )
 
     for path in P6_SIGNAL_LINKED_PATHS:
         assert static_spec["paths"][path] == runtime_spec["paths"][path]
     for schema_name in P6_SIGNAL_LINKED_SCHEMAS:
-        assert static_spec["components"]["schemas"][schema_name] == runtime_spec["components"]["schemas"][schema_name]
+        assert (
+            static_spec["components"]["schemas"][schema_name]
+            == runtime_spec["components"]["schemas"][schema_name]
+        )
     schema_refs = _collect_component_schema_refs(static_spec)
     missing_schema_refs = sorted(schema_refs - set(static_spec["components"]["schemas"]))
     assert missing_schema_refs == []
 
-    status_schema = static_spec["components"]["schemas"]["DecisionSignalStatusUpdateRequest"]["properties"]["status"]
+    status_schema = static_spec["components"]["schemas"]["DecisionSignalStatusUpdateRequest"][
+        "properties"
+    ]["status"]
     assert status_schema["enum"] == ["active", "expired", "invalidated", "closed", "archived"]
 
 

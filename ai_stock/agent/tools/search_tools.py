@@ -17,12 +17,14 @@ logger = logging.getLogger(__name__)
 def _get_db():
     """Lazy import for DatabaseManager."""
     from ai_stock.storage import get_db
+
     return get_db()
 
 
 def _get_search_service():
     """Return shared SearchService singleton."""
     from ai_stock.search_service import get_search_service
+
     return get_search_service()
 
 
@@ -40,7 +42,11 @@ def _persist_news_response(
     response,
 ) -> None:
     """Best-effort news persistence for Agent search tools."""
-    if not response or not getattr(response, "success", False) or not getattr(response, "results", None):
+    if (
+        not response
+        or not getattr(response, "success", False)
+        or not getattr(response, "results", None)
+    ):
         return
 
     code = _canonical_search_code(stock_code)
@@ -112,8 +118,8 @@ def _handle_search_stock_news(stock_code: str, stock_name: str) -> dict:
 search_stock_news_tool = ToolDefinition(
     name="search_stock_news",
     description="Search for the latest news articles about a specific stock. "
-                "Requires both stock_code and stock_name for accurate search. "
-                "Returns news titles, snippets, sources, and URLs.",
+    "Requires both stock_code and stock_name for accurate search. "
+    "Returns news titles, snippets, sources, and URLs.",
     parameters=[
         ToolParameter(
             name="stock_code",
@@ -134,6 +140,7 @@ search_stock_news_tool = ToolDefinition(
 # ============================================================
 # search_comprehensive_intel
 # ============================================================
+
 
 def _handle_search_comprehensive_intel(stock_code: str, stock_name: str) -> dict:
     """Multi-dimensional intelligence search."""
@@ -186,8 +193,8 @@ def _handle_search_comprehensive_intel(stock_code: str, stock_name: str) -> dict
 search_comprehensive_intel_tool = ToolDefinition(
     name="search_comprehensive_intel",
     description="Multi-dimensional intelligence search: latest news, market analysis, "
-                "risk checking, earnings outlook, and industry trends for a stock. "
-                "Returns a formatted report and structured results.",
+    "risk checking, earnings outlook, and industry trends for a stock. "
+    "Returns a formatted report and structured results.",
     parameters=[
         ToolParameter(
             name="stock_code",

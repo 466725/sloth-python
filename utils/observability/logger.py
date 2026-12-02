@@ -105,8 +105,7 @@ def _resolve_level(value: str | int) -> int:
 def _has_file_handler(logger: logging.Logger, log_file: str | os.PathLike[str]) -> bool:
     target = Path(log_file).resolve()
     return any(
-        isinstance(handler, logging.FileHandler)
-        and Path(handler.baseFilename).resolve() == target
+        isinstance(handler, logging.FileHandler) and Path(handler.baseFilename).resolve() == target
         for handler in logger.handlers
     )
 

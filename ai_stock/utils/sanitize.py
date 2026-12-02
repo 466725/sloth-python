@@ -44,9 +44,7 @@ _SENSITIVE_KEY_PHRASES = {
     "webhook_url",
     "webhookurl",
 }
-_SENSITIVE_COMPACT_KEY_PHRASES = {
-    phrase.replace("_", "") for phrase in _SENSITIVE_KEY_PHRASES
-}
+_SENSITIVE_COMPACT_KEY_PHRASES = {phrase.replace("_", "") for phrase in _SENSITIVE_KEY_PHRASES}
 _SENSITIVE_COMPACT_KEY_PATTERN = re.compile(
     r"authorization|cookie|password|secret|sendkey|token(?!s)|webhook"
 )
@@ -82,7 +80,9 @@ def sanitize_diagnostic_text(text: Any, *, max_length: int = 300) -> str:
     sanitized = _AUTHORIZATION_HEADER_PATTERN.sub(r"\1\2[REDACTED]", sanitized)
     sanitized = _COOKIE_HEADER_PATTERN.sub(r"\1\2[REDACTED]", sanitized)
     sanitized = _BEARER_PATTERN.sub(r"\1[REDACTED]", sanitized)
-    sanitized = re.sub(r"(?i)(token|secret|password|sendkey)([=:]\s*)[^\s,;&]+", r"\1\2[REDACTED]", sanitized)
+    sanitized = re.sub(
+        r"(?i)(token|secret|password|sendkey)([=:]\s*)[^\s,;&]+", r"\1\2[REDACTED]", sanitized
+    )
     sanitized = re.sub(r"https?://[^\s]+", "[REDACTED_URL]", sanitized)
     return " ".join(sanitized.split())[:max_length]
 
@@ -128,10 +128,7 @@ def sanitize_decision_signal_payload(obj: Any) -> Any:
 
 def _sanitize_decision_signal_payload_values(obj: Any) -> Any:
     if isinstance(obj, dict):
-        return {
-            key: _sanitize_decision_signal_payload_values(value)
-            for key, value in obj.items()
-        }
+        return {key: _sanitize_decision_signal_payload_values(value) for key, value in obj.items()}
     if isinstance(obj, list):
         return [_sanitize_decision_signal_payload_values(item) for item in obj]
     if isinstance(obj, str):
@@ -157,10 +154,7 @@ def _is_sensitive_url(url: str) -> bool:
         return True
     if _is_webhook_url(parsed.hostname or "", parsed.path):
         return True
-    return (
-        _has_sensitive_url_params(parsed.query)
-        or _has_sensitive_url_params(parsed.fragment)
-    )
+    return _has_sensitive_url_params(parsed.query) or _has_sensitive_url_params(parsed.fragment)
 
 
 def _is_webhook_url(hostname: str, path: str) -> bool:
@@ -172,7 +166,11 @@ def _is_webhook_url(hostname: str, path: str) -> bool:
         return True
     if hostname in {"discord.com", "discordapp.com"} and "/api/webhooks/" in normalized_path:
         return True
-    if hostname == "open.feishu.cn" and "/open-apis/bot/" in normalized_path and "/hook/" in normalized_path:
+    if (
+        hostname == "open.feishu.cn"
+        and "/open-apis/bot/" in normalized_path
+        and "/hook/" in normalized_path
+    ):
         return True
     if hostname == "oapi.dingtalk.com" and normalized_path.startswith("/robot/send"):
         return True
@@ -225,8 +223,4 @@ def _has_sensitive_phrase(normalized_key: str) -> bool:
 
 def _mapping_key_parts(key_text: str) -> list[str]:
     split_camel = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", key_text)
-    return [
-        part.lower()
-        for part in re.split(r"[^A-Za-z0-9]+", split_camel)
-        if part
-    ]
+    return [part.lower() for part in re.split(r"[^A-Za-z0-9]+", split_camel) if part]

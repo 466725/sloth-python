@@ -6,6 +6,7 @@ The adapter is fail-open; these tests confirm the bundle shape under realistic
 mocked yfinance responses (typical AAPL payloads) and the
 graceful degradation when yfinance is unavailable.
 """
+
 from __future__ import annotations
 
 import unittest
@@ -20,10 +21,10 @@ from ai_stock.stock_data.yfinance_fundamental_adapter import (
 
 
 def _build_mock_ticker(
-        info: dict,
-        income_stmt: pd.DataFrame | None = None,
-        cashflow: pd.DataFrame | None = None,
-        dividends: pd.Series | None = None,
+    info: dict,
+    income_stmt: pd.DataFrame | None = None,
+    cashflow: pd.DataFrame | None = None,
+    dividends: pd.Series | None = None,
 ) -> MagicMock:
     ticker = MagicMock()
     ticker.get_info.return_value = info
@@ -111,7 +112,9 @@ class TestYfinanceSymbolConversion(unittest.TestCase):
         self.assertEqual(fr["currency"], "CNY", "financial report must remain in financialCurrency")
 
         div = bundle["earnings"]["dividend"]
-        self.assertEqual(div["currency"], "USD", "dividends must use trading currency, not financialCurrency")
+        self.assertEqual(
+            div["currency"], "USD", "dividends must use trading currency, not financialCurrency"
+        )
         self.assertAlmostEqual(div["ttm_dividend_yield_pct"], 2.0, places=4)
         self.assertAlmostEqual(div["ttm_cash_dividend_per_share"], 2.0, places=4)
 

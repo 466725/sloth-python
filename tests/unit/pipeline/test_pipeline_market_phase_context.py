@@ -17,8 +17,11 @@ ensure_litellm_stub()
 from ai_stock.analyzer import AnalysisResult
 from ai_stock.core.pipeline import StockAnalysisPipeline
 from ai_stock.enums import ReportType
-from ai_stock.services.run_diagnostics import activate_run_diagnostic_context, current_diagnostic_snapshot, \
-    reset_run_diagnostic_context
+from ai_stock.services.run_diagnostics import (
+    activate_run_diagnostic_context,
+    current_diagnostic_snapshot,
+    reset_run_diagnostic_context,
+)
 
 
 def _analysis_result() -> AnalysisResult:
@@ -50,7 +53,9 @@ def _phase_payload() -> dict:
     }
 
 
-def _make_pipeline(*, agent_mode: bool = False, save_context_snapshot: bool = True) -> StockAnalysisPipeline:
+def _make_pipeline(
+    *, agent_mode: bool = False, save_context_snapshot: bool = True
+) -> StockAnalysisPipeline:
     pipeline = StockAnalysisPipeline.__new__(StockAnalysisPipeline)
     pipeline.config = SimpleNamespace(
         enable_realtime_quote=False,
@@ -310,7 +315,9 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
         phase_payload = _phase_payload()
         phase_context = SimpleNamespace(to_dict=MagicMock(return_value=phase_payload))
 
-        with patch("ai_stock.core.pipeline.build_market_phase_context", return_value=phase_context) as mock_build:
+        with patch(
+            "ai_stock.core.pipeline.build_market_phase_context", return_value=phase_context
+        ) as mock_build:
             result = pipeline.analyze_stock(
                 "600519",
                 ReportType.SIMPLE,
@@ -357,7 +364,9 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
         }
         phase_context = SimpleNamespace(to_dict=MagicMock(return_value=phase_payload))
 
-        with patch("ai_stock.core.pipeline.build_market_phase_context", return_value=phase_context) as mock_build:
+        with patch(
+            "ai_stock.core.pipeline.build_market_phase_context", return_value=phase_context
+        ) as mock_build:
             result = pipeline.analyze_stock(
                 "600519",
                 ReportType.SIMPLE,
@@ -396,7 +405,9 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
             "\n".join(logs.output),
         )
         save_kwargs = pipeline.db.save_analysis_history.call_args.kwargs
-        self.assertEqual(save_kwargs["context_snapshot"]["market_phase_summary"]["phase"], "intraday")
+        self.assertEqual(
+            save_kwargs["context_snapshot"]["market_phase_summary"]["phase"], "intraday"
+        )
         self.assertNotIn("analysis_context_pack_overview", save_kwargs["context_snapshot"])
 
     def test_agent_legacy_context_gets_runtime_key_but_history_snapshot_strips_it(self):
@@ -448,7 +459,9 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
         self.assertTrue(save_kwargs["save_snapshot"])
         self.assertNotIn("market_phase_context", save_kwargs["context_snapshot"])
         self.assertNotIn("analysis_context_pack_summary", save_kwargs["context_snapshot"])
-        self.assertEqual(save_kwargs["context_snapshot"]["market_phase_summary"]["phase"], "intraday")
+        self.assertEqual(
+            save_kwargs["context_snapshot"]["market_phase_summary"]["phase"], "intraday"
+        )
         self.assertIn("analysis_context_pack_overview", save_kwargs["context_snapshot"])
         self.assertEqual(
             save_kwargs["context_snapshot"]["analysis_context_pack_overview"]["subject"]["code"],
@@ -570,13 +583,13 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
 
         save_kwargs = pipeline.db.save_analysis_history.call_args.kwargs
         overview = save_kwargs["context_snapshot"]["analysis_context_pack_overview"]
-        daily_block = next(
-            block for block in overview["blocks"] if block["key"] == "daily_bars"
-        )
+        daily_block = next(block for block in overview["blocks"] if block["key"] == "daily_bars")
         self.assertEqual(daily_block["status"], "available")
         self.assertEqual(daily_block["source"], "storage.get_analysis_context")
         self.assertEqual(daily_block["missing_reasons"], [])
-        self.assertEqual(save_kwargs["context_snapshot"]["market_phase_summary"]["phase"], "intraday")
+        self.assertEqual(
+            save_kwargs["context_snapshot"]["market_phase_summary"]["phase"], "intraday"
+        )
 
     def test_agent_pipeline_fail_open_when_pack_summary_generation_fails(self):
         pipeline = _make_pipeline(agent_mode=True, save_context_snapshot=True)
@@ -628,7 +641,9 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
             "\n".join(logs.output),
         )
         save_kwargs = pipeline.db.save_analysis_history.call_args.kwargs
-        self.assertEqual(save_kwargs["context_snapshot"]["market_phase_summary"]["phase"], "intraday")
+        self.assertEqual(
+            save_kwargs["context_snapshot"]["market_phase_summary"]["phase"], "intraday"
+        )
         self.assertNotIn("analysis_context_pack_overview", save_kwargs["context_snapshot"])
 
     def test_agent_history_snapshot_contains_diagnostics_context_when_active(self):
@@ -699,6 +714,7 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
         pipeline._ensure_agent_history = MagicMock()
 
         from ai_stock.agent.executor import AgentResult
+
         executor = MagicMock()
         executor.run.return_value = AgentResult(
             success=True,
@@ -720,8 +736,10 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
             trigger_source="system",
         )
         try:
-            with patch("ai_stock.agent.factory.build_agent_executor", return_value=executor), \
-                    patch("ai_stock.core.pipeline.record_llm_run_started") as started:
+            with (
+                patch("ai_stock.agent.factory.build_agent_executor", return_value=executor),
+                patch("ai_stock.core.pipeline.record_llm_run_started") as started,
+            ):
                 result = pipeline._analyze_with_agent(
                     code="600519",
                     report_type=ReportType.SIMPLE,
@@ -738,7 +756,9 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
             diagnostics = context_snapshot.get("diagnostics")
             self.assertIsNotNone(diagnostics)
             self.assertEqual(diagnostics["trace_id"], "trace-agent")
-            self.assertTrue(any(run.get("call_type") == "agent_analysis" for run in diagnostics["llm_runs"]))
+            self.assertTrue(
+                any(run.get("call_type") == "agent_analysis" for run in diagnostics["llm_runs"])
+            )
         finally:
             reset_run_diagnostic_context(token)
 
@@ -749,7 +769,9 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
         result = _analysis_result()
         context_snapshot = {"market_phase_summary": _phase_payload()}
 
-        with patch("ai_stock.core.pipeline.extract_and_persist_from_analysis_result") as mock_extract:
+        with patch(
+            "ai_stock.core.pipeline.extract_and_persist_from_analysis_result"
+        ) as mock_extract:
             pipeline._extract_decision_signal_after_history_save(
                 result=result,
                 query_id="q-helper",
@@ -772,8 +794,8 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
         pipeline = _make_pipeline(agent_mode=False, save_context_snapshot=True)
 
         with patch(
-                "ai_stock.core.pipeline.extract_and_persist_from_analysis_result",
-                side_effect=RuntimeError("boom"),
+            "ai_stock.core.pipeline.extract_and_persist_from_analysis_result",
+            side_effect=RuntimeError("boom"),
         ):
             pipeline._extract_decision_signal_after_history_save(
                 result=_analysis_result(),
@@ -792,7 +814,9 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
 
         with (
             patch("ai_stock.core.pipeline.build_market_phase_context", return_value=phase_context),
-            patch("ai_stock.core.pipeline.extract_and_persist_from_analysis_result") as mock_extract,
+            patch(
+                "ai_stock.core.pipeline.extract_and_persist_from_analysis_result"
+            ) as mock_extract,
         ):
             result = pipeline.analyze_stock(
                 "600519",
@@ -816,7 +840,9 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
 
         with (
             patch("ai_stock.core.pipeline.build_market_phase_context", return_value=phase_context),
-            patch("ai_stock.core.pipeline.extract_and_persist_from_analysis_result") as mock_extract,
+            patch(
+                "ai_stock.core.pipeline.extract_and_persist_from_analysis_result"
+            ) as mock_extract,
         ):
             result = pipeline.analyze_stock(
                 "600519",
@@ -878,7 +904,9 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
 
         with (
             patch("ai_stock.agent.factory.build_agent_executor", return_value=executor),
-            patch("ai_stock.core.pipeline.extract_and_persist_from_analysis_result") as mock_extract,
+            patch(
+                "ai_stock.core.pipeline.extract_and_persist_from_analysis_result"
+            ) as mock_extract,
         ):
             result = pipeline._analyze_with_agent(
                 code="600519",
@@ -898,8 +926,10 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
         kwargs = mock_extract.call_args.kwargs
         self.assertEqual(kwargs["source_report_id"], 84)
         self.assertEqual(kwargs["report_type"], ReportType.SIMPLE.value)
-        self.assertIs(kwargs["context_snapshot"],
-                      pipeline.db.save_analysis_history.call_args.kwargs["context_snapshot"])
+        self.assertIs(
+            kwargs["context_snapshot"],
+            pipeline.db.save_analysis_history.call_args.kwargs["context_snapshot"],
+        )
 
 
 if __name__ == "__main__":

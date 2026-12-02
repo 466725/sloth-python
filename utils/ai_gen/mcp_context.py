@@ -63,9 +63,9 @@ class ContextCollector:
 
     def collect(self, page) -> BrowserSnapshot:
         dom = (page.content() or "")[: self.max_dom_chars]
-        element_tree = (
-            page.evaluate("() => document.body ? document.body.innerHTML : ''") or ""
-        )[: self.max_dom_chars]
+        element_tree = (page.evaluate("() => document.body ? document.body.innerHTML : ''") or "")[
+            : self.max_dom_chars
+        ]
         screenshot = page.screenshot(full_page=True)
         screenshot_base64 = base64.b64encode(screenshot).decode("ascii")
 
@@ -77,4 +77,3 @@ class ContextCollector:
             screenshot_base64=screenshot_base64,
             network_events=self._network_events[-25:],
         )
-

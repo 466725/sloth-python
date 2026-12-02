@@ -49,6 +49,5 @@ class StockAnalyzerRsiTestCase(unittest.TestCase):
         self.assertAlmostEqual(float(latest["RSI_24"]), 68.04934582724741)
 
 
-
 if __name__ == "__main__":
     unittest.main()

@@ -26,8 +26,7 @@ def test_configure_logging_uses_logger_settings(tmp_path):
 
     assert root_logger.level == logging.DEBUG
     assert any(
-        isinstance(handler, logging.FileHandler)
-        and handler.baseFilename == str(log_file)
+        isinstance(handler, logging.FileHandler) and handler.baseFilename == str(log_file)
         for handler in root_logger.handlers
     )
 
@@ -62,7 +61,10 @@ def test_logger_writes_message_to_temps_log_file():
         assert message in log_file.read_text(encoding="utf-8")
     finally:
         for handler in list(root_logger.handlers):
-            if isinstance(handler, logging.FileHandler) and Path(handler.baseFilename) == log_file.resolve():
+            if (
+                isinstance(handler, logging.FileHandler)
+                and Path(handler.baseFilename) == log_file.resolve()
+            ):
                 handler.close()
                 root_logger.removeHandler(handler)
         root_logger.setLevel(previous_level)
@@ -107,7 +109,10 @@ def test_default_logger_uses_current_weekday_and_truncates_at_size(tmp_path, mon
         )
     finally:
         for handler in list(root_logger.handlers):
-            if isinstance(handler, logging.FileHandler) and Path(handler.baseFilename) == log_file.resolve():
+            if (
+                isinstance(handler, logging.FileHandler)
+                and Path(handler.baseFilename) == log_file.resolve()
+            ):
                 handler.close()
                 root_logger.removeHandler(handler)
         root_logger.setLevel(previous_level)

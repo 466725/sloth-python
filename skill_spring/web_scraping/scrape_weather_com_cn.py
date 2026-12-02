@@ -9,7 +9,7 @@ url = "https://www.weather.com.cn/weather1d/101010100.shtml"
     <span class="zs">适宜</span>
 """
 response = requests.get(url)
-response.encoding = 'utf-8'
+response.encoding = "utf-8"
 
 location = re.findall('<span class="name">([\u4e00-\u9fa5]*)</span>', response.text)
 weather = re.findall('<span class="weather">([\u4e00-\u9fa5]*)</span>', response.text)

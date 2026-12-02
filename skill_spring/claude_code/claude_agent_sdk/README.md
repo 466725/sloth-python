@@ -23,9 +23,11 @@ pip install claude_agent_sdk
 import anyio
 from claude_agent_sdk import query
 
+
 async def main():
     async for message in query(prompt="What is 2 + 2?"):
         print(message)
+
 
 anyio.run(main)
 ```
@@ -45,10 +47,7 @@ async for message in query(prompt="Hello Claude"):
                 print(block.text)
 
 # With options
-options = ClaudeAgentOptions(
-    system_prompt="You are a helpful assistant",
-    max_turns=1
-)
+options = ClaudeAgentOptions(system_prompt="You are a helpful assistant", max_turns=1)
 
 async for message in query(prompt="Tell me a joke", options=options):
     print(message)
@@ -61,13 +60,10 @@ By default, Claude has access to the full [Claude Code toolset](https://code.cla
 ```python
 options = ClaudeAgentOptions(
     allowed_tools=["Read", "Write", "Bash"],  # auto-approve these tools
-    permission_mode='acceptEdits'  # auto-accept file edits
+    permission_mode="acceptEdits",  # auto-accept file edits
 )
 
-async for message in query(
-    prompt="Create a hello.py file",
-    options=options
-):
+async for message in query(prompt="Create a hello.py file", options=options):
     # Process tool use and results
     pass
 ```
@@ -100,29 +96,27 @@ For an end-to-end example, see [MCP Calculator](examples/mcp_calculator.py).
 #### Creating a Simple Tool
 
 ```python
-from claude_agent_sdk import tool, create_sdk_mcp_server, ClaudeAgentOptions, ClaudeSDKClient
+from claude_agent_sdk import (
+    tool,
+    create_sdk_mcp_server,
+    ClaudeAgentOptions,
+    ClaudeSDKClient,
+)
+
 
 # Define a tool using the @tool decorator
 @tool("greet", "Greet a user", {"name": str})
 async def greet_user(args):
-    return {
-        "content": [
-            {"type": "text", "text": f"Hello, {args['name']}!"}
-        ]
-    }
+    return {"content": [{"type": "text", "text": f"Hello, {args['name']}!"}]}
+
 
 # Create an SDK MCP server
-server = create_sdk_mcp_server(
-    name="my-tools",
-    version="1.0.0",
-    tools=[greet_user]
-)
+server = create_sdk_mcp_server(name="my-tools", version="1.0.0", tools=[greet_user])
 
 # Use it with Claude. allowed_tools pre-approves the tool so it runs
 # without a permission prompt; it does not control tool availability.
 options = ClaudeAgentOptions(
-    mcp_servers={"tools": server},
-    allowed_tools=["mcp__tools__greet"]
+    mcp_servers={"tools": server}, allowed_tools=["mcp__tools__greet"]
 )
 
 async with ClaudeSDKClient(options=options) as client:
@@ -150,7 +144,7 @@ options = ClaudeAgentOptions(
         "calculator": {
             "type": "stdio",
             "command": "python",
-            "args": ["-m", "calculator_server"]
+            "args": ["-m", "calculator_server"],
         }
     }
 )
@@ -158,14 +152,9 @@ options = ClaudeAgentOptions(
 # AFTER: SDK MCP server (in-process)
 from my_tools import add, subtract  # Your tool functions
 
-calculator = create_sdk_mcp_server(
-    name="calculator",
-    tools=[add, subtract]
-)
+calculator = create_sdk_mcp_server(name="calculator", tools=[add, subtract])
 
-options = ClaudeAgentOptions(
-    mcp_servers={"calculator": calculator}
-)
+options = ClaudeAgentOptions(mcp_servers={"calculator": calculator})
 ```
 
 #### Mixed Server Support
@@ -175,11 +164,11 @@ You can use both SDK and external MCP servers together:
 ```python
 options = ClaudeAgentOptions(
     mcp_servers={
-        "internal": sdk_server,      # In-process SDK server
-        "external": {                # External subprocess server
+        "internal": sdk_server,  # In-process SDK server
+        "external": {  # External subprocess server
             "type": "stdio",
-            "command": "external-server"
-        }
+            "command": "external-server",
+        },
     }
 )
 ```
@@ -194,6 +183,7 @@ For more examples, see examples/hooks.py.
 
 ```python
 from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, HookMatcher
+
 
 async def check_bash_command(input_data, tool_use_id, context):
     tool_name = input_data["tool_name"]
@@ -213,13 +203,14 @@ async def check_bash_command(input_data, tool_use_id, context):
             }
     return {}
 
+
 options = ClaudeAgentOptions(
     allowed_tools=["Bash"],
     hooks={
         "PreToolUse": [
             HookMatcher(matcher="Bash", hooks=[check_bash_command]),
         ],
-    }
+    },
 )
 
 async with ClaudeSDKClient(options=options) as client:
@@ -248,10 +239,10 @@ See [src/claude_agent_sdk/types.py](src/claude_agent_sdk/types.py) for complete 
 
 ```python
 from claude_agent_sdk import (
-    ClaudeSDKError,      # Base error
-    CLINotFoundError,    # Claude Code not installed
+    ClaudeSDKError,  # Base error
+    CLINotFoundError,  # Claude Code not installed
     CLIConnectionError,  # Connection issues
-    ProcessError,        # Process failed
+    ProcessError,  # Process failed
     CLIJSONDecodeError,  # JSON parsing issues
 )
 

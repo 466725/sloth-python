@@ -10,8 +10,7 @@ from utils.ai_gen.prompt_builder import SYSTEM_PROMPT, build_generation_prompt
 
 
 class ScriptClient(Protocol):
-    def generate(self, *, system_prompt: str, user_prompt: str) -> str:
-        ...
+    def generate(self, *, system_prompt: str, user_prompt: str) -> str: ...
 
 
 @dataclass
@@ -25,12 +24,12 @@ class TestScriptCreator:
         self.client = client
 
     def create(
-            self,
-            *,
-            snapshot: BrowserSnapshot,
-            goal: str,
-            test_name: str,
-            output_path: Path,
+        self,
+        *,
+        snapshot: BrowserSnapshot,
+        goal: str,
+        test_name: str,
+        output_path: Path,
     ) -> CreationResult:
         prompt = build_generation_prompt(snapshot=snapshot, goal=goal, test_name=test_name)
         raw_code = self.client.generate(system_prompt=SYSTEM_PROMPT, user_prompt=prompt)
@@ -67,6 +66,6 @@ def _fallback_template(*, test_name: str, url: str) -> str:
     return (
         "from playwright.sync_api import Page\n\n\n"
         f"def {test_name}(page: Page):\n"
-        f"    page.goto(\"{url}\", wait_until=\"domcontentloaded\")\n"
+        f'    page.goto("{url}", wait_until="domcontentloaded")\n'
         "    assert page.title()\n"
     )

@@ -17,7 +17,7 @@ from unittest.mock import MagicMock, patch
 
 import pandas as pd
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 from ai_stock.stock_data.realtime_types import UnifiedRealtimeQuote, RealtimeSource
 from ai_stock.stock_analyzer import StockTrendAnalyzer, TrendAnalysisResult, TrendStatus
@@ -25,14 +25,14 @@ from ai_stock.core.pipeline import StockAnalysisPipeline
 
 
 def _make_realtime_quote(
-        price: float = 15.72,
-        open_price: float = 15.62,
-        high: float = 16.29,
-        low: float = 15.55,
-        volume: int = 13995600,
-        amount: float = None,
-        change_pct: float = 0.96,
-        **overrides,
+    price: float = 15.72,
+    open_price: float = 15.62,
+    high: float = 16.29,
+    low: float = 15.55,
+    volume: int = 13995600,
+    amount: float = None,
+    change_pct: float = 0.96,
+    **overrides,
 ) -> UnifiedRealtimeQuote:
     return UnifiedRealtimeQuote(
         code="600519",
@@ -58,21 +58,23 @@ def _make_historical_df(days: int = 25, last_date: date = None) -> pd.DataFrame:
     data = []
     for i, d in enumerate(dates):
         close = base + i * 0.5
-        data.append({
-            "code": "600519",
-            "date": d,
-            "open": close - 0.2,
-            "high": close + 0.3,
-            "low": close - 0.3,
-            "close": close,
-            "volume": 1000000 + i * 10000,
-            "amount": close * (1000000 + i * 10000),
-            "pct_chg": 0.5,
-            "ma5": close,
-            "ma10": close - 0.1,
-            "ma20": close - 0.2,
-            "volume_ratio": 1.0,
-        })
+        data.append(
+            {
+                "code": "600519",
+                "date": d,
+                "open": close - 0.2,
+                "high": close + 0.3,
+                "low": close - 0.3,
+                "close": close,
+                "volume": 1000000 + i * 10000,
+                "amount": close * (1000000 + i * 10000),
+                "pct_chg": 0.5,
+                "ma5": close,
+                "ma10": close - 0.1,
+                "ma20": close - 0.2,
+                "volume_ratio": 1.0,
+            }
+        )
     return pd.DataFrame(data)
 
 
@@ -81,14 +83,12 @@ class TestAugmentHistoricalWithRealtime(unittest.TestCase):
 
     def setUp(self) -> None:
         self._db_path = str(
-            Path(__file__).resolve().parents[3]
-            / "ai_stock"
-            / "stock_data"
-            / "test_issue234.db"
+            Path(__file__).resolve().parents[3] / "ai_stock" / "stock_data" / "test_issue234.db"
         )
         os.makedirs(os.path.dirname(self._db_path), exist_ok=True)
         with patch.dict(os.environ, {"DATABASE_PATH": self._db_path}):
             from ai_stock.config import Config
+
             Config._instance = None
             self.config = Config._load_from_env()
         self.pipeline = StockAnalysisPipeline(config=self.config)
@@ -126,7 +126,7 @@ class TestAugmentHistoricalWithRealtime(unittest.TestCase):
     @patch("ai_stock.core.pipeline.is_market_open", return_value=True)
     @patch("ai_stock.core.pipeline.get_market_for_stock", return_value="cn")
     def test_appends_row_when_last_date_before_today(
-            self, _mock_market, _mock_open, mock_now
+        self, _mock_market, _mock_open, mock_now
     ) -> None:
         today = date.today()
         # 固定市场时钟为 UTC 当日，使 pipeline 的 market_today 等于 date.today()，
@@ -146,7 +146,7 @@ class TestAugmentHistoricalWithRealtime(unittest.TestCase):
     @patch("ai_stock.core.pipeline.is_market_open", return_value=True)
     @patch("ai_stock.core.pipeline.get_market_for_stock", return_value="cn")
     def test_updates_last_row_when_last_date_is_today(
-            self, _mock_market, _mock_open, mock_now
+        self, _mock_market, _mock_open, mock_now
     ) -> None:
         today = date.today()
         # 固定市场时钟为当日，使 last_date >= market_today，从而更新最后一行而不是追加。
@@ -183,23 +183,19 @@ class TestEnhanceContextRealtimeOverride(unittest.TestCase):
 
     def setUp(self) -> None:
         self._db_path = str(
-            Path(__file__).resolve().parents[3]
-            / "ai_stock"
-            / "stock_data"
-            / "test_issue234.db"
+            Path(__file__).resolve().parents[3] / "ai_stock" / "stock_data" / "test_issue234.db"
         )
         os.makedirs(os.path.dirname(self._db_path), exist_ok=True)
         with patch.dict(os.environ, {"DATABASE_PATH": self._db_path}):
             from ai_stock.config import Config
+
             Config._instance = None
             self.config = Config._load_from_env()
         self.pipeline = StockAnalysisPipeline(config=self.config)
 
     @patch("ai_stock.core.pipeline.get_market_now")
     @patch("ai_stock.core.pipeline.get_market_for_stock", return_value="cn")
-    def test_today_overridden_when_realtime_and_trend_exist(
-            self, _mock_market, mock_now
-    ) -> None:
+    def test_today_overridden_when_realtime_and_trend_exist(self, _mock_market, mock_now) -> None:
         today = date.today()
         # 固定市场时钟，使 _enhance_context 设置 enhanced['date'] == date.today().isoformat()，
         # 不受 get_market_now 通常使用的市场时区影响（例如 CST=UTC+8）。
@@ -220,9 +216,7 @@ class TestEnhanceContextRealtimeOverride(unittest.TestCase):
             ma10=15.2,
             ma20=14.9,
         )
-        enhanced = self.pipeline._enhance_context(
-            context, quote, None, trend, "贵州茅台"
-        )
+        enhanced = self.pipeline._enhance_context(context, quote, None, trend, "贵州茅台")
         self.assertEqual(enhanced["today"]["close"], 15.72)
         self.assertEqual(enhanced["today"]["ma5"], 15.5)
         self.assertEqual(enhanced["today"]["ma10"], 15.2)
@@ -238,7 +232,7 @@ class TestEnhanceContextRealtimeOverride(unittest.TestCase):
     @patch("ai_stock.core.pipeline.get_market_now")
     @patch("ai_stock.core.pipeline.get_market_for_stock", return_value="cn")
     def test_tencent_688691_volume_change_ratio_uses_normalized_share_volume(
-            self, _mock_market, mock_now
+        self, _mock_market, mock_now
     ) -> None:
         today = date.today()
         mock_now.return_value = datetime(
@@ -276,9 +270,7 @@ class TestEnhanceContextRealtimeOverride(unittest.TestCase):
             ma20=115.8305,
         )
 
-        enhanced = self.pipeline._enhance_context(
-            context, quote, None, trend, "灿芯股份"
-        )
+        enhanced = self.pipeline._enhance_context(context, quote, None, trend, "灿芯股份")
 
         self.assertEqual(enhanced["today"]["volume"], 10931723)
         self.assertEqual(enhanced["today"]["amount"], 1327404280)
@@ -291,7 +283,7 @@ class TestEnhanceContextRealtimeOverride(unittest.TestCase):
     @patch("ai_stock.core.pipeline.get_market_now")
     @patch("ai_stock.core.pipeline.get_market_for_stock", return_value="cn")
     def test_realtime_metadata_and_partial_estimated_fields_are_propagated(
-            self, _mock_market, mock_now
+        self, _mock_market, mock_now
     ) -> None:
         today = date.today()
         mock_now.return_value = datetime(
@@ -355,7 +347,7 @@ class TestEnhanceContextRealtimeOverride(unittest.TestCase):
     @patch("ai_stock.core.pipeline.get_market_now")
     @patch("ai_stock.core.pipeline.get_market_for_stock", return_value="cn")
     def test_realtime_today_does_not_backfill_historical_amount_or_source(
-            self, _mock_market, mock_now
+        self, _mock_market, mock_now
     ) -> None:
         today = date.today()
         mock_now.return_value = datetime(
@@ -382,9 +374,7 @@ class TestEnhanceContextRealtimeOverride(unittest.TestCase):
             ma20=14.9,
         )
 
-        enhanced = self.pipeline._enhance_context(
-            context, quote, None, trend, "贵州茅台"
-        )
+        enhanced = self.pipeline._enhance_context(context, quote, None, trend, "贵州茅台")
 
         self.assertNotIn("amount", enhanced["today"])
         self.assertNotIn("dataSource", enhanced["today"])
@@ -394,9 +384,7 @@ class TestEnhanceContextRealtimeOverride(unittest.TestCase):
 
     def test_enhance_context_injects_runtime_news_window_days(self) -> None:
         context = {"code": "600519", "today": {"close": 15.0}}
-        enhanced = self.pipeline._enhance_context(
-            context, None, None, None, "贵州茅台"
-        )
+        enhanced = self.pipeline._enhance_context(context, None, None, None, "贵州茅台")
         self.assertEqual(
             enhanced["news_window_days"],
             self.pipeline.search_service.news_window_days,
@@ -405,17 +393,13 @@ class TestEnhanceContextRealtimeOverride(unittest.TestCase):
     def test_today_not_overridden_when_trend_missing(self) -> None:
         context = {"code": "600519", "today": {"close": 15.0}}
         quote = _make_realtime_quote(price=15.72)
-        enhanced = self.pipeline._enhance_context(
-            context, quote, None, None, "贵州茅台"
-        )
+        enhanced = self.pipeline._enhance_context(context, quote, None, None, "贵州茅台")
         self.assertEqual(enhanced["today"]["close"], 15.0)
 
     def test_today_not_overridden_when_realtime_missing(self) -> None:
         context = {"code": "600519", "today": {"close": 15.0}}
         trend = TrendAnalysisResult(code="600519", ma5=15.0, ma10=14.8, ma20=14.5)
-        enhanced = self.pipeline._enhance_context(
-            context, None, None, trend, "贵州茅台"
-        )
+        enhanced = self.pipeline._enhance_context(context, None, None, trend, "贵州茅台")
         self.assertEqual(enhanced["today"]["close"], 15.0)
 
     def test_today_not_overridden_when_trend_ma_zero(self) -> None:
@@ -423,9 +407,7 @@ class TestEnhanceContextRealtimeOverride(unittest.TestCase):
         context = {"code": "600519", "today": {"close": 15.0, "ma5": 14.8}}
         quote = _make_realtime_quote(price=15.72)
         trend = TrendAnalysisResult(code="600519")  # 默认 ma5=ma10=ma20=0.0
-        enhanced = self.pipeline._enhance_context(
-            context, quote, None, trend, "贵州茅台"
-        )
+        enhanced = self.pipeline._enhance_context(context, quote, None, trend, "贵州茅台")
         self.assertEqual(enhanced["today"]["close"], 15.0)
         self.assertEqual(enhanced["today"]["ma5"], 14.8)
 

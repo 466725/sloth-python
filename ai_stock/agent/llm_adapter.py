@@ -28,7 +28,10 @@ from ai_stock.agent.provider_trace import (
 )
 from ai_stock.llm.errors import call_litellm_with_param_recovery
 from ai_stock.llm.analysis_metadata import record_analysis_llm
-from ai_stock.llm.generation_params import apply_litellm_generation_params, resolve_litellm_wire_model
+from ai_stock.llm.generation_params import (
+    apply_litellm_generation_params,
+    resolve_litellm_wire_model,
+)
 from ai_stock.llm.usage import attach_message_hmacs, extract_usage_payload, normalize_litellm_usage
 from ai_stock.services.run_diagnostics import sanitize_diagnostic_text
 
@@ -39,9 +42,11 @@ logger = logging.getLogger(__name__)
 # Unified response types
 # ============================================================
 
+
 @dataclass
 class ToolCall:
     """A single tool call requested by the LLM."""
+
     id: str
     name: str
     arguments: Dict[str, Any]
@@ -52,14 +57,19 @@ class ToolCall:
 @dataclass
 class LLMResponse:
     """Normalized response from any LLM provider."""
-    content: Optional[str] = None          # text response (final answer)
+
+    content: Optional[str] = None  # text response (final answer)
     tool_calls: List[ToolCall] = field(default_factory=list)  # tool calls to execute
-    reasoning_content: Optional[str] = None  # Chain-of-thought (CoT) from DeepSeek thinking mode; must be passed back in multi-turn assistant messages; None for other providers
-    provider_blocks: List[Dict[str, Any]] = field(default_factory=list)  # Opaque provider content blocks (e.g. Claude thinking/redacted_thinking)
-    usage: Dict[str, Any] = field(default_factory=dict)       # token usage info
-    provider: str = ""                     # which provider handled this call
-    model: str = ""                        # full model name used (e.g. gemini/gemini-2.0-flash), for report meta
-    raw: Any = None                        # raw provider response for debugging
+    reasoning_content: Optional[str] = (
+        None  # Chain-of-thought (CoT) from DeepSeek thinking mode; must be passed back in multi-turn assistant messages; None for other providers
+    )
+    provider_blocks: List[Dict[str, Any]] = field(
+        default_factory=list
+    )  # Opaque provider content blocks (e.g. Claude thinking/redacted_thinking)
+    usage: Dict[str, Any] = field(default_factory=dict)  # token usage info
+    provider: str = ""  # which provider handled this call
+    model: str = ""  # full model name used (e.g. gemini/gemini-2.0-flash), for report meta
+    raw: Any = None  # raw provider response for debugging
 
 
 # Models that auto-return reasoning_content; do NOT send extra_body (may cause 400).
@@ -249,6 +259,7 @@ def resolve_fallback_litellm_wire_models(
 # LLM Tool Adapter
 # ============================================================
 
+
 class LLMToolAdapter:
     """Unified adapter for tool-calling via LiteLLM.
 
@@ -276,8 +287,7 @@ class LLMToolAdapter:
         keys = get_api_keys_for_model(litellm_model, config)
         if not keys:
             logger.info(
-                f"Agent LLM: litellm initialized (model={litellm_model}, "
-                f"API key from environment)"
+                f"Agent LLM: litellm initialized (model={litellm_model}, API key from environment)"
             )
             return
 
@@ -467,11 +477,15 @@ class LLMToolAdapter:
             if not trace_matches_target:
                 continue
             if msg["role"] == "tool":
-                openai_messages.append({
-                    "role": "tool",
-                    "tool_call_id": msg.get("tool_call_id", ""),
-                    "content": msg["content"] if isinstance(msg["content"], str) else json.dumps(msg["content"]),
-                })
+                openai_messages.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": msg.get("tool_call_id", ""),
+                        "content": msg["content"]
+                        if isinstance(msg["content"], str)
+                        else json.dumps(msg["content"]),
+                    }
+                )
             elif msg["role"] == "assistant" and msg.get("tool_calls"):
                 openai_tc = []
                 for tc in msg["tool_calls"]:
@@ -491,9 +505,7 @@ class LLMToolAdapter:
                         tc_dict["provider_specific_fields"] = provider_specific_fields
                     openai_tc.append(tc_dict)
                 content = (
-                    msg.get("provider_blocks")
-                    if msg.get("provider_blocks")
-                    else msg.get("content")
+                    msg.get("provider_blocks") if msg.get("provider_blocks") else msg.get("content")
                 )
                 openai_msg: Dict[str, Any] = {
                     "role": "assistant",
@@ -504,10 +516,12 @@ class LLMToolAdapter:
                     openai_msg["reasoning_content"] = msg["reasoning_content"]
                 openai_messages.append(openai_msg)
             else:
-                openai_messages.append({
-                    "role": msg["role"],
-                    "content": msg["content"],
-                })
+                openai_messages.append(
+                    {
+                        "role": msg["role"],
+                        "content": msg["content"],
+                    }
+                )
         return openai_messages
 
     def _trace_provider_for_target(self, target_model: Optional[str]) -> str:
@@ -560,13 +574,15 @@ class LLMToolAdapter:
                 if sig is None:
                     sig = getattr(tc, "thought_signature", None)
 
-                tool_calls.append(ToolCall(
-                    id=tc.id,
-                    name=tc.function.name,
-                    arguments=args,
-                    thought_signature=sig,
-                    provider_specific_fields=provider_specific_fields,
-                ))
+                tool_calls.append(
+                    ToolCall(
+                        id=tc.id,
+                        name=tc.function.name,
+                        arguments=args,
+                        thought_signature=sig,
+                        provider_specific_fields=provider_specific_fields,
+                    )
+                )
 
         usage_model_list = (
             model_list

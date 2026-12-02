@@ -36,7 +36,9 @@ class TestDockerDatabaseConfig(unittest.TestCase):
                 (None, "/app/data/stock_analysis.db", "true", True),
                 (None, "/app/data/stock_analysis.db", None, False),
             ):
-                with self.subTest(override=override, wal_override=wal_override, explicit_env=explicit_env):
+                with self.subTest(
+                    override=override, wal_override=wal_override, explicit_env=explicit_env
+                ):
                     env.pop("DOCKER_DATABASE_PATH", None)
                     env.pop("DOCKER_SQLITE_WAL_ENABLED", None)
                     env.pop("DATABASE_URL", None)

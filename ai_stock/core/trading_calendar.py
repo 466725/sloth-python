@@ -28,6 +28,7 @@ logger = logging.getLogger(__name__)
 _XCALS_AVAILABLE = False
 try:
     import exchange_calendars as xcals
+
     _XCALS_AVAILABLE = True
 except ImportError:
     logger.warning(
@@ -153,9 +154,7 @@ def is_market_open(market: str, check_date: date) -> bool:
         return True
 
 
-def get_market_now(
-    market: Optional[str], current_time: Optional[datetime] = None
-) -> datetime:
+def get_market_now(market: Optional[str], current_time: Optional[datetime] = None) -> datetime:
     """
     Return current time in the market's local timezone.
 
@@ -251,7 +250,7 @@ def _as_market_datetime(value: Any, tz_name: str) -> Optional[datetime]:
             dt = value.to_pydatetime()
         else:
             return None
-    except (AttributeError, TypeError, ValueError):
+    except AttributeError, TypeError, ValueError:
         return None
 
     tz = ZoneInfo(tz_name)
@@ -383,10 +382,11 @@ def _phase_minutes(
     market_now: datetime,
     phase: MarketPhase,
 ) -> Tuple[Optional[int], Optional[int], bool]:
-    if (
-        market not in MARKET_EXCHANGE
-        or phase in {MarketPhase.UNKNOWN, MarketPhase.NON_TRADING, MarketPhase.POSTMARKET}
-    ):
+    if market not in MARKET_EXCHANGE or phase in {
+        MarketPhase.UNKNOWN,
+        MarketPhase.NON_TRADING,
+        MarketPhase.POSTMARKET,
+    }:
         return None, None, False
     if not _XCALS_AVAILABLE:
         return None, None, False
@@ -404,11 +404,15 @@ def _phase_minutes(
         seconds = (session_open - market_now).total_seconds()
         return max(0, int(seconds // 60)), None, False
 
-    if phase in {
-        MarketPhase.INTRADAY,
-        MarketPhase.LUNCH_BREAK,
-        MarketPhase.CLOSING_AUCTION,
-    } and market_now < session_close:
+    if (
+        phase
+        in {
+            MarketPhase.INTRADAY,
+            MarketPhase.LUNCH_BREAK,
+            MarketPhase.CLOSING_AUCTION,
+        }
+        and market_now < session_close
+    ):
         seconds = (session_close - market_now).total_seconds()
         return None, max(0, int(seconds // 60)), False
 
@@ -525,9 +529,7 @@ def get_open_markets_today() -> Set[str]:
     return result
 
 
-def compute_effective_region(
-    config_region: str, open_markets: Set[str]
-) -> Optional[str]:
+def compute_effective_region(config_region: str, open_markets: Set[str]) -> Optional[str]:
     """
     Compute effective market review region given config and open markets.
 

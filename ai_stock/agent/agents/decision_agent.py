@@ -119,20 +119,26 @@ partial, or estimated, ``confidence_level`` must not be High/高 and the
 limitation must be reflected in ``confidence_reason`` or ``data_limitations``.
 """
         if report_language == "en":
-            return prompt + """
+            return (
+                prompt
+                + """
 
 ## Output Language
 - Keep every JSON key unchanged.
 - `decision_type` must remain `buy|hold|sell`.
 - Write all human-readable JSON values in English.
 """
-        return prompt + """
+            )
+        return (
+            prompt
+            + """
 
 ## 输出语言
 - 所有 JSON 键名保持不变。
 - `decision_type` 必须保持为 `buy|hold|sell`。
 - 所有面向用户的人类可读文本值必须使用中文。
 """
+        )
 
     def build_user_message(self, ctx: AgentContext) -> str:
         if self._is_chat_mode(ctx):
@@ -140,13 +146,17 @@ limitation must be reflected in ``confidence_reason`` or ``data_limitations``.
                 "# User Question",
                 ctx.query,
                 "",
-                f"Stock: {ctx.stock_code} ({ctx.stock_name})" if ctx.stock_name else f"Stock: {ctx.stock_code}",
+                f"Stock: {ctx.stock_code} ({ctx.stock_name})"
+                if ctx.stock_name
+                else f"Stock: {ctx.stock_code}",
                 "",
             ]
         else:
             parts = [
                 f"# Synthesis Request for {ctx.stock_code}",
-                f"Stock: {ctx.stock_code} ({ctx.stock_name})" if ctx.stock_name else f"Stock: {ctx.stock_code}",
+                f"Stock: {ctx.stock_code} ({ctx.stock_name})"
+                if ctx.stock_name
+                else f"Stock: {ctx.stock_code}",
                 "",
             ]
 
@@ -160,17 +170,24 @@ limitation must be reflected in ``confidence_reason`` or ``data_limitations``.
                 if op.key_levels:
                     parts.append(f"Key levels: {json.dumps(op.key_levels)}")
                 if op.raw_data:
-                    extra_keys = {k: v for k, v in op.raw_data.items()
-                                  if k not in ("signal", "confidence", "reasoning", "key_levels")}
+                    extra_keys = {
+                        k: v
+                        for k, v in op.raw_data.items()
+                        if k not in ("signal", "confidence", "reasoning", "key_levels")
+                    }
                     if extra_keys:
-                        parts.append(f"Extra data: {json.dumps(extra_keys, ensure_ascii=False, default=str)}")
+                        parts.append(
+                            f"Extra data: {json.dumps(extra_keys, ensure_ascii=False, default=str)}"
+                        )
                 parts.append("")
 
         # Feed risk flags
         if ctx.risk_flags:
             parts.append("## Risk Flags")
             for rf in ctx.risk_flags:
-                parts.append(f"- [{rf.get('severity', 'medium')}] {rf.get('category', '')}: {rf.get('description', '')}")
+                parts.append(
+                    f"- [{rf.get('severity', 'medium')}] {rf.get('category', '')}: {rf.get('description', '')}"
+                )
             parts.append("")
 
         # Skill meta
@@ -196,7 +213,9 @@ limitation must be reflected in ``confidence_reason`` or ``data_limitations``.
                 return None
 
             ctx.set_data("final_response_text", text)
-            prior = next((op for op in reversed(ctx.opinions) if op.agent_name != self.agent_name), None)
+            prior = next(
+                (op for op in reversed(ctx.opinions) if op.agent_name != self.agent_name), None
+            )
             return AgentOpinion(
                 agent_name=self.agent_name,
                 signal=prior.signal if prior is not None else "hold",
@@ -216,7 +235,7 @@ limitation must be reflected in ``confidence_reason`` or ``data_limitations``.
             try:
                 _raw_score = dashboard.get("sentiment_score", 50) or 50
                 _score = float(_raw_score)
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 _score = 50.0
             return AgentOpinion(
                 agent_name=self.agent_name,

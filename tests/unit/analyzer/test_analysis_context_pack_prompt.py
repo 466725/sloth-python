@@ -291,9 +291,7 @@ def test_builder_to_prompt_renders_aux_fetch_failed_without_confidence_cap() -> 
             fundamental_context={
                 "status": "failed",
                 "coverage": {"valuation": "failed"},
-                "source_chain": [
-                    {"provider": "fundamental_pipeline", "result": "failed"}
-                ],
+                "source_chain": [{"provider": "fundamental_pipeline", "result": "failed"}],
             }
         )
     )

@@ -163,7 +163,9 @@ def build_agent_chat_context_bundle(
         if anchor_id <= 0 or anchor_id not in state.visible_ids:
             diagnostics.anchor_summarized += 1
             diagnostics.dropped_trace_count += 1
-            diagnostics.trace_dropped_reason = diagnostics.trace_dropped_reason or "anchor_summarized"
+            diagnostics.trace_dropped_reason = (
+                diagnostics.trace_dropped_reason or "anchor_summarized"
+            )
             continue
         trace_messages = _restore_trace_metadata(
             turn.get("messages") or [],
@@ -249,7 +251,8 @@ def _build_visible_history_state(
     protected_ids = {msg.id for msg in protected_tail}
     uncovered_messages = [msg for msg in visible_messages if msg.id > covered_message_id]
     candidate = (
-        [build_summary_message(previous_summary)] + _to_chat_messages(uncovered_messages, include_ids=True)
+        [build_summary_message(previous_summary)]
+        + _to_chat_messages(uncovered_messages, include_ids=True)
         if previous_summary
         else _to_chat_messages(visible_messages, include_ids=True)
     )
@@ -258,7 +261,11 @@ def _build_visible_history_state(
     if candidate_tokens <= trigger_tokens:
         return VisibleHistoryState(
             messages=candidate,
-            visible_ids={msg.id for msg in visible_messages if msg.id > covered_message_id or not previous_summary},
+            visible_ids={
+                msg.id
+                for msg in visible_messages
+                if msg.id > covered_message_id or not previous_summary
+            },
             visible_tokens=candidate_tokens,
         )
 
@@ -273,11 +280,15 @@ def _build_visible_history_state(
                 "Conversation context compression skipped for session %s: protected tail exceeds trigger",
                 session_id,
             )
-            messages = [build_summary_message(previous_summary)] + _to_chat_messages(protected_tail, include_ids=True)
+            messages = [build_summary_message(previous_summary)] + _to_chat_messages(
+                protected_tail, include_ids=True
+            )
             return VisibleHistoryState(
                 messages=messages,
                 visible_ids={msg.id for msg in protected_tail},
-                visible_tokens=estimate_messages_tokens(_strip_internal_message_ids(messages), config),
+                visible_tokens=estimate_messages_tokens(
+                    _strip_internal_message_ids(messages), config
+                ),
             )
         logger.warning(
             "Conversation context compression skipped for session %s: all visible history is protected",
@@ -321,7 +332,9 @@ def _build_visible_history_state(
                 getattr(response, "model", "") or (config.litellm_model or "").strip() or "unknown",
                 call_type="agent",
             )
-        messages = [build_summary_message(summary_text)] + _to_chat_messages(protected_tail, include_ids=True)
+        messages = [build_summary_message(summary_text)] + _to_chat_messages(
+            protected_tail, include_ids=True
+        )
         return VisibleHistoryState(
             messages=messages,
             visible_ids={msg.id for msg in protected_tail},
@@ -366,7 +379,9 @@ def _load_visible_messages(session_id: str, *, limit: Optional[int] = None) -> L
     return [msg for msg in messages if msg.id > 0]
 
 
-def _split_protected_tail(messages: Sequence[VisibleMessage], protected_turns: int) -> List[VisibleMessage]:
+def _split_protected_tail(
+    messages: Sequence[VisibleMessage], protected_turns: int
+) -> List[VisibleMessage]:
     if not messages:
         return []
     if protected_turns <= 0:
@@ -425,10 +440,7 @@ def _to_chat_messages(
 
 
 def _strip_internal_message_ids(messages: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    return [
-        {key: value for key, value in msg.items() if key != "_message_id"}
-        for msg in messages
-    ]
+    return [{key: value for key, value in msg.items() if key != "_message_id"} for msg in messages]
 
 
 def _restore_trace_metadata(
@@ -464,10 +476,7 @@ def _build_trace_match_targets(
 
 
 def _render_messages(messages: Sequence[Dict[str, Any]]) -> str:
-    return "\n\n".join(
-        f"{msg.get('role', '')}:\n{msg.get('content', '')}"
-        for msg in messages
-    )
+    return "\n\n".join(f"{msg.get('role', '')}:\n{msg.get('content', '')}" for msg in messages)
 
 
 def _render_visible_messages(messages: Sequence[VisibleMessage]) -> str:
@@ -477,5 +486,5 @@ def _render_visible_messages(messages: Sequence[VisibleMessage]) -> str:
 def _coerce_int(value: Any, *, default: int) -> int:
     try:
         return int(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return int(default)

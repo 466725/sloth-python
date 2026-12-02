@@ -54,18 +54,14 @@ class ToolManager:
         cls, clients: dict[str, MCPClient], message: Message
     ) -> List[ToolResultBlockParam]:
         """Executes a list of tool requests against the provided clients."""
-        tool_requests = [
-            block for block in message.content if block.type == "tool_use"
-        ]
+        tool_requests = [block for block in message.content if block.type == "tool_use"]
         tool_result_blocks: list[ToolResultBlockParam] = []
         for tool_request in tool_requests:
             tool_use_id = tool_request.id
             tool_name = tool_request.name
             tool_input = tool_request.input
 
-            client = await cls._find_client_with_tool(
-                list(clients.values()), tool_name
-            )
+            client = await cls._find_client_with_tool(list(clients.values()), tool_name)
 
             if not client:
                 tool_result_part = cls._build_tool_result_part(
@@ -76,22 +72,16 @@ class ToolManager:
 
             tool_output = None
             try:
-                tool_output: CallToolResult | None = await client.call_tool(
-                    tool_name, tool_input
-                )
+                tool_output: CallToolResult | None = await client.call_tool(tool_name, tool_input)
                 items = []
                 if tool_output:
                     items = tool_output.content
-                content_list = [
-                    item.text for item in items if isinstance(item, TextContent)
-                ]
+                content_list = [item.text for item in items if isinstance(item, TextContent)]
                 content_json = json.dumps(content_list)
                 tool_result_part = cls._build_tool_result_part(
                     tool_use_id,
                     content_json,
-                    "error"
-                    if tool_output and tool_output.isError
-                    else "success",
+                    "error" if tool_output and tool_output.isError else "success",
                 )
             except Exception as e:
                 error_message = f"Error executing tool '{tool_name}': {e}"
@@ -99,9 +89,7 @@ class ToolManager:
                 tool_result_part = cls._build_tool_result_part(
                     tool_use_id,
                     json.dumps({"error": error_message}),
-                    "error"
-                    if tool_output and tool_output.isError
-                    else "success",
+                    "error" if tool_output and tool_output.isError else "success",
                 )
 
             tool_result_blocks.append(tool_result_part)

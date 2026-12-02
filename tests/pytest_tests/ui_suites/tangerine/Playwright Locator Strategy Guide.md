@@ -27,7 +27,7 @@ A comprehensive guide for choosing stable, maintainable element selectors in Pla
 ### 1. **Playwright Built-in Locators** — Semantic & Accessibility-Driven
 
 ```python
-page.get_by_role("button", name="Submit")       # Most professional
+page.get_by_role("button", name="Submit")  # Most professional
 page.get_by_label("Email Address")
 page.get_by_test_id("login-form")
 page.get_by_text("Welcome")
@@ -43,9 +43,9 @@ page.get_by_text("Welcome")
 ### 2. **CSS Selectors with Stable Attributes** — Practical Fallback
 
 ```python
-page.locator("#login")                          # Stable: IDs rarely change
-page.locator("[metadata-testid='submit-btn']")      # Stable: test IDs are intentional
-page.locator("[aria-label='Close']")            # Stable: accessibility attributes
+page.locator("#login")  # Stable: IDs rarely change
+page.locator("[metadata-testid='submit-btn']")  # Stable: test IDs are intentional
+page.locator("[aria-label='Close']")  # Stable: accessibility attributes
 ```
 
 **When to use:**
@@ -60,7 +60,7 @@ page.locator("[aria-label='Close']")            # Stable: accessibility attribut
 ### 3. **XPath Selectors** — Exception Tool Only
 
 ```python
-page.locator('//button[@id="submit"]')          # Acceptable if stable
+page.locator('//button[@id="submit"]')  # Acceptable if stable
 page.locator('//button[contains(text(), "Click")]')  # Last resort
 ```
 

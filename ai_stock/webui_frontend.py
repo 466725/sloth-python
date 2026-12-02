@@ -81,10 +81,14 @@ def _resolve_artifact_index(frontend_dir: Path) -> Path:
     return max(fallback_candidates, key=_safe_mtime)
 
 
-def _needs_dependency_install(frontend_dir: Path, package_json: Path, lock_file: Path, force_build: bool) -> bool:
+def _needs_dependency_install(
+    frontend_dir: Path, package_json: Path, lock_file: Path, force_build: bool
+) -> bool:
     node_modules_dir = frontend_dir / "node_modules"
     install_marker = node_modules_dir / ".package-lock.json"
-    deps_marker_mtime = _safe_mtime(install_marker) if install_marker.exists() else _safe_mtime(node_modules_dir)
+    deps_marker_mtime = (
+        _safe_mtime(install_marker) if install_marker.exists() else _safe_mtime(node_modules_dir)
+    )
     deps_input_mtime = _max_mtime((package_json, lock_file))
     return force_build or (not node_modules_dir.exists()) or (deps_marker_mtime < deps_input_mtime)
 
@@ -100,7 +104,9 @@ def _needs_frontend_build(frontend_dir: Path, force_build: bool) -> tuple[bool, 
     artifact_index = _resolve_artifact_index(frontend_dir)
     inputs_latest_mtime = _collect_build_inputs_latest_mtime(frontend_dir)
     artifact_mtime = _safe_mtime(artifact_index)
-    needs_build = force_build or (not artifact_index.exists()) or (artifact_mtime < inputs_latest_mtime)
+    needs_build = (
+        force_build or (not artifact_index.exists()) or (artifact_mtime < inputs_latest_mtime)
+    )
     return needs_build, artifact_index
 
 
@@ -137,10 +143,7 @@ def _has_static_assets(static_dir: Path) -> bool:
     if not assets_dir.is_dir():
         return False
     try:
-        return any(
-            f.suffix in (".js", ".css") and f.is_file()
-            for f in assets_dir.iterdir()
-        )
+        return any(f.suffix in (".js", ".css") and f.is_file() for f in assets_dir.iterdir())
     except OSError:
         return False
 
@@ -193,7 +196,9 @@ def prepare_webui_frontend_assets() -> bool:
         return False
 
     force_build = _is_truthy_env("WEBUI_FORCE_BUILD", "false")
-    needs_build, artifact_index = _needs_frontend_build(frontend_dir=frontend_dir, force_build=force_build)
+    needs_build, artifact_index = _needs_frontend_build(
+        frontend_dir=frontend_dir, force_build=force_build
+    )
 
     if not needs_build:
         logger.info("检测到可直接复用的前端静态产物，跳过运行时自动构建: %s", artifact_index)

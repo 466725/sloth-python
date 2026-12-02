@@ -42,9 +42,7 @@ class CliApp:
                     nonlocal response_text
                     if hasattr(event, "type"):
                         if event.type == "content_block_delta":
-                            if hasattr(event, "delta") and hasattr(
-                                event.delta, "type"
-                            ):
+                            if hasattr(event, "delta") and hasattr(event.delta, "type"):
                                 if event.delta.type == "text_delta":
                                     response_text += event.delta.text
                                     print(event.delta.text, end="", flush=True)
@@ -56,9 +54,7 @@ class CliApp:
                                             "name": "",
                                             "args": "",
                                         }
-                                    tool_calls[index]["args"] += (
-                                        event.delta.partial_json
-                                    )
+                                    tool_calls[index]["args"] += event.delta.partial_json
                         elif event.type == "content_block_start":
                             if hasattr(event, "content_block") and hasattr(
                                 event.content_block, "type"
@@ -72,9 +68,7 @@ class CliApp:
                                             "name": "",
                                             "args": "",
                                         }
-                                    tool_calls[index]["name"] = (
-                                        event.content_block.name
-                                    )
+                                    tool_calls[index]["name"] = event.content_block.name
                         elif event.type == "content_block_stop":
                             if event.index in tool_calls:
                                 tool_name = tool_calls[event.index]["name"]
@@ -82,9 +76,7 @@ class CliApp:
 
                                 try:
                                     parsed_args = json.loads(args_json)
-                                    formatted_args = json.dumps(
-                                        parsed_args, indent=2
-                                    )
+                                    formatted_args = json.dumps(parsed_args, indent=2)
                                     tool_content = f"🔧 {tool_name}\n\nArguments:\n{formatted_args}"
                                 except (
                                     json.JSONDecodeError,
@@ -103,9 +95,7 @@ class CliApp:
                                 print(tool_box)
                                 del tool_calls[event.index]
 
-                await self.agent.run(
-                    user_input, stream=True, on_event=handle_event
-                )
+                await self.agent.run(user_input, stream=True, on_event=handle_event)
 
                 print()  # Add newline after everything
 

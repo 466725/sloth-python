@@ -130,6 +130,7 @@ def _warn_if_open_cors() -> None:
         "networks or behind an authenticated reverse proxy."
     )
 
+
 from api.v1 import api_v1_router
 from api.middlewares.error_handler import add_error_handlers
 from api.v1.schemas.common import HealthResponse
@@ -159,7 +160,9 @@ async def _refresh_stock_index_cache_in_background(reason: str) -> None:
         settings = settings_from_config(get_config())
         result = await run_in_threadpool(refresh_remote_stock_index_cache, settings)
         if result.refreshed:
-            logger.info("[stock-index] background refresh completed (%s): %s", reason, result.cache_path)
+            logger.info(
+                "[stock-index] background refresh completed (%s): %s", reason, result.cache_path
+            )
     except asyncio.CancelledError:
         raise
     except Exception as exc:  # noqa: BLE001 - index refresh must stay best-effort.
@@ -196,17 +199,17 @@ async def app_lifespan(app: FastAPI):
 def create_app(static_dir: Optional[Path] = None) -> FastAPI:
     """
     创建并配置 FastAPI 应用实例
-    
+
     Args:
         static_dir: 静态文件目录路径（可选，默认为项目根目录下的 static）
-        
+
     Returns:
         配置完成的 FastAPI 应用实例
     """
     # 默认静态文件目录（Vite 构建产物，已在 .gitignore 中忽略）
     if static_dir is None:
         static_dir = Path(__file__).parent.parent / "temps" / "static"
-    
+
     # 创建 FastAPI 实例
     app = FastAPI(
         title="Daily Stock Analysis API",
@@ -223,30 +226,30 @@ def create_app(static_dir: Optional[Path] = None) -> FastAPI:
         version="1.0.0",
         lifespan=app_lifespan,
     )
-    
+
     # ============================================================
     # CORS 配置
     # ============================================================
-    
+
     allowed_origins = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
     ]
-    
+
     # 从环境变量添加额外的允许来源
     extra_origins = os.environ.get("CORS_ORIGINS", "")
     if extra_origins:
         allowed_origins.extend([o.strip() for o in extra_origins.split(",") if o.strip()])
-    
+
     # 允许所有来源（开发/演示用）
     allow_all_origins = os.environ.get("CORS_ALLOW_ALL", "").lower() == "true"
     allow_credentials = not allow_all_origins
     if allow_all_origins:
         _warn_if_open_cors()
         allowed_origins = ["*"]
-    
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins,
@@ -258,16 +261,16 @@ def create_app(static_dir: Optional[Path] = None) -> FastAPI:
     # ============================================================
     # 注册路由
     # ============================================================
-    
+
     app.include_router(api_v1_router, prefix="/api/v1")
     add_error_handlers(app)
-    
+
     # ============================================================
     # 根路由和健康检查
     # ============================================================
-    
+
     has_frontend = static_dir.exists() and (static_dir / "index.html").exists()
-    
+
     if has_frontend:
         # Surface bundle inconsistencies as soon as the app starts so that
         # blank-page reports (#1064 / #1065 / #1050) can be diagnosed from
@@ -310,27 +313,24 @@ def create_app(static_dir: Optional[Path] = None) -> FastAPI:
         async def root():
             """根路由 - 前端未构建时返回引导页面"""
             return HTMLResponse(content=_FRONTEND_NOT_BUILT_HTML)
-    
+
     @app.get(
         "/health",
         response_model=HealthResponse,
         tags=["Health"],
         summary="健康检查",
-        description="用于负载均衡器或监控系统检查服务状态"
+        description="用于负载均衡器或监控系统检查服务状态",
     )
     @app.get(
         "/api/health",
         response_model=HealthResponse,
         tags=["Health"],
         summary="健康检查",
-        description="用于负载均衡器或监控系统检查服务状态"
+        description="用于负载均衡器或监控系统检查服务状态",
     )
     async def health_check() -> HealthResponse:
         """健康检查接口"""
-        return HealthResponse(
-            status="ok",
-            timestamp=datetime.now().isoformat()
-        )
+        return HealthResponse(status="ok", timestamp=datetime.now().isoformat())
 
     def _stock_index_candidate_paths() -> tuple[Path, ...]:
         local_candidates = (
@@ -373,11 +373,11 @@ def create_app(static_dir: Optional[Path] = None) -> FastAPI:
             media_type="application/json",
             headers=_STOCK_INDEX_HEADERS,
         )
-    
+
     # ============================================================
     # 静态文件托管（前端 SPA）
     # ============================================================
-    
+
     if has_frontend:
         # Serve `/assets/*` explicitly so that misses return a plain-text
         # 404 with the correct Content-Type instead of the default JSON
@@ -418,7 +418,10 @@ def create_app(static_dir: Optional[Path] = None) -> FastAPI:
             if full_path == "api" or full_path.startswith("api/"):
                 return JSONResponse(
                     status_code=404,
-                    content={"error": "not_found", "message": f"API endpoint /{full_path} not found"}
+                    content={
+                        "error": "not_found",
+                        "message": f"API endpoint /{full_path} not found",
+                    },
                 )
 
             # Reuse the same containment check as /assets/* so that requests
@@ -436,7 +439,7 @@ def create_app(static_dir: Optional[Path] = None) -> FastAPI:
                 return FileResponse(file_path, media_type=content_type)
 
             return _frontend_index_response(static_dir)
-    
+
     return app
 
 

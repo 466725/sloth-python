@@ -35,8 +35,8 @@ logger = logging.getLogger(__name__)
 MARKET_REVIEW_HISTORY_CODE = "MARKET"
 MARKET_REVIEW_REPORT_TYPE = "market_review"
 _MARKET_REVIEW_MARKETS = (
-    ('cn', 'cn_title', 'A 股'),
-    ('us', 'us_title', '美股'),
+    ("cn", "cn_title", "A 股"),
+    ("us", "us_title", "美股"),
 )
 _MARKET_REVIEW_REGION_ORDER = tuple(market for market, _, _ in _MARKET_REVIEW_MARKETS)
 _VALID_MARKET_REVIEW_REGIONS = frozenset(_MARKET_REVIEW_REGION_ORDER)
@@ -112,19 +112,19 @@ def _get_market_review_text(language: str) -> dict[str, str]:
 def _resolve_market_review_regions(raw_region: Optional[str]) -> list[str]:
     """Normalize MARKET_REVIEW_REGION into an ordered, non-empty region list."""
 
-    region = str(raw_region or 'cn').strip().lower()
-    if region == 'both':
+    region = str(raw_region or "cn").strip().lower()
+    if region == "both":
         return list(_MARKET_REVIEW_REGION_ORDER)
-    if ',' in region:
+    if "," in region:
         requested = {
             item.strip().lower()
-            for item in region.split(',')
+            for item in region.split(",")
             if item.strip().lower() in _VALID_MARKET_REVIEW_REGIONS
         }
-        return [market for market in _MARKET_REVIEW_REGION_ORDER if market in requested] or ['cn']
+        return [market for market in _MARKET_REVIEW_REGION_ORDER if market in requested] or ["cn"]
     if region in _VALID_MARKET_REVIEW_REGIONS:
         return [region]
-    return ['cn']
+    return ["cn"]
 
 
 @track_analysis_llm
@@ -167,10 +167,10 @@ def run_market_review(
     raw_region = (
         override_region
         if override_region is not None
-        else (getattr(runtime_config, 'market_review_region', 'cn') or 'cn')
+        else (getattr(runtime_config, "market_review_region", "cn") or "cn")
     )
     run_markets = _resolve_market_review_regions(raw_region)
-    persist_region = ','.join(run_markets) if len(run_markets) > 1 else run_markets[0]
+    persist_region = ",".join(run_markets) if len(run_markets) > 1 else run_markets[0]
     logger.info(
         "[MarketReview] component=market_review action=start trigger_source=%s query_id=%s region=%s",
         trigger_source,
@@ -218,7 +218,11 @@ def run_market_review(
         else:
             run_region = run_markets[0]
             label = next(
-                (market_label for mkt, _, market_label in _MARKET_REVIEW_MARKETS if mkt == run_region),
+                (
+                    market_label
+                    for mkt, _, market_label in _MARKET_REVIEW_MARKETS
+                    if mkt == run_region
+                ),
                 run_region,
             )
             logger.info(
@@ -245,7 +249,7 @@ def run_market_review(
                     report=review_report,
                 )
             }
-        
+
         if review_report:
             market_review_payload = _build_combined_market_review_payload(
                 review_report=review_report,
@@ -260,7 +264,7 @@ def run_market_review(
             )
             if save_report_file:
                 # 保存报告到文件
-                date_str = datetime.now().strftime('%Y%m%d')
+                date_str = datetime.now().strftime("%Y%m%d")
                 report_filename = f"market_review_{date_str}.md"
                 filepath = notifier.save_report_to_file(
                     markdown_report,
@@ -285,7 +289,7 @@ def run_market_review(
                     market_light_snapshots=market_light_snapshots,
                     market_review_payload=market_review_payload,
                 )
-            
+
             # 推送通知（合并模式下跳过，由 main 层统一发送）
             if merge_notification and send_notification:
                 logger.info(
@@ -362,14 +366,14 @@ def run_market_review(
                     success=False,
                     attempts=0,
                 )
-            
+
             if return_structured:
                 return MarketReviewRunResult(
                     report=review_report,
                     market_review_payload=market_review_payload,
                 )
             return review_report
-        
+
     except Exception:
         logger.exception(
             "[MarketReview] component=market_review action=failed "
@@ -378,7 +382,7 @@ def run_market_review(
             history_query_id,
             persist_region,
         )
-    
+
     return None
 
 
@@ -614,7 +618,9 @@ def _build_market_review_context_overview(
         "report_type": MARKET_REVIEW_REPORT_TYPE,
     }
     if isinstance(diagnostic_snapshot, dict):
-        metadata["trigger_source"] = diagnostic_snapshot.get("trigger_source") or metadata["trigger_source"]
+        metadata["trigger_source"] = (
+            diagnostic_snapshot.get("trigger_source") or metadata["trigger_source"]
+        )
         metadata["scope"] = diagnostic_snapshot.get("scope") or metadata["scope"]
 
     label = "Market review" if report_language == "en" else "大盘复盘"

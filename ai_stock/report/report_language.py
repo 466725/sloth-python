@@ -457,7 +457,7 @@ def _strip_decision_negation_connectors(text: str) -> str:
         changed = False
         for connector in _DECISION_INTENT_NEGATION_CONNECTORS:
             if suffix.startswith(connector):
-                suffix = suffix[len(connector):].strip()
+                suffix = suffix[len(connector) :].strip()
                 changed = True
                 break
     return suffix
@@ -537,7 +537,9 @@ def _first_non_negated_position(text: str, token: str) -> Optional[int]:
 
     normalized_text = text.lower().strip()
     if any(ch in normalized_text for ch in "abcdefghijklmnopqrstuvwxyz"):
-        matches = list(re.finditer(rf"(?<![a-z0-9_]){re.escape(token)}(?![a-z0-9_])", normalized_text))
+        matches = list(
+            re.finditer(rf"(?<![a-z0-9_]){re.escape(token)}(?![a-z0-9_])", normalized_text)
+        )
     else:
         matches = list(re.finditer(re.escape(token), normalized_text))
 
@@ -553,7 +555,7 @@ def _first_non_negated_position(text: str, token: str) -> Optional[int]:
             neg_idx = lookback.rfind(neg)
             if neg_idx < 0:
                 continue
-            suffix = lookback[neg_idx + len(neg):]
+            suffix = lookback[neg_idx + len(neg) :]
             if not suffix:
                 negated = True
                 break
@@ -765,7 +767,11 @@ def get_signal_level(advice: Any, score: Any, language: Optional[str]) -> tuple[
     normalized_language = normalize_report_language(language)
     canonical = _canonicalize_lookup_value(advice, _OPERATION_ADVICE_CANONICAL_MAP)
     if canonical == "strong_buy":
-        return (_OPERATION_ADVICE_TRANSLATIONS["strong_buy"][normalized_language], "💚", "strong_buy")
+        return (
+            _OPERATION_ADVICE_TRANSLATIONS["strong_buy"][normalized_language],
+            "💚",
+            "strong_buy",
+        )
     if canonical == "buy":
         return (_OPERATION_ADVICE_TRANSLATIONS["buy"][normalized_language], "🟢", "buy")
     if canonical == "hold":
@@ -779,11 +785,15 @@ def get_signal_level(advice: Any, score: Any, language: Optional[str]) -> tuple[
 
     try:
         numeric_score = int(float(score))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         numeric_score = 50
 
     if numeric_score >= 80:
-        return (_OPERATION_ADVICE_TRANSLATIONS["strong_buy"][normalized_language], "💚", "strong_buy")
+        return (
+            _OPERATION_ADVICE_TRANSLATIONS["strong_buy"][normalized_language],
+            "💚",
+            "strong_buy",
+        )
     if numeric_score >= 65:
         return (_OPERATION_ADVICE_TRANSLATIONS["buy"][normalized_language], "🟢", "buy")
     if numeric_score >= 55:

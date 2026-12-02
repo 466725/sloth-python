@@ -1295,7 +1295,9 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "is_required": False,
         "is_editable": True,
         "default_value": "",
-        "options": [{"label": channel, "value": channel} for channel in ROUTABLE_NOTIFICATION_CHANNELS],
+        "options": [
+            {"label": channel, "value": channel} for channel in ROUTABLE_NOTIFICATION_CHANNELS
+        ],
         "validation": {"allowed_values": list(ROUTABLE_NOTIFICATION_CHANNELS), "delimiter": ","},
         "display_order": 62,
         "help_key": "settings.notification.channel_routing",
@@ -1321,7 +1323,9 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "is_required": False,
         "is_editable": True,
         "default_value": "",
-        "options": [{"label": channel, "value": channel} for channel in ROUTABLE_NOTIFICATION_CHANNELS],
+        "options": [
+            {"label": channel, "value": channel} for channel in ROUTABLE_NOTIFICATION_CHANNELS
+        ],
         "validation": {"allowed_values": list(ROUTABLE_NOTIFICATION_CHANNELS), "delimiter": ","},
         "display_order": 63,
         "help_key": "settings.notification.channel_routing",
@@ -1347,7 +1351,9 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "is_required": False,
         "is_editable": True,
         "default_value": "",
-        "options": [{"label": channel, "value": channel} for channel in ROUTABLE_NOTIFICATION_CHANNELS],
+        "options": [
+            {"label": channel, "value": channel} for channel in ROUTABLE_NOTIFICATION_CHANNELS
+        ],
         "validation": {"allowed_values": list(ROUTABLE_NOTIFICATION_CHANNELS), "delimiter": ","},
         "display_order": 64,
         "help_key": "settings.notification.channel_routing",
@@ -2923,13 +2929,11 @@ RUNTIME_ONLY_SETTING_KEYS = frozenset({"STOCK_LIST"})
 def get_registered_field_keys() -> List[str]:
     """Return supported settings shared by schema and configuration values."""
     return [
-        key for key, definition in _FIELD_DEFINITIONS.items()
+        key
+        for key, definition in _FIELD_DEFINITIONS.items()
         if not is_retired_notification_key(key)
         and key not in RUNTIME_ONLY_SETTING_KEYS
-        and (
-            definition["category"] != "notification"
-            or key in EMAIL_NOTIFICATION_SETTING_KEYS
-        )
+        and (definition["category"] != "notification" or key in EMAIL_NOTIFICATION_SETTING_KEYS)
     ]
 
 
@@ -2992,10 +2996,7 @@ def build_schema_response() -> Dict[str, Any]:
 
     for key in sorted(get_registered_field_keys()):
         field = get_field_definition(key)
-        if (
-            field["category"] == "notification"
-            and key not in EMAIL_NOTIFICATION_SETTING_KEYS
-        ):
+        if field["category"] == "notification" and key not in EMAIL_NOTIFICATION_SETTING_KEYS:
             continue
         category_map[field["category"]]["fields"].append(field)
 
@@ -3024,28 +3025,45 @@ def _infer_category(key: str) -> str:
         return "backtest"
     if key.startswith(("GEMINI_", "OPENAI_", "LITELLM_", "DEEPSEEK_", "LLM_")):
         return "ai_model"
-    if key.endswith("_PRIORITY") or key.startswith(
-        (
-            "TICKFLOW",
-            "AKSHARE",
-            "EFINANCE",
-            "PYTDX",
-            "BAOSTOCK",
-            "YFINANCE",
-            "TAVILY",
-            "SERPAPI",
-            "BRAVE",
-            "BOCHA",
-            "ANSPIRE",
-            "SEARXNG",
-            "NEWS_",
-            "BIAS_",
+    if (
+        key.endswith("_PRIORITY")
+        or key.startswith(
+            (
+                "TICKFLOW",
+                "AKSHARE",
+                "EFINANCE",
+                "PYTDX",
+                "BAOSTOCK",
+                "YFINANCE",
+                "TAVILY",
+                "SERPAPI",
+                "BRAVE",
+                "BOCHA",
+                "ANSPIRE",
+                "SEARXNG",
+                "NEWS_",
+                "BIAS_",
+            )
         )
-    ) or key in ("ENABLE_REALTIME_QUOTE", "ENABLE_CHIP_DISTRIBUTION"):
+        or key in ("ENABLE_REALTIME_QUOTE", "ENABLE_CHIP_DISTRIBUTION")
+    ):
         return "data_source"
     if key.startswith("EMAIL"):
         return "notification"
-    if key.startswith(("LOG_", "SCHEDULE_", "WEBUI_", "HTTP_", "HTTPS_", "MAX_", "DEBUG", "MARKET_REVIEW_", "TRADING_DAY_", "ANALYSIS_DELAY")):
+    if key.startswith(
+        (
+            "LOG_",
+            "SCHEDULE_",
+            "WEBUI_",
+            "HTTP_",
+            "HTTPS_",
+            "MAX_",
+            "DEBUG",
+            "MARKET_REVIEW_",
+            "TRADING_DAY_",
+            "ANALYSIS_DELAY",
+        )
+    ):
         return "system"
     return "uncategorized"
 
@@ -3063,13 +3081,13 @@ def _infer_data_type(key: str, value_hint: Optional[str]) -> str:
     try:
         int(value_hint)
         return "integer"
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         pass
 
     try:
         float(value_hint)
         return "number"
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         pass
 
     if key in {"STOCK_LIST", "EMAIL_RECEIVERS"}:

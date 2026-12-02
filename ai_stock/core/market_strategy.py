@@ -64,7 +64,11 @@ CN_BLUEPRINT = MarketStrategyBlueprint(
         StrategyDimension(
             name="趋势结构",
             objective="判断市场处于上升、震荡还是防守阶段。",
-            checkpoints=["上证/深证/创业板是否同向", "放量上涨或缩量下跌是否成立", "关键支撑阻力是否被突破"],
+            checkpoints=[
+                "上证/深证/创业板是否同向",
+                "放量上涨或缩量下跌是否成立",
+                "关键支撑阻力是否被突破",
+            ],
         ),
         StrategyDimension(
             name="资金情绪",
@@ -128,6 +132,7 @@ US_BLUEPRINT = MarketStrategyBlueprint(
         "Risk-off: failed breakouts and rising volatility; prioritize capital preservation.",
     ],
 )
+
 
 def get_market_strategy_blueprint(region: str) -> MarketStrategyBlueprint:
     """Return strategy blueprint by market region."""

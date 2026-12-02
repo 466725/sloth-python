@@ -36,20 +36,22 @@ class DecisionSignalRepository:
     """DB access layer for persisted AI decision signals."""
 
     _RELAXED_MERGE_STATUSES = frozenset({"active", "expired"})
-    _IMMUTABLE_REFRESH_FIELDS = frozenset({
-        "id",
-        "created_at",
-        "source_report_id",
-        "source_type",
-        "source_agent",
-        "trace_id",
-        "trigger_source",
-        "market",
-        "stock_code",
-        "action",
-        "horizon",
-        "market_phase",
-    })
+    _IMMUTABLE_REFRESH_FIELDS = frozenset(
+        {
+            "id",
+            "created_at",
+            "source_report_id",
+            "source_type",
+            "source_agent",
+            "trace_id",
+            "trigger_source",
+            "market",
+            "stock_code",
+            "action",
+            "horizon",
+            "market_phase",
+        }
+    )
 
     def __init__(self, db_manager: Optional[DatabaseManager] = None):
         self.db = db_manager or DatabaseManager.get_instance()
@@ -198,18 +200,25 @@ class DecisionSignalRepository:
         offset = (safe_page - 1) * safe_page_size
 
         with self.db.get_session() as session:
-            total = session.execute(
-                select(func.count(DecisionSignalRecord.id))
-                .select_from(DecisionSignalRecord)
-                .where(where_clause)
-            ).scalar() or 0
-            rows = session.execute(
-                select(DecisionSignalRecord)
-                .where(where_clause)
-                .order_by(desc(DecisionSignalRecord.created_at), desc(DecisionSignalRecord.id))
-                .offset(offset)
-                .limit(safe_page_size)
-            ).scalars().all()
+            total = (
+                session.execute(
+                    select(func.count(DecisionSignalRecord.id))
+                    .select_from(DecisionSignalRecord)
+                    .where(where_clause)
+                ).scalar()
+                or 0
+            )
+            rows = (
+                session.execute(
+                    select(DecisionSignalRecord)
+                    .where(where_clause)
+                    .order_by(desc(DecisionSignalRecord.created_at), desc(DecisionSignalRecord.id))
+                    .offset(offset)
+                    .limit(safe_page_size)
+                )
+                .scalars()
+                .all()
+            )
             return list(rows), int(total)
 
     def get_latest_active(
@@ -228,12 +237,16 @@ class DecisionSignalRepository:
         if market:
             conditions.append(DecisionSignalRecord.market == market)
         with self.db.get_session() as session:
-            rows = session.execute(
-                select(DecisionSignalRecord)
-                .where(and_(*conditions))
-                .order_by(desc(DecisionSignalRecord.created_at), desc(DecisionSignalRecord.id))
-                .limit(safe_limit)
-            ).scalars().all()
+            rows = (
+                session.execute(
+                    select(DecisionSignalRecord)
+                    .where(and_(*conditions))
+                    .order_by(desc(DecisionSignalRecord.created_at), desc(DecisionSignalRecord.id))
+                    .limit(safe_limit)
+                )
+                .scalars()
+                .all()
+            )
             return list(rows)
 
     def list_active_by_stock_actions(
@@ -256,11 +269,15 @@ class DecisionSignalRepository:
         if exclude_signal_id is not None:
             conditions.append(DecisionSignalRecord.id != exclude_signal_id)
         with self.db.get_session() as session:
-            rows = session.execute(
-                select(DecisionSignalRecord)
-                .where(and_(*conditions))
-                .order_by(desc(DecisionSignalRecord.created_at), desc(DecisionSignalRecord.id))
-            ).scalars().all()
+            rows = (
+                session.execute(
+                    select(DecisionSignalRecord)
+                    .where(and_(*conditions))
+                    .order_by(desc(DecisionSignalRecord.created_at), desc(DecisionSignalRecord.id))
+                )
+                .scalars()
+                .all()
+            )
             return list(rows)
 
     def update_status(
@@ -288,13 +305,17 @@ class DecisionSignalRepository:
     def expire_due_signals(self, now: Optional[datetime] = None) -> int:
         now_value = to_utc_naive_datetime(now) if now is not None else utc_naive_now()
         with self.db.get_session() as session:
-            rows = session.execute(
-                select(DecisionSignalRecord).where(
-                    DecisionSignalRecord.status == "active",
-                    DecisionSignalRecord.expires_at.is_not(None),
-                    DecisionSignalRecord.expires_at <= now_value,
+            rows = (
+                session.execute(
+                    select(DecisionSignalRecord).where(
+                        DecisionSignalRecord.status == "active",
+                        DecisionSignalRecord.expires_at.is_not(None),
+                        DecisionSignalRecord.expires_at <= now_value,
+                    )
                 )
-            ).scalars().all()
+                .scalars()
+                .all()
+            )
             for row in rows:
                 row.status = "expired"
                 row.updated_at = now_value
@@ -317,7 +338,9 @@ class DecisionSignalRepository:
         return to_utc_naive_datetime(value)
 
     @classmethod
-    def _should_refresh_existing(cls, existing: DecisionSignalRecord, fields: Dict[str, Any]) -> bool:
+    def _should_refresh_existing(
+        cls, existing: DecisionSignalRecord, fields: Dict[str, Any]
+    ) -> bool:
         expires_at = fields.get("expires_at")
         return (
             existing.status == "expired"
@@ -327,7 +350,9 @@ class DecisionSignalRepository:
         )
 
     @classmethod
-    def _refresh_existing_in_session(cls, existing: DecisionSignalRecord, fields: Dict[str, Any]) -> None:
+    def _refresh_existing_in_session(
+        cls, existing: DecisionSignalRecord, fields: Dict[str, Any]
+    ) -> None:
         for field_name, value in fields.items():
             if field_name in cls._IMMUTABLE_REFRESH_FIELDS:
                 continue
@@ -335,7 +360,9 @@ class DecisionSignalRepository:
         existing.updated_at = utc_naive_now()
 
     @staticmethod
-    def _find_existing_in_session(*, session: Any, fields: Dict[str, Any]) -> Optional[DecisionSignalRecord]:
+    def _find_existing_in_session(
+        *, session: Any, fields: Dict[str, Any]
+    ) -> Optional[DecisionSignalRecord]:
         source_report_id = fields.get("source_report_id")
         trace_id = fields.get("trace_id")
         source_type = fields.get("source_type")
@@ -397,11 +424,15 @@ class DecisionSignalRepository:
         else:
             conditions.append(DecisionSignalRecord.trace_id == trace_id)
 
-        candidates = session.execute(
-            select(DecisionSignalRecord)
-            .where(and_(*conditions))
-            .order_by(DecisionSignalRecord.id.asc())
-        ).scalars().all()
+        candidates = (
+            session.execute(
+                select(DecisionSignalRecord)
+                .where(and_(*conditions))
+                .order_by(DecisionSignalRecord.id.asc())
+            )
+            .scalars()
+            .all()
+        )
         for candidate in candidates:
             if candidate.status not in cls._RELAXED_MERGE_STATUSES:
                 continue

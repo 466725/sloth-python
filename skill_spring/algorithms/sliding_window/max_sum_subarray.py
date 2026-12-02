@@ -53,9 +53,7 @@ def max_sum_subarray(nums: list[int], k: int) -> int:
     """
     n = len(nums)
     if n == 0 or not (1 <= k <= n):
-        raise ValueError(
-            f"k must be between 1 and len(nums) (got k={k}, len={n})"
-        )
+        raise ValueError(f"k must be between 1 and len(nums) (got k={k}, len={n})")
 
     # Build the sum of the first window
     window_sum = sum(nums[:k])

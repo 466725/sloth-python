@@ -276,11 +276,7 @@ def _metadata_lines(payload: Dict[str, Any], *, lang: str) -> List[str]:
     news_count = metadata.get("news_result_count")
     if news_count is None:
         return []
-    return [
-        f"- News result count: {news_count}"
-        if lang == "en"
-        else f"- 新闻结果数：{news_count}"
-    ]
+    return [f"- News result count: {news_count}" if lang == "en" else f"- 新闻结果数：{news_count}"]
 
 
 def _data_limitation_lines(payload: Dict[str, Any], *, lang: str) -> List[str]:
@@ -363,9 +359,7 @@ def _localized_limitations(limitations: List[str], *, lang: str) -> List[str]:
         status_label = status_labels.get(normalized_status, _safe_text(normalized_status))
         if not label or not status_label:
             continue
-        result.append(
-            f"{label}: {status_label}" if lang == "en" else f"{label}：{status_label}"
-        )
+        result.append(f"{label}: {status_label}" if lang == "en" else f"{label}：{status_label}")
     return result[:5]
 
 
@@ -422,9 +416,7 @@ def _phase_data_quality_constraint_lines(payload: Dict[str, Any], *, lang: str) 
             "不得把降级行情描述成今日走势已经发生。"
         ]
     if phase in CONSERVATIVE_MARKET_PHASES:
-        return [
-            "- 阶段数据规则：只能保守使用当前可用数据，不得补全不存在的盘中事实。"
-        ]
+        return ["- 阶段数据规则：只能保守使用当前可用数据，不得补全不存在的盘中事实。"]
     return []
 
 

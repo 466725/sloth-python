@@ -49,7 +49,6 @@ class _DummyManagerRaises:
 
 
 class TestGetCapitalFlowContract(unittest.TestCase):
-
     def test_ok_response_shape(self) -> None:
         """Happy path: key fields are present and values match the source data."""
         with patch(

@@ -42,16 +42,20 @@ class GetLatestDataTestCase(unittest.TestCase):
     def _insert_stock_data(self, code: str, days_ago: int, close: float) -> None:
         """插入测试用股票数据"""
         target_date = date.today() - timedelta(days=days_ago)
-        df = pd.DataFrame([{
-            'date': target_date,
-            'open': close - 1,
-            'high': close + 1,
-            'low': close - 2,
-            'close': close,
-            'volume': 1000000,
-            'amount': 10000000,
-            'pct_chg': 1.5,
-        }])
+        df = pd.DataFrame(
+            [
+                {
+                    "date": target_date,
+                    "open": close - 1,
+                    "high": close + 1,
+                    "low": close - 2,
+                    "close": close,
+                    "volume": 1000000,
+                    "amount": 10000000,
+                    "pct_chg": 1.5,
+                }
+            ]
+        )
         self.db.save_daily_data(df, code, data_source="TestData")
 
     def test_get_latest_data_returns_empty_when_no_data(self) -> None:
@@ -96,7 +100,9 @@ class GetLatestDataTestCase(unittest.TestCase):
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0].code, "600519")
 
-    def test_save_daily_data_batch_upsert_updates_existing_rows_and_keeps_insert_count(self) -> None:
+    def test_save_daily_data_batch_upsert_updates_existing_rows_and_keeps_insert_count(
+        self,
+    ) -> None:
         base_date = date(2026, 1, 2)
         first_batch = pd.DataFrame(
             [

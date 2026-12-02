@@ -22,19 +22,24 @@ from .akshare_fetcher import AkshareFetcher
 from .yfinance_fetcher import YfinanceFetcher
 from .finnhub_fetcher import FinnhubFetcher
 from .alphavantage_fetcher import AlphaVantageFetcher
-from .us_index_mapping import is_us_index_code, is_us_stock_code, get_us_index_yf_symbol, US_INDEX_MAPPING
+from .us_index_mapping import (
+    is_us_index_code,
+    is_us_stock_code,
+    get_us_index_yf_symbol,
+    US_INDEX_MAPPING,
+)
 
 __all__ = [
-    'BaseFetcher',
-    'DataFetcherManager',
-    'EfinanceFetcher',
-    'TencentFetcher',
-    'AkshareFetcher',
-    'YfinanceFetcher',
-    'FinnhubFetcher',
-    'AlphaVantageFetcher',
-    'is_us_index_code',
-    'is_us_stock_code',
-    'get_us_index_yf_symbol',
-    'US_INDEX_MAPPING',
+    "BaseFetcher",
+    "DataFetcherManager",
+    "EfinanceFetcher",
+    "TencentFetcher",
+    "AkshareFetcher",
+    "YfinanceFetcher",
+    "FinnhubFetcher",
+    "AlphaVantageFetcher",
+    "is_us_index_code",
+    "is_us_stock_code",
+    "get_us_index_yf_symbol",
+    "US_INDEX_MAPPING",
 ]

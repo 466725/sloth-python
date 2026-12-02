@@ -108,9 +108,7 @@ def _is_lock_file_expired(lock_path: Path) -> bool:
     except OSError:
         return False
 
-    return datetime.now() - modified_at > timedelta(
-        seconds=_MARKET_REVIEW_LOCK_STALE_TTL_SECONDS
-    )
+    return datetime.now() - modified_at > timedelta(seconds=_MARKET_REVIEW_LOCK_STALE_TTL_SECONDS)
 
 
 def _is_stale_lock(lock_path: Path) -> bool:
@@ -136,9 +134,7 @@ def _is_stale_lock(lock_path: Path) -> bool:
     except ValueError:
         return True
 
-    return datetime.now() - started_at > timedelta(
-        seconds=_MARKET_REVIEW_LOCK_STALE_TTL_SECONDS
-    )
+    return datetime.now() - started_at > timedelta(seconds=_MARKET_REVIEW_LOCK_STALE_TTL_SECONDS)
 
 
 def try_acquire_market_review_lock(

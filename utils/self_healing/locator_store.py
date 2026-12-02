@@ -24,6 +24,7 @@ KEY_TO_FILE: Mapping[str, Path] = {
 # Internal Helpers
 # =========================
 
+
 def _read_json(path: Path) -> dict[str, Any]:
     """Read and parse a JSON file."""
     with path.open("r", encoding="utf-8") as file:
@@ -40,11 +41,7 @@ def _write_json(path: Path, data: dict[str, Any]) -> None:
 
 def _existing_locator_files() -> list[Path]:
     """Return all existing default locator files."""
-    return [
-        path
-        for path in (SIGNINPAGE_LOCATOR_FILE, SIGNUPPAGE_LOCATOR_FILE)
-        if path.exists()
-    ]
+    return [path for path in (SIGNINPAGE_LOCATOR_FILE, SIGNUPPAGE_LOCATOR_FILE) if path.exists()]
 
 
 def _resolve_file_for_key(key: str, override: Path | None = None) -> Path:
@@ -71,6 +68,7 @@ def _resolve_file_for_key(key: str, override: Path | None = None) -> Path:
 # =========================
 # Public API
 # =========================
+
 
 def load_locators(file_path: Path | None = None) -> dict[str, Any]:
     """
@@ -110,9 +108,9 @@ def get_locator(key: str, file_path: Path | None = None) -> dict[str, Any]:
 
 
 def update_primary_locator(
-        key: str,
-        new_locator: dict[str, str],
-        file_path: Path | None = None,
+    key: str,
+    new_locator: dict[str, str],
+    file_path: Path | None = None,
 ) -> None:
     """
     Update the 'primary' locator for a given key.

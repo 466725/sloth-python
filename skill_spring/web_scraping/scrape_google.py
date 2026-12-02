@@ -1,23 +1,23 @@
 """
-    Why Google blocks you (even with headers)
+Why Google blocks you (even with headers)
 
-    Google detects non-browser traffic using many signals, not just User‑Agent:
+Google detects non-browser traffic using many signals, not just User‑Agent:
 
-        Missing cookies
-        Missing JS execution
-        No TLS fingerprint matching Chrome
-        No prior browsing history
-        Data‑center IP
-        Repeated automated requests
+    Missing cookies
+    Missing JS execution
+    No TLS fingerprint matching Chrome
+    No prior browsing history
+    Data‑center IP
+    Repeated automated requests
 
-    So instead of results, Google returns pages like:
+So instead of results, Google returns pages like:
 
-        /sorry/
-        Consent page
-        CAPTCHA page
-        “Unusual traffic detected”
+    /sorry/
+    Consent page
+    CAPTCHA page
+    “Unusual traffic detected”
 
-    These pages do not contain <h3> search titles, so your parser correctly finds nothing.
+These pages do not contain <h3> search titles, so your parser correctly finds nothing.
 """
 
 from typing import List

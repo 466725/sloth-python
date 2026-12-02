@@ -7,22 +7,22 @@ from playwright.sync_api import expect, sync_playwright
 
 @pytest.fixture
 def page():
-	"""Create a fresh Playwright page for each test."""
-	with sync_playwright() as p:
-		try:
-			browser = p.chromium.launch(headless=True)
-		except PlaywrightError as exc:
-			pytest.skip(f"Playwright browser is not installed: {exc}")
-		context = browser.new_context(viewport={"width": 960, "height": 640}, color_scheme="light")
-		page = context.new_page()
-		yield page
-		context.close()
-		browser.close()
+    """Create a fresh Playwright page for each test."""
+    with sync_playwright() as p:
+        try:
+            browser = p.chromium.launch(headless=True)
+        except PlaywrightError as exc:
+            pytest.skip(f"Playwright browser is not installed: {exc}")
+        context = browser.new_context(viewport={"width": 960, "height": 640}, color_scheme="light")
+        page = context.new_page()
+        yield page
+        context.close()
+        browser.close()
 
 
 def _load_visual_demo_page(page) -> None:
-	page.set_content(
-		"""
+    page.set_content(
+        """
 		<!doctype html>
 		<html lang="en">
 			<head>
@@ -111,17 +111,17 @@ def _load_visual_demo_page(page) -> None:
 			</body>
 		</html>
 		"""
-	)
+    )
 
 
 @pytest.mark.ui
 @pytest.mark.playwright
 def test_playwright_visual_verification_demo(page) -> None:
-	"""Demonstrate a basic Playwright visual regression check."""
-	_load_visual_demo_page(page)
+    """Demonstrate a basic Playwright visual regression check."""
+    _load_visual_demo_page(page)
 
-	expect(page.locator("main[aria-label='visual demo card']")).to_have_screenshot(
-		name="visual-demo-card.png",
-		animations="disabled",
-		caret="hide",
-	)
+    expect(page.locator("main[aria-label='visual demo card']")).to_have_screenshot(
+        name="visual-demo-card.png",
+        animations="disabled",
+        caret="hide",
+    )

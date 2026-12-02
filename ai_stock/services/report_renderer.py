@@ -15,7 +15,10 @@ from typing import Any, Dict, List, Optional
 
 from ai_stock.analyzer import AnalysisResult
 from ai_stock.config import get_config
-from ai_stock.market_phase_summary import format_public_market_status_line, format_public_phase_pack_excerpt
+from ai_stock.market_phase_summary import (
+    format_public_market_status_line,
+    format_public_phase_pack_excerpt,
+)
 from ai_stock.services.decision_signal_summary import format_decision_signal_excerpt
 from ai_stock.report.report_language import (
     get_localized_stock_name,
@@ -50,13 +53,22 @@ def _clean_sniper_value(val: Any) -> str:
     if not s or s == "N/A":
         return s or "N/A"
     prefixes = [
-        "理想买入点：", "次优买入点：", "止损位：", "目标位：",
-        "理想买入点:", "次优买入点:", "止损位:", "目标位:",
-        "Ideal Entry:", "Secondary Entry:", "Stop Loss:", "Target:",
+        "理想买入点：",
+        "次优买入点：",
+        "止损位：",
+        "目标位：",
+        "理想买入点:",
+        "次优买入点:",
+        "止损位:",
+        "目标位:",
+        "Ideal Entry:",
+        "Secondary Entry:",
+        "Stop Loss:",
+        "Target:",
     ]
     for prefix in prefixes:
         if s.startswith(prefix):
-            return s[len(prefix):]
+            return s[len(prefix) :]
     return s
 
 
@@ -111,7 +123,11 @@ def render(
     report_language = normalize_report_language(
         (extra_context or {}).get("report_language")
         or next(
-            (getattr(result, "report_language", None) for result in results if getattr(result, "report_language", None)),
+            (
+                getattr(result, "report_language", None)
+                for result in results
+                if getattr(result, "report_language", None)
+            ),
             None,
         )
         or getattr(get_config(), "report_language", "zh")
@@ -124,14 +140,20 @@ def render(
     for r in sorted_results:
         st, se, _ = get_signal_level(r.operation_advice, r.sentiment_score, report_language)
         rn = get_localized_stock_name(r.name, r.code, report_language)
-        sorted_enriched.append({
-            "result": r,
-            "signal_text": st,
-            "signal_emoji": se,
-            "stock_name": _escape_md(rn),
-            "localized_operation_advice": localize_operation_advice(r.operation_advice, report_language),
-            "localized_trend_prediction": localize_trend_prediction(r.trend_prediction, report_language),
-        })
+        sorted_enriched.append(
+            {
+                "result": r,
+                "signal_text": st,
+                "signal_emoji": se,
+                "stock_name": _escape_md(rn),
+                "localized_operation_advice": localize_operation_advice(
+                    r.operation_advice, report_language
+                ),
+                "localized_trend_prediction": localize_trend_prediction(
+                    r.trend_prediction, report_language
+                ),
+            }
+        )
 
     buy_count = sum(1 for r in results if getattr(r, "decision_type", "") == "buy")
     sell_count = sum(1 for r in results if getattr(r, "decision_type", "") == "sell")

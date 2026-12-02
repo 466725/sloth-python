@@ -17,7 +17,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 # Keep test runnable when optional LLM deps are missing
 try:
@@ -41,6 +41,7 @@ from ai_stock.storage import DatabaseManager
 # ============================================================
 # _extract_stock_code
 # ============================================================
+
 
 class TestExtractStockCode(unittest.TestCase):
     """Validate stock code extraction from free text."""
@@ -187,9 +188,26 @@ class TestExtractStockCode(unittest.TestCase):
     def test_common_words_set_completeness(self):
         """Ensure critical finance terms are in _COMMON_WORDS."""
         expected_in_set = {
-            "BUY", "SELL", "HOLD", "ETF", "IPO", "RSI", "MACD", "STOCK", "TREND",
-            "TTM", "PE", "YOY", "QOQ", "EBITDA", "DCF", "CAGR", "KDJ",
-            "IS", "WHAT", "HIGH",
+            "BUY",
+            "SELL",
+            "HOLD",
+            "ETF",
+            "IPO",
+            "RSI",
+            "MACD",
+            "STOCK",
+            "TREND",
+            "TTM",
+            "PE",
+            "YOY",
+            "QOQ",
+            "EBITDA",
+            "DCF",
+            "CAGR",
+            "KDJ",
+            "IS",
+            "WHAT",
+            "HIGH",
         }
         self.assertTrue(expected_in_set.issubset(_COMMON_WORDS))
 
@@ -197,6 +215,7 @@ class TestExtractStockCode(unittest.TestCase):
 # ============================================================
 # Stock scope resolution
 # ============================================================
+
 
 class TestStockScopeResolution(unittest.TestCase):
     """Validate chat stock-scope state transitions."""
@@ -438,6 +457,7 @@ class TestStockScopeResolution(unittest.TestCase):
 # Protocol dataclasses
 # ============================================================
 
+
 class TestAgentContext(unittest.TestCase):
     """Test AgentContext helpers."""
 
@@ -488,12 +508,18 @@ class TestAgentRunStats(unittest.TestCase):
     def test_record_stage(self):
         stats = AgentRunStats()
         r1 = StageResult(
-            stage_name="tech", status=StageStatus.COMPLETED,
-            tokens_used=100, tool_calls_count=3, duration_s=1.2,
+            stage_name="tech",
+            status=StageStatus.COMPLETED,
+            tokens_used=100,
+            tool_calls_count=3,
+            duration_s=1.2,
         )
         r2 = StageResult(
-            stage_name="intel", status=StageStatus.FAILED,
-            tokens_used=50, tool_calls_count=1, duration_s=0.8,
+            stage_name="intel",
+            status=StageStatus.FAILED,
+            tokens_used=50,
+            tool_calls_count=1,
+            duration_s=0.8,
         )
         stats.record_stage(r1)
         stats.record_stage(r2)
@@ -515,11 +541,13 @@ class TestAgentRunStats(unittest.TestCase):
 # Legacy StrategyRouter Compatibility
 # ============================================================
 
+
 class TestStrategyRouter(unittest.TestCase):
     """Test the legacy StrategyRouter alias for SkillRouter."""
 
     def test_user_requested_strategies_take_priority(self):
         from ai_stock.agent.strategies.router import StrategyRouter
+
         router = StrategyRouter()
         ctx = AgentContext(query="test")
         ctx.meta["strategies_requested"] = ["volume_breakout", "wave_theory"]
@@ -528,6 +556,7 @@ class TestStrategyRouter(unittest.TestCase):
 
     def test_user_requested_capped_at_max(self):
         from ai_stock.agent.strategies.router import StrategyRouter
+
         router = StrategyRouter()
         ctx = AgentContext()
         ctx.meta["strategies_requested"] = ["a", "b", "c", "d", "e"]
@@ -536,32 +565,39 @@ class TestStrategyRouter(unittest.TestCase):
 
     def test_detect_regime_bullish(self):
         from ai_stock.agent.strategies.router import StrategyRouter
+
         router = StrategyRouter()
         ctx = AgentContext()
-        ctx.add_opinion(AgentOpinion(
-            agent_name="technical",
-            signal="buy",
-            confidence=0.8,
-            raw_data={"ma_alignment": "bullish", "trend_score": 80, "volume_status": "normal"},
-        ))
+        ctx.add_opinion(
+            AgentOpinion(
+                agent_name="technical",
+                signal="buy",
+                confidence=0.8,
+                raw_data={"ma_alignment": "bullish", "trend_score": 80, "volume_status": "normal"},
+            )
+        )
         regime = router._detect_regime(ctx)
         self.assertEqual(regime, "trending_up")
 
     def test_detect_regime_bearish(self):
         from ai_stock.agent.strategies.router import StrategyRouter
+
         router = StrategyRouter()
         ctx = AgentContext()
-        ctx.add_opinion(AgentOpinion(
-            agent_name="technical",
-            signal="sell",
-            confidence=0.7,
-            raw_data={"ma_alignment": "bearish", "trend_score": 20, "volume_status": "light"},
-        ))
+        ctx.add_opinion(
+            AgentOpinion(
+                agent_name="technical",
+                signal="sell",
+                confidence=0.7,
+                raw_data={"ma_alignment": "bearish", "trend_score": 20, "volume_status": "light"},
+            )
+        )
         regime = router._detect_regime(ctx)
         self.assertEqual(regime, "trending_down")
 
     def test_detect_regime_none_without_technical(self):
         from ai_stock.agent.strategies.router import StrategyRouter
+
         router = StrategyRouter()
         ctx = AgentContext()
         regime = router._detect_regime(ctx)
@@ -572,11 +608,13 @@ class TestStrategyRouter(unittest.TestCase):
 # StrategyAggregator
 # ============================================================
 
+
 class TestStrategyAggregator(unittest.TestCase):
     """Test StrategyAggregator consensus logic."""
 
     def test_no_strategy_opinions_returns_none(self):
         from ai_stock.agent.strategies.aggregator import StrategyAggregator
+
         agg = StrategyAggregator()
         ctx = AgentContext()
         ctx.add_opinion(AgentOpinion(agent_name="technical", signal="buy", confidence=0.8))
@@ -585,9 +623,12 @@ class TestStrategyAggregator(unittest.TestCase):
 
     def test_single_strategy_consensus(self):
         from ai_stock.agent.strategies.aggregator import StrategyAggregator
+
         agg = StrategyAggregator()
         ctx = AgentContext()
-        ctx.add_opinion(AgentOpinion(agent_name="strategy_bull_trend", signal="buy", confidence=0.7))
+        ctx.add_opinion(
+            AgentOpinion(agent_name="strategy_bull_trend", signal="buy", confidence=0.7)
+        )
         result = agg.aggregate(ctx)
         self.assertIsNotNone(result)
         self.assertEqual(result.agent_name, "skill_consensus")
@@ -595,6 +636,7 @@ class TestStrategyAggregator(unittest.TestCase):
 
     def test_mixed_signals_produce_hold(self):
         from ai_stock.agent.strategies.aggregator import StrategyAggregator
+
         agg = StrategyAggregator()
         ctx = AgentContext()
         ctx.add_opinion(AgentOpinion(agent_name="strategy_a", signal="buy", confidence=0.6))
@@ -657,11 +699,13 @@ class TestIntelAgentPostProcess(unittest.TestCase):
 # AgentOrchestrator (with mocked sub-agents)
 # ============================================================
 
+
 class TestOrchestratorModes(unittest.TestCase):
     """Test that _build_agent_chain returns the right agents for each mode."""
 
     def _make_orchestrator(self, mode="standard"):
         from ai_stock.agent.orchestrator import AgentOrchestrator
+
         mock_registry = MagicMock()
         mock_adapter = MagicMock()
         return AgentOrchestrator(
@@ -713,10 +757,17 @@ class TestOrchestratorModes(unittest.TestCase):
         )
 
         orch.max_steps = AGENT_MAX_STEPS_DEFAULT + 2
-        raised_limit_chain = orch._build_agent_chain(AgentContext(query="test", stock_code="600519"))
+        raised_limit_chain = orch._build_agent_chain(
+            AgentContext(query="test", stock_code="600519")
+        )
         self.assertEqual(
             {agent.agent_name: agent.max_steps for agent in raised_limit_chain},
-            {"technical": AGENT_MAX_STEPS_DEFAULT + 2, "intel": AGENT_MAX_STEPS_DEFAULT + 2, "risk": AGENT_MAX_STEPS_DEFAULT + 2, "decision": AGENT_MAX_STEPS_DEFAULT + 2},
+            {
+                "technical": AGENT_MAX_STEPS_DEFAULT + 2,
+                "intel": AGENT_MAX_STEPS_DEFAULT + 2,
+                "risk": AGENT_MAX_STEPS_DEFAULT + 2,
+                "decision": AGENT_MAX_STEPS_DEFAULT + 2,
+            },
         )
 
     def test_prepare_agent_raised_limit_overrides_low_default_agent(self):
@@ -767,7 +818,9 @@ class TestOrchestratorModes(unittest.TestCase):
     def test_fallback_summary(self):
         orch = self._make_orchestrator()
         ctx = AgentContext(query="test", stock_code="600519", stock_name="贵州茅台")
-        ctx.add_opinion(AgentOpinion(agent_name="tech", signal="buy", confidence=0.8, reasoning="Strong trend"))
+        ctx.add_opinion(
+            AgentOpinion(agent_name="tech", signal="buy", confidence=0.8, reasoning="Strong trend")
+        )
         ctx.add_risk_flag("insider", "Minor sell-down", severity="low")
         summary = orch._fallback_summary(ctx)
         self.assertIn("600519", summary)
@@ -781,6 +834,7 @@ class TestOrchestratorExecution(unittest.TestCase):
     @staticmethod
     def _make_orchestrator(config=None):
         from ai_stock.agent.orchestrator import AgentOrchestrator
+
         return AgentOrchestrator(
             tool_registry=MagicMock(),
             llm_adapter=MagicMock(),
@@ -815,7 +869,9 @@ class TestOrchestratorExecution(unittest.TestCase):
     def test_execute_pipeline_stops_on_critical_failure(self):
         orch = self._make_orchestrator()
         technical = MagicMock(agent_name="technical")
-        technical.run.return_value = self._stage_result("technical", StageStatus.FAILED, error="boom")
+        technical.run.return_value = self._stage_result(
+            "technical", StageStatus.FAILED, error="boom"
+        )
 
         with patch.object(orch, "_build_agent_chain", return_value=[technical]):
             result = orch._execute_pipeline(AgentContext(query="test"))
@@ -827,7 +883,11 @@ class TestOrchestratorExecution(unittest.TestCase):
     def test_execute_pipeline_degrades_on_intel_failure(self):
         orch = self._make_orchestrator()
         ctx = AgentContext(query="test", stock_code="600519")
-        ctx.add_opinion(AgentOpinion(agent_name="technical", signal="buy", confidence=0.8, reasoning="Strong trend"))
+        ctx.add_opinion(
+            AgentOpinion(
+                agent_name="technical", signal="buy", confidence=0.8, reasoning="Strong trend"
+            )
+        )
 
         intel = MagicMock(agent_name="intel")
         intel.run.return_value = self._stage_result("intel", StageStatus.FAILED, error="news down")
@@ -844,7 +904,11 @@ class TestOrchestratorExecution(unittest.TestCase):
         orch = self._make_orchestrator()
         orch.mode = "specialist"
         ctx = AgentContext(query="test", stock_code="600519")
-        ctx.add_opinion(AgentOpinion(agent_name="technical", signal="buy", confidence=0.8, reasoning="Strong trend"))
+        ctx.add_opinion(
+            AgentOpinion(
+                agent_name="technical", signal="buy", confidence=0.8, reasoning="Strong trend"
+            )
+        )
 
         technical = MagicMock(agent_name="technical")
         technical.run.return_value = self._stage_result("technical")
@@ -853,11 +917,15 @@ class TestOrchestratorExecution(unittest.TestCase):
         risk = MagicMock(agent_name="risk")
         risk.run.return_value = self._stage_result("risk")
         skill = MagicMock(agent_name="strategy_bull_trend")
-        skill.run.return_value = self._stage_result("strategy_bull_trend", StageStatus.FAILED, error="skill boom")
+        skill.run.return_value = self._stage_result(
+            "strategy_bull_trend", StageStatus.FAILED, error="skill boom"
+        )
         decision = MagicMock(agent_name="decision")
         decision.run.return_value = self._stage_result("decision")
 
-        with patch.object(orch, "_build_agent_chain", return_value=[technical, intel, risk, decision]):
+        with patch.object(
+            orch, "_build_agent_chain", return_value=[technical, intel, risk, decision]
+        ):
             with patch.object(orch, "_build_specialist_agents", return_value=[skill]):
                 result = orch._execute_pipeline(ctx, parse_dashboard=False)
 
@@ -873,13 +941,19 @@ class TestOrchestratorExecution(unittest.TestCase):
         technical = MagicMock(agent_name="technical")
 
         def _run_technical(run_ctx, progress_callback=None):
-            run_ctx.add_opinion(AgentOpinion(
-                agent_name="technical",
-                signal="buy",
-                confidence=0.8,
-                reasoning="技术面结构未出现明显拐点，趋势偏强。",
-                raw_data={"ma_alignment": "bullish", "trend_score": 82, "volume_status": "normal"},
-            ))
+            run_ctx.add_opinion(
+                AgentOpinion(
+                    agent_name="technical",
+                    signal="buy",
+                    confidence=0.8,
+                    reasoning="技术面结构未出现明显拐点，趋势偏强。",
+                    raw_data={
+                        "ma_alignment": "bullish",
+                        "trend_score": 82,
+                        "volume_status": "normal",
+                    },
+                )
+            )
             return self._stage_result("technical")
 
         technical.run.side_effect = _run_technical
@@ -909,25 +983,33 @@ class TestOrchestratorExecution(unittest.TestCase):
         technical = MagicMock(agent_name="technical")
 
         def _run_technical(run_ctx, progress_callback=None):
-            run_ctx.add_opinion(AgentOpinion(
-                agent_name="technical",
-                signal="buy",
-                confidence=0.8,
-                reasoning="技术面结构未出现明显拐点，趋势偏强。",
-                raw_data={"ma_alignment": "bullish", "trend_score": 82, "volume_status": "normal"},
-            ))
+            run_ctx.add_opinion(
+                AgentOpinion(
+                    agent_name="technical",
+                    signal="buy",
+                    confidence=0.8,
+                    reasoning="技术面结构未出现明显拐点，趋势偏强。",
+                    raw_data={
+                        "ma_alignment": "bullish",
+                        "trend_score": 82,
+                        "volume_status": "normal",
+                    },
+                )
+            )
             return self._stage_result("technical")
 
         technical.run.side_effect = _run_technical
         decision = MagicMock(agent_name="decision", tool_names=[])
 
         def _run_decision(run_ctx, progress_callback=None):
-            run_ctx.add_opinion(AgentOpinion(
-                agent_name="decision",
-                signal="buy",
-                confidence=0.87,
-                reasoning="综合技术与情绪判断，倾向于买入。",
-            ))
+            run_ctx.add_opinion(
+                AgentOpinion(
+                    agent_name="decision",
+                    signal="buy",
+                    confidence=0.87,
+                    reasoning="综合技术与情绪判断，倾向于买入。",
+                )
+            )
             return self._stage_result("decision")
 
         decision.run.side_effect = _run_decision
@@ -952,7 +1034,9 @@ class TestOrchestratorExecution(unittest.TestCase):
         ctx = AgentContext(query="test", stock_code="600519", stock_name="贵州茅台")
 
         technical = MagicMock(agent_name="technical")
-        technical.run.side_effect = lambda run_ctx, progress_callback=None: self._stage_result("technical")
+        technical.run.side_effect = lambda run_ctx, progress_callback=None: self._stage_result(
+            "technical"
+        )
         times = iter([0.0, 0.2, 0.3, 0.4, 0.5])
 
         def _next_time():
@@ -973,14 +1057,18 @@ class TestOrchestratorExecution(unittest.TestCase):
         agent.run.return_value = self._stage_result("technical")
 
         with patch.object(orch, "_build_agent_chain", return_value=[agent]):
-            with patch("ai_stock.agent.orchestrator.time.time", side_effect=[0.0, 0.1, 1.2, 1.2, 1.2, 1.2]):
+            with patch(
+                "ai_stock.agent.orchestrator.time.time", side_effect=[0.0, 0.1, 1.2, 1.2, 1.2, 1.2]
+            ):
                 result = orch._execute_pipeline(AgentContext(query="test"))
 
         self.assertFalse(result.success)
         self.assertIn("timed out", result.error)
 
     def test_execute_pipeline_timeout_after_decision_preserves_dashboard(self):
-        orch = self._make_orchestrator(config=SimpleNamespace(agent_orchestrator_timeout_s=1, agent_risk_override=True))
+        orch = self._make_orchestrator(
+            config=SimpleNamespace(agent_orchestrator_timeout_s=1, agent_risk_override=True)
+        )
         ctx = AgentContext(query="test", stock_code="600519", stock_name="贵州茅台")
         decision = MagicMock(agent_name="decision")
 
@@ -1003,19 +1091,23 @@ class TestOrchestratorExecution(unittest.TestCase):
                 },
             }
             run_ctx.set_data("final_dashboard", dashboard)
-            run_ctx.add_opinion(AgentOpinion(
-                agent_name="decision",
-                signal="buy",
-                confidence=0.88,
-                reasoning="趋势仍强，回踩可观察。",
-                raw_data=dashboard,
-            ))
+            run_ctx.add_opinion(
+                AgentOpinion(
+                    agent_name="decision",
+                    signal="buy",
+                    confidence=0.88,
+                    reasoning="趋势仍强，回踩可观察。",
+                    raw_data=dashboard,
+                )
+            )
             return self._stage_result("decision")
 
         decision.run.side_effect = _run_decision
 
         with patch.object(orch, "_build_agent_chain", return_value=[decision]):
-            with patch("ai_stock.agent.orchestrator.time.time", side_effect=[0.0, 0.1, 1.2, 1.2, 1.2]):
+            with patch(
+                "ai_stock.agent.orchestrator.time.time", side_effect=[0.0, 0.1, 1.2, 1.2, 1.2]
+            ):
                 result = orch._execute_pipeline(ctx, parse_dashboard=True)
 
         self.assertTrue(result.success)
@@ -1028,30 +1120,46 @@ class TestOrchestratorExecution(unittest.TestCase):
         )
 
     def test_execute_pipeline_timeout_after_intel_synthesizes_dashboard(self):
-        orch = self._make_orchestrator(config=SimpleNamespace(agent_orchestrator_timeout_s=1, agent_risk_override=True))
+        orch = self._make_orchestrator(
+            config=SimpleNamespace(agent_orchestrator_timeout_s=1, agent_risk_override=True)
+        )
         ctx = AgentContext(query="test", stock_code="301308", stock_name="江波龙")
-        ctx.set_data("realtime_quote", {"price": 326.17, "volume_ratio": 1.0, "turnover_rate": 6.77})
-        ctx.set_data("chip_distribution", {"profit_ratio": 68.8, "avg_cost": 307.67, "concentration_90": 15.28})
+        ctx.set_data(
+            "realtime_quote", {"price": 326.17, "volume_ratio": 1.0, "turnover_rate": 6.77}
+        )
+        ctx.set_data(
+            "chip_distribution",
+            {"profit_ratio": 68.8, "avg_cost": 307.67, "concentration_90": 15.28},
+        )
 
         technical = MagicMock(agent_name="technical")
         intel = MagicMock(agent_name="intel")
 
         def _run_technical(run_ctx, progress_callback=None):
-            run_ctx.add_opinion(AgentOpinion(
-                agent_name="technical",
-                signal="buy",
-                confidence=0.75,
-                reasoning="强势多头排列，价格回踩 MA5。",
-                key_levels={"support": 301.61, "resistance": 340.44, "stop_loss": 295.0},
-                raw_data={"ma_alignment": "bullish", "trend_score": 73, "volume_status": "normal"},
-            ))
+            run_ctx.add_opinion(
+                AgentOpinion(
+                    agent_name="technical",
+                    signal="buy",
+                    confidence=0.75,
+                    reasoning="强势多头排列，价格回踩 MA5。",
+                    key_levels={"support": 301.61, "resistance": 340.44, "stop_loss": 295.0},
+                    raw_data={
+                        "ma_alignment": "bullish",
+                        "trend_score": 73,
+                        "volume_status": "normal",
+                    },
+                )
+            )
             return self._stage_result("technical")
 
         technical.run.side_effect = _run_technical
         intel.run.return_value = self._stage_result("intel")
 
         with patch.object(orch, "_build_agent_chain", return_value=[technical, intel]):
-            with patch("ai_stock.agent.orchestrator.time.time", side_effect=[0.0, 0.1, 0.2, 0.3, 1.2, 1.2, 1.2]):
+            with patch(
+                "ai_stock.agent.orchestrator.time.time",
+                side_effect=[0.0, 0.1, 0.2, 0.3, 1.2, 1.2, 1.2],
+            ):
                 result = orch._execute_pipeline(ctx, parse_dashboard=True)
 
         self.assertTrue(result.success)
@@ -1067,7 +1175,9 @@ class TestOrchestratorExecution(unittest.TestCase):
         from ai_stock.agent.orchestrator import OrchestratorResult
 
         orch = self._make_orchestrator()
-        fake_result = OrchestratorResult(success=True, content="done", total_steps=2, total_tokens=11, model="x")
+        fake_result = OrchestratorResult(
+            success=True, content="done", total_steps=2, total_tokens=11, model="x"
+        )
         with patch.object(orch, "_execute_pipeline", return_value=fake_result):
             result = orch.run("Analyze 600519")
 
@@ -1108,9 +1218,17 @@ class TestOrchestratorExecution(unittest.TestCase):
 
         orch = self._make_orchestrator()
         try:
-            with patch.object(orch, "_execute_pipeline", return_value=OrchestratorResult(success=True, content="ok")):
-                with patch("ai_stock.agent.orchestrator.build_visible_chat_history", return_value=[]) as build_history:
-                    with patch.object(db, "get_agent_provider_turns", wraps=db.get_agent_provider_turns) as get_turns:
+            with patch.object(
+                orch,
+                "_execute_pipeline",
+                return_value=OrchestratorResult(success=True, content="ok"),
+            ):
+                with patch(
+                    "ai_stock.agent.orchestrator.build_visible_chat_history", return_value=[]
+                ) as build_history:
+                    with patch.object(
+                        db, "get_agent_provider_turns", wraps=db.get_agent_provider_turns
+                    ) as get_turns:
                         result = orch.chat("hello", session_id)
 
             self.assertTrue(result.success)
@@ -1147,7 +1265,9 @@ class TestOrchestratorExecution(unittest.TestCase):
         decision = MagicMock(agent_name="decision")
 
         def fake_run(pipeline_ctx, progress_callback=None):
-            pipeline_ctx.set_data("final_dashboard", {"decision_type": "buy", "analysis_summary": "json dashboard"})
+            pipeline_ctx.set_data(
+                "final_dashboard", {"decision_type": "buy", "analysis_summary": "json dashboard"}
+            )
             pipeline_ctx.set_data("final_response_text", "这是自然语言回复")
             return self._stage_result("decision", raw_text="这是自然语言回复")
 
@@ -1168,13 +1288,19 @@ class TestOrchestratorExecution(unittest.TestCase):
         technical = MagicMock(agent_name="technical")
 
         def _run_technical(run_ctx, progress_callback=None):
-            run_ctx.add_opinion(AgentOpinion(
-                agent_name="technical",
-                signal="buy",
-                confidence=0.8,
-                reasoning="trend ok",
-                raw_data={"ma_alignment": "bullish", "trend_score": 78, "volume_status": "normal"},
-            ))
+            run_ctx.add_opinion(
+                AgentOpinion(
+                    agent_name="technical",
+                    signal="buy",
+                    confidence=0.8,
+                    reasoning="trend ok",
+                    raw_data={
+                        "ma_alignment": "bullish",
+                        "trend_score": 78,
+                        "volume_status": "normal",
+                    },
+                )
+            )
             return self._stage_result("technical")
 
         technical.run.side_effect = _run_technical
@@ -1188,12 +1314,14 @@ class TestOrchestratorExecution(unittest.TestCase):
         strategy = MagicMock(agent_name="strategy_bull_trend")
 
         def _run_strategy(run_ctx, progress_callback=None):
-            run_ctx.add_opinion(AgentOpinion(
-                agent_name="strategy_bull_trend",
-                signal="buy",
-                confidence=0.7,
-                reasoning="strategy ok",
-            ))
+            run_ctx.add_opinion(
+                AgentOpinion(
+                    agent_name="strategy_bull_trend",
+                    signal="buy",
+                    confidence=0.7,
+                    reasoning="strategy ok",
+                )
+            )
             return self._stage_result("strategy_bull_trend")
 
         strategy.run.side_effect = _run_strategy
@@ -1205,8 +1333,12 @@ class TestOrchestratorExecution(unittest.TestCase):
             self.assertTrue(any(op.agent_name == "technical" for op in run_ctx.opinions))
             return [strategy]
 
-        with patch.object(orch, "_build_agent_chain", return_value=[technical, intel, risk, decision]):
-            with patch.object(orch, "_build_specialist_agents", side_effect=_build_specialist_agents) as build_specialist_agents:
+        with patch.object(
+            orch, "_build_agent_chain", return_value=[technical, intel, risk, decision]
+        ):
+            with patch.object(
+                orch, "_build_specialist_agents", side_effect=_build_specialist_agents
+            ) as build_specialist_agents:
                 result = orch._execute_pipeline(ctx, parse_dashboard=False)
 
         self.assertTrue(result.success)
@@ -1224,7 +1356,9 @@ class TestDecisionAgentChatMode(unittest.TestCase):
         agent = DecisionAgent(tool_registry=MagicMock(), llm_adapter=MagicMock())
         ctx = AgentContext(query="帮我总结一下", stock_code="600519")
         ctx.meta["response_mode"] = "chat"
-        ctx.add_opinion(AgentOpinion(agent_name="technical", signal="buy", confidence=0.8, reasoning="趋势偏强"))
+        ctx.add_opinion(
+            AgentOpinion(agent_name="technical", signal="buy", confidence=0.8, reasoning="趋势偏强")
+        )
 
         opinion = agent.post_process(ctx, "建议继续观察量价配合，分批参与。")
 
@@ -1331,21 +1465,26 @@ class TestBaseAgentMessageAssembly(unittest.TestCase):
             "is_partial_bar": True,
             "minutes_to_close": 300,
         }
-        ctx.meta["analysis_context_pack_summary"] = "\n## 分析上下文包摘要\n- 数据块状态：行情 available\n"
+        ctx.meta["analysis_context_pack_summary"] = (
+            "\n## 分析上下文包摘要\n- 数据块状态：行情 available\n"
+        )
         ctx.set_data("realtime_quote", {"price": 1880.0})
 
         messages = agent._build_messages(ctx)
 
         phase_indexes = [
-            idx for idx, message in enumerate(messages)
+            idx
+            for idx, message in enumerate(messages)
             if "市场阶段上下文" in message.get("content", "")
         ]
         cached_indexes = [
-            idx for idx, message in enumerate(messages)
+            idx
+            for idx, message in enumerate(messages)
             if "[Pre-fetched: realtime_quote]" in message.get("content", "")
         ]
         pack_indexes = [
-            idx for idx, message in enumerate(messages)
+            idx
+            for idx, message in enumerate(messages)
             if "分析上下文包摘要" in message.get("content", "")
         ]
         self.assertEqual(len(phase_indexes), 1)
@@ -1387,6 +1526,7 @@ class TestBaseAgentMessageAssembly(unittest.TestCase):
 # EventMonitor serialization
 # ============================================================
 
+
 class TestEventMonitor(unittest.TestCase):
     """Test EventMonitor serialize/deserialize round-trip."""
 
@@ -1400,10 +1540,19 @@ class TestEventMonitor(unittest.TestCase):
         data = monitor.to_dict_list()
         for entry in data:
             self.assertEqual(entry["alert_type"], "price_change_percent")
-            self.assertEqual(set(entry), {
-                "stock_code", "alert_type", "description", "status", "created_at",
-                "ttl_hours", "direction", "change_pct",
-            })
+            self.assertEqual(
+                set(entry),
+                {
+                    "stock_code",
+                    "alert_type",
+                    "description",
+                    "status",
+                    "created_at",
+                    "ttl_hours",
+                    "direction",
+                    "change_pct",
+                },
+            )
         restored = EventMonitor.from_dict_list(data)
         self.assertEqual(len(restored.rules), 2)
         self.assertEqual(restored.rules[0].direction, "up")
@@ -1414,28 +1563,29 @@ class TestEventMonitor(unittest.TestCase):
         from ai_stock.agent.events import EventMonitor
 
         with self.assertLogs("ai_stock.agent.events", level="WARNING"):
-            monitor = EventMonitor.from_dict_list([
-                {"stock_code": "600519", "alert_type": "price_cross", "price": 1800},
-                {"stock_code": "300750", "alert_type": "price_change_percent", "change_pct": 3},
-            ])
+            monitor = EventMonitor.from_dict_list(
+                [
+                    {"stock_code": "600519", "alert_type": "price_cross", "price": 1800},
+                    {"stock_code": "300750", "alert_type": "price_change_percent", "change_pct": 3},
+                ]
+            )
         self.assertEqual(len(monitor.rules), 1)
         self.assertEqual(monitor.rules[0].stock_code, "300750")
-
-
 
     def test_remove_expired(self):
         import time
 
         from ai_stock.agent.events import EventMonitor, PriceChangeAlert
+
         monitor = EventMonitor()
-        alert = PriceChangeAlert(stock_code="600519", direction="up", change_pct=1800.0, ttl_hours=0.0)
+        alert = PriceChangeAlert(
+            stock_code="600519", direction="up", change_pct=1800.0, ttl_hours=0.0
+        )
         alert.created_at = time.time() - 3600  # 1 hour ago
         monitor.rules.append(alert)
         removed = monitor.remove_expired()
         self.assertEqual(removed, 1)
         self.assertEqual(len(monitor.rules), 0)
-
-
 
     def test_from_dict_list_skips_price_change_without_change_pct(self):
         from ai_stock.agent.events import EventMonitor
@@ -1456,7 +1606,6 @@ class TestEventMonitor(unittest.TestCase):
 class TestEventMonitorAsync(unittest.IsolatedAsyncioTestCase):
     """Test async EventMonitor checks offload blocking fetches."""
 
-
     async def test_check_price_change_uses_to_thread_and_triggers(self):
         from ai_stock.agent.events import EventMonitor, PriceChangeAlert
 
@@ -1464,7 +1613,9 @@ class TestEventMonitorAsync(unittest.IsolatedAsyncioTestCase):
         rule = PriceChangeAlert(stock_code="300750", direction="down", change_pct=3.0)
         quote = SimpleNamespace(change_pct=-3.25)
 
-        with patch("ai_stock.agent.events.asyncio.to_thread", new=AsyncMock(return_value=quote)) as to_thread:
+        with patch(
+            "ai_stock.agent.events.asyncio.to_thread", new=AsyncMock(return_value=quote)
+        ) as to_thread:
             triggered = await monitor._check_price_change(rule)
 
         self.assertIsNotNone(triggered)
@@ -1479,7 +1630,10 @@ class TestEventMonitorAsync(unittest.IsolatedAsyncioTestCase):
         monitor = EventMonitor()
         rule = PriceChangeAlert(stock_code="AAPL", direction="up", change_pct=2.0)
 
-        with patch("ai_stock.agent.events.asyncio.to_thread", new=AsyncMock(return_value={"pct_chg": "2.35%"})):
+        with patch(
+            "ai_stock.agent.events.asyncio.to_thread",
+            new=AsyncMock(return_value={"pct_chg": "2.35%"}),
+        ):
             triggered = await monitor._check_price_change(rule)
 
         self.assertIsNotNone(triggered)
@@ -1498,8 +1652,11 @@ class TestEventMonitorAsync(unittest.IsolatedAsyncioTestCase):
         async def _run_inline(func, *args, **kwargs):
             return func(*args, **kwargs)
 
-        with patch("ai_stock.stock_data.DataFetcherManager", side_effect=managers) as manager_factory, patch(
-            "ai_stock.agent.events.asyncio.to_thread", new=_run_inline
+        with (
+            patch(
+                "ai_stock.stock_data.DataFetcherManager", side_effect=managers
+            ) as manager_factory,
+            patch("ai_stock.agent.events.asyncio.to_thread", new=_run_inline),
         ):
             triggered = await monitor.check_all()
 
@@ -1507,7 +1664,6 @@ class TestEventMonitorAsync(unittest.IsolatedAsyncioTestCase):
         for manager in managers:
             manager.get_realtime_quote.assert_called_once_with("600519")
         self.assertEqual(len(triggered), 2)
-
 
     async def test_check_all_async_callback(self):
         """on_trigger callbacks should be properly awaited if coroutine."""
@@ -1518,7 +1674,9 @@ class TestEventMonitorAsync(unittest.IsolatedAsyncioTestCase):
         monitor.add_alert(rule)
 
         callback_values = []
-        async_cb = AsyncMock(side_effect=lambda alert: callback_values.append(alert.rule.stock_code))
+        async_cb = AsyncMock(
+            side_effect=lambda alert: callback_values.append(alert.rule.stock_code)
+        )
         monitor.on_trigger(async_cb)
 
         quote = SimpleNamespace(change_pct=1810.0)
@@ -1589,7 +1747,7 @@ class TestEventMonitorConfigIntegration(unittest.TestCase):
 
         config = SimpleNamespace(
             agent_event_monitor_enabled=True,
-            agent_event_alert_rules_json='[invalid',
+            agent_event_alert_rules_json="[invalid",
         )
 
         monitor = build_event_monitor_from_config(config=config)
@@ -1636,11 +1794,13 @@ class TestEventMonitorConfigIntegration(unittest.TestCase):
 # AgentMemory
 # ============================================================
 
+
 class TestAgentMemory(unittest.TestCase):
     """Test AgentMemory disabled mode."""
 
     def test_disabled_returns_neutral(self):
         from ai_stock.agent.memory import AgentMemory
+
         mem = AgentMemory(enabled=False)
         cal = mem.get_calibration("technical")
         self.assertFalse(cal.calibrated)
@@ -1648,12 +1808,14 @@ class TestAgentMemory(unittest.TestCase):
 
     def test_disabled_weights_all_equal(self):
         from ai_stock.agent.memory import AgentMemory
+
         mem = AgentMemory(enabled=False)
         weights = mem.compute_strategy_weights(["a", "b", "c"])
         self.assertEqual(weights, {"a": 1.0, "b": 1.0, "c": 1.0})
 
     def test_calibrate_confidence_passthrough_when_disabled(self):
         from ai_stock.agent.memory import AgentMemory
+
         mem = AgentMemory(enabled=False)
         self.assertAlmostEqual(mem.calibrate_confidence("tech", 0.75), 0.75)
 
@@ -1661,7 +1823,9 @@ class TestAgentMemory(unittest.TestCase):
         from ai_stock.agent.memory import AgentMemory
 
         record = SimpleNamespace(
-            created_at=SimpleNamespace(date=lambda: SimpleNamespace(isoformat=lambda: "2026-03-01")),
+            created_at=SimpleNamespace(
+                date=lambda: SimpleNamespace(isoformat=lambda: "2026-03-01")
+            ),
             raw_result=json.dumps({"decision_type": "buy", "current_price": 1880.0}),
             sentiment_score=72,
             operation_advice="买入",
@@ -1695,7 +1859,9 @@ class TestBaseAgentMemoryIntegration(unittest.TestCase):
                 return "user"
 
             def post_process(self, ctx, raw_text):
-                return AgentOpinion(agent_name="technical", signal="buy", confidence=0.8, reasoning=raw_text)
+                return AgentOpinion(
+                    agent_name="technical", signal="buy", confidence=0.8, reasoning=raw_text
+                )
 
         with patch("ai_stock.agent.agents.base_agent.AgentMemory.from_config", return_value=memory):
             return DummyAgent(tool_registry=MagicMock(), llm_adapter=MagicMock())
@@ -1725,7 +1891,9 @@ class TestBaseAgentMemoryIntegration(unittest.TestCase):
         agent = self._make_agent(memory)
         ctx = AgentContext(query="test", stock_code="600519")
         ctx.meta["market_phase_context"] = {"phase": "intraday"}
-        ctx.meta["analysis_context_pack_summary"] = "\n## 分析上下文包摘要\n- 数据块状态：行情 available\n"
+        ctx.meta["analysis_context_pack_summary"] = (
+            "\n## 分析上下文包摘要\n- 数据块状态：行情 available\n"
+        )
         ctx.set_data("realtime_quote", {"change_pct": 1880.0})
 
         injected = agent._inject_cached_data(ctx)
@@ -1777,7 +1945,9 @@ class TestBaseAgentMemoryIntegration(unittest.TestCase):
                 return "user"
 
             def post_process(self, ctx, raw_text):
-                return AgentOpinion(agent_name=self.agent_name, signal="buy", confidence=0.8, reasoning=raw_text)
+                return AgentOpinion(
+                    agent_name=self.agent_name, signal="buy", confidence=0.8, reasoning=raw_text
+                )
 
         memory = MagicMock(enabled=True)
         memory.get_stock_history.return_value = []
@@ -1842,14 +2012,18 @@ class TestRiskOverride(unittest.TestCase):
         )
         ctx = AgentContext(query="test", stock_code="600519")
         ctx.set_data("final_dashboard", self._make_dashboard())
-        ctx.add_opinion(AgentOpinion(agent_name="decision", signal="buy", confidence=0.8, reasoning="原始结论"))
-        ctx.add_opinion(AgentOpinion(
-            agent_name="risk",
-            signal="strong_sell",
-            confidence=0.9,
-            reasoning="重大风险",
-            raw_data={"veto_buy": True, "reasoning": "存在重大减持风险"},
-        ))
+        ctx.add_opinion(
+            AgentOpinion(agent_name="decision", signal="buy", confidence=0.8, reasoning="原始结论")
+        )
+        ctx.add_opinion(
+            AgentOpinion(
+                agent_name="risk",
+                signal="strong_sell",
+                confidence=0.9,
+                reasoning="重大风险",
+                raw_data={"veto_buy": True, "reasoning": "存在重大减持风险"},
+            )
+        )
         ctx.add_risk_flag("insider", "大股东减持", severity="high")
 
         orch._apply_risk_override(ctx)
@@ -1873,13 +2047,19 @@ class TestRiskOverride(unittest.TestCase):
         dashboard["decision_type"] = "strong_buy"
         dashboard["sentiment_score"] = 92
         ctx.set_data("final_dashboard", dashboard)
-        ctx.add_opinion(AgentOpinion(agent_name="decision", signal="strong_buy", confidence=0.9, reasoning="原始结论"))
-        ctx.add_opinion(AgentOpinion(
-            agent_name="risk",
-            signal="strong_sell",
-            confidence=0.9,
-            raw_data={"veto_buy": True, "reasoning": "存在重大风险"},
-        ))
+        ctx.add_opinion(
+            AgentOpinion(
+                agent_name="decision", signal="strong_buy", confidence=0.9, reasoning="原始结论"
+            )
+        )
+        ctx.add_opinion(
+            AgentOpinion(
+                agent_name="risk",
+                signal="strong_sell",
+                confidence=0.9,
+                raw_data={"veto_buy": True, "reasoning": "存在重大风险"},
+            )
+        )
         ctx.add_risk_flag("insider", "大股东减持", severity="high")
 
         orch._apply_risk_override(ctx)
@@ -1898,12 +2078,14 @@ class TestRiskOverride(unittest.TestCase):
         ctx = AgentContext(query="test", stock_code="600519")
         dashboard = self._make_dashboard()
         ctx.set_data("final_dashboard", dashboard)
-        ctx.add_opinion(AgentOpinion(
-            agent_name="risk",
-            signal="strong_sell",
-            confidence=0.9,
-            raw_data={"veto_buy": True},
-        ))
+        ctx.add_opinion(
+            AgentOpinion(
+                agent_name="risk",
+                signal="strong_sell",
+                confidence=0.9,
+                raw_data={"veto_buy": True},
+            )
+        )
         ctx.add_risk_flag("insider", "大股东减持", severity="high")
 
         orch._apply_risk_override(ctx)
@@ -1914,6 +2096,7 @@ class TestRiskOverride(unittest.TestCase):
 # ============================================================
 # ResearchAgent filtered registry & API endpoint
 # ============================================================
+
 
 class TestResearchAgentFilteredRegistry(unittest.TestCase):
     """Test that ResearchAgent._filtered_registry delegates to BaseAgent's implementation."""
@@ -1976,9 +2159,19 @@ class TestResearchAgentFilteredRegistry(unittest.TestCase):
         from ai_stock.agent.research import ResearchAgent
 
         agent = ResearchAgent(tool_registry=MagicMock(), llm_adapter=MagicMock())
-        with patch.object(agent, "_decompose_query", return_value={"questions": ["Q1"], "tokens": 3}), \
-             patch.object(agent, "_research_sub_question", return_value={"summary": "done", "tokens": 7}), \
-             patch.object(agent, "_synthesise_report", return_value={"content": "fallback", "tokens": 5, "error": "boom"}):
+        with (
+            patch.object(
+                agent, "_decompose_query", return_value={"questions": ["Q1"], "tokens": 3}
+            ),
+            patch.object(
+                agent, "_research_sub_question", return_value={"summary": "done", "tokens": 7}
+            ),
+            patch.object(
+                agent,
+                "_synthesise_report",
+                return_value={"content": "fallback", "tokens": 5, "error": "boom"},
+            ),
+        ):
             result = agent.research("分析 600519")
 
         self.assertFalse(result.success)
@@ -1988,12 +2181,15 @@ class TestResearchAgentFilteredRegistry(unittest.TestCase):
         from ai_stock.agent.research import ResearchAgent
 
         agent = ResearchAgent(tool_registry=MagicMock(), llm_adapter=MagicMock())
-        with patch("ai_stock.agent.research.run_agent_loop", return_value=SimpleNamespace(
-            success=False,
-            content="",
-            total_tokens=7,
-            error="Agent step skipped due to insufficient budget: 3.0s remaining, minimum 8.0s required",
-        )):
+        with patch(
+            "ai_stock.agent.research.run_agent_loop",
+            return_value=SimpleNamespace(
+                success=False,
+                content="",
+                total_tokens=7,
+                error="Agent step skipped due to insufficient budget: 3.0s remaining, minimum 8.0s required",
+            ),
+        ):
             result = agent._research_sub_question(
                 "Q1",
                 {},
@@ -2017,8 +2213,12 @@ class TestResearchAgentFilteredRegistry(unittest.TestCase):
             _time.sleep(0.02)
             return {"question": "Q1", "content": "done", "tokens": 7, "success": True}
 
-        with patch.object(agent, "_decompose_query", return_value={"questions": ["Q1"], "tokens": 3}), \
-             patch.object(agent, "_research_sub_question", side_effect=_slow_sub_question):
+        with (
+            patch.object(
+                agent, "_decompose_query", return_value={"questions": ["Q1"], "tokens": 3}
+            ),
+            patch.object(agent, "_research_sub_question", side_effect=_slow_sub_question),
+        ):
             result = agent.research("分析 600519", timeout_seconds=0.01)
 
         self.assertFalse(result.success)
@@ -2037,16 +2237,18 @@ class TestAgentResearchEndpoint(unittest.IsolatedAsyncioTestCase):
             is_agent_available=lambda: True,
         )
 
-        research_result = AsyncMock(return_value=SimpleNamespace(
-            success=False,
-            report="",
-            sub_questions=[],
-            findings_count=0,
-            total_tokens=0,
-            duration_s=1.0,
-            error="Deep research timed out after 1s",
-            timed_out=True,
-        ))
+        research_result = AsyncMock(
+            return_value=SimpleNamespace(
+                success=False,
+                report="",
+                sub_questions=[],
+                findings_count=0,
+                total_tokens=0,
+                duration_s=1.0,
+                error="Deep research timed out after 1s",
+                timed_out=True,
+            )
+        )
 
         with (
             patch("api.v1.endpoints.agent.get_config", return_value=config),
@@ -2060,5 +2262,5 @@ class TestAgentResearchEndpoint(unittest.IsolatedAsyncioTestCase):
         self.assertIn("timed out", response.error)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

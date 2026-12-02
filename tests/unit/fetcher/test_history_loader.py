@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Unit tests for ai_stock.services.history_loader (Issue #1066)."""
+
 from __future__ import annotations
 
 import unittest

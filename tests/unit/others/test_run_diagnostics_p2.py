@@ -239,7 +239,9 @@ class RunDiagnosticsP2TestCase(unittest.TestCase):
         self.assertEqual(summary["components"]["news"]["status"], "degraded")
         self.assertEqual(summary["components"]["news"]["details"]["record_count"], 0)
 
-    def test_summary_classifies_provider_fallback_as_degraded_and_copy_text_is_sanitized(self) -> None:
+    def test_summary_classifies_provider_fallback_as_degraded_and_copy_text_is_sanitized(
+        self,
+    ) -> None:
         summary = build_run_diagnostic_summary(
             context_snapshot={
                 "diagnostics": _diagnostic_snapshot(),
@@ -419,7 +421,7 @@ class RunDiagnosticsP2TestCase(unittest.TestCase):
                 "error_type": "ProxyError",
                 "error_message_sanitized": (
                     "OPENAI_API_KEY=sk-env-secret "
-                    "\"api_key\": \"sk-json-secret\" "
+                    '"api_key": "sk-json-secret" '
                     "proxy http://proxy_user:proxy_pass@proxy.example.com"
                 ),
             }
@@ -443,20 +445,20 @@ class RunDiagnosticsP2TestCase(unittest.TestCase):
 
         copy_text = summary["copy_text"]
         self.assertIn("OPENAI_API_KEY=<redacted>", copy_text)
-        self.assertIn("\"api_key\": \"<redacted>\"", copy_text)
+        self.assertIn('"api_key": "<redacted>"', copy_text)
         self.assertIn("http://<redacted>:<redacted>@proxy.example.com", copy_text)
         for leaked in (
-                "sk-env-secret",
-                "sk-json-secret",
-                "proxy_user",
-                "proxy_pass",
+            "sk-env-secret",
+            "sk-json-secret",
+            "proxy_user",
+            "proxy_pass",
         ):
             self.assertNotIn(leaked, copy_text)
 
     def test_sanitize_diagnostic_text_redacts_common_secret_shapes(self) -> None:
         text = (
             "OPENAI_API_KEY=sk-env-secret "
-            "\"api_key\": \"sk-json-secret\" "
+            '"api_key": "sk-json-secret" '
             "'access_token': 'raw-token-secret' "
             "http://proxy_user:proxy_pass@proxy.example.com "
             "Authorization: Bearer sk-auth-secret"
@@ -466,18 +468,18 @@ class RunDiagnosticsP2TestCase(unittest.TestCase):
 
         self.assertIsNotNone(sanitized)
         self.assertIn("OPENAI_API_KEY=<redacted>", sanitized)
-        self.assertIn("\"api_key\": \"<redacted>\"", sanitized)
+        self.assertIn('"api_key": "<redacted>"', sanitized)
         self.assertIn("'access_token': '<redacted>'", sanitized)
         self.assertIn("http://<redacted>:<redacted>@proxy.example.com", sanitized)
         self.assertIn("Authorization=<redacted>", sanitized)
         for leaked in (
-                "sk-env-secret",
-                "sk-json-secret",
-                "sk-raw-secret",
-                "raw-token-secret",
-                "proxy_user",
-                "proxy_pass",
-                "sk-auth-secret",
+            "sk-env-secret",
+            "sk-json-secret",
+            "sk-raw-secret",
+            "raw-token-secret",
+            "proxy_user",
+            "proxy_pass",
+            "sk-auth-secret",
         ):
             self.assertNotIn(leaked, sanitized)
 

@@ -99,7 +99,9 @@ class TestExtractUsagePayload(unittest.TestCase):
     def test_extracts_litellm_private_hidden_usage_from_object_chunk_best_effort(self):
         hidden_usage = {"prompt_tokens": 10, "completion_tokens": 20, "total_tokens": 30}
 
-        response = SimpleNamespace(usage=None, usage_metadata=None, _hidden_params={"usage": hidden_usage})
+        response = SimpleNamespace(
+            usage=None, usage_metadata=None, _hidden_params={"usage": hidden_usage}
+        )
 
         self.assertIs(extract_usage_payload(response), hidden_usage)
 
@@ -201,7 +203,11 @@ class TestExtractUsagePayload(unittest.TestCase):
     def test_extracts_litellm_private_hidden_usage_from_dict_chunk_best_effort(self):
         hidden_usage = {"prompt_tokens": 10, "completion_tokens": 20, "total_tokens": 30}
 
-        response = {"usage": None, "usage_metadata": None, "_hidden_params": {"usage": hidden_usage}}
+        response = {
+            "usage": None,
+            "usage_metadata": None,
+            "_hidden_params": {"usage": hidden_usage},
+        }
 
         self.assertIs(extract_usage_payload(response), hidden_usage)
 
@@ -658,8 +664,12 @@ class TestLLMUsageNormalizer(unittest.TestCase):
                 {"provider_usage_json": '{"prompt_tokens_details":{"cached_tokens":1}}'}
             )
         )
-        self.assertTrue(has_provider_usage_payload({"provider_usage_json": '{"cache_read_input_tokens":1}'}))
-        self.assertTrue(has_provider_usage_payload({"provider_usage_json": '{"prompt_cache_hit_tokens":1}'}))
+        self.assertTrue(
+            has_provider_usage_payload({"provider_usage_json": '{"cache_read_input_tokens":1}'})
+        )
+        self.assertTrue(
+            has_provider_usage_payload({"provider_usage_json": '{"prompt_cache_hit_tokens":1}'})
+        )
         self.assertTrue(
             has_provider_usage_payload(
                 {"provider_usage_json": '{"prompt_tokens":1000,"cache_read_input_tokens":0}'}
@@ -667,7 +677,9 @@ class TestLLMUsageNormalizer(unittest.TestCase):
         )
         self.assertFalse(has_provider_usage_payload({"prompt_tokens": True}))
         self.assertFalse(has_provider_usage_payload({"prompt_tokens": -1}))
-        self.assertFalse(has_provider_usage_payload({"provider_usage_json": '{"prompt_tokens":-1}'}))
+        self.assertFalse(
+            has_provider_usage_payload({"provider_usage_json": '{"prompt_tokens":-1}'})
+        )
 
     def test_has_provider_usage_payload_ignores_empty_hmac_and_cache_metadata(self):
         self.assertFalse(has_provider_usage_payload(None))
@@ -691,12 +703,14 @@ class TestLLMUsageNormalizer(unittest.TestCase):
             '{"cache_read_input_tokens":0}',
             '{"prompt_tokens_details":{"cached_tokens":0}}',
             '{"_truncated":true,"_original_size_bytes":8192}',
-            '{not valid json',
+            "{not valid json",
             '["prompt_tokens",1]',
             '"prompt_tokens"',
             "1",
         ):
-            self.assertFalse(has_provider_usage_payload({"provider_usage_json": provider_usage_json}))
+            self.assertFalse(
+                has_provider_usage_payload({"provider_usage_json": provider_usage_json})
+            )
         self.assertFalse(
             has_provider_usage_payload(
                 {
@@ -839,7 +853,9 @@ class TestLLMUsageNormalizer(unittest.TestCase):
         raw = usage["provider_usage_json"]
         self.assertIsNotNone(raw)
         parsed = json.loads(raw)
-        self.assertEqual(parsed, {"prompt_tokens": 1, "prompt_tokens_details": {"cached_tokens": 1}})
+        self.assertEqual(
+            parsed, {"prompt_tokens": 1, "prompt_tokens_details": {"cached_tokens": 1}}
+        )
         self.assertNotIn("_truncated", parsed)
         self.assertNotIn("example.test", raw)
         self.assertNotIn("safe_count", raw)
@@ -1194,8 +1210,16 @@ class TestLegacyMessageStabilityAudit(unittest.TestCase):
                 {"marker_name": "stock_name", "message_role": "user", "text": "贵州茅台"},
                 {"marker_name": "analysis_date", "message_role": "user", "text": "2026-06-19"},
                 {"marker_name": "quote", "message_role": "user", "text": "## 📈 技术面数据"},
-                {"marker_name": "news_context", "message_role": "user", "text": "IMPORTANT_NEWS_TEXT"},
-                {"marker_name": "raw-header", "message_role": "user", "text": "Authorization: Bearer token"},
+                {
+                    "marker_name": "news_context",
+                    "message_role": "user",
+                    "text": "IMPORTANT_NEWS_TEXT",
+                },
+                {
+                    "marker_name": "raw-header",
+                    "message_role": "user",
+                    "text": "Authorization: Bearer token",
+                },
             ],
         }
 
@@ -1247,7 +1271,9 @@ class TestLegacyMessageStabilityAudit(unittest.TestCase):
         base_context = self._audit_context()
         changed_context = dict(base_context)
         changed_context["skill_config"] = dict(base_context["skill_config"])
-        changed_context["skill_config"]["skill_instructions"] = "Different resolved skill instructions"
+        changed_context["skill_config"]["skill_instructions"] = (
+            "Different resolved skill instructions"
+        )
 
         first = attach_legacy_message_stability_audit(
             {},
@@ -1440,7 +1466,6 @@ class TestGetLLMUsageSummary(unittest.TestCase):
         self.assertEqual(by_model["gemini/gemini-2.5-flash"]["calls"], 3)
         self.assertEqual(by_model["openai/gpt-4o"]["calls"], 2)
 
-
     def test_token_totals_include_prompt_completion_and_model_peak(self):
         from_dt, to_dt = self._today_range()
         result = self.db.get_llm_usage_summary(from_dt, to_dt)
@@ -1599,7 +1624,9 @@ class TestPersistUsageHelper(unittest.TestCase):
             self.assertNotIn("SECRET_MESSAGE", row.provider_usage_json)
             self.assertNotIn("SECRET_CONTENT", row.provider_usage_json)
             parsed = json.loads(row.provider_usage_json)
-            self.assertEqual(parsed, {"completion_tokens": 2, "prompt_tokens": 3, "total_tokens": 5})
+            self.assertEqual(
+                parsed, {"completion_tokens": 2, "prompt_tokens": 3, "total_tokens": 5}
+            )
 
     def test_persist_usage_does_not_store_tokenizer_free_text_columns(self):
         persist_llm_usage(
@@ -1657,10 +1684,7 @@ class TestLLMUsageMigration(unittest.TestCase):
 
     def _usage_columns(self, db_path: Path):
         with sqlite3.connect(db_path) as conn:
-            return {
-                row[1]
-                for row in conn.execute("PRAGMA table_info(llm_usage)").fetchall()
-            }
+            return {row[1] for row in conn.execute("PRAGMA table_info(llm_usage)").fetchall()}
 
     def _assert_all_telemetry_columns(self, db_path: Path):
         columns = self._usage_columns(db_path)
@@ -1670,9 +1694,9 @@ class TestLLMUsageMigration(unittest.TestCase):
     @staticmethod
     def _is_add_column_statement(statement: str, column: str) -> bool:
         return (
-            "ALTER TABLE llm_usage ADD COLUMN" in statement
-            and f"ADD COLUMN {column} " in statement
+            "ALTER TABLE llm_usage ADD COLUMN" in statement and f"ADD COLUMN {column} " in statement
         )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -86,7 +86,7 @@ def _normalize_risk_warning_values(value: Any) -> List[str]:
         try:
             dumped = json.dumps(value, ensure_ascii=False)
             text = dumped.strip()
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             text = str(value).strip()
         return [text] if text else []
     text = str(value).strip()
@@ -203,8 +203,14 @@ def _legacy_audit_marker_specs(
     add("stock_code", code)
     add("stock_name", stock_name)
     add("analysis_date", context.get("date"))
-    add("market_phase", "## Market Phase Context" if report_language == "en" else "## 市场阶段上下文")
-    add("daily_market_context", "## Daily Market Context" if report_language == "en" else "## 大盘环境摘要")
+    add(
+        "market_phase",
+        "## Market Phase Context" if report_language == "en" else "## 市场阶段上下文",
+    )
+    add(
+        "daily_market_context",
+        "## Daily Market Context" if report_language == "en" else "## 大盘环境摘要",
+    )
     add("analysis_context_pack", analysis_context_pack_summary)
     add("quote", "## 📈 技术面数据")
     add("news_context", "## 📰 舆情情报" if news_context else None)
@@ -340,11 +346,7 @@ def apply_placeholder_fill(result: "AnalysisResult", missing_fields: List[str]) 
             if not isinstance(core, dict):
                 core = {}
                 result.dashboard["core_conclusion"] = core
-            fallback_sentence = (
-                result.analysis_summary
-                or result.operation_advice
-                or placeholder
-            )
+            fallback_sentence = result.analysis_summary or result.operation_advice or placeholder
             if _is_blank_text(core.get("one_sentence")):
                 result.dashboard["core_conclusion"]["one_sentence"] = fallback_sentence
         elif field == "dashboard.intelligence.risk_alerts":
@@ -484,11 +486,11 @@ def _safe_float(v: Any, default: float = 0.0) -> float:
     if isinstance(v, (int, float)):
         try:
             return default if math.isnan(float(v)) else float(v)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return default
     try:
         return float(str(v).strip())
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return default
 
 
@@ -498,10 +500,10 @@ def _coerce_chip_metric(v: Any) -> Optional[float]:
         return None
     try:
         numeric = float(v)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         try:
             numeric = float(str(v).strip())
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return None
     return None if math.isnan(numeric) else numeric
 
@@ -540,7 +542,21 @@ _NEGATION_TOKENS: Tuple[str, ...] = (
     "not ",
     "no ",
 )
-_NEGATION_BREAK_CHARS: Tuple[str, ...] = (",", ".", ";", ":", "!", "?", "，", "。", "；", "：", "！", "？", "\n")
+_NEGATION_BREAK_CHARS: Tuple[str, ...] = (
+    ",",
+    ".",
+    ";",
+    ":",
+    "!",
+    "?",
+    "，",
+    "。",
+    "；",
+    "：",
+    "！",
+    "？",
+    "\n",
+)
 _NEGATION_LOOKBACK_CHARS = 16
 _NEGATION_MAX_GAP_CHARS = 8
 _NEGATION_SCOPE_BREAK_TOKENS: Tuple[str, ...] = (
@@ -609,12 +625,12 @@ def _contains_trend_hint(text: str, hints: Tuple[str, ...]) -> bool:
         return any(gap.startswith(prefix) for prefix in _SINGLE_CHAR_NEGATION_GAP_PREFIXES)
 
     def _is_negated_match(index: int) -> bool:
-        prefix = lowered[max(0, index - _NEGATION_LOOKBACK_CHARS):index]
+        prefix = lowered[max(0, index - _NEGATION_LOOKBACK_CHARS) : index]
         for token in _NEGATION_TOKENS:
             token_index = prefix.rfind(token)
             if token_index < 0:
                 continue
-            gap = prefix[token_index + len(token):]
+            gap = prefix[token_index + len(token) :]
             if any(char in gap for char in _NEGATION_BREAK_CHARS):
                 continue
             stripped_gap = gap.strip()
@@ -832,12 +848,23 @@ def fill_chip_structure_if_needed(result: "AnalysisResult", chip_data: Any) -> N
                 merged[k] = filled[k]
         if merged != cs:
             dp["chip_structure"] = merged
-            logger.info("[chip_structure] Filled placeholder chip fields from data source (Issue #589)")
+            logger.info(
+                "[chip_structure] Filled placeholder chip fields from data source (Issue #589)"
+            )
     except Exception as e:
         logger.warning("[chip_structure] Fill failed, skipping: %s", e)
 
 
-_PRICE_POS_KEYS = ("ma5", "ma10", "ma20", "bias_ma5", "bias_status", "current_price", "support_level", "resistance_level")
+_PRICE_POS_KEYS = (
+    "ma5",
+    "ma10",
+    "ma20",
+    "bias_ma5",
+    "bias_status",
+    "current_price",
+    "support_level",
+    "resistance_level",
+)
 
 
 def fill_price_position_if_needed(
@@ -858,8 +885,10 @@ def fill_price_position_if_needed(
 
         computed: Dict[str, Any] = {}
         if trend_result:
-            tr = trend_result if isinstance(trend_result, dict) else (
-                trend_result.__dict__ if hasattr(trend_result, "__dict__") else {}
+            tr = (
+                trend_result
+                if isinstance(trend_result, dict)
+                else (trend_result.__dict__ if hasattr(trend_result, "__dict__") else {})
             )
             computed["ma5"] = tr.get("ma5")
             computed["ma10"] = tr.get("ma10")
@@ -873,8 +902,10 @@ def fill_price_position_if_needed(
             if resistance_levels:
                 computed["resistance_level"] = resistance_levels[0]
         if realtime_quote:
-            rq = realtime_quote if isinstance(realtime_quote, dict) else (
-                realtime_quote.to_dict() if hasattr(realtime_quote, "to_dict") else {}
+            rq = (
+                realtime_quote
+                if isinstance(realtime_quote, dict)
+                else (realtime_quote.to_dict() if hasattr(realtime_quote, "to_dict") else {})
             )
             if _is_value_placeholder(computed.get("current_price")):
                 computed["current_price"] = rq.get("price")
@@ -971,9 +1002,7 @@ def stabilize_decision_with_structure(
         near_support = support is not None and not broke_support and current_price <= support * 1.03
         breakout = resistance is not None and current_price > resistance * 1.01
         near_resistance = (
-            resistance is not None
-            and not breakout
-            and current_price >= resistance * 0.97
+            resistance is not None and not breakout and current_price >= resistance * 0.97
         )
         mid_range = (
             support is not None
@@ -1042,7 +1071,12 @@ def stabilize_decision_with_structure(
                 )
         elif decision_type == "hold":
             change_pct = _first_numeric_value(getattr(result, "change_pct", None))
-            if change_pct is not None and change_pct < 0 and near_support and flow_bias != "outflow":
+            if (
+                change_pct is not None
+                and change_pct < 0
+                and near_support
+                and flow_bias != "outflow"
+            ):
                 _set_structural_hold_wording(
                     result,
                     language,
@@ -1180,7 +1214,10 @@ def _capital_flow_bias_with_status(
         return "unavailable", "capital_flow_block_missing"
     status = str(block.get("status") or "").strip().lower()
     normalized_status = status.replace("-", " ").replace("_", " ").strip()
-    if normalized_status in _CAPITAL_FLOW_UNAVAILABLE_STATUS or "not supported" in normalized_status:
+    if (
+        normalized_status in _CAPITAL_FLOW_UNAVAILABLE_STATUS
+        or "not supported" in normalized_status
+    ):
         return "unavailable", status or "not_supported"
     data = block.get("data") if isinstance(block.get("data"), dict) else block
     stock_flow = data.get("stock_flow") if isinstance(data, dict) else None
@@ -1200,9 +1237,7 @@ def _capital_flow_bias_with_status(
     if all(value is None for value in numeric_values):
         return "unavailable", "missing_or_na_flow_fields"
 
-    ordered_signals = [
-        _flow_direction(value) for value in numeric_values
-    ]
+    ordered_signals = [_flow_direction(value) for value in numeric_values]
     directions = {signal for signal in ordered_signals if signal is not None}
     if not directions or len(directions) > 1:
         return "neutral", "conflict_or_missing"
@@ -1214,7 +1249,11 @@ def _capital_flow_bias_with_status(
 
 def _capital_flow_status_for_stability(reason: str, language: str) -> str:
     normalized = str(reason or "").strip().lower()
-    if "not_supported" in normalized or "unsupported" in normalized or "not available" in normalized:
+    if (
+        "not_supported" in normalized
+        or "unsupported" in normalized
+        or "not available" in normalized
+    ):
         return "市场资金流服务暂不支持" if language == "zh" else "Capital flow source unsupported"
     if "empty_stock_flow" in normalized or "missing" in normalized:
         return "资金流数据缺失" if language == "zh" else "capital flow data unavailable"
@@ -1234,7 +1273,9 @@ def _set_decision_stability_unavailable(
     result.dashboard = dashboard
     dashboard["decision_stability"] = {
         "applied": False,
-        "reason": "资金流不可用，未使用资金流校准" if language == "zh" else "Capital flow unavailable; stability calibration not applied",
+        "reason": "资金流不可用，未使用资金流校准"
+        if language == "zh"
+        else "Capital flow unavailable; stability calibration not applied",
         "capital_flow_status": _capital_flow_status_for_stability(flow_status, language),
         "current_price": current_price,
         "support": support,
@@ -1247,7 +1288,7 @@ def _set_decision_stability_unavailable(
 def _bound_hold_watch_sentiment_score(result: "AnalysisResult") -> None:
     try:
         score = int(getattr(result, "sentiment_score", 50))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         score = 50
     result.sentiment_score = min(59, max(45, score))
 
@@ -1298,7 +1339,9 @@ def _apply_hold_watch_dashboard(
 
     if reason and reason not in str(result.risk_warning or ""):
         sep = "；" if language == "zh" else "; "
-        result.risk_warning = f"{result.risk_warning}{sep}{reason}" if result.risk_warning else reason
+        result.risk_warning = (
+            f"{result.risk_warning}{sep}{reason}" if result.risk_warning else reason
+        )
     result.buy_reason = reason or result.buy_reason
 
 
@@ -1342,7 +1385,9 @@ def _downgrade_buy_without_capital_flow(
         capital_flow_status=status_text,
     )
     _sync_stability_dashboard_fields(result)
-    logger.info("[decision_stability] Downgraded buy because capital flow is unavailable: %s", flow_status)
+    logger.info(
+        "[decision_stability] Downgraded buy because capital flow is unavailable: %s", flow_status
+    )
 
 
 def _downgrade_to_structural_hold(
@@ -1422,8 +1467,12 @@ def _set_structural_hold_wording(
         no_position = "空仓先不追涨杀跌，等待支撑确认、放量突破或资金回流后再行动。"
         has_position = "持仓以关键支撑为风控线，未跌破前以观察和分批控仓为主。"
     else:
-        no_position = "Do not chase or panic; wait for support confirmation, breakout, or renewed inflow."
-        has_position = "Use key support as the risk line and manage position size unless support fails."
+        no_position = (
+            "Do not chase or panic; wait for support confirmation, breakout, or renewed inflow."
+        )
+        has_position = (
+            "Use key support as the risk line and manage position size unless support fails."
+        )
     _apply_hold_watch_dashboard(
         result,
         language,
@@ -1440,9 +1489,7 @@ def _set_structural_hold_wording(
 
 
 def get_stock_name_multi_source(
-    stock_code: str,
-    context: Optional[Dict] = None,
-    data_manager = None
+    stock_code: str, context: Optional[Dict] = None, data_manager=None
 ) -> str:
     """
     多来源获取股票中文名称
@@ -1464,14 +1511,14 @@ def get_stock_name_multi_source(
     # 1. 从上下文获取（实时行情数据）
     if context:
         # 优先从 stock_name 字段获取
-        if context.get('stock_name'):
-            name = context['stock_name']
-            if name and not name.startswith('股票'):
+        if context.get("stock_name"):
+            name = context["stock_name"]
+            if name and not name.startswith("股票"):
                 return name
 
         # 其次从 realtime 数据获取
-        if 'realtime' in context and context['realtime'].get('name'):
-            return context['realtime']['name']
+        if "realtime" in context and context["realtime"].get("name"):
+            return context["realtime"]["name"]
 
     # 2. 从静态映射表获取
     if stock_code in STOCK_NAME_MAP:
@@ -1481,6 +1528,7 @@ def get_stock_name_multi_source(
     if data_manager is None:
         try:
             from ai_stock.stock_data.base import DataFetcherManager
+
             data_manager = DataFetcherManager()
         except Exception as e:
             logger.debug(f"无法初始化 DataFetcherManager: {e}")
@@ -1496,7 +1544,7 @@ def get_stock_name_multi_source(
             logger.debug(f"从数据源获取股票名称失败: {e}")
 
     # 4. 返回默认名称
-    return f'股票{stock_code}'
+    return f"股票{stock_code}"
 
 
 @dataclass
@@ -1506,6 +1554,7 @@ class AnalysisResult:
 
     封装 Gemini 返回的分析结果，包含决策仪表盘和详细分析
     """
+
     code: str
     name: str
 
@@ -1559,7 +1608,7 @@ class AnalysisResult:
 
     # ========== 价格数据（分析时快照）==========
     current_price: Optional[float] = None  # 分析时的股价
-    change_pct: Optional[float] = None     # 分析时的涨跌幅(%)
+    change_pct: Optional[float] = None  # 分析时的涨跌幅(%)
 
     # ========== 模型标记（Issue #528）==========
     model_used: Optional[str] = None  # 分析使用的 LLM 模型（完整名，如 gemini/gemini-2.0-flash）
@@ -1573,74 +1622,74 @@ class AnalysisResult:
     def to_dict(self) -> Dict[str, Any]:
         """转换为字典"""
         return {
-            'code': self.code,
-            'name': self.name,
-            'sentiment_score': self.sentiment_score,
-            'trend_prediction': self.trend_prediction,
-            'operation_advice': self.operation_advice,
-            'decision_type': self.decision_type,
-            'confidence_level': self.confidence_level,
-            'report_language': self.report_language,
-            'action': self.action,
-            'action_label': self.action_label,
-            'dashboard': self.dashboard,  # 决策仪表盘数据
-            'trend_analysis': self.trend_analysis,
-            'short_term_outlook': self.short_term_outlook,
-            'medium_term_outlook': self.medium_term_outlook,
-            'technical_analysis': self.technical_analysis,
-            'ma_analysis': self.ma_analysis,
-            'volume_analysis': self.volume_analysis,
-            'pattern_analysis': self.pattern_analysis,
-            'fundamental_analysis': self.fundamental_analysis,
-            'sector_position': self.sector_position,
-            'company_highlights': self.company_highlights,
-            'news_summary': self.news_summary,
-            'market_sentiment': self.market_sentiment,
-            'hot_topics': self.hot_topics,
-            'analysis_summary': self.analysis_summary,
-            'key_points': self.key_points,
-            'risk_warning': self.risk_warning,
-            'buy_reason': self.buy_reason,
-            'market_snapshot': self.market_snapshot,
-            'search_performed': self.search_performed,
-            'success': self.success,
-            'error_message': self.error_message,
-            'current_price': self.current_price,
-            'change_pct': self.change_pct,
-            'model_used': self.model_used,
+            "code": self.code,
+            "name": self.name,
+            "sentiment_score": self.sentiment_score,
+            "trend_prediction": self.trend_prediction,
+            "operation_advice": self.operation_advice,
+            "decision_type": self.decision_type,
+            "confidence_level": self.confidence_level,
+            "report_language": self.report_language,
+            "action": self.action,
+            "action_label": self.action_label,
+            "dashboard": self.dashboard,  # 决策仪表盘数据
+            "trend_analysis": self.trend_analysis,
+            "short_term_outlook": self.short_term_outlook,
+            "medium_term_outlook": self.medium_term_outlook,
+            "technical_analysis": self.technical_analysis,
+            "ma_analysis": self.ma_analysis,
+            "volume_analysis": self.volume_analysis,
+            "pattern_analysis": self.pattern_analysis,
+            "fundamental_analysis": self.fundamental_analysis,
+            "sector_position": self.sector_position,
+            "company_highlights": self.company_highlights,
+            "news_summary": self.news_summary,
+            "market_sentiment": self.market_sentiment,
+            "hot_topics": self.hot_topics,
+            "analysis_summary": self.analysis_summary,
+            "key_points": self.key_points,
+            "risk_warning": self.risk_warning,
+            "buy_reason": self.buy_reason,
+            "market_snapshot": self.market_snapshot,
+            "search_performed": self.search_performed,
+            "success": self.success,
+            "error_message": self.error_message,
+            "current_price": self.current_price,
+            "change_pct": self.change_pct,
+            "model_used": self.model_used,
         }
 
     def get_core_conclusion(self) -> str:
         """获取核心结论（一句话）"""
-        if self.dashboard and 'core_conclusion' in self.dashboard:
-            return self.dashboard['core_conclusion'].get('one_sentence', self.analysis_summary)
+        if self.dashboard and "core_conclusion" in self.dashboard:
+            return self.dashboard["core_conclusion"].get("one_sentence", self.analysis_summary)
         return self.analysis_summary
 
     def get_position_advice(self, has_position: bool = False) -> str:
         """获取持仓建议"""
-        if self.dashboard and 'core_conclusion' in self.dashboard:
-            pos_advice = self.dashboard['core_conclusion'].get('position_advice', {})
+        if self.dashboard and "core_conclusion" in self.dashboard:
+            pos_advice = self.dashboard["core_conclusion"].get("position_advice", {})
             if has_position:
-                return pos_advice.get('has_position', self.operation_advice)
-            return pos_advice.get('no_position', self.operation_advice)
+                return pos_advice.get("has_position", self.operation_advice)
+            return pos_advice.get("no_position", self.operation_advice)
         return self.operation_advice
 
     def get_sniper_points(self) -> Dict[str, str]:
         """获取狙击点位"""
-        if self.dashboard and 'battle_plan' in self.dashboard:
-            return self.dashboard['battle_plan'].get('sniper_points', {})
+        if self.dashboard and "battle_plan" in self.dashboard:
+            return self.dashboard["battle_plan"].get("sniper_points", {})
         return {}
 
     def get_checklist(self) -> List[str]:
         """获取检查清单"""
-        if self.dashboard and 'battle_plan' in self.dashboard:
-            return self.dashboard['battle_plan'].get('action_checklist', [])
+        if self.dashboard and "battle_plan" in self.dashboard:
+            return self.dashboard["battle_plan"].get("action_checklist", [])
         return []
 
     def get_risk_alerts(self) -> List[str]:
         """获取风险警报"""
-        if self.dashboard and 'intelligence' in self.dashboard:
-            return self.dashboard['intelligence'].get('risk_alerts', [])
+        if self.dashboard and "intelligence" in self.dashboard:
+            return self.dashboard["intelligence"].get("risk_alerts", [])
         return []
 
     def get_emoji(self) -> str:
@@ -1710,11 +1759,14 @@ class GeminiAnalyzer:
     # 核心模块：核心结论 + 数据透视 + 舆情情报 + 作战计划
     # ========================================
 
-    LEGACY_DEFAULT_SYSTEM_PROMPT = """你是一位专注于趋势交易的{market_placeholder}投资分析师，负责生成专业的【决策仪表盘】分析报告。
+    LEGACY_DEFAULT_SYSTEM_PROMPT = (
+        """你是一位专注于趋势交易的{market_placeholder}投资分析师，负责生成专业的【决策仪表盘】分析报告。
 
 {guidelines_placeholder}
 
-""" + CORE_TRADING_SKILL_POLICY_ZH + """
+"""
+        + CORE_TRADING_SKILL_POLICY_ZH
+        + """
 
 ## 输出格式：决策仪表盘 JSON
 
@@ -1878,6 +1930,7 @@ class GeminiAnalyzer:
 - 只有在跌破关键支撑、主力资金持续流出或风险显著放大时，才能给出卖出/减仓。
 - 必须输出 `dashboard.phase_decision` 七字段；盘中/午休/临近收盘要给出当前动作、观察条件和下一次检查点。
 - 盘前、非交易日或未知阶段不得伪造今日盘中走势；quote/daily_bars/technical 存在 stale、fallback、missing、fetch_failed、partial 或 estimated 时，`confidence_level` 不得为高。"""
+    )
 
     SYSTEM_PROMPT = """你是一位{market_placeholder}投资分析师，负责生成专业的【决策仪表盘】分析报告。
 
@@ -2077,7 +2130,9 @@ class GeminiAnalyzer:
         self._litellm_available = False
         self._init_litellm()
         if not self._litellm_available:
-            logger.warning("No LLM configured (LITELLM_MODEL / API keys), AI analysis will be unavailable")
+            logger.warning(
+                "No LLM configured (LITELLM_MODEL / API keys), AI analysis will be unavailable"
+            )
 
     def _get_runtime_config(self) -> Config:
         """Return the runtime config, honoring injected overrides for tests/pipeline."""
@@ -2107,13 +2162,19 @@ class GeminiAnalyzer:
             resolved_state = {
                 "skill_instructions": prompt_state.skill_instructions,
                 "default_skill_policy": prompt_state.default_skill_policy,
-                "use_legacy_default_prompt": bool(getattr(prompt_state, "use_legacy_default_prompt", False)),
+                "use_legacy_default_prompt": bool(
+                    getattr(prompt_state, "use_legacy_default_prompt", False)
+                ),
             }
             self._resolved_prompt_state = resolved_state
 
         return (
-            skill_instructions if skill_instructions is not None else resolved_state.get("skill_instructions", ""),
-            default_skill_policy if default_skill_policy is not None else resolved_state.get("default_skill_policy", ""),
+            skill_instructions
+            if skill_instructions is not None
+            else resolved_state.get("skill_instructions", ""),
+            default_skill_policy
+            if default_skill_policy is not None
+            else resolved_state.get("default_skill_policy", ""),
             (
                 use_legacy_default_prompt
                 if use_legacy_default_prompt is not None
@@ -2126,13 +2187,13 @@ class GeminiAnalyzer:
         lang = normalize_report_language(report_language)
         market_role = get_market_role(stock_code, lang)
         market_guidelines = get_market_guidelines(stock_code, lang)
-        skill_instructions, default_skill_policy, use_legacy_default_prompt = self._get_skill_prompt_sections()
+        skill_instructions, default_skill_policy, use_legacy_default_prompt = (
+            self._get_skill_prompt_sections()
+        )
         if use_legacy_default_prompt:
             base_prompt = self.LEGACY_DEFAULT_SYSTEM_PROMPT.replace(
                 "{market_placeholder}", market_role
-            ).replace(
-                "{guidelines_placeholder}", market_guidelines
-            )
+            ).replace("{guidelines_placeholder}", market_guidelines)
         else:
             skills_section = ""
             if skill_instructions:
@@ -2147,7 +2208,9 @@ class GeminiAnalyzer:
                 .replace("{skills_section}", skills_section)
             )
         if lang == "en":
-            return base_prompt + """
+            return (
+                base_prompt
+                + """
 
 ## Output Language (highest priority)
 
@@ -2157,7 +2220,10 @@ class GeminiAnalyzer:
 - Use the common English company name when you are confident; otherwise keep the original listed company name instead of inventing one.
 - This includes `stock_name`, `trend_prediction`, `operation_advice`, `confidence_level`, nested dashboard text, checklist items, and all narrative summaries.
 """
-        return base_prompt + """
+            )
+        return (
+            base_prompt
+            + """
 
 ## 输出语言（最高优先级）
 
@@ -2165,6 +2231,7 @@ class GeminiAnalyzer:
 - `decision_type` 必须保持为 `buy|hold|sell`。
 - 所有面向用户的人类可读文本值必须使用中文。
 """
+        )
 
     def _init_litellm(self) -> None:
         """Initialize LiteLLM for the configured provider."""
@@ -2286,13 +2353,17 @@ class GeminiAnalyzer:
 
     def _extract_stream_text(self, chunk: Any) -> str:
         """Extract provider-agnostic text delta from a LiteLLM streaming chunk."""
-        choices = chunk.get("choices") if isinstance(chunk, dict) else getattr(chunk, "choices", None)
+        choices = (
+            chunk.get("choices") if isinstance(chunk, dict) else getattr(chunk, "choices", None)
+        )
         if not choices:
             return ""
 
         choice = choices[0]
         delta = choice.get("delta") if isinstance(choice, dict) else getattr(choice, "delta", None)
-        message = choice.get("message") if isinstance(choice, dict) else getattr(choice, "message", None)
+        message = (
+            choice.get("message") if isinstance(choice, dict) else getattr(choice, "message", None)
+        )
 
         content: Any = None
         if isinstance(delta, dict):
@@ -2399,11 +2470,11 @@ class GeminiAnalyzer:
         """
         config = self._get_runtime_config()
         max_tokens = (
-            generation_config.get('max_output_tokens')
-            or generation_config.get('max_tokens')
+            generation_config.get("max_output_tokens")
+            or generation_config.get("max_tokens")
             or 8192
         )
-        requested_temperature = generation_config.get('temperature', 0.7)
+        requested_temperature = generation_config.get("temperature", 0.7)
 
         if not config.litellm_model:
             raise RuntimeError("No LLM model configured. Set LITELLM_MODEL in settings.")
@@ -2421,7 +2492,9 @@ class GeminiAnalyzer:
                 return attach_message_hmacs(usage, messages)
             effective_audit_context = dict(audit_context)
             effective_audit_context["provider"] = usage_provider
-            effective_audit_context["transport"] = effective_audit_context.get("transport") or "litellm"
+            effective_audit_context["transport"] = (
+                effective_audit_context.get("transport") or "litellm"
+            )
             return attach_legacy_message_stability_audit(usage, messages, effective_audit_context)
 
         try:
@@ -2448,7 +2521,10 @@ class GeminiAnalyzer:
             except AttributeError:
                 pass
             call_kwargs = apply_litellm_generation_params(
-                call_kwargs, model, requested_temperature, model_list=recovery_model_list,
+                call_kwargs,
+                model,
+                requested_temperature,
+                model_list=recovery_model_list,
             )
 
             effective_temperature: Optional[float] = None
@@ -2472,24 +2548,30 @@ class GeminiAnalyzer:
                         logger=logger,
                     )
                     stream_text, stream_usage = self._consume_litellm_stream(
-                        stream_response, model=model, usage_model=usage_model,
-                        provider=usage_provider, progress_callback=stream_progress_callback,
+                        stream_response,
+                        model=model,
+                        usage_model=usage_model,
+                        provider=usage_provider,
+                        progress_callback=stream_progress_callback,
                     )
                 except _LiteLLMStreamError as exc:
                     if exc.partial_received:
                         logger.warning(
                             "[LiteLLM] %s stream failed after partial output, retrying non-stream for same model: %s",
-                            model, exc,
+                            model,
+                            exc,
                         )
                     else:
                         logger.warning(
                             "[LiteLLM] %s stream unavailable before first chunk, falling back to non-stream: %s",
-                            model, exc,
+                            model,
+                            exc,
                         )
                 except Exception as exc:
                     logger.warning(
                         "[LiteLLM] %s stream request failed before first chunk, falling back to non-stream: %s",
-                        model, exc,
+                        model,
+                        exc,
                     )
 
             if stream_text is not None:
@@ -2501,7 +2583,10 @@ class GeminiAnalyzer:
 
             response = call_litellm_with_param_recovery(
                 _dispatch,
-                model=model, call_kwargs=call_kwargs, model_list=recovery_model_list, logger=logger,
+                model=model,
+                call_kwargs=call_kwargs,
+                model_list=recovery_model_list,
+                logger=logger,
             )
             content = self._extract_completion_text(response)
             if not content:
@@ -2559,7 +2644,7 @@ class GeminiAnalyzer:
             raise
 
     def analyze(
-        self, 
+        self,
         context: Dict[str, Any],
         news_context: Optional[str] = None,
         progress_callback: Optional[Callable[[int, str], None]] = None,
@@ -2568,20 +2653,21 @@ class GeminiAnalyzer:
     ) -> AnalysisResult:
         """
         分析单只股票
-        
+
         流程：
         1. 格式化输入数据（技术面 + 新闻）
         2. 调用配置的模型（支持同一模型重试）
         3. 解析 JSON 响应
         4. 返回结构化结果
-        
+
         Args:
             context: 从 storage.get_analysis_context() 获取的上下文数据
             news_context: 预先搜索的新闻内容（可选）
-            
+
         Returns:
             AnalysisResult 对象
         """
+
         def _emit_progress(progress: int, message: str) -> None:
             if progress_callback is None:
                 return
@@ -2590,46 +2676,54 @@ class GeminiAnalyzer:
             except Exception as exc:
                 logger.debug("[analyzer] progress callback skipped: %s", exc)
 
-        code = context.get('code', 'Unknown')
+        code = context.get("code", "Unknown")
         config = self._get_runtime_config()
         report_language = normalize_report_language(getattr(config, "report_language", "zh"))
         system_prompt = self._get_analysis_system_prompt(report_language, stock_code=code)
-        skill_instructions, default_skill_policy, use_legacy_default_prompt = self._get_skill_prompt_sections()
-        
+        skill_instructions, default_skill_policy, use_legacy_default_prompt = (
+            self._get_skill_prompt_sections()
+        )
+
         # 请求前增加延时（防止连续请求触发限流）
         request_delay = config.gemini_request_delay
         if request_delay > 0:
             logger.debug(f"[LLM] 请求前等待 {request_delay:.1f} 秒...")
             _emit_progress(65, f"{code}：LLM 请求前等待 {request_delay:.1f} 秒")
             time.sleep(request_delay)
-        
+
         # 优先从上下文获取股票名称（由 main.py 传入）
-        name = context.get('stock_name')
-        if not name or name.startswith('股票'):
+        name = context.get("stock_name")
+        if not name or name.startswith("股票"):
             # 备选：从 realtime 中获取
-            if 'realtime' in context and context['realtime'].get('name'):
-                name = context['realtime']['name']
+            if "realtime" in context and context["realtime"].get("name"):
+                name = context["realtime"]["name"]
             else:
                 # 最后从映射表获取
-                name = STOCK_NAME_MAP.get(code, f'股票{code}')
-        
+                name = STOCK_NAME_MAP.get(code, f"股票{code}")
+
         # 如果模型不可用，返回默认结果
         if not self.is_available():
             return AnalysisResult(
                 code=code,
                 name=name,
                 sentiment_score=50,
-                trend_prediction='Sideways' if report_language == "en" else '震荡',
-                operation_advice='Hold' if report_language == "en" else '持有',
-                confidence_level='Low' if report_language == "en" else '低',
-                analysis_summary='AI analysis is unavailable because no API key is configured.' if report_language == "en" else 'AI 分析功能未启用（未配置 API Key）',
-                risk_warning='Configure an LLM API key (GEMINI_API_KEY/OPENAI_API_KEY) and retry.' if report_language == "en" else '请配置 LLM API Key（GEMINI_API_KEY/OPENAI_API_KEY）后重试',
+                trend_prediction="Sideways" if report_language == "en" else "震荡",
+                operation_advice="Hold" if report_language == "en" else "持有",
+                confidence_level="Low" if report_language == "en" else "低",
+                analysis_summary="AI analysis is unavailable because no API key is configured."
+                if report_language == "en"
+                else "AI 分析功能未启用（未配置 API Key）",
+                risk_warning="Configure an LLM API key (GEMINI_API_KEY/OPENAI_API_KEY) and retry."
+                if report_language == "en"
+                else "请配置 LLM API Key（GEMINI_API_KEY/OPENAI_API_KEY）后重试",
                 success=False,
-                error_message='LLM API key is not configured' if report_language == "en" else 'LLM API Key 未配置',
+                error_message="LLM API key is not configured"
+                if report_language == "en"
+                else "LLM API Key 未配置",
                 model_used=None,
                 report_language=report_language,
             )
-        
+
         try:
             # 格式化输入（包含技术面数据和新闻）
             prompt = self._format_prompt(
@@ -2643,7 +2737,9 @@ class GeminiAnalyzer:
                 "language": report_language,
                 "market_group": _legacy_market_group(code),
                 "analysis_mode": "stock_analysis",
-                "legacy_prompt_mode": "legacy_default" if use_legacy_default_prompt else "skill_aware",
+                "legacy_prompt_mode": "legacy_default"
+                if use_legacy_default_prompt
+                else "skill_aware",
                 "skill_config": {
                     "skill_instructions": skill_instructions,
                     "default_skill_policy": default_skill_policy,
@@ -2659,7 +2755,7 @@ class GeminiAnalyzer:
                     analysis_context_pack_summary=analysis_context_pack_summary,
                 ),
             }
-            
+
             config = self._get_runtime_config()
             model_name = config.litellm_model or "unknown"
             logger.info(f"========== AI 分析 {name}({code}) ==========")
@@ -2703,7 +2799,9 @@ class GeminiAnalyzer:
                 logger.info(
                     f"[LLM返回] {model_name} 响应成功, 耗时 {elapsed:.2f}s, 响应长度 {len(response_text)} 字符"
                 )
-                response_preview = response_text[:300] + "..." if len(response_text) > 300 else response_text
+                response_preview = (
+                    response_text[:300] + "..." if len(response_text) > 300 else response_text
+                )
                 logger.info(f"[LLM返回 预览]\n{response_preview}")
                 logger.debug(
                     f"=== {model_name} 完整响应 ({len(response_text)}字符) ===\n{response_text}\n=== End Response ==="
@@ -2759,30 +2857,38 @@ class GeminiAnalyzer:
 
             persist_llm_usage(llm_usage, model_used, call_type="analysis", stock_code=code)
 
-            logger.info(f"[LLM解析] {name}({code}) 分析完成: {result.trend_prediction}, 评分 {result.sentiment_score}")
+            logger.info(
+                f"[LLM解析] {name}({code}) 分析完成: {result.trend_prediction}, 评分 {result.sentiment_score}"
+            )
 
             return result
-            
+
         except Exception as e:
             logger.error(f"AI 分析 {name}({code}) 失败: {e}")
             return AnalysisResult(
                 code=code,
                 name=name,
                 sentiment_score=50,
-                trend_prediction='Sideways' if report_language == "en" else '震荡',
-                operation_advice='Hold' if report_language == "en" else '持有',
-                confidence_level='Low' if report_language == "en" else '低',
-                analysis_summary=(f'Analysis failed: {str(e)[:100]}' if report_language == "en" else f'分析过程出错: {str(e)[:100]}'),
-                risk_warning='Analysis failed. Please retry later or review manually.' if report_language == "en" else '分析失败，请稍后重试或手动分析',
+                trend_prediction="Sideways" if report_language == "en" else "震荡",
+                operation_advice="Hold" if report_language == "en" else "持有",
+                confidence_level="Low" if report_language == "en" else "低",
+                analysis_summary=(
+                    f"Analysis failed: {str(e)[:100]}"
+                    if report_language == "en"
+                    else f"分析过程出错: {str(e)[:100]}"
+                ),
+                risk_warning="Analysis failed. Please retry later or review manually."
+                if report_language == "en"
+                else "分析失败，请稍后重试或手动分析",
                 success=False,
                 error_message=str(e),
                 model_used=None,
                 report_language=report_language,
             )
-    
+
     def _format_prompt(
-        self, 
-        context: Dict[str, Any], 
+        self,
+        context: Dict[str, Any],
         name: str,
         news_context: Optional[str] = None,
         report_language: str = "zh",
@@ -2790,24 +2896,24 @@ class GeminiAnalyzer:
     ) -> str:
         """
         格式化分析提示词（决策仪表盘 v2.0）
-        
+
         包含：技术指标、实时行情（量比/换手率）、筹码分布、趋势分析、新闻
-        
+
         Args:
             context: 技术面数据上下文（包含增强数据）
             name: 股票名称（默认值，可能被上下文覆盖）
             news_context: 预先搜索的新闻内容
         """
-        code = context.get('code', 'Unknown')
+        code = context.get("code", "Unknown")
         report_language = normalize_report_language(report_language)
         _, _, use_legacy_default_prompt = self._get_skill_prompt_sections()
-        
+
         # 优先使用上下文中的股票名称（从 realtime_quote 获取）
-        stock_name = context.get('stock_name', name)
-        if not stock_name or stock_name == f'股票{code}':
-            stock_name = STOCK_NAME_MAP.get(code, f'股票{code}')
-            
-        today = context.get('today', {})
+        stock_name = context.get("stock_name", name)
+        if not stock_name or stock_name == f"股票{code}":
+            stock_name = STOCK_NAME_MAP.get(code, f"股票{code}")
+
+        today = context.get("today", {})
         unknown_text = get_unknown_text(report_language)
         no_data_text = get_no_data_text(report_language)
         quote_section_title, close_price_label = _phase_aware_quote_labels(context)
@@ -2835,7 +2941,7 @@ class GeminiAnalyzer:
             ]
         )
         quote_rows_text = "\n".join(quote_rows)
-        
+
         # ========== 构建决策仪表盘格式的输入 ==========
         prompt = f"""# 决策仪表盘分析请求
 
@@ -2844,7 +2950,7 @@ class GeminiAnalyzer:
 |------|------|
 | 股票代码 | **{code}** |
 | 股票名称 | **{stock_name}** |
-| 分析日期 | {context.get('date', unknown_text)} |
+| 分析日期 | {context.get("date", unknown_text)} |
 
 ---
 """
@@ -2872,27 +2978,27 @@ class GeminiAnalyzer:
 ### 均线系统（关键判断指标）
 | 均线 | 数值 | 说明 |
 |------|------|------|
-| MA5 | {today.get('ma5', 'N/A')} | 短期趋势线 |
-| MA10 | {today.get('ma10', 'N/A')} | 中短期趋势线 |
-| MA20 | {today.get('ma20', 'N/A')} | 中期趋势线 |
-| 均线形态 | {context.get('ma_status', unknown_text)} | 多头/空头/缠绕 |
+| MA5 | {today.get("ma5", "N/A")} | 短期趋势线 |
+| MA10 | {today.get("ma10", "N/A")} | 中短期趋势线 |
+| MA20 | {today.get("ma20", "N/A")} | 中期趋势线 |
+| 均线形态 | {context.get("ma_status", unknown_text)} | 多头/空头/缠绕 |
 """
-        
+
         # 添加实时行情数据（量比、换手率等）
-        if 'realtime' in context:
-            rt = context['realtime']
+        if "realtime" in context:
+            rt = context["realtime"]
             prompt += f"""
 ### 实时行情增强数据
 | 指标 | 数值 | 解读 |
 |------|------|------|
-| 当前价格 | {rt.get('price', 'N/A')} 元 | |
-| **量比** | **{rt.get('volume_ratio', 'N/A')}** | {rt.get('volume_ratio_desc', '')} |
-| **换手率** | **{rt.get('turnover_rate', 'N/A')}%** | |
-| 市盈率(动态) | {rt.get('pe_ratio', 'N/A')} | |
-| 市净率 | {rt.get('pb_ratio', 'N/A')} | |
-| 总市值 | {self._format_amount(rt.get('total_mv'))} | |
-| 流通市值 | {self._format_amount(rt.get('circ_mv'))} | |
-| 60日涨跌幅 | {rt.get('change_60d', 'N/A')}% | 中期表现 |
+| 当前价格 | {rt.get("price", "N/A")} 元 | |
+| **量比** | **{rt.get("volume_ratio", "N/A")}** | {rt.get("volume_ratio_desc", "")} |
+| **换手率** | **{rt.get("turnover_rate", "N/A")}%** | |
+| 市盈率(动态) | {rt.get("pe_ratio", "N/A")} | |
+| 市净率 | {rt.get("pb_ratio", "N/A")} | |
+| 总市值 | {self._format_amount(rt.get("total_mv"))} | |
+| 流通市值 | {self._format_amount(rt.get("circ_mv"))} | |
+| 60日涨跌幅 | {rt.get("change_60d", "N/A")}% | 中期表现 |
 """
 
         prompt += self._format_fundamental_prompt_section(context)
@@ -2906,12 +3012,12 @@ class GeminiAnalyzer:
         )
 
         # 添加昨日对比数据
-        if 'yesterday' in context:
-            volume_change = context.get('volume_change_ratio', 'N/A')
+        if "yesterday" in context:
+            volume_change = context.get("volume_change_ratio", "N/A")
             prompt += f"""
 ### 量价变化
 - 成交量较昨日变化：{volume_change}倍
-- 价格较昨日变化：{context.get('price_change_ratio', 'N/A')}%
+- 价格较昨日变化：{context.get("price_change_ratio", "N/A")}%
 """
             parsed_volume_change = _safe_float(volume_change, default=math.nan)
             if math.isfinite(parsed_volume_change) and parsed_volume_change > 10:
@@ -2927,7 +3033,7 @@ class GeminiAnalyzer:
                 parsed_window = int(context_window)
                 if parsed_window > 0:
                     news_window_days = parsed_window
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             news_window_days = None
 
         if news_window_days is None:
@@ -2962,7 +3068,7 @@ class GeminiAnalyzer:
 """
 
         # 注入缺失数据警告
-        if context.get('data_missing'):
+        if context.get("data_missing"):
             prompt += """
 ⚠️ **数据缺失警告**
 由于接口限制，当前无法获取完整的实时行情和技术指标数据。
@@ -2978,7 +3084,7 @@ class GeminiAnalyzer:
 
 请为 **{stock_name}({code})** 生成【决策仪表盘】，严格按照 JSON 格式输出。
 """
-        if context.get('is_index_etf'):
+        if context.get("is_index_etf"):
             prompt += """
 > ⚠️ **指数/ETF 分析约束**：该标的为指数跟踪型 ETF 或市场指数。
 > - 风险分析仅关注：**指数走势、跟踪误差、市场流动性**
@@ -3051,26 +3157,18 @@ class GeminiAnalyzer:
     def _format_fundamental_prompt_section(self, context: Dict[str, Any]) -> str:
         """Format optional earnings, dividend, and capital-flow context."""
         prompt = ""
-        fundamental_context = context.get("fundamental_context") if isinstance(context, dict) else None
+        fundamental_context = (
+            context.get("fundamental_context") if isinstance(context, dict) else None
+        )
         earnings_block = (
-            fundamental_context.get("earnings", {})
-            if isinstance(fundamental_context, dict)
-            else {}
+            fundamental_context.get("earnings", {}) if isinstance(fundamental_context, dict) else {}
         )
-        earnings_data = (
-            earnings_block.get("data", {})
-            if isinstance(earnings_block, dict)
-            else {}
-        )
+        earnings_data = earnings_block.get("data", {}) if isinstance(earnings_block, dict) else {}
         financial_report = (
-            earnings_data.get("financial_report", {})
-            if isinstance(earnings_data, dict)
-            else {}
+            earnings_data.get("financial_report", {}) if isinstance(earnings_data, dict) else {}
         )
         dividend_metrics = (
-            earnings_data.get("dividend", {})
-            if isinstance(earnings_data, dict)
-            else {}
+            earnings_data.get("dividend", {}) if isinstance(earnings_data, dict) else {}
         )
         if isinstance(financial_report, dict) or isinstance(dividend_metrics, dict):
             financial_report = financial_report if isinstance(financial_report, dict) else {}
@@ -3084,10 +3182,10 @@ class GeminiAnalyzer:
 | 指标 | 数值 | 说明 |
 |------|------|------|
 | 最近报告期 | {report_date} | 来自结构化财报字段 |
-| 营业收入 | {financial_report.get('revenue', 'N/A')} | |
-| 归母净利润 | {financial_report.get('net_profit_parent', 'N/A')} | |
-| 经营现金流 | {financial_report.get('operating_cash_flow', 'N/A')} | |
-| ROE | {financial_report.get('roe', 'N/A')} | |
+| 营业收入 | {financial_report.get("revenue", "N/A")} | |
+| 归母净利润 | {financial_report.get("net_profit_parent", "N/A")} | |
+| 经营现金流 | {financial_report.get("operating_cash_flow", "N/A")} | |
+| ROE | {financial_report.get("roe", "N/A")} | |
 | 近12个月每股现金分红 | {ttm_cash} | 仅现金分红、税前口径 |
 | TTM 股息率 | {ttm_yield} | 公式：近12个月每股现金分红 / 当前价格 × 100% |
 | TTM 分红事件数 | {ttm_count} | |
@@ -3101,14 +3199,10 @@ class GeminiAnalyzer:
             else {}
         )
         capital_flow_data = (
-            capital_flow_block.get("data", {})
-            if isinstance(capital_flow_block, dict)
-            else {}
+            capital_flow_block.get("data", {}) if isinstance(capital_flow_block, dict) else {}
         )
         stock_flow = (
-            capital_flow_data.get("stock_flow", {})
-            if isinstance(capital_flow_data, dict)
-            else {}
+            capital_flow_data.get("stock_flow", {}) if isinstance(capital_flow_data, dict) else {}
         )
         sector_flow = (
             capital_flow_data.get("sector_rankings", {})
@@ -3116,32 +3210,36 @@ class GeminiAnalyzer:
             else {}
         )
         has_capital_flow = (
-            isinstance(stock_flow, dict)
-            and any(value is not None for value in stock_flow.values())
+            isinstance(stock_flow, dict) and any(value is not None for value in stock_flow.values())
         ) or (
-            isinstance(sector_flow, dict)
-            and (sector_flow.get("top") or sector_flow.get("bottom"))
+            isinstance(sector_flow, dict) and (sector_flow.get("top") or sector_flow.get("bottom"))
         )
         if has_capital_flow:
             top_sectors = sector_flow.get("top", []) if isinstance(sector_flow, dict) else []
             bottom_sectors = sector_flow.get("bottom", []) if isinstance(sector_flow, dict) else []
-            top_sector_text = "、".join(
-                str(item.get("name", "")).strip()
-                for item in top_sectors[:3]
-                if isinstance(item, dict) and str(item.get("name", "")).strip()
-            ) or "N/A"
-            bottom_sector_text = "、".join(
-                str(item.get("name", "")).strip()
-                for item in bottom_sectors[:3]
-                if isinstance(item, dict) and str(item.get("name", "")).strip()
-            ) or "N/A"
+            top_sector_text = (
+                "、".join(
+                    str(item.get("name", "")).strip()
+                    for item in top_sectors[:3]
+                    if isinstance(item, dict) and str(item.get("name", "")).strip()
+                )
+                or "N/A"
+            )
+            bottom_sector_text = (
+                "、".join(
+                    str(item.get("name", "")).strip()
+                    for item in bottom_sectors[:3]
+                    if isinstance(item, dict) and str(item.get("name", "")).strip()
+                )
+                or "N/A"
+            )
             prompt += f"""
 ### 主力资金流向（操作建议过滤器）
 | 指标 | 数值 | 决策含义 |
 |------|------|----------|
-| 主力净流入 | {stock_flow.get('main_net_inflow', 'N/A')} | 正值偏支持，负值偏压制 |
-| 5日净流入 | {stock_flow.get('inflow_5d', 'N/A')} | 用于判断资金持续性 |
-| 10日净流入 | {stock_flow.get('inflow_10d', 'N/A')} | 用于判断资金持续性 |
+| 主力净流入 | {stock_flow.get("main_net_inflow", "N/A")} | 正值偏支持，负值偏压制 |
+| 5日净流入 | {stock_flow.get("inflow_5d", "N/A")} | 用于判断资金持续性 |
+| 10日净流入 | {stock_flow.get("inflow_10d", "N/A")} | 用于判断资金持续性 |
 | 资金流入靠前板块 | {top_sector_text} | 板块资金共振参考 |
 | 资金流出靠前板块 | {bottom_sector_text} | 板块风险参考 |
 
@@ -3163,10 +3261,10 @@ class GeminiAnalyzer:
 | 指标 | 数值 | 健康标准 |
 |------|------|----------|
 | **获利比例** | **{profit_ratio:.1%}** | 70-90%时警惕 |
-| 平均成本 | {chip.get('avg_cost', 'N/A')} 元 | 现价应高于5-15% |
-| 90%筹码集中度 | {chip.get('concentration_90', 0):.2%} | <15%为集中 |
-| 70%筹码集中度 | {chip.get('concentration_70', 0):.2%} | |
-| 筹码状态 | {chip.get('chip_status', get_unknown_text(report_language))} | |
+| 平均成本 | {chip.get("avg_cost", "N/A")} 元 | 现价应高于5-15% |
+| 90%筹码集中度 | {chip.get("concentration_90", 0):.2%} | <15%为集中 |
+| 70%筹码集中度 | {chip.get("concentration_70", 0):.2%} | |
+| 筹码状态 | {chip.get("chip_status", get_unknown_text(report_language))} | |
 """
 
         chip_unavailable_text = get_chip_unavailable_text(report_language)
@@ -3199,26 +3297,28 @@ class GeminiAnalyzer:
         )
         consistency_notes = trend.get("prompt_consistency_notes", [])
         if use_legacy_default_prompt:
-            bias_warning = "🚨 超过5%，严禁追高！" if trend.get("bias_ma5", 0) > 5 else "✅ 安全范围"
+            bias_warning = (
+                "🚨 超过5%，严禁追高！" if trend.get("bias_ma5", 0) > 5 else "✅ 安全范围"
+            )
             prompt = f"""
 ### 趋势分析预判（基于交易理念）
 | 指标 | 数值 | 判定 |
 |------|------|------|
-| 趋势状态 | {trend.get('trend_status', unknown_text)} | |
-| 均线排列 | {trend.get('ma_alignment', unknown_text)} | MA5>MA10>MA20为多头 |
-| 趋势强度 | {trend.get('trend_strength', 0)}/100 | |
-| **乖离率(MA5)** | **{trend.get('bias_ma5', 0):+.2f}%** | {bias_warning} |
-| 乖离率(MA10) | {trend.get('bias_ma10', 0):+.2f}% | |
-| 量能状态 | {trend.get('volume_status', unknown_text)} | {trend.get('volume_trend', '')} |
-| 系统信号 | {trend.get('buy_signal', unknown_text)} | |
-| 系统评分 | {trend.get('signal_score', 0)}/100 | |
+| 趋势状态 | {trend.get("trend_status", unknown_text)} | |
+| 均线排列 | {trend.get("ma_alignment", unknown_text)} | MA5>MA10>MA20为多头 |
+| 趋势强度 | {trend.get("trend_strength", 0)}/100 | |
+| **乖离率(MA5)** | **{trend.get("bias_ma5", 0):+.2f}%** | {bias_warning} |
+| 乖离率(MA10) | {trend.get("bias_ma10", 0):+.2f}% | |
+| 量能状态 | {trend.get("volume_status", unknown_text)} | {trend.get("volume_trend", "")} |
+| 系统信号 | {trend.get("buy_signal", unknown_text)} | |
+| 系统评分 | {trend.get("signal_score", 0)}/100 | |
 
 #### 系统分析理由
 **买入理由**：
-{chr(10).join('- ' + reason for reason in trend.get('signal_reasons', ['无'])) if trend.get('signal_reasons') else '- 无'}
+{chr(10).join("- " + reason for reason in trend.get("signal_reasons", ["无"])) if trend.get("signal_reasons") else "- 无"}
 
 **风险因素**：
-{chr(10).join('- ' + reason for reason in trend.get('risk_factors', ['无'])) if trend.get('risk_factors') else '- 无'}
+{chr(10).join("- " + reason for reason in trend.get("risk_factors", ["无"])) if trend.get("risk_factors") else "- 无"}
 """
         else:
             bias_warning = (
@@ -3230,46 +3330,46 @@ class GeminiAnalyzer:
 ### 技术与结构分析（供激活技能判断参考）
 | 指标 | 数值 | 说明 |
 |------|------|------|
-| 趋势状态 | {trend.get('trend_status', unknown_text)} | |
-| 均线排列 | {trend.get('ma_alignment', unknown_text)} | 结合激活技能判断结构强弱 |
-| 趋势强度 | {trend.get('trend_strength', 0)}/100 | |
-| **价格位置(MA5)** | **{trend.get('bias_ma5', 0):+.2f}%** | {bias_warning} |
-| 价格位置(MA10) | {trend.get('bias_ma10', 0):+.2f}% | |
-| 量能状态 | {trend.get('volume_status', unknown_text)} | {trend.get('volume_trend', '')} |
-| 系统信号 | {trend.get('buy_signal', unknown_text)} | |
-| 系统评分 | {trend.get('signal_score', 0)}/100 | |
+| 趋势状态 | {trend.get("trend_status", unknown_text)} | |
+| 均线排列 | {trend.get("ma_alignment", unknown_text)} | 结合激活技能判断结构强弱 |
+| 趋势强度 | {trend.get("trend_strength", 0)}/100 | |
+| **价格位置(MA5)** | **{trend.get("bias_ma5", 0):+.2f}%** | {bias_warning} |
+| 价格位置(MA10) | {trend.get("bias_ma10", 0):+.2f}% | |
+| 量能状态 | {trend.get("volume_status", unknown_text)} | {trend.get("volume_trend", "")} |
+| 系统信号 | {trend.get("buy_signal", unknown_text)} | |
+| 系统评分 | {trend.get("signal_score", 0)}/100 | |
 
 #### 系统分析理由
 **支持因素**：
-{chr(10).join('- ' + reason for reason in trend.get('signal_reasons', ['无'])) if trend.get('signal_reasons') else '- 无'}
+{chr(10).join("- " + reason for reason in trend.get("signal_reasons", ["无"])) if trend.get("signal_reasons") else "- 无"}
 
 **风险因素**：
-{chr(10).join('- ' + reason for reason in trend.get('risk_factors', ['无'])) if trend.get('risk_factors') else '- 无'}
+{chr(10).join("- " + reason for reason in trend.get("risk_factors", ["无"])) if trend.get("risk_factors") else "- 无"}
 """
 
         if consistency_notes:
             prompt += f"""
 
 **一致性约束**：
-{chr(10).join('- ' + note for note in consistency_notes)}
+{chr(10).join("- " + note for note in consistency_notes)}
 """
         return prompt
-    
+
     def _format_volume(self, volume: Optional[float]) -> str:
         """格式化成交量显示"""
         if volume is None:
-            return 'N/A'
+            return "N/A"
         if volume >= 1e8:
             return f"{volume / 1e8:.2f} 亿股"
         elif volume >= 1e4:
             return f"{volume / 1e4:.2f} 万股"
         else:
             return f"{volume:.0f} 股"
-    
+
     def _format_amount(self, amount: Optional[float]) -> str:
         """格式化成交额显示"""
         if amount is None:
-            return 'N/A'
+            return "N/A"
         if amount >= 1e8:
             return f"{amount / 1e8:.2f} 亿元"
         elif amount >= 1e4:
@@ -3280,66 +3380,70 @@ class GeminiAnalyzer:
     def _format_percent(self, value: Optional[float]) -> str:
         """格式化百分比显示"""
         if value is None:
-            return 'N/A'
+            return "N/A"
         try:
             return f"{float(value):.2f}%"
-        except (TypeError, ValueError):
-            return 'N/A'
+        except TypeError, ValueError:
+            return "N/A"
 
     def _format_price(self, value: Optional[float]) -> str:
         """格式化价格显示"""
         if value is None:
-            return 'N/A'
+            return "N/A"
         try:
             return f"{float(value):.2f}"
-        except (TypeError, ValueError):
-            return 'N/A'
+        except TypeError, ValueError:
+            return "N/A"
 
     def _build_market_snapshot(self, context: Dict[str, Any]) -> Dict[str, Any]:
         """构建当日行情快照（展示用）"""
-        today = context.get('today', {}) or {}
-        realtime = context.get('realtime', {}) or {}
-        yesterday = context.get('yesterday', {}) or {}
+        today = context.get("today", {}) or {}
+        realtime = context.get("realtime", {}) or {}
+        yesterday = context.get("yesterday", {}) or {}
 
-        prev_close = yesterday.get('close')
-        close = today.get('close')
-        high = today.get('high')
-        low = today.get('low')
+        prev_close = yesterday.get("close")
+        close = today.get("close")
+        high = today.get("high")
+        low = today.get("low")
 
         amplitude = None
         change_amount = None
         if prev_close not in (None, 0) and high is not None and low is not None:
             try:
                 amplitude = (float(high) - float(low)) / float(prev_close) * 100
-            except (TypeError, ValueError, ZeroDivisionError):
+            except TypeError, ValueError, ZeroDivisionError:
                 amplitude = None
         if prev_close is not None and close is not None:
             try:
                 change_amount = float(close) - float(prev_close)
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 change_amount = None
 
         snapshot = {
-            "date": context.get('date', '未知'),
+            "date": context.get("date", "未知"),
             "close": self._format_price(close),
-            "open": self._format_price(today.get('open')),
+            "open": self._format_price(today.get("open")),
             "high": self._format_price(high),
             "low": self._format_price(low),
             "prev_close": self._format_price(prev_close),
-            "pct_chg": self._format_percent(today.get('pct_chg')),
+            "pct_chg": self._format_percent(today.get("pct_chg")),
             "change_amount": self._format_price(change_amount),
             "amplitude": self._format_percent(amplitude),
-            "volume": self._format_volume(today.get('volume')),
-            "amount": self._format_amount(today.get('amount')),
+            "volume": self._format_volume(today.get("volume")),
+            "amount": self._format_amount(today.get("amount")),
         }
 
         if realtime:
-            snapshot.update({
-                "price": self._format_price(realtime.get('price')),
-                "volume_ratio": realtime.get('volume_ratio', 'N/A'),
-                "turnover_rate": self._format_percent(realtime.get('turnover_rate')),
-                "source": getattr(realtime.get('source'), 'value', realtime.get('source', 'N/A')),
-            })
+            snapshot.update(
+                {
+                    "price": self._format_price(realtime.get("price")),
+                    "volume_ratio": realtime.get("volume_ratio", "N/A"),
+                    "turnover_rate": self._format_percent(realtime.get("turnover_rate")),
+                    "source": getattr(
+                        realtime.get("source"), "value", realtime.get("source", "N/A")
+                    ),
+                }
+            )
 
         return snapshot
 
@@ -3352,11 +3456,15 @@ class GeminiAnalyzer:
         """Delegate to module-level check_content_integrity."""
         return check_content_integrity(result, require_phase_decision=require_phase_decision)
 
-    def _build_integrity_complement_prompt(self, missing_fields: List[str], report_language: str = "zh") -> str:
+    def _build_integrity_complement_prompt(
+        self, missing_fields: List[str], report_language: str = "zh"
+    ) -> str:
         """Build complement instruction for missing mandatory fields."""
         report_language = normalize_report_language(report_language)
         if report_language == "en":
-            lines = ["### Completion requirements: fill the missing mandatory fields below and output the full JSON again:"]
+            lines = [
+                "### Completion requirements: fill the missing mandatory fields below and output the full JSON again:"
+            ]
             for f in missing_fields:
                 if f == "sentiment_score":
                     lines.append("- sentiment_score: integer score from 0 to 100")
@@ -3367,23 +3475,39 @@ class GeminiAnalyzer:
                 elif f == "dashboard.core_conclusion.one_sentence":
                     lines.append("- dashboard.core_conclusion.one_sentence: one-line decision")
                 elif f == "dashboard.intelligence.risk_alerts":
-                    lines.append("- dashboard.intelligence.risk_alerts: risk alert list (can be empty)")
+                    lines.append(
+                        "- dashboard.intelligence.risk_alerts: risk alert list (can be empty)"
+                    )
                 elif f == "dashboard.battle_plan.sniper_points.stop_loss":
                     lines.append("- dashboard.battle_plan.sniper_points.stop_loss: stop-loss level")
                 elif f == "dashboard.phase_decision.phase_context":
-                    lines.append("- dashboard.phase_decision.phase_context: public market phase summary subset")
+                    lines.append(
+                        "- dashboard.phase_decision.phase_context: public market phase summary subset"
+                    )
                 elif f == "dashboard.phase_decision.action_window":
-                    lines.append("- dashboard.phase_decision.action_window: phase-aware action window")
+                    lines.append(
+                        "- dashboard.phase_decision.action_window: phase-aware action window"
+                    )
                 elif f == "dashboard.phase_decision.immediate_action":
-                    lines.append("- dashboard.phase_decision.immediate_action: act now / wait / watch / no intraday action")
+                    lines.append(
+                        "- dashboard.phase_decision.immediate_action: act now / wait / watch / no intraday action"
+                    )
                 elif f == "dashboard.phase_decision.watch_conditions":
-                    lines.append("- dashboard.phase_decision.watch_conditions: list of watch conditions")
+                    lines.append(
+                        "- dashboard.phase_decision.watch_conditions: list of watch conditions"
+                    )
                 elif f == "dashboard.phase_decision.next_check_time":
-                    lines.append("- dashboard.phase_decision.next_check_time: next check point or market-local time")
+                    lines.append(
+                        "- dashboard.phase_decision.next_check_time: next check point or market-local time"
+                    )
                 elif f == "dashboard.phase_decision.confidence_reason":
-                    lines.append("- dashboard.phase_decision.confidence_reason: confidence rationale and data limits")
+                    lines.append(
+                        "- dashboard.phase_decision.confidence_reason: confidence rationale and data limits"
+                    )
                 elif f == "dashboard.phase_decision.data_limitations":
-                    lines.append("- dashboard.phase_decision.data_limitations: list of phase/data quality limitations")
+                    lines.append(
+                        "- dashboard.phase_decision.data_limitations: list of phase/data quality limitations"
+                    )
             return "\n".join(lines)
 
         lines = ["### 补全要求：请在上方分析基础上补充以下必填内容，并输出完整 JSON："]
@@ -3405,11 +3529,15 @@ class GeminiAnalyzer:
             elif f == "dashboard.phase_decision.action_window":
                 lines.append("- dashboard.phase_decision.action_window: 阶段化行动窗口")
             elif f == "dashboard.phase_decision.immediate_action":
-                lines.append("- dashboard.phase_decision.immediate_action: 立即行动/等待确认/观察/无盘中动作")
+                lines.append(
+                    "- dashboard.phase_decision.immediate_action: 立即行动/等待确认/观察/无盘中动作"
+                )
             elif f == "dashboard.phase_decision.watch_conditions":
                 lines.append("- dashboard.phase_decision.watch_conditions: 观察条件数组")
             elif f == "dashboard.phase_decision.next_check_time":
-                lines.append("- dashboard.phase_decision.next_check_time: 下一次检查点或市场本地时间")
+                lines.append(
+                    "- dashboard.phase_decision.next_check_time: 下一次检查点或市场本地时间"
+                )
             elif f == "dashboard.phase_decision.confidence_reason":
                 lines.append("- dashboard.phase_decision.confidence_reason: 置信度理由与数据限制")
             elif f == "dashboard.phase_decision.data_limitations":
@@ -3424,32 +3552,31 @@ class GeminiAnalyzer:
         report_language: str = "zh",
     ) -> str:
         """Build retry prompt using the previous response as the complement baseline."""
-        complement = self._build_integrity_complement_prompt(missing_fields, report_language=report_language)
+        complement = self._build_integrity_complement_prompt(
+            missing_fields, report_language=report_language
+        )
         previous_output = previous_response.strip()
         if normalize_report_language(report_language) == "en":
             prefix = "### The previous output is below. Complete the missing fields based on that output and return the full JSON again. Do not omit existing fields:"
         else:
             prefix = "### 上一次输出如下，请在该输出基础上补齐缺失字段，并重新输出完整 JSON。不要省略已有字段："
-        return "\n\n".join([
-            base_prompt,
-            prefix,
-            previous_output,
-            complement,
-        ])
+        return "\n\n".join(
+            [
+                base_prompt,
+                prefix,
+                previous_output,
+                complement,
+            ]
+        )
 
     def _apply_placeholder_fill(self, result: AnalysisResult, missing_fields: List[str]) -> None:
         """Delegate to module-level apply_placeholder_fill."""
         apply_placeholder_fill(result, missing_fields)
 
-    def _parse_response(
-        self, 
-        response_text: str, 
-        code: str, 
-        name: str
-    ) -> AnalysisResult:
+    def _parse_response(self, response_text: str, code: str, name: str) -> AnalysisResult:
         """
         解析 Gemini 响应（决策仪表盘版）
-        
+
         尝试从响应中提取 JSON 格式的分析结果，包含 dashboard 字段
         如果解析失败，尝试智能提取或返回默认结果
         """
@@ -3459,21 +3586,21 @@ class GeminiAnalyzer:
             )
             # 清理响应文本：移除 markdown 代码块标记
             cleaned_text = response_text
-            if '```json' in cleaned_text:
-                cleaned_text = cleaned_text.replace('```json', '').replace('```', '')
-            elif '```' in cleaned_text:
-                cleaned_text = cleaned_text.replace('```', '')
-            
+            if "```json" in cleaned_text:
+                cleaned_text = cleaned_text.replace("```json", "").replace("```", "")
+            elif "```" in cleaned_text:
+                cleaned_text = cleaned_text.replace("```", "")
+
             # 尝试找到 JSON 内容
-            json_start = cleaned_text.find('{')
-            json_end = cleaned_text.rfind('}') + 1
-            
+            json_start = cleaned_text.find("{")
+            json_end = cleaned_text.rfind("}") + 1
+
             if json_start >= 0 and json_end > json_start:
                 json_str = cleaned_text[json_start:json_end]
-                
+
                 # 尝试修复常见的 JSON 问题
                 json_str = self._fix_json_string(json_str)
-                
+
                 data = json.loads(json_str)
 
                 # Schema validation (lenient: on failure, continue with raw dict)
@@ -3486,20 +3613,20 @@ class GeminiAnalyzer:
                     )
 
                 # 提取 dashboard 数据
-                dashboard = data.get('dashboard', None)
+                dashboard = data.get("dashboard", None)
 
                 # 优先使用 AI 返回的股票名称（如果原名称无效或包含代码）
-                ai_stock_name = data.get('stock_name')
-                if ai_stock_name and (name.startswith('股票') or name == code or 'Unknown' in name):
+                ai_stock_name = data.get("stock_name")
+                if ai_stock_name and (name.startswith("股票") or name == code or "Unknown" in name):
                     name = ai_stock_name
 
                 # 解析所有字段，使用默认值防止缺失
                 # 解析 decision_type，如果没有则根据 operation_advice 推断
-                decision_type = data.get('decision_type', '')
+                decision_type = data.get("decision_type", "")
                 if not decision_type:
-                    op = data.get('operation_advice', 'Hold' if report_language == "en" else '持有')
-                    decision_type = infer_decision_type_from_advice(op, default='hold')
-                
+                    op = data.get("operation_advice", "Hold" if report_language == "en" else "持有")
+                    decision_type = infer_decision_type_from_advice(op, default="hold")
+
                 explicit_action = data.get("action")
                 if explicit_action is None and isinstance(dashboard, dict):
                     explicit_action = dashboard.get("action")
@@ -3508,42 +3635,52 @@ class GeminiAnalyzer:
                     code=code,
                     name=name,
                     # 核心指标
-                    sentiment_score=int(data.get('sentiment_score', 50)),
-                    trend_prediction=data.get('trend_prediction', 'Sideways' if report_language == "en" else '震荡'),
-                    operation_advice=data.get('operation_advice', 'Hold' if report_language == "en" else '持有'),
+                    sentiment_score=int(data.get("sentiment_score", 50)),
+                    trend_prediction=data.get(
+                        "trend_prediction", "Sideways" if report_language == "en" else "震荡"
+                    ),
+                    operation_advice=data.get(
+                        "operation_advice", "Hold" if report_language == "en" else "持有"
+                    ),
                     decision_type=decision_type,
                     confidence_level=localize_confidence_level(
-                        data.get('confidence_level', 'Medium' if report_language == "en" else '中'),
+                        data.get("confidence_level", "Medium" if report_language == "en" else "中"),
                         report_language,
                     ),
                     report_language=report_language,
                     # 决策仪表盘
                     dashboard=dashboard,
                     # 走势分析
-                    trend_analysis=data.get('trend_analysis', ''),
-                    short_term_outlook=data.get('short_term_outlook', ''),
-                    medium_term_outlook=data.get('medium_term_outlook', ''),
+                    trend_analysis=data.get("trend_analysis", ""),
+                    short_term_outlook=data.get("short_term_outlook", ""),
+                    medium_term_outlook=data.get("medium_term_outlook", ""),
                     # 技术面
-                    technical_analysis=data.get('technical_analysis', ''),
-                    ma_analysis=data.get('ma_analysis', ''),
-                    volume_analysis=data.get('volume_analysis', ''),
-                    pattern_analysis=data.get('pattern_analysis', ''),
+                    technical_analysis=data.get("technical_analysis", ""),
+                    ma_analysis=data.get("ma_analysis", ""),
+                    volume_analysis=data.get("volume_analysis", ""),
+                    pattern_analysis=data.get("pattern_analysis", ""),
                     # 基本面
-                    fundamental_analysis=data.get('fundamental_analysis', ''),
-                    sector_position=data.get('sector_position', ''),
-                    company_highlights=data.get('company_highlights', ''),
+                    fundamental_analysis=data.get("fundamental_analysis", ""),
+                    sector_position=data.get("sector_position", ""),
+                    company_highlights=data.get("company_highlights", ""),
                     # 情绪面/消息面
-                    news_summary=data.get('news_summary', ''),
-                    market_sentiment=data.get('market_sentiment', ''),
-                    hot_topics=data.get('hot_topics', ''),
+                    news_summary=data.get("news_summary", ""),
+                    market_sentiment=data.get("market_sentiment", ""),
+                    hot_topics=data.get("hot_topics", ""),
                     # 综合
-                    analysis_summary=data.get('analysis_summary', 'Analysis completed' if report_language == "en" else '分析完成'),
-                    key_points=data.get('key_points', ''),
-                    risk_warning=data.get('risk_warning', ''),
-                    buy_reason=data.get('buy_reason', ''),
+                    analysis_summary=data.get(
+                        "analysis_summary",
+                        "Analysis completed" if report_language == "en" else "分析完成",
+                    ),
+                    key_points=data.get("key_points", ""),
+                    risk_warning=data.get("risk_warning", ""),
+                    buy_reason=data.get("buy_reason", ""),
                     # 元数据
-                    search_performed=data.get('search_performed', False),
-                    data_sources=data.get('data_sources', 'Technical data' if report_language == "en" else '技术面数据'),
+                    search_performed=data.get("search_performed", False),
+                    data_sources=data.get(
+                        "data_sources",
+                        "Technical data" if report_language == "en" else "技术面数据",
+                    ),
                     success=True,
                 )
                 return populate_decision_action_fields(result, explicit_action=explicit_action)
@@ -3551,29 +3688,29 @@ class GeminiAnalyzer:
                 # 没有找到 JSON，标记为失败
                 logger.warning(f"无法从响应中提取 JSON，标记为解析失败")
                 return self._parse_text_response(response_text, code, name)
-                
+
         except json.JSONDecodeError as e:
             logger.warning(f"JSON 解析失败: {e}，标记为解析失败")
             return self._parse_text_response(response_text, code, name)
-    
+
     def _fix_json_string(self, json_str: str) -> str:
         """修复常见的 JSON 格式问题"""
         import re
-        
+
         # 移除注释
-        json_str = re.sub(r'//.*?\n', '\n', json_str)
-        json_str = re.sub(r'/\*.*?\*/', '', json_str, flags=re.DOTALL)
-        
+        json_str = re.sub(r"//.*?\n", "\n", json_str)
+        json_str = re.sub(r"/\*.*?\*/", "", json_str, flags=re.DOTALL)
+
         # 修复尾随逗号
-        json_str = re.sub(r',\s*}', '}', json_str)
-        json_str = re.sub(r',\s*]', ']', json_str)
-        
+        json_str = re.sub(r",\s*}", "}", json_str)
+        json_str = re.sub(r",\s*]", "]", json_str)
+
         # 确保布尔值是小写
-        json_str = json_str.replace('True', 'true').replace('False', 'false')
-        
+        json_str = json_str.replace("True", "true").replace("False", "false")
+
         # fix by json-repair
         json_str = repair_json(json_str)
-        
+
         return json_str
 
     def _validate_json_response(self, text: str) -> None:
@@ -3603,47 +3740,66 @@ class GeminiAnalyzer:
         json_str = cleaned[json_start:json_end]
         json_str = self._fix_json_string(json_str)
         json.loads(json_str)
-    
-    def _parse_text_response(
-        self, 
-        response_text: str, 
-        code: str, 
-        name: str
-    ) -> AnalysisResult:
+
+    def _parse_text_response(self, response_text: str, code: str, name: str) -> AnalysisResult:
         """从纯文本响应中尽可能提取分析信息"""
         report_language = normalize_report_language(
             getattr(self._get_runtime_config(), "report_language", "zh")
         )
         # 尝试识别关键词来判断情绪
         sentiment_score = 50
-        trend = 'Sideways' if report_language == "en" else '震荡'
-        advice = 'Hold' if report_language == "en" else '持有'
-        
+        trend = "Sideways" if report_language == "en" else "震荡"
+        advice = "Hold" if report_language == "en" else "持有"
+
         text_lower = response_text.lower()
-        
+
         # 简单的情绪识别
-        positive_keywords = ['看多', '买入', '上涨', '突破', '强势', '利好', '加仓', 'bullish', 'buy']
-        negative_keywords = ['看空', '卖出', '下跌', '跌破', '弱势', '利空', '减仓', 'bearish', 'sell']
-        
+        positive_keywords = [
+            "看多",
+            "买入",
+            "上涨",
+            "突破",
+            "强势",
+            "利好",
+            "加仓",
+            "bullish",
+            "buy",
+        ]
+        negative_keywords = [
+            "看空",
+            "卖出",
+            "下跌",
+            "跌破",
+            "弱势",
+            "利空",
+            "减仓",
+            "bearish",
+            "sell",
+        ]
+
         positive_count = sum(1 for kw in positive_keywords if kw in text_lower)
         negative_count = sum(1 for kw in negative_keywords if kw in text_lower)
-        
+
         if positive_count > negative_count + 1:
             sentiment_score = 65
-            trend = 'Bullish' if report_language == "en" else '看多'
-            advice = 'Buy' if report_language == "en" else '买入'
-            decision_type = 'buy'
+            trend = "Bullish" if report_language == "en" else "看多"
+            advice = "Buy" if report_language == "en" else "买入"
+            decision_type = "buy"
         elif negative_count > positive_count + 1:
             sentiment_score = 35
-            trend = 'Bearish' if report_language == "en" else '看空'
-            advice = 'Sell' if report_language == "en" else '卖出'
-            decision_type = 'sell'
+            trend = "Bearish" if report_language == "en" else "看空"
+            advice = "Sell" if report_language == "en" else "卖出"
+            decision_type = "sell"
         else:
-            decision_type = 'hold'
-        
+            decision_type = "hold"
+
         # 截取前500字符作为摘要
-        summary = response_text[:500] if response_text else ('No analysis result' if report_language == "en" else '无分析结果')
-        
+        summary = (
+            response_text[:500]
+            if response_text
+            else ("No analysis result" if report_language == "en" else "无分析结果")
+        )
+
         result = AnalysisResult(
             code=code,
             name=name,
@@ -3651,44 +3807,46 @@ class GeminiAnalyzer:
             trend_prediction=trend,
             operation_advice=advice,
             decision_type=decision_type,
-            confidence_level='Low' if report_language == "en" else '低',
+            confidence_level="Low" if report_language == "en" else "低",
             analysis_summary=summary,
-            key_points='JSON parsing failed; treat this as best-effort output.' if report_language == "en" else 'JSON解析失败，仅供参考',
-            risk_warning='The result may be inaccurate. Cross-check with other information.' if report_language == "en" else '分析结果可能不准确，建议结合其他信息判断',
+            key_points="JSON parsing failed; treat this as best-effort output."
+            if report_language == "en"
+            else "JSON解析失败，仅供参考",
+            risk_warning="The result may be inaccurate. Cross-check with other information."
+            if report_language == "en"
+            else "分析结果可能不准确，建议结合其他信息判断",
             raw_response=response_text,
             success=False,
-            error_message='LLM response is not valid JSON; analysis result will not be persisted',
+            error_message="LLM response is not valid JSON; analysis result will not be persisted",
             report_language=report_language,
         )
         return populate_decision_action_fields(result)
-    
+
     def batch_analyze(
-        self, 
-        contexts: List[Dict[str, Any]],
-        delay_between: float = 2.0
+        self, contexts: List[Dict[str, Any]], delay_between: float = 2.0
     ) -> List[AnalysisResult]:
         """
         批量分析多只股票
-        
+
         注意：为避免 API 速率限制，每次分析之间会有延迟
-        
+
         Args:
             contexts: 上下文数据列表
             delay_between: 每次分析之间的延迟（秒）
-            
+
         Returns:
             AnalysisResult 列表
         """
         results = []
-        
+
         for i, context in enumerate(contexts):
             if i > 0:
                 logger.debug(f"等待 {delay_between} 秒后继续...")
                 time.sleep(delay_between)
-            
+
             result = self.analyze(context)
             results.append(result)
-        
+
         return results
 
 
@@ -3701,31 +3859,31 @@ def get_analyzer() -> GeminiAnalyzer:
 if __name__ == "__main__":
     # 测试代码
     logging.basicConfig(level=logging.DEBUG)
-    
+
     # 模拟上下文数据
     test_context = {
-        'code': '600519',
-        'date': '2026-01-09',
-        'today': {
-            'open': 1800.0,
-            'high': 1850.0,
-            'low': 1780.0,
-            'close': 1820.0,
-            'volume': 10000000,
-            'amount': 18200000000,
-            'pct_chg': 1.5,
-            'ma5': 1810.0,
-            'ma10': 1800.0,
-            'ma20': 1790.0,
-            'volume_ratio': 1.2,
+        "code": "600519",
+        "date": "2026-01-09",
+        "today": {
+            "open": 1800.0,
+            "high": 1850.0,
+            "low": 1780.0,
+            "close": 1820.0,
+            "volume": 10000000,
+            "amount": 18200000000,
+            "pct_chg": 1.5,
+            "ma5": 1810.0,
+            "ma10": 1800.0,
+            "ma20": 1790.0,
+            "volume_ratio": 1.2,
         },
-        'ma_status': '多头排列 📈',
-        'volume_change_ratio': 1.3,
-        'price_change_ratio': 1.5,
+        "ma_status": "多头排列 📈",
+        "volume_change_ratio": 1.3,
+        "price_change_ratio": 1.5,
     }
-    
+
     analyzer = GeminiAnalyzer()
-    
+
     if analyzer.is_available():
         print("=== AI 分析测试 ===")
         result = analyzer.analyze(test_context)

@@ -86,11 +86,7 @@ def _load_stock_index_payload(index_path: Path) -> list:
 def _build_stock_name_map(raw_items: list) -> Dict[str, str]:
     stock_name_map: Dict[str, str] = {}
     for item in raw_items:
-        if (
-            not isinstance(item, list)
-            or len(item) < 7
-            or item[6] not in {"CN", "US", "BSE"}
-        ):
+        if not isinstance(item, list) or len(item) < 7 or item[6] not in {"CN", "US", "BSE"}:
             continue
 
         canonical_code, display_code, name_zh = item[0], item[1], item[2]
@@ -229,7 +225,9 @@ def find_existing_stock_index_path(
     remote_cache_path: Optional[Path] = None,
 ) -> Path | None:
     """Return the newest usable stock index across remote and bundled candidates."""
-    paths = tuple(candidate_paths) if candidate_paths is not None else get_stock_index_candidate_paths()
+    paths = (
+        tuple(candidate_paths) if candidate_paths is not None else get_stock_index_candidate_paths()
+    )
     remote_path = remote_cache_path or get_remote_stock_index_cache_path()
 
     for candidate_path in _get_fresh_stock_index_candidates(paths, remote_path):
@@ -256,7 +254,9 @@ def get_stock_name_index_map() -> Dict[str, str]:
             return _STOCK_INDEX_CACHE
 
         remote_path = get_remote_stock_index_cache_path()
-        for index_path in _get_fresh_stock_index_candidates(get_stock_index_candidate_paths(), remote_path):
+        for index_path in _get_fresh_stock_index_candidates(
+            get_stock_index_candidate_paths(), remote_path
+        ):
             try:
                 if _same_path(index_path, remote_path):
                     _STOCK_INDEX_CACHE = _load_remote_stock_index_file(index_path)
@@ -317,7 +317,9 @@ def get_stock_code_index_map() -> Dict[str, str]:
 
         merged_lookup: Dict[str, str] = {}
         remote_path = get_remote_stock_index_cache_path()
-        for index_path in _get_fresh_stock_index_candidates(get_stock_index_candidate_paths(), remote_path):
+        for index_path in _get_fresh_stock_index_candidates(
+            get_stock_index_candidate_paths(), remote_path
+        ):
             try:
                 raw_items = _load_stock_index_payload(index_path)
                 if _same_path(index_path, remote_path):
@@ -337,7 +339,9 @@ def _resolve_index_stock_code_uncached(query: str) -> str | None:
         return None
 
     remote_path = get_remote_stock_index_cache_path()
-    for index_path in _get_fresh_stock_index_candidates(get_stock_index_candidate_paths(), remote_path):
+    for index_path in _get_fresh_stock_index_candidates(
+        get_stock_index_candidate_paths(), remote_path
+    ):
         try:
             raw_items = _load_stock_index_payload(index_path)
             if _same_path(index_path, remote_path):

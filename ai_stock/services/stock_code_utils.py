@@ -26,6 +26,7 @@ _SUFFIX_DIGIT_LENS: dict = {
     ".BJ": (6,),
 }
 
+
 def _valid_exchange_code(exchange: str, base: str, digit_lens: tuple[int, ...]) -> bool:
     if not (base.isdigit() and len(base) in digit_lens):
         return False
@@ -38,7 +39,7 @@ def _strip_exchange_prefix(text: str) -> Optional[str]:
     """Strip a supported A-share exchange prefix and return the bare digits."""
     for prefix, digit_lens in _PREFIX_DIGIT_LENS.items():
         if text.startswith(prefix):
-            base = text[len(prefix):]
+            base = text[len(prefix) :]
             if _valid_exchange_code(prefix, base, digit_lens):
                 return base
     return None

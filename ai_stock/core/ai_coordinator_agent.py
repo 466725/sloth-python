@@ -135,7 +135,7 @@ class AICoordinatorAgent:
     def _as_float(value: Any) -> Optional[float]:
         try:
             return float(value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return None
 
     def _resolve_strategies(self, selected_names: Optional[List[str]]) -> List[StrategyDefinition]:

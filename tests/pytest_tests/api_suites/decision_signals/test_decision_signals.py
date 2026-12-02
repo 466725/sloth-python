@@ -183,7 +183,9 @@ class TestGetDecisionSignal(BaseAPITest):
         self.assert_validation_error(response, field="signal_id")
 
 
-def test_latest_by_stock_endpoint_is_removed(api_client: TestClient, api_spec: dict[str, Any]) -> None:
+def test_latest_by_stock_endpoint_is_removed(
+    api_client: TestClient, api_spec: dict[str, Any]
+) -> None:
     """The dedicated latest-by-stock API is no longer published or available."""
     endpoint = "/api/v1/decision-signals/latest/{stock_code}"
 

@@ -102,7 +102,13 @@ class ResearchAgent:
                 timeout_seconds=timeout_seconds,
             )
         if progress_callback:
-            progress_callback({"type": "research_phase", "phase": "decompose", "message": "Decomposing research query..."})
+            progress_callback(
+                {
+                    "type": "research_phase",
+                    "phase": "decompose",
+                    "message": "Decomposing research query...",
+                }
+            )
 
         sub_questions = self._decompose_query(
             query,
@@ -111,7 +117,7 @@ class ResearchAgent:
         )
         tokens_used += sub_questions.get("tokens", 0)
 
-        questions = sub_questions.get("questions", [query])[:self.max_sub_questions]
+        questions = sub_questions.get("questions", [query])[: self.max_sub_questions]
         if sub_questions.get("timed_out"):
             return self._build_timeout_result(
                 query=query,
@@ -135,16 +141,22 @@ class ResearchAgent:
                     timeout_seconds=timeout_seconds,
                 )
             if tokens_used >= self.token_budget:
-                logger.warning("[ResearchAgent] token budget exceeded (%d/%d), stopping", tokens_used, self.token_budget)
+                logger.warning(
+                    "[ResearchAgent] token budget exceeded (%d/%d), stopping",
+                    tokens_used,
+                    self.token_budget,
+                )
                 break
 
             if progress_callback:
-                progress_callback({
-                    "type": "research_phase",
-                    "phase": "search",
-                    "message": f"Researching ({i + 1}/{len(questions)}): {question[:60]}...",
-                    "progress": (i + 1) / len(questions),
-                })
+                progress_callback(
+                    {
+                        "type": "research_phase",
+                        "phase": "search",
+                        "message": f"Researching ({i + 1}/{len(questions)}): {question[:60]}...",
+                        "progress": (i + 1) / len(questions),
+                    }
+                )
 
             finding = self._research_sub_question(
                 question,
@@ -175,7 +187,13 @@ class ResearchAgent:
                 timeout_seconds=timeout_seconds,
             )
         if progress_callback:
-            progress_callback({"type": "research_phase", "phase": "synthesize", "message": "Synthesising research report..."})
+            progress_callback(
+                {
+                    "type": "research_phase",
+                    "phase": "synthesize",
+                    "message": "Synthesising research report...",
+                }
+            )
 
         report = (
             self._synthesise_report(
@@ -211,7 +229,9 @@ class ResearchAgent:
         )
 
     @staticmethod
-    def _remaining_timeout_seconds(started_at: float, timeout_seconds: Optional[float]) -> Optional[float]:
+    def _remaining_timeout_seconds(
+        started_at: float, timeout_seconds: Optional[float]
+    ) -> Optional[float]:
         """Return remaining overall time budget for the research task."""
         if timeout_seconds is None:
             return None
@@ -224,7 +244,9 @@ class ResearchAgent:
         return remaining is not None and remaining <= 0
 
     @staticmethod
-    def _resolve_step_timeout(default_timeout: int, timeout_seconds: Optional[float]) -> Optional[int]:
+    def _resolve_step_timeout(
+        default_timeout: int, timeout_seconds: Optional[float]
+    ) -> Optional[int]:
         """Clamp one stage timeout to the remaining overall research budget."""
         if timeout_seconds is None:
             return default_timeout
@@ -254,8 +276,12 @@ class ResearchAgent:
         timeout_seconds: Optional[float],
     ) -> ResearchResult:
         """Build a structured timeout result without leaving detached work behind."""
-        timeout_label = f"{timeout_seconds}s" if timeout_seconds is not None else "the configured limit"
-        logger.warning("[ResearchAgent] timed out after %s for query: %s", timeout_label, query[:120])
+        timeout_label = (
+            f"{timeout_seconds}s" if timeout_seconds is not None else "the configured limit"
+        )
+        logger.warning(
+            "[ResearchAgent] timed out after %s for query: %s", timeout_label, query[:120]
+        )
         return ResearchResult(
             success=False,
             report="",
@@ -296,7 +322,9 @@ class ResearchAgent:
         """Use LLM to decompose a research query into sub-questions."""
         stock_hint = ""
         if context and context.get("stock_code"):
-            stock_hint = f"\nStock context: {context['stock_code']} ({context.get('stock_name', '')})"
+            stock_hint = (
+                f"\nStock context: {context['stock_code']} ({context.get('stock_name', '')})"
+            )
 
         system = """\
 You are a research planning assistant. Given a research query, decompose it \
@@ -324,8 +352,8 @@ Return a JSON object:
 
             # Parse JSON
             if raw.startswith("```"):
-                raw = re.sub(r'^```(?:json)?\s*', '', raw)
-                raw = re.sub(r'\s*```$', '', raw)
+                raw = re.sub(r"^```(?:json)?\s*", "", raw)
+                raw = re.sub(r"\s*```$", "", raw)
             parsed = json.loads(raw)
             return {"questions": parsed.get("questions", [query]), "tokens": tokens}
         except Exception as exc:
@@ -404,7 +432,13 @@ Token budget remaining: ~{remaining_budget}
                     "timed_out": True,
                     "error": str(exc),
                 }
-            return {"question": question, "content": "", "tokens": 0, "success": False, "error": str(exc)}
+            return {
+                "question": question,
+                "content": "",
+                "tokens": 0,
+                "success": False,
+                "error": str(exc),
+            }
 
     def _synthesise_report(
         self,
@@ -416,7 +450,8 @@ Token budget remaining: ~{remaining_budget}
         """Synthesise all findings into a coherent research report."""
         findings_text = "\n\n".join(
             f"### Sub-question: {f['question']}\n{f.get('content', 'No data')}"
-            for f in findings if f.get("content")
+            for f in findings
+            if f.get("content")
         )
 
         system = """\
@@ -434,7 +469,10 @@ Use Markdown formatting.  Be concise but thorough.
 """
         messages = [
             {"role": "system", "content": system},
-            {"role": "user", "content": f"Original query: {original_query}\n\n## Research Findings\n\n{findings_text}"},
+            {
+                "role": "user",
+                "content": f"Original query: {original_query}\n\n## Research Findings\n\n{findings_text}",
+            },
         ]
 
         try:
@@ -461,6 +499,7 @@ Use Markdown formatting.  Be concise but thorough.
         Reuses the same filtering logic as :meth:`BaseAgent._filtered_registry`.
         """
         from ai_stock.agent.agents.base_agent import BaseAgent
+
         # Borrow the shared implementation; it respects self.tool_names / self.tool_registry.
         return BaseAgent._filtered_registry(self)
 

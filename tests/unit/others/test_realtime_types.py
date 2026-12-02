@@ -112,7 +112,9 @@ class CircuitBreakerConcurrencyTestCase(unittest.TestCase):
 
         self.assertEqual(errors, [])
         state = breaker._states["efinance"]
-        self.assertIn(state["state"], {CircuitBreaker.CLOSED, CircuitBreaker.OPEN, CircuitBreaker.HALF_OPEN})
+        self.assertIn(
+            state["state"], {CircuitBreaker.CLOSED, CircuitBreaker.OPEN, CircuitBreaker.HALF_OPEN}
+        )
         self.assertGreaterEqual(state["failures"], 0)
         self.assertGreaterEqual(state["half_open_calls"], 0)
 

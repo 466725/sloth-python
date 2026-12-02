@@ -29,14 +29,10 @@ def _parser() -> argparse.ArgumentParser:
         epilog=POPULAR_PLAYWRIGHT_CLI,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
+    parser.add_argument("--url", required=True, help="Target page URL.")
     parser.add_argument(
-        "--url",
-        required=True,
-        help="Target page URL.")
-    parser.add_argument(
-        "--goal",
-        required=True,
-        help="Natural-language test goal for the ai generator.")
+        "--goal", required=True, help="Natural-language test goal for the ai generator."
+    )
     parser.add_argument(
         "--test-name",
         default="test_generated_ui_flow",
@@ -72,13 +68,13 @@ def main(argv: list[str] | None = None) -> int:
 
     api_key = os.getenv("OPENAI_API_KEY", "").strip()
     base_url = args.base_url
-    
+
     # Fall back to ANSPIRE_API_KEYS when no OpenAI key is configured.
     ai_config: Any = settings.ai_generation
     model = args.model
     anspire_keys_str = os.getenv("ANSPIRE_API_KEYS", "")
     anspire_keys = [k.strip() for k in anspire_keys_str.split(",") if k.strip()]
-    
+
     if not api_key:
         if anspire_keys:
             api_key = anspire_keys[0]
@@ -88,11 +84,10 @@ def main(argv: list[str] | None = None) -> int:
             if model == ai_config.model:
                 model = "Doubao-Seed-2.0-lite"
         elif not api_key:
-            parser.error(
-                "OPENAI_API_KEY or ANSPIRE_API_KEYS is required for ai generation."
-            )
+            parser.error("OPENAI_API_KEY or ANSPIRE_API_KEYS is required for ai generation.")
 
     from playwright.sync_api import sync_playwright
+
     collector = ContextCollector(max_dom_chars=ai_config.max_dom_chars)
 
     with sync_playwright() as pw:

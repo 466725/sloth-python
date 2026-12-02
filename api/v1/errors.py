@@ -26,7 +26,9 @@ def api_error(status_code: int, error: str, message: str, *, detail: Any = None)
     )
 
 
-def error_json_response(status_code: int, error: str, message: str, *, detail: Any = None) -> JSONResponse:
+def error_json_response(
+    status_code: int, error: str, message: str, *, detail: Any = None
+) -> JSONResponse:
     return JSONResponse(
         status_code=status_code,
         content=error_body(error, message, detail=detail),

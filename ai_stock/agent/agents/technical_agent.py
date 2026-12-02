@@ -95,9 +95,9 @@ Return **only** a JSON object (no markdown fences):
             confidence=float(parsed.get("confidence", 0.5)),
             reasoning=parsed.get("reasoning", ""),
             key_levels={
-                k: float(v) for k, v in parsed.get("key_levels", {}).items()
+                k: float(v)
+                for k, v in parsed.get("key_levels", {}).items()
                 if isinstance(v, (int, float))
             },
             raw_data=parsed,
         )
-

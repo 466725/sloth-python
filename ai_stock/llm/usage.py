@@ -235,7 +235,10 @@ def should_persist_usage_telemetry(usage: Mapping[str, Any] | None) -> bool:
     """Return whether usage should be persisted as provider telemetry."""
     if not usage:
         return False
-    return has_provider_usage_payload(usage) or usage.get("cache_observation") == "invalid_provider_usage"
+    return (
+        has_provider_usage_payload(usage)
+        or usage.get("cache_observation") == "invalid_provider_usage"
+    )
 
 
 def _provider_usage_json_has_count_signal(provider_usage_json: Any) -> bool:
@@ -245,7 +248,7 @@ def _provider_usage_json_has_count_signal(provider_usage_json: Any) -> bool:
             return False
         try:
             payload = json.loads(payload_text)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return False
     elif isinstance(provider_usage_json, Mapping):
         payload = provider_usage_json
@@ -440,11 +443,19 @@ def normalize_litellm_usage(
     result["normalized_cache_write_tokens"] = cache_write
     result["normalized_cache_miss_tokens"] = cache_miss
 
-    if result["normalized_uncached_input_tokens"] is None and prompt_tokens is not None and cache_read is not None:
-        result["normalized_uncached_input_tokens"] = max(prompt_tokens - cache_read - (cache_write or 0), 0)
+    if (
+        result["normalized_uncached_input_tokens"] is None
+        and prompt_tokens is not None
+        and cache_read is not None
+    ):
+        result["normalized_uncached_input_tokens"] = max(
+            prompt_tokens - cache_read - (cache_write or 0), 0
+        )
 
     result["normalized_cache_eligible_input_tokens"] = eligible_tokens
-    result["cache_eligibility"] = _cache_eligibility(prompt_tokens, provider_min_cache_tokens, capability)
+    result["cache_eligibility"] = _cache_eligibility(
+        prompt_tokens, provider_min_cache_tokens, capability
+    )
     result["eligibility_confidence"] = "exact" if prompt_tokens is not None else "unknown"
     result["cache_observation"] = _cache_observation(
         has_usage=True,
@@ -553,7 +564,10 @@ def build_message_hmacs(
     secret = _load_usage_hmac_secret()
     if not secret:
         return base
-    key_version = os.getenv("LLM_USAGE_HMAC_KEY_VERSION", DEFAULT_HMAC_KEY_VERSION).strip() or DEFAULT_HMAC_KEY_VERSION
+    key_version = (
+        os.getenv("LLM_USAGE_HMAC_KEY_VERSION", DEFAULT_HMAC_KEY_VERSION).strip()
+        or DEFAULT_HMAC_KEY_VERSION
+    )
     normalized_messages = [_message_for_hmac(message) for message in messages]
     base["messages_hmac"] = _hmac_json(secret, normalized_messages)
     base["system_message_hmac"] = _role_hmac(secret, normalized_messages, "system")
@@ -644,7 +658,9 @@ def _legacy_marker_positions(
 
     positions_with_render_offset.sort(key=lambda item: item[0])
     marker_positions = [position for _, position in positions_with_render_offset]
-    first_render_offset = positions_with_render_offset[0][0] if positions_with_render_offset else None
+    first_render_offset = (
+        positions_with_render_offset[0][0] if positions_with_render_offset else None
+    )
     return marker_positions, first_render_offset
 
 
@@ -704,7 +720,7 @@ def _legacy_audit_text(value: Any) -> str:
         return plain
     try:
         return json.dumps(plain, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return str(plain)
 
 
@@ -840,7 +856,9 @@ def _safe_provider_usage_json(usage: Mapping[str, Any]) -> Optional[str]:
     marker = {
         "_truncated": True,
         "_original_size_bytes": size,
-        "prompt_tokens": _first_int(sanitized, "prompt_tokens", "input_tokens", "prompt_token_count"),
+        "prompt_tokens": _first_int(
+            sanitized, "prompt_tokens", "input_tokens", "prompt_token_count"
+        ),
         "completion_tokens": _first_int(
             sanitized,
             "completion_tokens",
@@ -898,9 +916,13 @@ def _infer_provider(model: str, provider: Optional[str]) -> str:
     if normalized_provider in {"anthropic", "gemini", "vertex_ai", "deepseek", "stepfun"}:
         return normalized_provider
     if normalized_provider == _OPENAI_LITELLM_PROVIDER:
-        return "openai" if _is_native_openai_model(normalized_model) else _OPENAI_COMPATIBLE_PROVIDER
+        return (
+            "openai" if _is_native_openai_model(normalized_model) else _OPENAI_COMPATIBLE_PROVIDER
+        )
     if normalized_model.startswith("openai/"):
-        return "openai" if _is_native_openai_model(normalized_model) else _OPENAI_COMPATIBLE_PROVIDER
+        return (
+            "openai" if _is_native_openai_model(normalized_model) else _OPENAI_COMPATIBLE_PROVIDER
+        )
 
     if "stepfun" in normalized_model or normalized_model.startswith("step/"):
         return "stepfun"

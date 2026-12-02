@@ -21,9 +21,7 @@ class CliChat(Chat):
     async def list_prompts(self) -> list[Prompt]:
         return await self.doc_client.list_prompts()
 
-    async def get_prompt(
-        self, command: str, doc_id: str
-    ) -> list[PromptMessage]:
+    async def get_prompt(self, command: str, doc_id: str) -> list[PromptMessage]:
         return await self.doc_client.get_prompt(command, {"doc_id": doc_id})
 
     async def _process_query(self, query: str):
@@ -79,6 +77,4 @@ def convert_prompt_message_to_message_param(
 def convert_prompt_messages_to_message_params(
     prompt_messages: List[PromptMessage],
 ) -> List[MessageParam]:
-    return [
-        convert_prompt_message_to_message_param(msg) for msg in prompt_messages
-    ]
+    return [convert_prompt_message_to_message_param(msg) for msg in prompt_messages]

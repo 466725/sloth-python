@@ -41,17 +41,19 @@ logger = logging.getLogger(__name__)
 # Agent result
 # ============================================================
 
+
 @dataclass
 class AgentResult:
     """Result from an agent execution run."""
+
     success: bool = False
-    content: str = ""                          # final text answer from agent
+    content: str = ""  # final text answer from agent
     dashboard: Optional[Dict[str, Any]] = None  # parsed dashboard JSON
     tool_calls_log: List[Dict[str, Any]] = field(default_factory=list)  # execution trace
     total_steps: int = 0
     total_tokens: int = 0
     provider: str = ""
-    model: str = ""                            # comma-separated models used (supports fallback)
+    model: str = ""  # comma-separated models used (supports fallback)
     error: Optional[str] = None
     messages: List[Dict[str, Any]] = field(default_factory=list)
     ai_model: Optional[str] = None
@@ -475,6 +477,7 @@ def _build_language_section(report_language: str, *, chat_mode: bool = False) ->
 # Agent Executor
 # ============================================================
 
+
 class AgentExecutor:
     """ReAct agent loop with tool calling.
 
@@ -548,7 +551,13 @@ class AgentExecutor:
         return self._run_loop(messages, tool_decls, parse_dashboard=True)
 
     @track_analysis_llm
-    def chat(self, message: str, session_id: str, progress_callback: Optional[Callable] = None, context: Optional[Dict[str, Any]] = None) -> AgentResult:
+    def chat(
+        self,
+        message: str,
+        session_id: str,
+        progress_callback: Optional[Callable] = None,
+        context: Optional[Dict[str, Any]] = None,
+    ) -> AgentResult:
         """Execute the agent loop for a free-form chat message.
 
         Args:
@@ -620,11 +629,19 @@ class AgentExecutor:
                 context_parts.append(f"上次涨跌幅: {context['previous_change_pct']}%")
             if context.get("previous_analysis_summary"):
                 summary = context["previous_analysis_summary"]
-                summary_text = json.dumps(summary, ensure_ascii=False) if isinstance(summary, dict) else str(summary)
+                summary_text = (
+                    json.dumps(summary, ensure_ascii=False)
+                    if isinstance(summary, dict)
+                    else str(summary)
+                )
                 context_parts.append(f"上次分析摘要:\n{summary_text}")
             if context.get("previous_strategy"):
                 strategy = context["previous_strategy"]
-                strategy_text = json.dumps(strategy, ensure_ascii=False) if isinstance(strategy, dict) else str(strategy)
+                strategy_text = (
+                    json.dumps(strategy, ensure_ascii=False)
+                    if isinstance(strategy, dict)
+                    else str(strategy)
+                )
                 context_parts.append(f"上次策略分析:\n{strategy_text}")
             daily_market_context_section = format_daily_market_context_prompt_section(
                 context.get("daily_market_context"),
@@ -633,9 +650,16 @@ class AgentExecutor:
             if daily_market_context_section:
                 context_parts.append(daily_market_context_section.strip())
             if context_parts:
-                context_msg = "[系统提供的历史分析上下文，可供参考对比]\n" + "\n".join(context_parts)
+                context_msg = "[系统提供的历史分析上下文，可供参考对比]\n" + "\n".join(
+                    context_parts
+                )
                 messages.append({"role": "user", "content": context_msg})
-                messages.append({"role": "assistant", "content": "好的，我已了解该股票的历史分析数据。请告诉我你想了解什么？"})
+                messages.append(
+                    {
+                        "role": "assistant",
+                        "content": "好的，我已了解该股票的历史分析数据。请告诉我你想了解什么？",
+                    }
+                )
 
         messages.append({"role": "user", "content": message})
         baseline_len = len(messages)
@@ -659,11 +683,16 @@ class AgentExecutor:
                 result.ai_model = metadata.model
                 result.temperature = metadata.temperature
                 assistant_message_id = conversation_manager.add_message(
-                    session_id, "assistant", result.content,
-                    ai_model=metadata.model, temperature=metadata.temperature,
+                    session_id,
+                    "assistant",
+                    result.content,
+                    ai_model=metadata.model,
+                    temperature=metadata.temperature,
                 )
             else:
-                assistant_message_id = conversation_manager.add_message(session_id, "assistant", result.content)
+                assistant_message_id = conversation_manager.add_message(
+                    session_id, "assistant", result.content
+                )
             self._persist_provider_trace(
                 session_id=session_id,
                 run_id=run_id,
@@ -816,9 +845,13 @@ class AgentExecutor:
             if context.get("report_type"):
                 parts.append(f"报告类型: {context['report_type']}")
             if report_language == "en":
-                parts.append("输出语言: English（所有 JSON 键名保持不变，所有面向用户的文本值使用英文）")
+                parts.append(
+                    "输出语言: English（所有 JSON 键名保持不变，所有面向用户的文本值使用英文）"
+                )
             else:
-                parts.append("输出语言: 中文（所有 JSON 键名保持不变，所有面向用户的文本值使用中文）")
+                parts.append(
+                    "输出语言: 中文（所有 JSON 键名保持不变，所有面向用户的文本值使用中文）"
+                )
 
             market_phase_section = format_market_phase_prompt_section(
                 context.get("market_phase_context"),
@@ -840,11 +873,17 @@ class AgentExecutor:
 
             # Inject pre-fetched context data to avoid redundant fetches
             if context.get("realtime_quote"):
-                parts.append(f"\n[系统已获取的实时行情]\n{json.dumps(context['realtime_quote'], ensure_ascii=False)}")
+                parts.append(
+                    f"\n[系统已获取的实时行情]\n{json.dumps(context['realtime_quote'], ensure_ascii=False)}"
+                )
             if context.get("chip_distribution"):
-                parts.append(f"\n[系统已获取的筹码分布]\n{json.dumps(context['chip_distribution'], ensure_ascii=False)}")
+                parts.append(
+                    f"\n[系统已获取的筹码分布]\n{json.dumps(context['chip_distribution'], ensure_ascii=False)}"
+                )
             if context.get("news_context"):
                 parts.append(f"\n[系统已获取的新闻与舆情情报]\n{context['news_context']}")
 
-        parts.append("\n请使用可用工具获取缺失的数据（如历史K线、新闻等），然后以决策仪表盘 JSON 格式输出分析结果。")
+        parts.append(
+            "\n请使用可用工具获取缺失的数据（如历史K线、新闻等），然后以决策仪表盘 JSON 格式输出分析结果。"
+        )
         return "\n".join(parts)

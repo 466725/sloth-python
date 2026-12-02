@@ -22,6 +22,7 @@ def _get_backtest_service():
     global _backtest_service
     if _backtest_service is None:
         from ai_stock.services.backtest_service import BacktestService
+
         _backtest_service = BacktestService()
     return _backtest_service
 
@@ -29,6 +30,7 @@ def _get_backtest_service():
 # ============================================================
 # get_skill_backtest_summary / get_strategy_backtest_summary
 # ============================================================
+
 
 def _serialize_overall_backtest_summary(summary: dict, eval_window_days: int) -> dict:
     """Return the public overall-summary payload exposed to the agent."""
@@ -149,7 +151,10 @@ get_strategy_backtest_summary_tool = ToolDefinition(
 # get_stock_backtest_summary
 # ============================================================
 
-def _handle_get_stock_backtest_summary(stock_code: str, eval_window_days: int = 30, limit: int = 10) -> dict:
+
+def _handle_get_stock_backtest_summary(
+    stock_code: str, eval_window_days: int = 30, limit: int = 10
+) -> dict:
     """Get backtest results for a specific stock.
 
     Returns the summary plus recent evaluation items.
@@ -175,7 +180,9 @@ def _handle_get_stock_backtest_summary(stock_code: str, eval_window_days: int = 
             result["summary"] = None
 
         # Recent evaluations
-        evals = svc.get_recent_evaluations(code=stock_code, eval_window_days=eval_window_days, limit=limit)
+        evals = svc.get_recent_evaluations(
+            code=stock_code, eval_window_days=eval_window_days, limit=limit
+        )
         items = evals.get("items", [])
         # Slim down items to essential fields
         result["recent_evaluations"] = [
@@ -194,7 +201,9 @@ def _handle_get_stock_backtest_summary(stock_code: str, eval_window_days: int = 
         result["total"] = evals.get("total", 0)
 
         if result["summary"] is None and not result["recent_evaluations"]:
-            return {"info": f"No backtest data available for {stock_code}. Backtest may not have been run yet."}
+            return {
+                "info": f"No backtest data available for {stock_code}. Backtest may not have been run yet."
+            }
 
         return result
     except Exception:

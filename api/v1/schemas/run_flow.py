@@ -57,10 +57,14 @@ class RunFlowNode(BaseModel):
     started_at: Optional[str] = Field(None, description="ISO timestamp when the node started")
     ended_at: Optional[str] = Field(None, description="ISO timestamp when the node ended")
     duration_ms: Optional[int] = Field(None, ge=0, description="Node duration in milliseconds")
-    attempts: Optional[int] = Field(None, ge=0, description="Attempt count represented by this node")
+    attempts: Optional[int] = Field(
+        None, ge=0, description="Attempt count represented by this node"
+    )
     record_count: Optional[int] = Field(None, ge=0, description="Returned record count")
     message: Optional[str] = Field(None, description="Short sanitized status message")
-    metadata: Dict[str, Any] = Field(default_factory=dict, description="Sanitized low-sensitivity metadata")
+    metadata: Dict[str, Any] = Field(
+        default_factory=dict, description="Sanitized low-sensitivity metadata"
+    )
 
 
 class RunFlowEdge(BaseModel):
@@ -75,7 +79,9 @@ class RunFlowEdge(BaseModel):
     status: RunFlowStatus = Field(..., description="Edge status")
     label: Optional[str] = Field(None, description="Short display label")
     message: Optional[str] = Field(None, description="Short sanitized edge message")
-    metadata: Dict[str, Any] = Field(default_factory=dict, description="Sanitized low-sensitivity metadata")
+    metadata: Dict[str, Any] = Field(
+        default_factory=dict, description="Sanitized low-sensitivity metadata"
+    )
 
 
 class RunFlowEvent(BaseModel):
@@ -88,18 +94,26 @@ class RunFlowEvent(BaseModel):
     node_id: Optional[str] = Field(None, description="Related node id")
     title: str = Field(..., description="Short event title")
     message: Optional[str] = Field(None, description="Short sanitized event message")
-    metadata: Dict[str, Any] = Field(default_factory=dict, description="Sanitized low-sensitivity metadata")
+    metadata: Dict[str, Any] = Field(
+        default_factory=dict, description="Sanitized low-sensitivity metadata"
+    )
 
 
 class RunFlowSummary(BaseModel):
     """Compact summary metrics for the run-flow view."""
 
     elapsed_ms: Optional[int] = Field(None, ge=0, description="Observed elapsed time")
-    bottleneck_node_id: Optional[str] = Field(None, description="Node with the longest observed duration")
-    failed_attempts: int = Field(0, ge=0, description="Failed provider/model/history/notification attempts")
+    bottleneck_node_id: Optional[str] = Field(
+        None, description="Node with the longest observed duration"
+    )
+    failed_attempts: int = Field(
+        0, ge=0, description="Failed provider/model/history/notification attempts"
+    )
     fallback_count: int = Field(0, ge=0, description="Fallback or retry transitions")
     model: Optional[str] = Field(None, description="Sanitized model name observed in diagnostics")
-    data_source_count: int = Field(0, ge=0, description="Data source nodes represented in the graph")
+    data_source_count: int = Field(
+        0, ge=0, description="Data source nodes represented in the graph"
+    )
     event_count: int = Field(0, ge=0, description="Event count")
 
 

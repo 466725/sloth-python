@@ -20,7 +20,9 @@ class SkillRouterWarningTests(unittest.TestCase):
     """SkillRouter methods must log on failure."""
 
     def test_get_available_skills_logs_warning(self) -> None:
-        with patch("ai_stock.agent.factory.get_skill_manager", side_effect=RuntimeError("no manager")):
+        with patch(
+            "ai_stock.agent.factory.get_skill_manager", side_effect=RuntimeError("no manager")
+        ):
             with patch("ai_stock.agent.factory._SKILL_MANAGER_PROTOTYPE", None):
                 with self.assertLogs("ai_stock.agent.skills.router", level=logging.WARNING) as cm:
                     result = SkillRouter._get_available_skills()
@@ -47,8 +49,14 @@ class SkillAggregatorDebugLogTests(unittest.TestCase):
     """SkillAggregator helpers must log at debug level on failure."""
 
     def test_backtest_factor_logs_debug_on_exception(self) -> None:
-        with patch("ai_stock.agent.skills.aggregator.SkillAggregator._use_backtest_autoweight", return_value=True):
-            with patch("ai_stock.services.backtest_service.BacktestService", side_effect=ImportError("no backtest")):
+        with patch(
+            "ai_stock.agent.skills.aggregator.SkillAggregator._use_backtest_autoweight",
+            return_value=True,
+        ):
+            with patch(
+                "ai_stock.services.backtest_service.BacktestService",
+                side_effect=ImportError("no backtest"),
+            ):
                 with self.assertLogs("ai_stock.agent.skills.aggregator", level=logging.DEBUG) as cm:
                     result = SkillAggregator._backtest_factor("some_skill", 30)
         self.assertEqual(result, 1.0)

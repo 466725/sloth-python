@@ -88,7 +88,12 @@ class IntelligenceServiceTestCase(unittest.TestCase):
     def tearDown(self) -> None:
         DatabaseManager.reset_instance()
         Config._instance = None
-        for key in ["DATABASE_PATH", "NEWS_INTEL_RETENTION_DAYS", "NEWS_INTEL_MAX_ITEMS_PER_SOURCE", "NEWS_INTEL_FETCH_TIMEOUT_SEC"]:
+        for key in [
+            "DATABASE_PATH",
+            "NEWS_INTEL_RETENTION_DAYS",
+            "NEWS_INTEL_MAX_ITEMS_PER_SOURCE",
+            "NEWS_INTEL_FETCH_TIMEOUT_SEC",
+        ]:
             os.environ.pop(key, None)
         self._temp_dir.cleanup()
 
@@ -101,7 +106,11 @@ class IntelligenceServiceTestCase(unittest.TestCase):
         response.iter_content.return_value = [self._feed_fixture(source_url)]
         return response
 
-    def _mock_json_response(self, payload=NEWSNOW_FIXTURE, source_url: str = "https://newsnow.example.com/api/s?id=cls-hot"):
+    def _mock_json_response(
+        self,
+        payload=NEWSNOW_FIXTURE,
+        source_url: str = "https://newsnow.example.com/api/s?id=cls-hot",
+    ):
         response = Mock()
         response.status_code = 200
         response.url = source_url
@@ -110,7 +119,11 @@ class IntelligenceServiceTestCase(unittest.TestCase):
         response.iter_content.return_value = [json.dumps(payload).encode("utf-8")]
         return response
 
-    def _mock_response_with_redirects(self, source_url: str = "https://feeds.example.com/rss.xml", next_url: str = "https://feeds.example.com/rss.xml"):
+    def _mock_response_with_redirects(
+        self,
+        source_url: str = "https://feeds.example.com/rss.xml",
+        next_url: str = "https://feeds.example.com/rss.xml",
+    ):
         response = Mock()
         response.url = source_url
         response.raise_for_status.return_value = None
@@ -130,11 +143,19 @@ class IntelligenceServiceTestCase(unittest.TestCase):
         return response
 
     def test_create_fetch_and_deduplicate_rss_source(self) -> None:
-        source = self.service.create_source({
-            "name": "market-feed", "url": "https://feeds.example.com/rss.xml",
-            "source_type": "rss", "scope_type": "market", "market": "cn",
-        })
-        with patch("ai_stock.services.intelligence_service.requests.get", return_value=self._mock_response()):
+        source = self.service.create_source(
+            {
+                "name": "market-feed",
+                "url": "https://feeds.example.com/rss.xml",
+                "source_type": "rss",
+                "scope_type": "market",
+                "market": "cn",
+            }
+        )
+        with patch(
+            "ai_stock.services.intelligence_service.requests.get",
+            return_value=self._mock_response(),
+        ):
             first = self.service.fetch_source(source["id"])
             second = self.service.fetch_source(source["id"])
         self.assertEqual(first["fetched_count"], 2)
@@ -147,11 +168,18 @@ class IntelligenceServiceTestCase(unittest.TestCase):
 
     def test_fetch_http_error_does_not_expose_source_query_secret(self) -> None:
         secret_url = "https://feeds.example.com/rss.xml?token=super-secret"
-        source = self.service.create_source({
-            "name": "secret-feed", "url": secret_url, "scope_type": "market",
-        })
+        source = self.service.create_source(
+            {
+                "name": "secret-feed",
+                "url": secret_url,
+                "scope_type": "market",
+            }
+        )
 
-        with patch("ai_stock.services.intelligence_service.requests.get", return_value=self._mock_http_error_response(secret_url)):
+        with patch(
+            "ai_stock.services.intelligence_service.requests.get",
+            return_value=self._mock_http_error_response(secret_url),
+        ):
             with self.assertRaises(IntelligenceServiceError) as ctx:
                 self.service.fetch_source(source["id"])
 
@@ -165,15 +193,17 @@ class IntelligenceServiceTestCase(unittest.TestCase):
         self.assertEqual(saved_source.last_error, "fetch failed: upstream request failed")
 
     def test_fetch_rejects_legacy_source_for_unsupported_market(self) -> None:
-        source = self.service.repo.create_source({
-            "name": "legacy-hk-feed",
-            "url": "https://feeds.example.com/rss.xml",
-            "source_type": "rss",
-            "enabled": True,
-            "scope_type": "market",
-            "scope_value": INTELLIGENCE_ITEM_NULL_SCOPE_VALUE,
-            "market": "hk",
-        })
+        source = self.service.repo.create_source(
+            {
+                "name": "legacy-hk-feed",
+                "url": "https://feeds.example.com/rss.xml",
+                "source_type": "rss",
+                "enabled": True,
+                "scope_type": "market",
+                "scope_value": INTELLIGENCE_ITEM_NULL_SCOPE_VALUE,
+                "market": "hk",
+            }
+        )
 
         with patch("ai_stock.services.intelligence_service.requests.get") as mock_get:
             with self.assertRaisesRegex(IntelligenceServiceError, "unsupported market: hk"):
@@ -183,15 +213,20 @@ class IntelligenceServiceTestCase(unittest.TestCase):
 
     def test_fetch_newsnow_http_error_does_not_expose_source_query_secret(self) -> None:
         secret_url = "https://newsnow.example.com/api/s?id=cls-hot&token=super-secret"
-        source = self.service.create_source({
-            "name": "newsnow-secret-feed",
-            "url": secret_url,
-            "source_type": "newsnow",
-            "scope_type": "market",
-            "market": "cn",
-        })
+        source = self.service.create_source(
+            {
+                "name": "newsnow-secret-feed",
+                "url": secret_url,
+                "source_type": "newsnow",
+                "scope_type": "market",
+                "market": "cn",
+            }
+        )
 
-        with patch("ai_stock.services.intelligence_service.requests.get", return_value=self._mock_http_error_response(secret_url)):
+        with patch(
+            "ai_stock.services.intelligence_service.requests.get",
+            return_value=self._mock_http_error_response(secret_url),
+        ):
             with self.assertRaises(IntelligenceServiceError) as ctx:
                 self.service.fetch_source(source["id"])
 
@@ -203,21 +238,41 @@ class IntelligenceServiceTestCase(unittest.TestCase):
 
     def test_private_network_url_is_rejected(self) -> None:
         with self.assertRaises(IntelligenceServiceError):
-            self.service.create_source({"name": "bad", "url": "http://127.0.0.1:8000/rss.xml", "scope_type": "market"})
+            self.service.create_source(
+                {"name": "bad", "url": "http://127.0.0.1:8000/rss.xml", "scope_type": "market"}
+            )
 
     def test_shared_address_space_url_is_rejected(self) -> None:
         with self.assertRaises(IntelligenceServiceError):
-            self.service.create_source({"name": "shared", "url": "https://shared.example.com/rss.xml", "scope_type": "market"})
+            self.service.create_source(
+                {
+                    "name": "shared",
+                    "url": "https://shared.example.com/rss.xml",
+                    "scope_type": "market",
+                }
+            )
 
     def test_duplicate_source_name_is_validation_error(self) -> None:
-        payload = {"name": "dupe", "url": "https://feeds.example.com/rss.xml", "scope_type": "market"}
+        payload = {
+            "name": "dupe",
+            "url": "https://feeds.example.com/rss.xml",
+            "scope_type": "market",
+        }
         self.service.create_source(payload)
         with self.assertRaises(IntelligenceServiceError):
             self.service.create_source(payload)
 
     def test_fetch_enabled_sources_is_fail_open(self) -> None:
-        self.service.create_source({"name": "good-feed", "url": "https://feeds.example.com/rss.xml", "scope_type": "market"})
-        bad = self.service.create_source({"name": "bad-feed", "url": "https://bad.example.com/rss.xml", "scope_type": "market"})
+        self.service.create_source(
+            {
+                "name": "good-feed",
+                "url": "https://feeds.example.com/rss.xml",
+                "scope_type": "market",
+            }
+        )
+        bad = self.service.create_source(
+            {"name": "bad-feed", "url": "https://bad.example.com/rss.xml", "scope_type": "market"}
+        )
 
         def fake_get(url, **kwargs):
             self.assertNotIn("trust_env", kwargs)
@@ -225,6 +280,7 @@ class IntelligenceServiceTestCase(unittest.TestCase):
             if "bad" in url:
                 raise RuntimeError("network token=secret should not leak")
             return self._mock_response()
+
         with patch("ai_stock.services.intelligence_service.requests.get", side_effect=fake_get):
             result = self.service.fetch_enabled_sources()
         self.assertEqual(result["source_count"], 2)
@@ -237,14 +293,19 @@ class IntelligenceServiceTestCase(unittest.TestCase):
 
     def test_fetch_enabled_sources_paginates_all_enabled_sources(self) -> None:
         for index in range(150):
-            self.service.create_source({
-                "name": f"feed-{index}",
-                "url": "https://feeds.example.com/rss.xml",
-                "scope_type": "market",
-                "market": "cn",
-            })
+            self.service.create_source(
+                {
+                    "name": f"feed-{index}",
+                    "url": "https://feeds.example.com/rss.xml",
+                    "scope_type": "market",
+                    "market": "cn",
+                }
+            )
 
-        with patch("ai_stock.services.intelligence_service.requests.get", side_effect=lambda *_args, **_kwargs: self._mock_response()):
+        with patch(
+            "ai_stock.services.intelligence_service.requests.get",
+            side_effect=lambda *_args, **_kwargs: self._mock_response(),
+        ):
             result = self.service.fetch_enabled_sources()
 
         self.assertEqual(result["source_count"], 150)
@@ -253,11 +314,13 @@ class IntelligenceServiceTestCase(unittest.TestCase):
         self.assertTrue(all(item["ok"] for item in result["results"]))
 
     def test_fetch_entry_redacts_no_url_link_with_placeholder(self) -> None:
-        source = self.service.create_source({
-            "name": "market-no-link",
-            "url": "https://feeds.example.com/rss.xml",
-            "scope_type": "market",
-        })
+        source = self.service.create_source(
+            {
+                "name": "market-no-link",
+                "url": "https://feeds.example.com/rss.xml",
+                "scope_type": "market",
+            }
+        )
 
         response = Mock()
         response.status_code = 200
@@ -274,11 +337,13 @@ class IntelligenceServiceTestCase(unittest.TestCase):
         self.assertIn("no-url:intel:", result["sample_items"][0]["url"])
 
     def test_bad_feed_item_link_is_skipped_without_failing_source(self) -> None:
-        source = self.service.create_source({
-            "name": "mixed-link-feed",
-            "url": "https://feeds.example.com/rss.xml",
-            "scope_type": "market",
-        })
+        source = self.service.create_source(
+            {
+                "name": "mixed-link-feed",
+                "url": "https://feeds.example.com/rss.xml",
+                "scope_type": "market",
+            }
+        )
 
         response = Mock()
         response.status_code = 200
@@ -306,23 +371,30 @@ class IntelligenceServiceTestCase(unittest.TestCase):
 
     def test_create_source_rejects_unsupported_market(self) -> None:
         with self.assertRaisesRegex(IntelligenceServiceError, "unsupported market: hk"):
-            self.service.create_source({
-                "name": "unsupported-market",
-                "url": "https://feeds.example.com/rss.xml",
-                "scope_type": "market",
-                "market": "hk",
-            })
+            self.service.create_source(
+                {
+                    "name": "unsupported-market",
+                    "url": "https://feeds.example.com/rss.xml",
+                    "scope_type": "market",
+                    "market": "hk",
+                }
+            )
 
     def test_newsnow_source_fetches_json_items(self) -> None:
-        source = self.service.create_source({
-            "name": "newsnow-cls",
-            "url": "https://newsnow.example.com/api/s?id=cls-hot",
-            "source_type": "newsnow",
-            "scope_type": "market",
-            "market": "cn",
-        })
+        source = self.service.create_source(
+            {
+                "name": "newsnow-cls",
+                "url": "https://newsnow.example.com/api/s?id=cls-hot",
+                "source_type": "newsnow",
+                "scope_type": "market",
+                "market": "cn",
+            }
+        )
 
-        with patch("ai_stock.services.intelligence_service.requests.get", return_value=self._mock_json_response()):
+        with patch(
+            "ai_stock.services.intelligence_service.requests.get",
+            return_value=self._mock_json_response(),
+        ):
             result = self.service.fetch_source(source["id"])
 
         self.assertEqual(result["fetched_count"], 2)
@@ -331,7 +403,9 @@ class IntelligenceServiceTestCase(unittest.TestCase):
         self.assertEqual(items["total"], 2)
         self.assertEqual(items["items"][0]["source_type"], "newsnow")
         self.assertEqual(result["sample_items"][0]["source"], "newsnow-cls")
-        self.assertEqual(result["sample_items"][0]["summary"], "Capital market hot topic from NewsNow.")
+        self.assertEqual(
+            result["sample_items"][0]["summary"], "Capital market hot topic from NewsNow."
+        )
 
     def test_create_default_sources_is_idempotent(self) -> None:
         first = self.service.create_default_sources({"enabled": False})
@@ -352,19 +426,23 @@ class IntelligenceServiceTestCase(unittest.TestCase):
         self.assertTrue(all(not item["enabled"] for item in sources["items"]))
 
     def test_same_url_can_be_saved_for_different_scopes(self) -> None:
-        market = self.service.create_source({
-            "name": "market-feed",
-            "url": "https://feeds.example.com/shared.xml",
-            "scope_type": "market",
-            "market": "cn",
-        })
-        symbol = self.service.create_source({
-            "name": "symbol-feed",
-            "url": "https://feeds.example.com/shared.xml",
-            "scope_type": "symbol",
-            "scope_value": "600519",
-            "market": "cn",
-        })
+        market = self.service.create_source(
+            {
+                "name": "market-feed",
+                "url": "https://feeds.example.com/shared.xml",
+                "scope_type": "market",
+                "market": "cn",
+            }
+        )
+        symbol = self.service.create_source(
+            {
+                "name": "symbol-feed",
+                "url": "https://feeds.example.com/shared.xml",
+                "scope_type": "symbol",
+                "scope_value": "600519",
+                "market": "cn",
+            }
+        )
         response = self._mock_response(source_url="https://feeds.example.com/shared.xml")
         with patch("ai_stock.services.intelligence_service.requests.get", return_value=response):
             market_result = self.service.fetch_source(market["id"])
@@ -379,41 +457,58 @@ class IntelligenceServiceTestCase(unittest.TestCase):
         self.assertIn(("symbol", "600519"), scope_pairs)
 
     def test_redirect_to_private_network_is_blocked(self) -> None:
-        source = self.service.create_source({
-            "name": "redirected-feed",
-            "url": "https://feeds.example.com/rss.xml",
-            "scope_type": "market",
-        })
+        source = self.service.create_source(
+            {
+                "name": "redirected-feed",
+                "url": "https://feeds.example.com/rss.xml",
+                "scope_type": "market",
+            }
+        )
 
-        with patch("ai_stock.services.intelligence_service.requests.get", side_effect=[
-            self._mock_response_with_redirects(source_url="https://feeds.example.com/rss.xml", next_url="http://localhost/evil.xml"),
-            self._mock_response(source_url="http://localhost/evil.xml"),
-        ]):
+        with patch(
+            "ai_stock.services.intelligence_service.requests.get",
+            side_effect=[
+                self._mock_response_with_redirects(
+                    source_url="https://feeds.example.com/rss.xml",
+                    next_url="http://localhost/evil.xml",
+                ),
+                self._mock_response(source_url="http://localhost/evil.xml"),
+            ],
+        ):
             with self.assertRaises(IntelligenceServiceError):
                 self.service.fetch_source(source["id"])
 
     def test_redirect_is_followed_after_dns_validation(self) -> None:
-        source = self.service.create_source({
-            "name": "follow-redirect-feed",
-            "url": "https://feeds.example.com/rss.xml",
-            "scope_type": "market",
-        })
+        source = self.service.create_source(
+            {
+                "name": "follow-redirect-feed",
+                "url": "https://feeds.example.com/rss.xml",
+                "scope_type": "market",
+            }
+        )
 
-        with patch("ai_stock.services.intelligence_service.requests.get", side_effect=[
-            self._mock_response_with_redirects(source_url="https://feeds.example.com/rss.xml", next_url="/next.xml"),
-            self._mock_response(source_url="https://feeds.example.com/next.xml"),
-        ]):
+        with patch(
+            "ai_stock.services.intelligence_service.requests.get",
+            side_effect=[
+                self._mock_response_with_redirects(
+                    source_url="https://feeds.example.com/rss.xml", next_url="/next.xml"
+                ),
+                self._mock_response(source_url="https://feeds.example.com/next.xml"),
+            ],
+        ):
             result = self.service.fetch_source(source["id"])
 
         self.assertEqual(result["fetched_count"], 2)
         self.assertEqual(result["saved_count"], 2)
 
     def test_feed_response_size_limit_is_enforced(self) -> None:
-        source = self.service.create_source({
-            "name": "large-feed",
-            "url": "https://feeds.example.com/rss.xml",
-            "scope_type": "market",
-        })
+        source = self.service.create_source(
+            {
+                "name": "large-feed",
+                "url": "https://feeds.example.com/rss.xml",
+                "scope_type": "market",
+            }
+        )
 
         large_response = Mock()
         large_response.status_code = 200
@@ -422,14 +517,32 @@ class IntelligenceServiceTestCase(unittest.TestCase):
         large_response.raise_for_status.return_value = None
         large_response.iter_content.return_value = [b"x" * (2 * 1024 * 1024 + 1)]
 
-        with patch("ai_stock.services.intelligence_service.requests.get", return_value=large_response):
+        with patch(
+            "ai_stock.services.intelligence_service.requests.get", return_value=large_response
+        ):
             with self.assertRaises(IntelligenceServiceError):
                 self.service.fetch_source(source["id"])
 
     def test_retention_removes_old_items(self) -> None:
         repo = IntelligenceRepository()
         old_time = datetime.now() - timedelta(days=60)
-        repo.upsert_items([{"source_name": "legacy", "source_type": "rss", "title": "old", "summary": "old item", "url": "https://news.example.com/old", "source": "legacy", "published_at": old_time, "fetched_at": old_time, "scope_type": "market", "scope_value": None, "market": "cn"}])
+        repo.upsert_items(
+            [
+                {
+                    "source_name": "legacy",
+                    "source_type": "rss",
+                    "title": "old",
+                    "summary": "old item",
+                    "url": "https://news.example.com/old",
+                    "source": "legacy",
+                    "published_at": old_time,
+                    "fetched_at": old_time,
+                    "scope_type": "market",
+                    "scope_value": None,
+                    "market": "cn",
+                }
+            ]
+        )
         self.assertEqual(repo.apply_retention(30), 1)
         with DatabaseManager.get_instance().get_session() as session:
             self.assertEqual(session.query(IntelligenceItem).count(), 0)

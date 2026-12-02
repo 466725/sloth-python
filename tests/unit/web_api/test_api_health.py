@@ -51,7 +51,9 @@ class HealthEndpointTestCase(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             static_dir = Path(temp_dir)
             (static_dir / "assets").mkdir()
-            (static_dir / "index.html").write_text("<!doctype html><div id=\"root\"></div>", encoding="utf-8")
+            (static_dir / "index.html").write_text(
+                '<!doctype html><div id="root"></div>', encoding="utf-8"
+            )
 
             client = TestClient(create_app(static_dir=static_dir))
             resp = client.get("/health")

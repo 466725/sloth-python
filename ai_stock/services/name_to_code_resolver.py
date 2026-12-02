@@ -73,15 +73,9 @@ def _build_local_name_indexes(code_to_name: Dict[str, str]) -> Tuple[Dict[str, s
         name_to_codes.setdefault(normalized_name, set()).add(code)
 
     unique_names = {
-        name: next(iter(codes))
-        for name, codes in name_to_codes.items()
-        if len(codes) == 1
+        name: next(iter(codes)) for name, codes in name_to_codes.items() if len(codes) == 1
     }
-    ambiguous_names = {
-        name
-        for name, codes in name_to_codes.items()
-        if len(codes) > 1
-    }
+    ambiguous_names = {name for name, codes in name_to_codes.items() if len(codes) > 1}
     return unique_names, ambiguous_names
 
 

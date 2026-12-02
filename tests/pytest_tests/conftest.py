@@ -69,7 +69,9 @@ def qtest():
 
     client = _build_qtest_client()
     if client is None:
-        pytest.skip("qTest is not configured. Set QTEST_BASE_URL, QTEST_PROJECT_ID, and QTEST_API_TOKEN.")
+        pytest.skip(
+            "qTest is not configured. Set QTEST_BASE_URL, QTEST_PROJECT_ID, and QTEST_API_TOKEN."
+        )
 
     return client
 

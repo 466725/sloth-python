@@ -39,6 +39,7 @@ from ai_stock.llm import generation_params as llm_generation_params
 
 logger = logging.getLogger(__name__)
 
+
 @dataclass
 class ConfigIssue:
     """Structured configuration validation issue with a severity level.
@@ -172,7 +173,7 @@ def parse_env_int(
     else:
         try:
             parsed = int(str(raw_value).strip())
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             logger.warning(
                 "%s=%r is not a valid integer; falling back to %s",
                 field_name,
@@ -217,7 +218,7 @@ def parse_env_float(
     else:
         try:
             parsed = float(str(raw_value).strip())
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             logger.warning(
                 "%s=%r is not a valid number; falling back to %s",
                 field_name,
@@ -293,7 +294,7 @@ def parse_agent_context_compression_int(
         return int(default)
     try:
         parsed = int(str(raw_value).strip())
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         logger.warning(
             "%s=%r is not a valid integer; falling back to preset default %s",
             field_name,
@@ -401,7 +402,11 @@ def _llm_endpoint_identity(params: Dict[str, Any]) -> Tuple[str, str]:
     provider = str(params.get("custom_llm_provider") or _get_litellm_provider(model)).lower()
     endpoint = str(params.get("api_base") or "").strip()
     if not endpoint and provider == "openai":
-        endpoint = os.getenv("OPENAI_BASE_URL") or os.getenv("OPENAI_API_BASE") or "https://api.openai.com/v1"
+        endpoint = (
+            os.getenv("OPENAI_BASE_URL")
+            or os.getenv("OPENAI_API_BASE")
+            or "https://api.openai.com/v1"
+        )
     elif not endpoint and provider == "deepseek":
         endpoint = "https://api.deepseek.com"
     endpoint = endpoint.rstrip("/")
@@ -421,7 +426,9 @@ def _single_key_deployments(model_list: List[Dict[str, Any]]) -> List[Dict[str, 
         alias = str(entry.get("model_name") or "").strip()
         model = str(params.get("model") or "").strip()
         if alias in alias_models and alias_models[alias] != model:
-            logger.warning("Multiple models configured for LLM alias %s; only the first will be used", alias)
+            logger.warning(
+                "Multiple models configured for LLM alias %s; only the first will be used", alias
+            )
             continue
         alias_models[alias] = model
         selected.append(entry)
@@ -430,7 +437,9 @@ def _single_key_deployments(model_list: List[Dict[str, Any]]) -> List[Dict[str, 
         if identity not in first_keys:
             first_keys[identity] = api_key
         elif api_key != first_keys[identity]:
-            logger.warning("Multiple AI keys configured for a provider endpoint; only the first will be used")
+            logger.warning(
+                "Multiple AI keys configured for a provider endpoint; only the first will be used"
+            )
             if first_keys[identity] is None:
                 params.pop("api_key", None)
             else:
@@ -441,10 +450,7 @@ def _single_key_deployments(model_list: List[Dict[str, Any]]) -> List[Dict[str, 
 def _uses_direct_env_provider(model: str) -> bool:
     """Whether runtime handles the model via direct litellm env/provider resolution."""
     provider = _get_litellm_provider(model)
-    return (
-        bool(provider)
-        and provider not in _MANAGED_LITELLM_KEY_PROVIDERS
-    )
+    return bool(provider) and provider not in _MANAGED_LITELLM_KEY_PROVIDERS
 
 
 def setup_env(override: bool = False):
@@ -463,7 +469,7 @@ def setup_env(override: bool = False):
     if env_file:
         env_path = Path(env_file)
     else:
-        env_path = Path(__file__).parent.parent / '.env'
+        env_path = Path(__file__).parent.parent / ".env"
     load_dotenv(dotenv_path=env_path, override=override)
 
 
@@ -471,16 +477,15 @@ def setup_env(override: bool = False):
 class Config:
     """
     系统配置类 - 单例模式
-    
+
     设计说明：
     - 使用 dataclass 简化配置属性定义
     - 所有配置项从环境变量读取，支持默认值
     - 类方法 get_instance() 实现单例访问
     """
-    
+
     # === 自选股配置 ===
     stock_list: List[str] = field(default_factory=list)
-
 
     # === 数据源 API Token ===
     tickflow_api_key: Optional[str] = None
@@ -534,15 +539,19 @@ class Config:
     tavily_api_keys: List[str] = field(default_factory=list)  # Tavily API Keys
     brave_api_keys: List[str] = field(default_factory=list)  # Brave Search API Keys
     serpapi_keys: List[str] = field(default_factory=list)  # SerpAPI Keys
-    searxng_base_urls: List[str] = field(default_factory=list)  # SearXNG instance URLs (self-hosted, no quota)
-    searxng_public_instances_enabled: bool = True  # Auto-discover public SearXNG instances when base URLs are absent
+    searxng_base_urls: List[str] = field(
+        default_factory=list
+    )  # SearXNG instance URLs (self-hosted, no quota)
+    searxng_public_instances_enabled: bool = (
+        True  # Auto-discover public SearXNG instances when base URLs are absent
+    )
 
     # === Social Sentiment (US stocks only, api.adanos.org) ===
     social_sentiment_api_key: Optional[str] = None
     social_sentiment_api_url: str = "https://api.adanos.org"
 
     # === 新闻与分析筛选配置 ===
-    news_max_age_days: int = 3   # 新闻最大时效（天）
+    news_max_age_days: int = 3  # 新闻最大时效（天）
     news_strategy_profile: str = "short"  # 新闻窗口策略档位：ultra_short/short/medium/long
     news_intel_retention_days: int = 30  # 本地资讯池保留天数
     news_intel_fetch_timeout_sec: float = 8.0  # 单个资讯源拉取超时
@@ -556,21 +565,31 @@ class Config:
     agent_max_steps: int = AGENT_MAX_STEPS_DEFAULT
     agent_skills: List[str] = field(default_factory=list)
     agent_skill_dir: Optional[str] = None
-    agent_arch: str = "single"     # Agent architecture: 'single' (legacy) or 'multi' (orchestrator)
+    agent_arch: str = "single"  # Agent architecture: 'single' (legacy) or 'multi' (orchestrator)
     agent_orchestrator_mode: str = "standard"  # Orchestrator mode: quick/standard/full/specialist
-    agent_orchestrator_timeout_s: int = 600  # Cooperative timeout budget for the whole multi-agent pipeline
+    agent_orchestrator_timeout_s: int = (
+        600  # Cooperative timeout budget for the whole multi-agent pipeline
+    )
     agent_risk_override: bool = True  # Allow risk agent to veto buy signals
     agent_deep_research_budget: int = 30000  # Max token budget for deep research
-    agent_deep_research_timeout: int = 180  # Max seconds for /research command before returning timeout
+    agent_deep_research_timeout: int = (
+        180  # Max seconds for /research command before returning timeout
+    )
     agent_memory_enabled: bool = False  # Enable memory & calibration system
     agent_skill_autoweight: bool = True  # Auto-weight skills by backtest performance
     agent_skill_routing: str = "auto"  # Skill routing: 'auto' (regime-based) or 'manual'
-    agent_context_compression_enabled: bool = False  # Compress visible chat history before Agent calls
+    agent_context_compression_enabled: bool = (
+        False  # Compress visible chat history before Agent calls
+    )
     agent_context_compression_profile: str = AGENT_CONTEXT_COMPRESSION_DEFAULT_PROFILE
     agent_context_compression_trigger_tokens: int = 12000
     agent_context_protected_turns: int = 4
-    agent_event_monitor_enabled: bool = False  # Enable periodic event-driven alert checks in schedule mode
-    agent_event_monitor_interval_minutes: int = 5  # Polling interval for event monitor background checks
+    agent_event_monitor_enabled: bool = (
+        False  # Enable periodic event-driven alert checks in schedule mode
+    )
+    agent_event_monitor_interval_minutes: int = (
+        5  # Polling interval for event monitor background checks
+    )
     agent_event_alert_rules_json: str = ""  # JSON array of serialized EventMonitor rules
 
     # === 邮件通知配置 ===
@@ -608,10 +627,16 @@ class Config:
     report_show_llm_model: bool = True
 
     # Report Engine P0: Jinja2 renderer and integrity checks
-    report_templates_dir: str = "ai_stock/templates"  # Template directory (relative to project root)
-    report_renderer_enabled: bool = False  # Enable Jinja2 rendering (default off for zero regression)
+    report_templates_dir: str = (
+        "ai_stock/templates"  # Template directory (relative to project root)
+    )
+    report_renderer_enabled: bool = (
+        False  # Enable Jinja2 rendering (default off for zero regression)
+    )
     report_integrity_enabled: bool = True  # Content integrity validation after LLM output
-    report_integrity_retry: int = 1  # Retry count when mandatory fields missing (0 = placeholder only)
+    report_integrity_retry: int = (
+        1  # Retry count when mandatory fields missing (0 = placeholder only)
+    )
     report_history_compare_n: int = 0  # History comparison count (0 = disabled)
 
     # 分析间隔时间（秒）- 用于避免API限流
@@ -621,9 +646,13 @@ class Config:
     merge_email_notification: bool = False
 
     # Markdown 转图片：邮件内嵌图片
-    markdown_to_image_channels: List[str] = field(default_factory=list)  # Email inline-image reports only
+    markdown_to_image_channels: List[str] = field(
+        default_factory=list
+    )  # Email inline-image reports only
     markdown_to_image_max_chars: int = 15000  # 超过此长度不转换，避免超大图片
-    md2img_engine: str = "wkhtmltoimage"  # wkhtmltoimage | markdown-to-file (Issue #455, better emoji support)
+    md2img_engine: str = (
+        "wkhtmltoimage"  # wkhtmltoimage | markdown-to-file (Issue #455, better emoji support)
+    )
 
     # 实时行情预取（Issue #455）：设为 false 可禁用，避免 efinance/akshare_em 全市场拉取
     prefetch_realtime_quotes: bool = True
@@ -645,24 +674,24 @@ class Config:
     backtest_min_age_days: int = 14
     backtest_engine_version: str = "v1"
     backtest_neutral_band_pct: float = 2.0
-    
+
     # === 日志配置 ===
     log_dir: str = "./temps/logs"  # 日志文件目录
     log_level: str = "INFO"  # 日志级别
-    
+
     # === 系统配置 ===
     max_workers: int = 3  # 低并发防封禁
     debug: bool = False
     http_proxy: Optional[str] = None  # HTTP 代理 (例如: http://127.0.0.1:10809)
-    https_proxy: Optional[str] = None # HTTPS 代理
-    
+    https_proxy: Optional[str] = None  # HTTPS 代理
+
     # === 定时任务配置 ===
-    schedule_enabled: bool = False            # 是否启用定时任务
-    schedule_time: str = "18:00"              # 每日推送时间（HH:MM 格式）
-    schedule_run_immediately: bool = True     # 启动时是否立即执行一次
-    run_immediately: bool = True              # 启动时是否立即执行一次（非定时模式）
-    market_review_enabled: bool = True        # 是否启用大盘复盘
-    daily_market_context_enabled: bool = True   # 是否将大盘环境摘要用于个股分析 Prompt 与保守护栏
+    schedule_enabled: bool = False  # 是否启用定时任务
+    schedule_time: str = "18:00"  # 每日推送时间（HH:MM 格式）
+    schedule_run_immediately: bool = True  # 启动时是否立即执行一次
+    run_immediately: bool = True  # 启动时是否立即执行一次（非定时模式）
+    market_review_enabled: bool = True  # 是否启用大盘复盘
+    daily_market_context_enabled: bool = True  # 是否将大盘环境摘要用于个股分析 Prompt 与保守护栏
     # 大盘复盘市场区域：cn(A股)、us(美股)、both(两市场)
     market_review_region: str = "cn"
     market_review_color_scheme: str = "green_up"
@@ -703,22 +732,20 @@ class Config:
     # 基本面缓存最大条目数（避免长时间运行内存增长）
     fundamental_cache_max_entries: int = 256
 
-
     # === 流控配置（防封禁关键参数）===
     # Akshare 请求间隔范围（秒）
     akshare_sleep_min: float = 2.0
     akshare_sleep_max: float = 5.0
-    
+
     # 重试配置
     max_retries: int = 3
     retry_base_delay: float = 1.0
     retry_max_delay: float = 30.0
-    
+
     # === WebUI 配置 ===
     webui_enabled: bool = False
     webui_host: str = "127.0.0.1"
     webui_port: int = 8000
-    
 
     # === 配置校验模式 ===
     # CONFIG_VALIDATE_MODE=warn (default): log all issues but always continue startup
@@ -747,7 +774,8 @@ class Config:
         if self.agent_arch not in self._VALID_AGENT_ARCH:
             _log.warning(
                 "Invalid AGENT_ARCH=%r, falling back to 'single'. Valid: %s",
-                self.agent_arch, self._VALID_AGENT_ARCH,
+                self.agent_arch,
+                self._VALID_AGENT_ARCH,
             )
             object.__setattr__(self, "agent_arch", "single")
         if self.agent_orchestrator_mode in {"strategy", "skill"}:
@@ -759,13 +787,15 @@ class Config:
         if self.agent_orchestrator_mode not in self._VALID_ORCHESTRATOR_MODES:
             _log.warning(
                 "Invalid AGENT_ORCHESTRATOR_MODE=%r, falling back to 'standard'. Valid: %s",
-                self.agent_orchestrator_mode, self._VALID_ORCHESTRATOR_MODES,
+                self.agent_orchestrator_mode,
+                self._VALID_ORCHESTRATOR_MODES,
             )
             object.__setattr__(self, "agent_orchestrator_mode", "standard")
         if self.agent_skill_routing not in self._VALID_SKILL_ROUTING:
             _log.warning(
                 "Invalid AGENT_SKILL_ROUTING=%r, falling back to 'auto'. Valid: %s",
-                self.agent_skill_routing, self._VALID_SKILL_ROUTING,
+                self.agent_skill_routing,
+                self._VALID_SKILL_ROUTING,
             )
             object.__setattr__(self, "agent_skill_routing", "auto")
         normalized_profile = normalize_agent_context_compression_profile(
@@ -775,13 +805,13 @@ class Config:
             object.__setattr__(self, "agent_context_compression_profile", normalized_profile)
 
     # 单例实例存储
-    _instance: Optional['Config'] = None
-    
+    _instance: Optional["Config"] = None
+
     @classmethod
-    def get_instance(cls) -> 'Config':
+    def get_instance(cls) -> "Config":
         """
         获取配置单例实例
-        
+
         单例模式确保：
         1. 全局只有一个配置实例
         2. 配置只从环境变量加载一次
@@ -790,12 +820,12 @@ class Config:
         if cls._instance is None:
             cls._instance = cls._load_from_env()
         return cls._instance
-    
+
     @classmethod
-    def _load_from_env(cls) -> 'Config':
+    def _load_from_env(cls) -> "Config":
         """
         从 .env 文件加载配置
-        
+
         加载优先级：
         1. 大多数配置保持系统环境变量优先
         2. WebUI 可写的运行期关键键优先复用持久化 `.env`，但保留启动时显式进程环境变量的 override
@@ -807,8 +837,7 @@ class Config:
         # 确保环境变量已加载
         setup_env()
         retired_keys = sorted(
-            key for key, value in os.environ.items()
-            if value and is_retired_notification_key(key)
+            key for key, value in os.environ.items() if value and is_retired_notification_key(key)
         )
         if retired_keys:
             logger.warning(
@@ -828,37 +857,35 @@ class Config:
 
         # 解析自选股列表（逗号分隔，统一为大写 Issue #355）
         stock_list_str = cls._resolve_env_value(
-            'STOCK_LIST',
-            default='',
+            "STOCK_LIST",
+            default="",
             prefer_env_file=True,
         )
         stock_list = [
-            (c or "").strip().upper()
-            for c in stock_list_str.split(',')
-            if (c or "").strip()
+            (c or "").strip().upper() for c in stock_list_str.split(",") if (c or "").strip()
         ]
 
         llm_environment = cls._load_llm_environment_config()
 
         # 解析搜索引擎 API Keys（支持多个 key，逗号分隔）
-        bocha_keys_str = os.getenv('BOCHA_API_KEYS', '')
-        bocha_api_keys = [k.strip() for k in bocha_keys_str.split(',') if k.strip()]
+        bocha_keys_str = os.getenv("BOCHA_API_KEYS", "")
+        bocha_api_keys = [k.strip() for k in bocha_keys_str.split(",") if k.strip()]
 
-        tavily_keys_str = os.getenv('TAVILY_API_KEYS', '')
-        tavily_api_keys = [k.strip() for k in tavily_keys_str.split(',') if k.strip()]
-        
-        serpapi_keys_str = os.getenv('SERPAPI_API_KEYS', '')
-        serpapi_keys = [k.strip() for k in serpapi_keys_str.split(',') if k.strip()]
+        tavily_keys_str = os.getenv("TAVILY_API_KEYS", "")
+        tavily_api_keys = [k.strip() for k in tavily_keys_str.split(",") if k.strip()]
 
-        brave_keys_str = os.getenv('BRAVE_API_KEYS', '')
-        brave_api_keys = [k.strip() for k in brave_keys_str.split(',') if k.strip()]
+        serpapi_keys_str = os.getenv("SERPAPI_API_KEYS", "")
+        serpapi_keys = [k.strip() for k in serpapi_keys_str.split(",") if k.strip()]
 
-        _raw_urls = [u.strip() for u in os.getenv('SEARXNG_BASE_URLS', '').split(',') if u.strip()]
+        brave_keys_str = os.getenv("BRAVE_API_KEYS", "")
+        brave_api_keys = [k.strip() for k in brave_keys_str.split(",") if k.strip()]
+
+        _raw_urls = [u.strip() for u in os.getenv("SEARXNG_BASE_URLS", "").split(",") if u.strip()]
         searxng_base_urls = []
         invalid_searxng_urls = []
         for u in _raw_urls:
             p = urlparse(u)
-            if p.scheme in ('http', 'https') and p.netloc:
+            if p.scheme in ("http", "https") and p.netloc:
                 searxng_base_urls.append(u)
             else:
                 invalid_searxng_urls.append(u)
@@ -868,24 +895,24 @@ class Config:
                 ", ".join(invalid_searxng_urls[:3]),
             )
         searxng_public_instances_enabled = parse_env_bool(
-            os.getenv('SEARXNG_PUBLIC_INSTANCES_ENABLED'),
+            os.getenv("SEARXNG_PUBLIC_INSTANCES_ENABLED"),
             default=True,
         )
 
         # Preserve historical semantics for startup flags: only an explicit
         # literal "true" enables immediate execution; empty strings stay False.
         legacy_run_immediately_env = cls._resolve_env_value(
-            'RUN_IMMEDIATELY',
+            "RUN_IMMEDIATELY",
             prefer_env_file=True,
         )
         legacy_run_immediately = (
-            legacy_run_immediately_env.lower() == 'true'
+            legacy_run_immediately_env.lower() == "true"
             if legacy_run_immediately_env is not None
             else True
         )
 
         schedule_run_immediately_env = cls._resolve_env_value(
-            'SCHEDULE_RUN_IMMEDIATELY',
+            "SCHEDULE_RUN_IMMEDIATELY",
             prefer_env_file=True,
         )
         # Keep backward compatibility for container/process overrides:
@@ -893,60 +920,70 @@ class Config:
         # schedule-specific alias is absent, schedule mode should inherit the
         # legacy process value instead of being pulled back to the persisted
         # `.env` copy of SCHEDULE_RUN_IMMEDIATELY.
-        if (
-            not cls._had_bootstrap_runtime_env_key('SCHEDULE_RUN_IMMEDIATELY')
-            and cls._has_bootstrap_runtime_env_override('RUN_IMMEDIATELY')
-        ):
+        if not cls._had_bootstrap_runtime_env_key(
+            "SCHEDULE_RUN_IMMEDIATELY"
+        ) and cls._has_bootstrap_runtime_env_override("RUN_IMMEDIATELY"):
             schedule_run_immediately = legacy_run_immediately
         else:
             schedule_run_immediately = (
-                schedule_run_immediately_env.lower() == 'true'
+                schedule_run_immediately_env.lower() == "true"
                 if schedule_run_immediately_env is not None
                 else legacy_run_immediately
             )
         schedule_time_value = cls._resolve_env_value(
-            'SCHEDULE_TIME',
-            default='18:00',
+            "SCHEDULE_TIME",
+            default="18:00",
             prefer_env_file=True,
         )
 
-        report_language_raw = cls._resolve_report_language_env_value(
-            preexisting_report_language
-        )
-        report_show_llm_model_raw = os.getenv('REPORT_SHOW_LLM_MODEL')
+        report_language_raw = cls._resolve_report_language_env_value(preexisting_report_language)
+        report_show_llm_model_raw = os.getenv("REPORT_SHOW_LLM_MODEL")
         report_show_llm_model = parse_env_bool(report_show_llm_model_raw, default=True)
         if report_show_llm_model_raw is not None and not report_show_llm_model_raw.strip():
             report_show_llm_model = False
 
         return cls(
             stock_list=stock_list,
-            tickflow_api_key=os.getenv('TICKFLOW_API_KEY'),
-            finnhub_api_key=os.getenv('FINNHUB_API_KEY') or None,
-            alphavantage_api_key=os.getenv('ALPHAVANTAGE_API_KEY') or None,
-            longbridge_app_key=os.getenv('LONGBRIDGE_APP_KEY') or None,
-            longbridge_app_secret=os.getenv('LONGBRIDGE_APP_SECRET') or None,
-            longbridge_access_token=os.getenv('LONGBRIDGE_ACCESS_TOKEN') or None,
-            longbridge_oauth_client_id=os.getenv('LONGBRIDGE_OAUTH_CLIENT_ID') or None,
+            tickflow_api_key=os.getenv("TICKFLOW_API_KEY"),
+            finnhub_api_key=os.getenv("FINNHUB_API_KEY") or None,
+            alphavantage_api_key=os.getenv("ALPHAVANTAGE_API_KEY") or None,
+            longbridge_app_key=os.getenv("LONGBRIDGE_APP_KEY") or None,
+            longbridge_app_secret=os.getenv("LONGBRIDGE_APP_SECRET") or None,
+            longbridge_access_token=os.getenv("LONGBRIDGE_ACCESS_TOKEN") or None,
+            longbridge_oauth_client_id=os.getenv("LONGBRIDGE_OAUTH_CLIENT_ID") or None,
             stock_index_remote_update_enabled=parse_env_bool(
-                os.getenv('STOCK_INDEX_REMOTE_UPDATE_ENABLED'),
+                os.getenv("STOCK_INDEX_REMOTE_UPDATE_ENABLED"),
                 default=True,
             ),
             litellm_model=llm_environment.litellm_model,
             effective_llm_provider=llm_environment.effective_llm_provider,
             explicit_llm_provider=llm_environment.explicit_llm_provider,
-            llm_temperature=parse_env_float(os.getenv('LLM_TEMPERATURE'), 0.7, field_name='LLM_TEMPERATURE'),
+            llm_temperature=parse_env_float(
+                os.getenv("LLM_TEMPERATURE"), 0.7, field_name="LLM_TEMPERATURE"
+            ),
             llm_models_source=llm_environment.llm_models_source,
             llm_model_list=llm_environment.llm_model_list,
             gemini_api_keys=llm_environment.gemini_api_keys,
             openai_api_keys=llm_environment.openai_api_keys,
             deepseek_api_keys=llm_environment.deepseek_api_keys,
-            gemini_api_key=os.getenv('GEMINI_API_KEY'),
-            gemini_model=os.getenv('GEMINI_MODEL', 'gemini-3.1-pro-preview'),
-            gemini_request_delay=parse_env_float(os.getenv('GEMINI_REQUEST_DELAY'), 2.0, field_name='GEMINI_REQUEST_DELAY', minimum=0.0),
-            gemini_max_retries=parse_env_int(os.getenv('GEMINI_MAX_RETRIES'), 5, field_name='GEMINI_MAX_RETRIES', minimum=0),
-            gemini_retry_delay=parse_env_float(os.getenv('GEMINI_RETRY_DELAY'), 5.0, field_name='GEMINI_RETRY_DELAY', minimum=0.0),
+            gemini_api_key=os.getenv("GEMINI_API_KEY"),
+            gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.1-pro-preview"),
+            gemini_request_delay=parse_env_float(
+                os.getenv("GEMINI_REQUEST_DELAY"),
+                2.0,
+                field_name="GEMINI_REQUEST_DELAY",
+                minimum=0.0,
+            ),
+            gemini_max_retries=parse_env_int(
+                os.getenv("GEMINI_MAX_RETRIES"), 5, field_name="GEMINI_MAX_RETRIES", minimum=0
+            ),
+            gemini_retry_delay=parse_env_float(
+                os.getenv("GEMINI_RETRY_DELAY"), 5.0, field_name="GEMINI_RETRY_DELAY", minimum=0.0
+            ),
             # Model names match upstream (e.g. gemini-3.1-pro-preview, gpt-5.5, deepseek-v4-flash).
-            openai_api_key=llm_environment.openai_api_keys[0] if llm_environment.openai_api_keys else None,
+            openai_api_key=llm_environment.openai_api_keys[0]
+            if llm_environment.openai_api_keys
+            else None,
             openai_base_url=llm_environment.openai_base_url,
             openai_model=llm_environment.openai_model,
             # Vision model configuration
@@ -958,319 +995,378 @@ class Config:
             serpapi_keys=serpapi_keys,
             searxng_base_urls=searxng_base_urls,
             searxng_public_instances_enabled=searxng_public_instances_enabled,
-            social_sentiment_api_key=os.getenv('SOCIAL_SENTIMENT_API_KEY') or None,
-            social_sentiment_api_url=os.getenv('SOCIAL_SENTIMENT_API_URL', 'https://api.adanos.org').rstrip('/'),
-            news_max_age_days=parse_env_int(os.getenv('NEWS_MAX_AGE_DAYS'), 3, field_name='NEWS_MAX_AGE_DAYS', minimum=1),
+            social_sentiment_api_key=os.getenv("SOCIAL_SENTIMENT_API_KEY") or None,
+            social_sentiment_api_url=os.getenv(
+                "SOCIAL_SENTIMENT_API_URL", "https://api.adanos.org"
+            ).rstrip("/"),
+            news_max_age_days=parse_env_int(
+                os.getenv("NEWS_MAX_AGE_DAYS"), 3, field_name="NEWS_MAX_AGE_DAYS", minimum=1
+            ),
             news_strategy_profile=cls._parse_news_strategy_profile(
-                os.getenv('NEWS_STRATEGY_PROFILE', 'short')
+                os.getenv("NEWS_STRATEGY_PROFILE", "short")
             ),
             news_intel_retention_days=parse_env_int(
-                os.getenv('NEWS_INTEL_RETENTION_DAYS'),
+                os.getenv("NEWS_INTEL_RETENTION_DAYS"),
                 30,
-                field_name='NEWS_INTEL_RETENTION_DAYS',
+                field_name="NEWS_INTEL_RETENTION_DAYS",
                 minimum=1,
                 maximum=365,
             ),
             news_intel_fetch_timeout_sec=parse_env_float(
-                os.getenv('NEWS_INTEL_FETCH_TIMEOUT_SEC'),
+                os.getenv("NEWS_INTEL_FETCH_TIMEOUT_SEC"),
                 8.0,
-                field_name='NEWS_INTEL_FETCH_TIMEOUT_SEC',
+                field_name="NEWS_INTEL_FETCH_TIMEOUT_SEC",
                 minimum=1.0,
                 maximum=30.0,
             ),
             news_intel_max_items_per_source=parse_env_int(
-                os.getenv('NEWS_INTEL_MAX_ITEMS_PER_SOURCE'),
+                os.getenv("NEWS_INTEL_MAX_ITEMS_PER_SOURCE"),
                 50,
-                field_name='NEWS_INTEL_MAX_ITEMS_PER_SOURCE',
+                field_name="NEWS_INTEL_MAX_ITEMS_PER_SOURCE",
                 minimum=1,
                 maximum=200,
             ),
-            newsnow_base_url=((os.getenv('NEWSNOW_BASE_URL') or '').strip().rstrip('/') or 'https://newsnow.busiyi.world'),
-            bias_threshold=parse_env_float(os.getenv('BIAS_THRESHOLD'), 5.0, field_name='BIAS_THRESHOLD', minimum=1.0),
-            agent_mode=os.getenv('AGENT_MODE', 'false').lower() == 'true',
-            _agent_mode_explicit=os.getenv('AGENT_MODE') is not None,
+            newsnow_base_url=(
+                (os.getenv("NEWSNOW_BASE_URL") or "").strip().rstrip("/")
+                or "https://newsnow.busiyi.world"
+            ),
+            bias_threshold=parse_env_float(
+                os.getenv("BIAS_THRESHOLD"), 5.0, field_name="BIAS_THRESHOLD", minimum=1.0
+            ),
+            agent_mode=os.getenv("AGENT_MODE", "false").lower() == "true",
+            _agent_mode_explicit=os.getenv("AGENT_MODE") is not None,
             agent_max_steps=parse_env_int(
-                os.getenv('AGENT_MAX_STEPS'),
+                os.getenv("AGENT_MAX_STEPS"),
                 AGENT_MAX_STEPS_DEFAULT,
-                field_name='AGENT_MAX_STEPS',
+                field_name="AGENT_MAX_STEPS",
                 minimum=1,
             ),
-            agent_skills=[s.strip() for s in os.getenv('AGENT_SKILLS', '').split(',') if s.strip()],
-            agent_skill_dir=os.getenv('AGENT_SKILL_DIR') or os.getenv('AGENT_STRATEGY_DIR'),
-            agent_arch=os.getenv('AGENT_ARCH', 'single').lower(),
-            agent_orchestrator_mode=os.getenv('AGENT_ORCHESTRATOR_MODE', 'standard').lower(),
+            agent_skills=[s.strip() for s in os.getenv("AGENT_SKILLS", "").split(",") if s.strip()],
+            agent_skill_dir=os.getenv("AGENT_SKILL_DIR") or os.getenv("AGENT_STRATEGY_DIR"),
+            agent_arch=os.getenv("AGENT_ARCH", "single").lower(),
+            agent_orchestrator_mode=os.getenv("AGENT_ORCHESTRATOR_MODE", "standard").lower(),
             agent_orchestrator_timeout_s=parse_env_int(
-                os.getenv('AGENT_ORCHESTRATOR_TIMEOUT_S'),
+                os.getenv("AGENT_ORCHESTRATOR_TIMEOUT_S"),
                 600,
-                field_name='AGENT_ORCHESTRATOR_TIMEOUT_S',
+                field_name="AGENT_ORCHESTRATOR_TIMEOUT_S",
                 minimum=0,
             ),
-            agent_risk_override=os.getenv('AGENT_RISK_OVERRIDE', 'true').lower() == 'true',
+            agent_risk_override=os.getenv("AGENT_RISK_OVERRIDE", "true").lower() == "true",
             agent_deep_research_budget=parse_env_int(
-                os.getenv('AGENT_DEEP_RESEARCH_BUDGET'),
+                os.getenv("AGENT_DEEP_RESEARCH_BUDGET"),
                 30000,
-                field_name='AGENT_DEEP_RESEARCH_BUDGET',
+                field_name="AGENT_DEEP_RESEARCH_BUDGET",
                 minimum=5000,
             ),
             agent_deep_research_timeout=parse_env_int(
-                os.getenv('AGENT_DEEP_RESEARCH_TIMEOUT'),
+                os.getenv("AGENT_DEEP_RESEARCH_TIMEOUT"),
                 180,
-                field_name='AGENT_DEEP_RESEARCH_TIMEOUT',
+                field_name="AGENT_DEEP_RESEARCH_TIMEOUT",
                 minimum=30,
             ),
-            agent_memory_enabled=os.getenv('AGENT_MEMORY_ENABLED', 'false').lower() == 'true',
+            agent_memory_enabled=os.getenv("AGENT_MEMORY_ENABLED", "false").lower() == "true",
             agent_skill_autoweight=(
-                os.getenv('AGENT_SKILL_AUTOWEIGHT')
-                or os.getenv('AGENT_STRATEGY_AUTOWEIGHT', 'true')
-            ).lower() == 'true',
+                os.getenv("AGENT_SKILL_AUTOWEIGHT")
+                or os.getenv("AGENT_STRATEGY_AUTOWEIGHT", "true")
+            ).lower()
+            == "true",
             agent_skill_routing=(
-                os.getenv('AGENT_SKILL_ROUTING')
-                or os.getenv('AGENT_STRATEGY_ROUTING', 'auto')
+                os.getenv("AGENT_SKILL_ROUTING") or os.getenv("AGENT_STRATEGY_ROUTING", "auto")
             ).lower(),
             agent_context_compression_enabled=parse_env_bool(
-                os.getenv('AGENT_CONTEXT_COMPRESSION_ENABLED'),
+                os.getenv("AGENT_CONTEXT_COMPRESSION_ENABLED"),
                 default=False,
             ),
             agent_context_compression_profile=llm_environment.agent_context_compression_profile,
             agent_context_compression_trigger_tokens=llm_environment.agent_context_compression_trigger_tokens,
             agent_context_protected_turns=llm_environment.agent_context_protected_turns,
-            agent_event_monitor_enabled=os.getenv('AGENT_EVENT_MONITOR_ENABLED', 'false').lower() == 'true',
+            agent_event_monitor_enabled=os.getenv("AGENT_EVENT_MONITOR_ENABLED", "false").lower()
+            == "true",
             agent_event_monitor_interval_minutes=parse_env_int(
-                os.getenv('AGENT_EVENT_MONITOR_INTERVAL_MINUTES'),
+                os.getenv("AGENT_EVENT_MONITOR_INTERVAL_MINUTES"),
                 5,
-                field_name='AGENT_EVENT_MONITOR_INTERVAL_MINUTES',
+                field_name="AGENT_EVENT_MONITOR_INTERVAL_MINUTES",
                 minimum=1,
             ),
-            agent_event_alert_rules_json=os.getenv('AGENT_EVENT_ALERT_RULES_JSON', ''),
-
-            email_sender=os.getenv('EMAIL_SENDER'),
-            email_sender_name=os.getenv('EMAIL_SENDER_NAME', 'sloth-python股票分析助手'),
-            email_password=os.getenv('EMAIL_PASSWORD'),
-            email_receivers=[r.strip() for r in os.getenv('EMAIL_RECEIVERS', '').split(',') if r.strip()],
+            agent_event_alert_rules_json=os.getenv("AGENT_EVENT_ALERT_RULES_JSON", ""),
+            email_sender=os.getenv("EMAIL_SENDER"),
+            email_sender_name=os.getenv("EMAIL_SENDER_NAME", "sloth-python股票分析助手"),
+            email_password=os.getenv("EMAIL_PASSWORD"),
+            email_receivers=[
+                r.strip() for r in os.getenv("EMAIL_RECEIVERS", "").split(",") if r.strip()
+            ],
             stock_email_groups=cls._parse_stock_email_groups(),
             notification_report_channels=parse_notification_route_channels(
-                os.getenv('NOTIFICATION_REPORT_CHANNELS')
+                os.getenv("NOTIFICATION_REPORT_CHANNELS")
             ),
             notification_alert_channels=parse_notification_route_channels(
-                os.getenv('NOTIFICATION_ALERT_CHANNELS')
+                os.getenv("NOTIFICATION_ALERT_CHANNELS")
             ),
             notification_system_error_channels=parse_notification_route_channels(
-                os.getenv('NOTIFICATION_SYSTEM_ERROR_CHANNELS')
+                os.getenv("NOTIFICATION_SYSTEM_ERROR_CHANNELS")
             ),
             notification_dedup_ttl_seconds=parse_env_int(
-                os.getenv('NOTIFICATION_DEDUP_TTL_SECONDS'),
+                os.getenv("NOTIFICATION_DEDUP_TTL_SECONDS"),
                 0,
-                field_name='NOTIFICATION_DEDUP_TTL_SECONDS',
+                field_name="NOTIFICATION_DEDUP_TTL_SECONDS",
                 minimum=0,
             ),
             notification_cooldown_seconds=parse_env_int(
-                os.getenv('NOTIFICATION_COOLDOWN_SECONDS'),
+                os.getenv("NOTIFICATION_COOLDOWN_SECONDS"),
                 0,
-                field_name='NOTIFICATION_COOLDOWN_SECONDS',
+                field_name="NOTIFICATION_COOLDOWN_SECONDS",
                 minimum=0,
             ),
-            notification_timezone=(os.getenv('NOTIFICATION_TIMEZONE') or '').strip(),
-            notification_min_severity=(os.getenv('NOTIFICATION_MIN_SEVERITY') or '').strip().lower(),
+            notification_timezone=(os.getenv("NOTIFICATION_TIMEZONE") or "").strip(),
+            notification_min_severity=(os.getenv("NOTIFICATION_MIN_SEVERITY") or "")
+            .strip()
+            .lower(),
             notification_daily_digest_enabled=parse_env_bool(
-                os.getenv('NOTIFICATION_DAILY_DIGEST_ENABLED'),
+                os.getenv("NOTIFICATION_DAILY_DIGEST_ENABLED"),
                 default=False,
             ),
-            single_stock_notify=os.getenv('SINGLE_STOCK_NOTIFY', 'false').lower() == 'true',
-            report_type=cls._parse_report_type(os.getenv('REPORT_TYPE', 'simple')),
+            single_stock_notify=os.getenv("SINGLE_STOCK_NOTIFY", "false").lower() == "true",
+            report_type=cls._parse_report_type(os.getenv("REPORT_TYPE", "simple")),
             report_language=cls._parse_report_language(report_language_raw),
-            report_summary_only=os.getenv('REPORT_SUMMARY_ONLY', 'false').lower() == 'true',
+            report_summary_only=os.getenv("REPORT_SUMMARY_ONLY", "false").lower() == "true",
             report_show_llm_model=report_show_llm_model,
-            report_templates_dir=os.getenv('REPORT_TEMPLATES_DIR', 'ai_stock/templates'),
-            report_renderer_enabled=os.getenv('REPORT_RENDERER_ENABLED', 'false').lower() == 'true',
-            report_integrity_enabled=os.getenv('REPORT_INTEGRITY_ENABLED', 'true').lower() == 'true',
-            report_integrity_retry=parse_env_int(os.getenv('REPORT_INTEGRITY_RETRY'), 1, field_name='REPORT_INTEGRITY_RETRY', minimum=0),
-            report_history_compare_n=parse_env_int(os.getenv('REPORT_HISTORY_COMPARE_N'), 0, field_name='REPORT_HISTORY_COMPARE_N', minimum=0),
-            analysis_delay=parse_env_float(os.getenv('ANALYSIS_DELAY'), 0.0, field_name='ANALYSIS_DELAY', minimum=0.0),
-            merge_email_notification=os.getenv('MERGE_EMAIL_NOTIFICATION', 'false').lower() == 'true',
+            report_templates_dir=os.getenv("REPORT_TEMPLATES_DIR", "ai_stock/templates"),
+            report_renderer_enabled=os.getenv("REPORT_RENDERER_ENABLED", "false").lower() == "true",
+            report_integrity_enabled=os.getenv("REPORT_INTEGRITY_ENABLED", "true").lower()
+            == "true",
+            report_integrity_retry=parse_env_int(
+                os.getenv("REPORT_INTEGRITY_RETRY"),
+                1,
+                field_name="REPORT_INTEGRITY_RETRY",
+                minimum=0,
+            ),
+            report_history_compare_n=parse_env_int(
+                os.getenv("REPORT_HISTORY_COMPARE_N"),
+                0,
+                field_name="REPORT_HISTORY_COMPARE_N",
+                minimum=0,
+            ),
+            analysis_delay=parse_env_float(
+                os.getenv("ANALYSIS_DELAY"), 0.0, field_name="ANALYSIS_DELAY", minimum=0.0
+            ),
+            merge_email_notification=os.getenv("MERGE_EMAIL_NOTIFICATION", "false").lower()
+            == "true",
             markdown_to_image_channels=image_channels,
             markdown_to_image_max_chars=parse_env_int(
-                os.getenv('MARKDOWN_TO_IMAGE_MAX_CHARS'),
+                os.getenv("MARKDOWN_TO_IMAGE_MAX_CHARS"),
                 15000,
-                field_name='MARKDOWN_TO_IMAGE_MAX_CHARS',
+                field_name="MARKDOWN_TO_IMAGE_MAX_CHARS",
                 minimum=1,
             ),
-            md2img_engine=cls._parse_md2img_engine(os.getenv('MD2IMG_ENGINE', 'wkhtmltoimage')),
-            prefetch_realtime_quotes=os.getenv('PREFETCH_REALTIME_QUOTES', 'true').lower() == 'true',
+            md2img_engine=cls._parse_md2img_engine(os.getenv("MD2IMG_ENGINE", "wkhtmltoimage")),
+            prefetch_realtime_quotes=os.getenv("PREFETCH_REALTIME_QUOTES", "true").lower()
+            == "true",
             database_url=resolve_database_url(os.environ),
-            database_path=os.getenv('DATABASE_PATH', './ai_stock/stock_data/stock_analysis.db'),
-            sqlite_wal_enabled=os.getenv('SQLITE_WAL_ENABLED', 'true').lower() == 'true',
+            database_path=os.getenv("DATABASE_PATH", "./ai_stock/stock_data/stock_analysis.db"),
+            sqlite_wal_enabled=os.getenv("SQLITE_WAL_ENABLED", "true").lower() == "true",
             sqlite_busy_timeout_ms=parse_env_int(
-                os.getenv('SQLITE_BUSY_TIMEOUT_MS'),
+                os.getenv("SQLITE_BUSY_TIMEOUT_MS"),
                 5000,
-                field_name='SQLITE_BUSY_TIMEOUT_MS',
+                field_name="SQLITE_BUSY_TIMEOUT_MS",
                 minimum=0,
             ),
             sqlite_write_retry_max=parse_env_int(
-                os.getenv('SQLITE_WRITE_RETRY_MAX'),
+                os.getenv("SQLITE_WRITE_RETRY_MAX"),
                 3,
-                field_name='SQLITE_WRITE_RETRY_MAX',
+                field_name="SQLITE_WRITE_RETRY_MAX",
                 minimum=0,
             ),
             sqlite_write_retry_base_delay=parse_env_float(
-                os.getenv('SQLITE_WRITE_RETRY_BASE_DELAY'),
+                os.getenv("SQLITE_WRITE_RETRY_BASE_DELAY"),
                 0.1,
-                field_name='SQLITE_WRITE_RETRY_BASE_DELAY',
+                field_name="SQLITE_WRITE_RETRY_BASE_DELAY",
                 minimum=0.0,
             ),
-            save_context_snapshot=os.getenv('SAVE_CONTEXT_SNAPSHOT', 'true').lower() == 'true',
-            backtest_enabled=os.getenv('BACKTEST_ENABLED', 'true').lower() == 'true',
-            backtest_eval_window_days=parse_env_int(os.getenv('BACKTEST_EVAL_WINDOW_DAYS'), 10, field_name='BACKTEST_EVAL_WINDOW_DAYS', minimum=1),
-            backtest_min_age_days=parse_env_int(os.getenv('BACKTEST_MIN_AGE_DAYS'), 14, field_name='BACKTEST_MIN_AGE_DAYS', minimum=1),
-            backtest_engine_version=os.getenv('BACKTEST_ENGINE_VERSION', 'v1'),
+            save_context_snapshot=os.getenv("SAVE_CONTEXT_SNAPSHOT", "true").lower() == "true",
+            backtest_enabled=os.getenv("BACKTEST_ENABLED", "true").lower() == "true",
+            backtest_eval_window_days=parse_env_int(
+                os.getenv("BACKTEST_EVAL_WINDOW_DAYS"),
+                10,
+                field_name="BACKTEST_EVAL_WINDOW_DAYS",
+                minimum=1,
+            ),
+            backtest_min_age_days=parse_env_int(
+                os.getenv("BACKTEST_MIN_AGE_DAYS"),
+                14,
+                field_name="BACKTEST_MIN_AGE_DAYS",
+                minimum=1,
+            ),
+            backtest_engine_version=os.getenv("BACKTEST_ENGINE_VERSION", "v1"),
             backtest_neutral_band_pct=parse_env_float(
-                os.getenv('BACKTEST_NEUTRAL_BAND_PCT'),
+                os.getenv("BACKTEST_NEUTRAL_BAND_PCT"),
                 2.0,
-                field_name='BACKTEST_NEUTRAL_BAND_PCT',
+                field_name="BACKTEST_NEUTRAL_BAND_PCT",
                 minimum=0.0,
             ),
-            log_dir=os.getenv('LOG_DIR', './temps/logs'),
-            log_level=os.getenv('LOG_LEVEL', 'INFO'),
-            max_workers=parse_env_int(os.getenv('MAX_WORKERS'), 3, field_name='MAX_WORKERS', minimum=1),
-            debug=os.getenv('DEBUG', 'false').lower() == 'true',
-            config_validate_mode=os.getenv('CONFIG_VALIDATE_MODE', 'warn').lower(),
-            http_proxy=os.getenv('HTTP_PROXY'),
-            https_proxy=os.getenv('HTTPS_PROXY'),
+            log_dir=os.getenv("LOG_DIR", "./temps/logs"),
+            log_level=os.getenv("LOG_LEVEL", "INFO"),
+            max_workers=parse_env_int(
+                os.getenv("MAX_WORKERS"), 3, field_name="MAX_WORKERS", minimum=1
+            ),
+            debug=os.getenv("DEBUG", "false").lower() == "true",
+            config_validate_mode=os.getenv("CONFIG_VALIDATE_MODE", "warn").lower(),
+            http_proxy=os.getenv("HTTP_PROXY"),
+            https_proxy=os.getenv("HTTPS_PROXY"),
             schedule_enabled=cls._resolve_env_value(
-                'SCHEDULE_ENABLED',
-                default='false',
+                "SCHEDULE_ENABLED",
+                default="false",
                 prefer_env_file=True,
-            ).lower() == 'true',
-            schedule_time=(schedule_time_value or '18:00').strip() or '18:00',
+            ).lower()
+            == "true",
+            schedule_time=(schedule_time_value or "18:00").strip() or "18:00",
             schedule_run_immediately=schedule_run_immediately,
             run_immediately=legacy_run_immediately,
-            market_review_enabled=os.getenv('MARKET_REVIEW_ENABLED', 'true').lower() == 'true',
-            daily_market_context_enabled=os.getenv('DAILY_MARKET_CONTEXT_ENABLED', 'true').lower() == 'true',
+            market_review_enabled=os.getenv("MARKET_REVIEW_ENABLED", "true").lower() == "true",
+            daily_market_context_enabled=os.getenv("DAILY_MARKET_CONTEXT_ENABLED", "true").lower()
+            == "true",
             market_review_region=cls._parse_market_review_region(
-                os.getenv('MARKET_REVIEW_REGION', 'cn')
+                os.getenv("MARKET_REVIEW_REGION", "cn")
             ),
             market_review_color_scheme=cls._parse_market_review_color_scheme(
-                os.getenv('MARKET_REVIEW_COLOR_SCHEME', 'green_up')
+                os.getenv("MARKET_REVIEW_COLOR_SCHEME", "green_up")
             ),
-            trading_day_check_enabled=os.getenv('TRADING_DAY_CHECK_ENABLED', 'true').lower() != 'false',
-            webui_enabled=os.getenv('WEBUI_ENABLED', 'false').lower() == 'true',
-            webui_host=os.getenv('WEBUI_HOST', '127.0.0.1'),
-            webui_port=parse_env_int(os.getenv('WEBUI_PORT'), 8000, field_name='WEBUI_PORT', minimum=1, maximum=65535),
+            trading_day_check_enabled=os.getenv("TRADING_DAY_CHECK_ENABLED", "true").lower()
+            != "false",
+            webui_enabled=os.getenv("WEBUI_ENABLED", "false").lower() == "true",
+            webui_host=os.getenv("WEBUI_HOST", "127.0.0.1"),
+            webui_port=parse_env_int(
+                os.getenv("WEBUI_PORT"), 8000, field_name="WEBUI_PORT", minimum=1, maximum=65535
+            ),
             # 实时行情增强数据配置
-            enable_realtime_quote=os.getenv('ENABLE_REALTIME_QUOTE', 'true').lower() == 'true',
+            enable_realtime_quote=os.getenv("ENABLE_REALTIME_QUOTE", "true").lower() == "true",
             enable_realtime_technical_indicators=os.getenv(
-                'ENABLE_REALTIME_TECHNICAL_INDICATORS', 'true'
-            ).lower() == 'true',
-            enable_chip_distribution=os.getenv('ENABLE_CHIP_DISTRIBUTION', 'true').lower() == 'true',
+                "ENABLE_REALTIME_TECHNICAL_INDICATORS", "true"
+            ).lower()
+            == "true",
+            enable_chip_distribution=os.getenv("ENABLE_CHIP_DISTRIBUTION", "true").lower()
+            == "true",
             # 东财接口补丁开关
-            enable_eastmoney_patch=os.getenv('ENABLE_EASTMONEY_PATCH', 'false').lower() == 'true',
+            enable_eastmoney_patch=os.getenv("ENABLE_EASTMONEY_PATCH", "false").lower() == "true",
             # 实时行情数据源优先级：
             # - tencent: 腾讯财经，有量比/换手率/PE/PB等，单股查询稳定（推荐）
             # - akshare_sina: 新浪财经，基本行情稳定，但无量比
             # - efinance/akshare_em: 东财全量接口，数据最全但容易被封
             realtime_source_priority=cls._resolve_realtime_source_priority(),
-            realtime_cache_ttl=parse_env_int(os.getenv('REALTIME_CACHE_TTL'), 600, field_name='REALTIME_CACHE_TTL', minimum=0),
-            circuit_breaker_cooldown=parse_env_int(os.getenv('CIRCUIT_BREAKER_COOLDOWN'), 300, field_name='CIRCUIT_BREAKER_COOLDOWN', minimum=0),
-            enable_fundamental_pipeline=os.getenv('ENABLE_FUNDAMENTAL_PIPELINE', 'true').lower() == 'true',
+            realtime_cache_ttl=parse_env_int(
+                os.getenv("REALTIME_CACHE_TTL"), 600, field_name="REALTIME_CACHE_TTL", minimum=0
+            ),
+            circuit_breaker_cooldown=parse_env_int(
+                os.getenv("CIRCUIT_BREAKER_COOLDOWN"),
+                300,
+                field_name="CIRCUIT_BREAKER_COOLDOWN",
+                minimum=0,
+            ),
+            enable_fundamental_pipeline=os.getenv("ENABLE_FUNDAMENTAL_PIPELINE", "true").lower()
+            == "true",
             fundamental_stage_timeout_seconds=parse_env_float(
-                os.getenv('FUNDAMENTAL_STAGE_TIMEOUT_SECONDS'),
+                os.getenv("FUNDAMENTAL_STAGE_TIMEOUT_SECONDS"),
                 FUNDAMENTAL_STAGE_TIMEOUT_SECONDS_DEFAULT,
-                field_name='FUNDAMENTAL_STAGE_TIMEOUT_SECONDS',
+                field_name="FUNDAMENTAL_STAGE_TIMEOUT_SECONDS",
                 minimum=0.0,
             ),
             fundamental_fetch_timeout_seconds=parse_env_float(
-                os.getenv('FUNDAMENTAL_FETCH_TIMEOUT_SECONDS'),
+                os.getenv("FUNDAMENTAL_FETCH_TIMEOUT_SECONDS"),
                 3.0,
-                field_name='FUNDAMENTAL_FETCH_TIMEOUT_SECONDS',
+                field_name="FUNDAMENTAL_FETCH_TIMEOUT_SECONDS",
                 minimum=0.0,
             ),
-            fundamental_retry_max=parse_env_int(os.getenv('FUNDAMENTAL_RETRY_MAX'), 1, field_name='FUNDAMENTAL_RETRY_MAX', minimum=0),
+            fundamental_retry_max=parse_env_int(
+                os.getenv("FUNDAMENTAL_RETRY_MAX"), 1, field_name="FUNDAMENTAL_RETRY_MAX", minimum=0
+            ),
             fundamental_cache_ttl_seconds=parse_env_int(
-                os.getenv('FUNDAMENTAL_CACHE_TTL_SECONDS'),
+                os.getenv("FUNDAMENTAL_CACHE_TTL_SECONDS"),
                 120,
-                field_name='FUNDAMENTAL_CACHE_TTL_SECONDS',
+                field_name="FUNDAMENTAL_CACHE_TTL_SECONDS",
                 minimum=0,
             ),
             fundamental_cache_max_entries=parse_env_int(
-                os.getenv('FUNDAMENTAL_CACHE_MAX_ENTRIES'),
+                os.getenv("FUNDAMENTAL_CACHE_MAX_ENTRIES"),
                 256,
-                field_name='FUNDAMENTAL_CACHE_MAX_ENTRIES',
+                field_name="FUNDAMENTAL_CACHE_MAX_ENTRIES",
                 minimum=1,
             ),
         )
-    
+
     @staticmethod
     def _configure_proxy_environment() -> None:
         """Set proxy variables while bypassing domestic market data domains."""
-        http_proxy = os.getenv('HTTP_PROXY') or os.getenv('http_proxy')
+        http_proxy = os.getenv("HTTP_PROXY") or os.getenv("http_proxy")
         if not http_proxy:
             return
 
         domestic_domains = [
-            'eastmoney.com',
-            'sina.com.cn',
-            '163.com',
-            'baostock.com',
-            'sse.com.cn',
-            'szse.cn',
-            'csindex.com.cn',
-            'cninfo.com.cn',
-            'localhost',
-            '127.0.0.1',
+            "eastmoney.com",
+            "sina.com.cn",
+            "163.com",
+            "baostock.com",
+            "sse.com.cn",
+            "szse.cn",
+            "csindex.com.cn",
+            "cninfo.com.cn",
+            "localhost",
+            "127.0.0.1",
         ]
-        current_no_proxy = os.getenv('NO_PROXY') or os.getenv('no_proxy') or ''
-        existing_domains = current_no_proxy.split(',') if current_no_proxy else []
+        current_no_proxy = os.getenv("NO_PROXY") or os.getenv("no_proxy") or ""
+        existing_domains = current_no_proxy.split(",") if current_no_proxy else []
         final_domains = list(set(existing_domains + domestic_domains))
-        final_no_proxy = ','.join(filter(None, final_domains))
+        final_no_proxy = ",".join(filter(None, final_domains))
 
-        os.environ['NO_PROXY'] = final_no_proxy
-        os.environ['no_proxy'] = final_no_proxy
-        os.environ['HTTP_PROXY'] = http_proxy
-        os.environ['http_proxy'] = http_proxy
+        os.environ["NO_PROXY"] = final_no_proxy
+        os.environ["no_proxy"] = final_no_proxy
+        os.environ["HTTP_PROXY"] = http_proxy
+        os.environ["http_proxy"] = http_proxy
 
-        https_proxy = os.getenv('HTTPS_PROXY') or os.getenv('https_proxy')
+        https_proxy = os.getenv("HTTPS_PROXY") or os.getenv("https_proxy")
         if https_proxy:
-            os.environ['HTTPS_PROXY'] = https_proxy
-            os.environ['https_proxy'] = https_proxy
+            os.environ["HTTPS_PROXY"] = https_proxy
+            os.environ["https_proxy"] = https_proxy
 
     @classmethod
     def _load_llm_environment_config(cls) -> _LLMEnvironmentConfig:
         """Resolve LLM keys, model selection, and Agent settings."""
         # Multi-key values take precedence over their legacy single-key aliases.
-        gemini_key = _first_llm_key(os.getenv('GEMINI_API_KEYS', ''), 'GEMINI_API_KEYS')
+        gemini_key = _first_llm_key(os.getenv("GEMINI_API_KEYS", ""), "GEMINI_API_KEYS")
         gemini_api_keys = [gemini_key] if gemini_key else []
-        single_gemini_key = _first_llm_key(os.getenv('GEMINI_API_KEY', ''), 'GEMINI_API_KEY')
+        single_gemini_key = _first_llm_key(os.getenv("GEMINI_API_KEY", ""), "GEMINI_API_KEY")
         if not gemini_api_keys and single_gemini_key:
             gemini_api_keys = [single_gemini_key]
 
-        openai_key = _first_llm_key(os.getenv('OPENAI_API_KEYS', ''), 'OPENAI_API_KEYS')
+        openai_key = _first_llm_key(os.getenv("OPENAI_API_KEYS", ""), "OPENAI_API_KEYS")
         openai_api_keys = [openai_key] if openai_key else []
         if not openai_api_keys:
-            single_openai_key = _first_llm_key(os.getenv('OPENAI_API_KEY', ''), 'OPENAI_API_KEY')
+            single_openai_key = _first_llm_key(os.getenv("OPENAI_API_KEY", ""), "OPENAI_API_KEY")
             if single_openai_key:
                 openai_api_keys = [single_openai_key]
-        openai_base_url = os.getenv('OPENAI_BASE_URL') or None
+        openai_base_url = os.getenv("OPENAI_BASE_URL") or None
 
-        deepseek_key = _first_llm_key(os.getenv('DEEPSEEK_API_KEYS', ''), 'DEEPSEEK_API_KEYS')
+        deepseek_key = _first_llm_key(os.getenv("DEEPSEEK_API_KEYS", ""), "DEEPSEEK_API_KEYS")
         deepseek_api_keys = [deepseek_key] if deepseek_key else []
         if not deepseek_api_keys:
-            single_deepseek_key = _first_llm_key(os.getenv('DEEPSEEK_API_KEY', ''), 'DEEPSEEK_API_KEY')
+            single_deepseek_key = _first_llm_key(
+                os.getenv("DEEPSEEK_API_KEY", ""), "DEEPSEEK_API_KEY"
+            )
             if single_deepseek_key:
                 deepseek_api_keys = [single_deepseek_key]
 
         # Anspire Open shares the search key and provides an OpenAI-compatible gateway.
         anspire_api_keys = [
-            key.strip()
-            for key in os.getenv('ANSPIRE_API_KEYS', '').split(',')
-            if key.strip()
+            key.strip() for key in os.getenv("ANSPIRE_API_KEYS", "").split(",") if key.strip()
         ]
-        anspire_llm_enabled = parse_env_bool(os.getenv('ANSPIRE_LLM_ENABLED'), default=True)
+        anspire_llm_enabled = parse_env_bool(os.getenv("ANSPIRE_LLM_ENABLED"), default=True)
         anspire_llm_base_url = (
-            os.getenv('ANSPIRE_LLM_BASE_URL') or ANSPIRE_LLM_BASE_URL_DEFAULT
+            os.getenv("ANSPIRE_LLM_BASE_URL") or ANSPIRE_LLM_BASE_URL_DEFAULT
         ).strip()
-        anspire_llm_model = os.getenv('ANSPIRE_LLM_MODEL', '').strip()
-        active_provider = os.getenv('LLM_ACTIVE_PROVIDER', '').strip().lower()
+        anspire_llm_model = os.getenv("ANSPIRE_LLM_MODEL", "").strip()
+        active_provider = os.getenv("LLM_ACTIVE_PROVIDER", "").strip().lower()
         if active_provider not in {"", "anspire", "deepseek", "gemini", "openai"}:
-            raise ValueError("LLM_ACTIVE_PROVIDER must be anspire, deepseek, gemini, openai, or empty")
+            raise ValueError(
+                "LLM_ACTIVE_PROVIDER must be anspire, deepseek, gemini, openai, or empty"
+            )
         use_legacy_anspire = bool(
             active_provider == "anspire"
             or (
@@ -1282,30 +1378,28 @@ class Config:
         )
         if use_legacy_anspire:
             if len(anspire_api_keys) > 1:
-                logger.warning("ANSPIRE_API_KEYS contains multiple keys; only the first will be used for AI")
+                logger.warning(
+                    "ANSPIRE_API_KEYS contains multiple keys; only the first will be used for AI"
+                )
             openai_api_keys = anspire_api_keys[:1] if anspire_llm_enabled else []
             openai_base_url = anspire_llm_base_url
 
-        litellm_model = os.getenv('LITELLM_MODEL', '').strip()
+        litellm_model = os.getenv("LITELLM_MODEL", "").strip()
         inferred_legacy_deepseek_model = False
-        openai_model_env = os.getenv('OPENAI_MODEL', '').strip()
+        openai_model_env = os.getenv("OPENAI_MODEL", "").strip()
         if use_legacy_anspire:
-            openai_model = (
-                anspire_llm_model or openai_model_env or ANSPIRE_LLM_MODEL_DEFAULT
-            )
+            openai_model = anspire_llm_model or openai_model_env or ANSPIRE_LLM_MODEL_DEFAULT
         else:
-            openai_model = openai_model_env or 'gpt-5.5'
+            openai_model = openai_model_env or "gpt-5.5"
         if not litellm_model:
-            gemini_model = os.getenv('GEMINI_MODEL', 'gemini-3.1-pro-preview').strip()
+            gemini_model = os.getenv("GEMINI_MODEL", "gemini-3.1-pro-preview").strip()
             if gemini_api_keys:
-                litellm_model = f'gemini/{gemini_model}'
+                litellm_model = f"gemini/{gemini_model}"
             elif deepseek_api_keys:
-                litellm_model = 'deepseek/deepseek-chat'
+                litellm_model = "deepseek/deepseek-chat"
                 inferred_legacy_deepseek_model = True
             elif openai_api_keys:
-                litellm_model = (
-                    openai_model if '/' in openai_model else f'openai/{openai_model}'
-                )
+                litellm_model = openai_model if "/" in openai_model else f"openai/{openai_model}"
 
         effective_provider = _get_litellm_provider(litellm_model).lower()
         if effective_provider == "openai" and use_legacy_anspire:
@@ -1322,7 +1416,7 @@ class Config:
         if (
             inferred_legacy_deepseek_model
             and llm_models_source == "legacy_env"
-            and litellm_model == 'deepseek/deepseek-chat'
+            and litellm_model == "deepseek/deepseek-chat"
         ):
             logger.warning(
                 "Deprecation warning:\n"
@@ -1330,22 +1424,22 @@ class Config:
                 "please migrate to deepseek-v4-flash."
             )
 
-        vision_model = os.getenv('VISION_MODEL') or ""
+        vision_model = os.getenv("VISION_MODEL") or ""
         compression_profile = normalize_agent_context_compression_profile(
-            os.getenv('AGENT_CONTEXT_COMPRESSION_PROFILE')
+            os.getenv("AGENT_CONTEXT_COMPRESSION_PROFILE")
         )
         compression_preset = get_agent_context_compression_preset(compression_profile)
         compression_trigger_tokens = parse_agent_context_compression_int(
-            os.getenv('AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS'),
+            os.getenv("AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS"),
             compression_preset.trigger_tokens,
-            field_name='AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS',
+            field_name="AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS",
             minimum=1000,
             maximum=200000,
         )
         protected_turns = parse_agent_context_compression_int(
-            os.getenv('AGENT_CONTEXT_PROTECTED_TURNS'),
+            os.getenv("AGENT_CONTEXT_PROTECTED_TURNS"),
             compression_preset.protected_turns,
-            field_name='AGENT_CONTEXT_PROTECTED_TURNS',
+            field_name="AGENT_CONTEXT_PROTECTED_TURNS",
             minimum=1,
             maximum=20,
         )
@@ -1367,7 +1461,6 @@ class Config:
             agent_context_compression_trigger_tokens=compression_trigger_tokens,
             agent_context_protected_turns=protected_turns,
         )
-
 
     @classmethod
     def _legacy_keys_to_model_list(
@@ -1393,32 +1486,38 @@ class Config:
         # Gemini keys
         for k in gemini_keys[:1]:
             if k and len(k) >= 8:
-                model_list.append({
-                    'model_name': '__legacy_gemini__',
-                    'litellm_params': {'model': '__legacy_gemini__', 'api_key': k},
-                })
+                model_list.append(
+                    {
+                        "model_name": "__legacy_gemini__",
+                        "litellm_params": {"model": "__legacy_gemini__", "api_key": k},
+                    }
+                )
 
         # OpenAI-compatible keys
         for k in openai_keys[:1]:
             if k and len(k) >= 8:
-                params: Dict[str, Any] = {'model': '__legacy_openai__', 'api_key': k}
+                params: Dict[str, Any] = {"model": "__legacy_openai__", "api_key": k}
                 if openai_base_url:
-                    params['api_base'] = openai_base_url
-                model_list.append({
-                    'model_name': '__legacy_openai__',
-                    'litellm_params': params,
-                })
+                    params["api_base"] = openai_base_url
+                model_list.append(
+                    {
+                        "model_name": "__legacy_openai__",
+                        "litellm_params": params,
+                    }
+                )
 
         # DeepSeek keys (native litellm provider — auto-resolves api_base)
         for k in (deepseek_keys or [])[:1]:
             if k and len(k) >= 8:
-                model_list.append({
-                    'model_name': '__legacy_deepseek__',
-                    'litellm_params': {
-                        'model': '__legacy_deepseek__',
-                        'api_key': k,
-                    },
-                })
+                model_list.append(
+                    {
+                        "model_name": "__legacy_deepseek__",
+                        "litellm_params": {
+                            "model": "__legacy_deepseek__",
+                            "api_key": k,
+                        },
+                    }
+                )
 
         return model_list
 
@@ -1433,40 +1532,42 @@ class Config:
         from ai_stock.stock_data.base import normalize_stock_code
 
         groups: dict = {}
-        stock_re = re.compile(r'^STOCK_GROUP_(\d+)$', re.IGNORECASE)
-        email_re = re.compile(r'^EMAIL_GROUP_(\d+)$', re.IGNORECASE)
+        stock_re = re.compile(r"^STOCK_GROUP_(\d+)$", re.IGNORECASE)
+        email_re = re.compile(r"^EMAIL_GROUP_(\d+)$", re.IGNORECASE)
         for key in os.environ:
             m = stock_re.match(key)
             if m:
                 idx = int(m.group(1))
                 val = os.environ[key].strip()
-                groups.setdefault(idx, {})['stocks'] = [
-                    normalize_stock_code(c.strip())
-                    for c in val.split(',') if c.strip()
+                groups.setdefault(idx, {})["stocks"] = [
+                    normalize_stock_code(c.strip()) for c in val.split(",") if c.strip()
                 ]
             m = email_re.match(key)
             if m:
                 idx = int(m.group(1))
                 val = os.environ[key].strip()
-                groups.setdefault(idx, {})['emails'] = [e.strip() for e in val.split(',') if e.strip()]
+                groups.setdefault(idx, {})["emails"] = [
+                    e.strip() for e in val.split(",") if e.strip()
+                ]
         result = []
         for idx in sorted(groups.keys()):
             g = groups[idx]
-            if 'stocks' in g and 'emails' in g and g['stocks'] and g['emails']:
-                result.append((g['stocks'], g['emails']))
+            if "stocks" in g and "emails" in g and g["stocks"] and g["emails"]:
+                result.append((g["stocks"], g["emails"]))
         return result
 
     @classmethod
     def _parse_report_type(cls, value: str) -> str:
         """Parse REPORT_TYPE, fallback to simple for invalid values (supports brief)."""
-        v = (value or 'simple').strip().lower()
-        if v in ('simple', 'full', 'brief'):
+        v = (value or "simple").strip().lower()
+        if v in ("simple", "full", "brief"):
             return v
         import logging
+
         logging.getLogger(__name__).warning(
             f"REPORT_TYPE '{value}' invalid, fallback to 'simple' (valid: simple/full/brief)"
         )
-        return 'simple'
+        return "simple"
 
     @classmethod
     def _get_env_file_value(cls, key: str) -> Optional[str]:
@@ -1624,46 +1725,49 @@ class Config:
     def _parse_market_review_region(cls, value: str) -> str:
         """解析大盘复盘市场区域，非法值记录警告后回退为 cn"""
         import logging
-        v = (value or 'cn').strip().lower()
-        if v in ('cn', 'us', 'both'):
+
+        v = (value or "cn").strip().lower()
+        if v in ("cn", "us", "both"):
             return v
         logging.getLogger(__name__).warning(
             f"MARKET_REVIEW_REGION 配置值 '{value}' 无效，已回退为默认值 'cn'（合法值：cn / us / both）"
         )
-        return 'cn'
+        return "cn"
 
     @classmethod
     def _parse_market_review_color_scheme(cls, value: str) -> str:
         """Parse market-review index change color scheme."""
         import logging
-        v = (value or 'green_up').strip().lower().replace('-', '_')
-        if v in ('green_up', 'red_up'):
+
+        v = (value or "green_up").strip().lower().replace("-", "_")
+        if v in ("green_up", "red_up"):
             return v
         logging.getLogger(__name__).warning(
             "MARKET_REVIEW_COLOR_SCHEME 配置值 '%s' 无效，已回退为默认值 'green_up'（合法值：green_up / red_up）",
             value,
         )
-        return 'green_up'
+        return "green_up"
 
     @classmethod
     def _parse_md2img_engine(cls, value: str) -> str:
         """Parse MD2IMG_ENGINE, fallback to wkhtmltoimage for invalid values (Issue #455)."""
-        v = (value or 'wkhtmltoimage').strip().lower()
-        if v in ('wkhtmltoimage', 'markdown-to-file'):
+        v = (value or "wkhtmltoimage").strip().lower()
+        if v in ("wkhtmltoimage", "markdown-to-file"):
             return v
         if v:
             import logging
+
             logging.getLogger(__name__).warning(
                 f"MD2IMG_ENGINE '{value}' invalid, fallback to 'wkhtmltoimage' "
                 "(valid: wkhtmltoimage | markdown-to-file)"
             )
-        return 'wkhtmltoimage'
+        return "wkhtmltoimage"
 
     @classmethod
     def _resolve_realtime_source_priority(cls) -> str:
         """Resolve realtime source priority from an override or the default providers."""
-        explicit = os.getenv('REALTIME_SOURCE_PRIORITY')
-        default_priority = 'tencent,akshare_sina,efinance,akshare_em'
+        explicit = os.getenv("REALTIME_SOURCE_PRIORITY")
+        default_priority = "tencent,akshare_sina,efinance,akshare_em"
 
         if explicit:
             # User explicitly set priority, respect it
@@ -1721,7 +1825,7 @@ class Config:
     def refresh_stock_list(self) -> None:
         """
         热读取 STOCK_LIST 环境变量并更新配置中的自选股列表
-        
+
         支持两种配置方式：
         1. .env 文件（本地开发、定时任务模式） - 修改后下次执行自动生效
         2. 系统环境变量（GitHub Actions、Docker） - 启动时固定，运行中不变
@@ -1729,25 +1833,23 @@ class Config:
         # 优先从 .env 文件读取最新配置，这样即使在容器环境中修改了 .env 文件，
         # 也能获取到最新的股票列表配置
         env_file = os.getenv("ENV_FILE")
-        env_path = Path(env_file) if env_file else (Path(__file__).parent.parent / '.env')
-        stock_list_str = ''
+        env_path = Path(env_file) if env_file else (Path(__file__).parent.parent / ".env")
+        stock_list_str = ""
         if env_path.exists():
             # 直接从 .env 文件读取最新的配置
             env_values = dotenv_values(env_path)
-            stock_list_str = (env_values.get('STOCK_LIST') or '').strip()
+            stock_list_str = (env_values.get("STOCK_LIST") or "").strip()
 
         # 如果 .env 文件不存在或未配置，才尝试从系统环境变量读取
         if not stock_list_str:
-            stock_list_str = os.getenv('STOCK_LIST', '')
+            stock_list_str = os.getenv("STOCK_LIST", "")
 
         stock_list = [
-            (c or "").strip().upper()
-            for c in stock_list_str.split(',')
-            if (c or "").strip()
+            (c or "").strip().upper() for c in stock_list_str.split(",") if (c or "").strip()
         ]
 
         self.stock_list = stock_list
-    
+
     def validate_structured(self) -> list[ConfigIssue]:
         """Return structured validation issues with severity levels.
 
@@ -1771,17 +1873,18 @@ class Config:
         issues: list[ConfigIssue] = []
         # --- Stock list ---
         if not self.stock_list:
-            issues.append(ConfigIssue(
-                severity="error",
-                message="未配置 STOCK_LIST。请设置至少一个股票代码，例如：600519,hk00700,AAPL。",
-                field="STOCK_LIST",
-            ))
+            issues.append(
+                ConfigIssue(
+                    severity="error",
+                    message="未配置 STOCK_LIST。请设置至少一个股票代码，例如：600519,hk00700,AAPL。",
+                    field="STOCK_LIST",
+                )
+            )
         elif self.stock_email_groups:
             from ai_stock.stock_data.base import normalize_stock_code
+
             configured_stock_set = {
-                normalize_stock_code(code)
-                for code in self.stock_list
-                if (code or "").strip()
+                normalize_stock_code(code) for code in self.stock_list if (code or "").strip()
             }
             missing_group_stocks_dict: dict[str, None] = {}
             for stocks, _ in self.stock_email_groups:
@@ -1797,16 +1900,18 @@ class Config:
                     missing_group_stocks_dict[normalized_stock] = None
             missing_group_stocks = list(missing_group_stocks_dict.keys())
             if missing_group_stocks:
-                issues.append(ConfigIssue(
-                    severity="warning",
-                    message=(
-                        "检测到 STOCK_GROUP_N 中存在未包含在 STOCK_LIST 内的股票："
-                        f"{', '.join(missing_group_stocks[:6])}。"
-                        "STOCK_GROUP_N 仅用于邮件路由，不会扩大分析范围；"
-                        "请先将这些股票加入 STOCK_LIST。"
-                    ),
-                    field="STOCK_GROUP_N",
-                ))
+                issues.append(
+                    ConfigIssue(
+                        severity="warning",
+                        message=(
+                            "检测到 STOCK_GROUP_N 中存在未包含在 STOCK_LIST 内的股票："
+                            f"{', '.join(missing_group_stocks[:6])}。"
+                            "STOCK_GROUP_N 仅用于邮件路由，不会扩大分析范围；"
+                            "请先将这些股票加入 STOCK_LIST。"
+                        ),
+                        field="STOCK_GROUP_N",
+                    )
+                )
         return issues
 
     def _validate_llm_configuration(self) -> list[ConfigIssue]:
@@ -1815,25 +1920,31 @@ class Config:
         # llm_model_list is populated for managed provider keys.
         # Other LiteLLM-native providers (for example cohere/*) run through the
         # direct litellm env path and therefore do not populate llm_model_list.
-        has_direct_env_model = bool(self.litellm_model) and _uses_direct_env_provider(self.litellm_model)
+        has_direct_env_model = bool(self.litellm_model) and _uses_direct_env_provider(
+            self.litellm_model
+        )
         if not self.llm_model_list and not has_direct_env_model:
-            issues.append(ConfigIssue(
-                severity="error",
-                message=(
-                    "未配置任何可用的 AI 模型接入。请至少配置 ANSPIRE_API_KEYS、"
-                    "GEMINI_API_KEY、OPENAI_API_KEY 或 DEEPSEEK_API_KEY 中的一个。"
-                ),
-                field="LITELLM_MODEL",
-            ))
+            issues.append(
+                ConfigIssue(
+                    severity="error",
+                    message=(
+                        "未配置任何可用的 AI 模型接入。请至少配置 ANSPIRE_API_KEYS、"
+                        "GEMINI_API_KEY、OPENAI_API_KEY 或 DEEPSEEK_API_KEY 中的一个。"
+                    ),
+                    field="LITELLM_MODEL",
+                )
+            )
         elif not self.litellm_model:
-            issues.append(ConfigIssue(
-                severity="info",
-                message=(
-                    "尚未明确指定主模型，系统将自动从可用 API Key 推断。"
-                    "建议尽早配置主模型（格式如 gemini/gemini-3.1-pro-preview）"
-                ),
-                field="LITELLM_MODEL",
-            ))
+            issues.append(
+                ConfigIssue(
+                    severity="info",
+                    message=(
+                        "尚未明确指定主模型，系统将自动从可用 API Key 推断。"
+                        "建议尽早配置主模型（格式如 gemini/gemini-3.1-pro-preview）"
+                    ),
+                    field="LITELLM_MODEL",
+                )
+            )
 
         return issues
 
@@ -1841,11 +1952,13 @@ class Config:
         issues: list[ConfigIssue] = []
         # --- Search engine (informational only) ---
         if not self.has_search_capability_enabled():
-            issues.append(ConfigIssue(
-                severity="info",
-                message="未配置搜索引擎能力 (Bocha/Tavily/Brave/SerpAPI/SearXNG)，新闻搜索功能将不可用",
-                field="BOCHA_API_KEYS",
-            ))
+            issues.append(
+                ConfigIssue(
+                    severity="info",
+                    message="未配置搜索引擎能力 (Bocha/Tavily/Brave/SerpAPI/SearXNG)，新闻搜索功能将不可用",
+                    field="BOCHA_API_KEYS",
+                )
+            )
         return issues
 
     def _validate_notification_configuration(self) -> list[ConfigIssue]:
@@ -1854,50 +1967,59 @@ class Config:
         has_notification = bool(self.email_sender and self.email_password)
 
         if not has_notification:
-            issues.append(ConfigIssue(
-                severity="warning",
-                message="未配置邮件通知，将不发送邮件",
-                field="EMAIL_SENDER",
-            ))
+            issues.append(
+                ConfigIssue(
+                    severity="warning",
+                    message="未配置邮件通知，将不发送邮件",
+                    field="EMAIL_SENDER",
+                )
+            )
 
         has_email_sender = bool((self.email_sender or "").strip())
         has_email_password = bool((self.email_password or "").strip())
         if has_email_sender != has_email_password:
-            issues.append(ConfigIssue(
-                severity="error",
-                message="邮件通知配置不完整：EMAIL_SENDER 和 EMAIL_PASSWORD 必须同时配置。",
-                field="EMAIL_PASSWORD" if has_email_sender else "EMAIL_SENDER",
-            ))
+            issues.append(
+                ConfigIssue(
+                    severity="error",
+                    message="邮件通知配置不完整：EMAIL_SENDER 和 EMAIL_PASSWORD 必须同时配置。",
+                    field="EMAIL_PASSWORD" if has_email_sender else "EMAIL_SENDER",
+                )
+            )
 
         if self.notification_timezone:
             try:
                 validate_notification_timezone(self.notification_timezone)
             except ValueError as exc:
-                issues.append(ConfigIssue(
-                    severity="error",
-                    message=f"通知时区配置无效：{exc}",
-                    field="NOTIFICATION_TIMEZONE",
-                ))
+                issues.append(
+                    ConfigIssue(
+                        severity="error",
+                        message=f"通知时区配置无效：{exc}",
+                        field="NOTIFICATION_TIMEZONE",
+                    )
+                )
 
-        if self.notification_min_severity and not is_supported_notification_severity(self.notification_min_severity):
-            issues.append(ConfigIssue(
-                severity="error",
-                message=(
-                    "通知最低级别配置无效，允许值："
-                    f"{', '.join(NOTIFICATION_SEVERITIES)}"
-                ),
-                field="NOTIFICATION_MIN_SEVERITY",
-            ))
+        if self.notification_min_severity and not is_supported_notification_severity(
+            self.notification_min_severity
+        ):
+            issues.append(
+                ConfigIssue(
+                    severity="error",
+                    message=(f"通知最低级别配置无效，允许值：{', '.join(NOTIFICATION_SEVERITIES)}"),
+                    field="NOTIFICATION_MIN_SEVERITY",
+                )
+            )
 
         if self.notification_daily_digest_enabled:
-            issues.append(ConfigIssue(
-                severity="warning",
-                message=(
-                    "NOTIFICATION_DAILY_DIGEST_ENABLED 当前为预留配置；"
-                    "P4 不会发送每日摘要或持久化摘要内容。"
-                ),
-                field="NOTIFICATION_DAILY_DIGEST_ENABLED",
-            ))
+            issues.append(
+                ConfigIssue(
+                    severity="warning",
+                    message=(
+                        "NOTIFICATION_DAILY_DIGEST_ENABLED 当前为预留配置；"
+                        "P4 不会发送每日摘要或持久化摘要内容。"
+                    ),
+                    field="NOTIFICATION_DAILY_DIGEST_ENABLED",
+                )
+            )
         return issues
 
     def _validate_vision_configuration(self) -> list[ConfigIssue]:
@@ -1916,24 +2038,24 @@ class Config:
                 "deepseek": self.deepseek_api_keys,
             }
             _primary_prefix = (
-                self.vision_model.split("/")[0]
-                if "/" in self.vision_model
-                else "openai"
+                self.vision_model.split("/")[0] if "/" in self.vision_model else "openai"
             )
             # Treat very short keys as invalid for configuration validation.
             _has_any_key = any(
                 k and len(k) >= 8 for k in (_VISION_KEY_MAP.get(_primary_prefix) or [])
             )
             if _primary_prefix in _VISION_KEY_MAP and not _has_any_key:
-                issues.append(ConfigIssue(
-                    severity="warning",
-                    message=(
-                        "VISION_MODEL 已配置，但未找到可用的 Vision API Key "
-                        f"（已检查：{_primary_prefix}）。"
-                        "图片股票代码提取功能将不可用，请配置对应的 API Key。"
-                    ),
-                    field="VISION_MODEL",
-                ))
+                issues.append(
+                    ConfigIssue(
+                        severity="warning",
+                        message=(
+                            "VISION_MODEL 已配置，但未找到可用的 Vision API Key "
+                            f"（已检查：{_primary_prefix}）。"
+                            "图片股票代码提取功能将不可用，请配置对应的 API Key。"
+                        ),
+                        field="VISION_MODEL",
+                    )
+                )
 
         return issues
 
@@ -1947,7 +2069,7 @@ class Config:
             List of message strings, one per ConfigIssue.
         """
         return [issue.message for issue in self.validate_structured()]
-    
+
     def get_db_url(self) -> str:
         """
         获取 SQLAlchemy 数据库连接 URL
@@ -1979,6 +2101,7 @@ def get_config() -> Config:
 # Shared LLM helpers (used by both analyzer and agent/llm_adapter)
 # ============================================================
 
+
 def get_api_keys_for_model(model: str, config: Config) -> List[str]:
     """Return at most one provider key for a direct call."""
     provider = _get_litellm_provider(model)
@@ -1988,7 +2111,9 @@ def get_api_keys_for_model(model: str, config: Config) -> List[str]:
         return [k for k in config.deepseek_api_keys[:1] if k]
     if provider == "openai":
         if config.explicit_llm_provider in {"anspire", "openai"} and not config.openai_api_keys:
-            raise ValueError(f"No API key configured for selected AI provider {config.explicit_llm_provider}")
+            raise ValueError(
+                f"No API key configured for selected AI provider {config.explicit_llm_provider}"
+            )
         return [k for k in config.openai_api_keys[:1] if k]
     # Other LiteLLM-native providers – API key resolved from env vars
     return []
@@ -2014,7 +2139,7 @@ if __name__ == "__main__":
     print(f"数据库路径: {config.database_path}")
     print(f"最大并发数: {config.max_workers}")
     print(f"调试模式: {config.debug}")
-    
+
     # 验证配置
     warnings = config.validate()
     if warnings:

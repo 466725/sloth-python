@@ -56,10 +56,7 @@ class TokenUtils:
             return []
 
         tokens = self._encode(text)
-        return [
-            self._decode(tokens[i:i + chunk_size])
-            for i in range(0, len(tokens), chunk_size)
-        ]
+        return [self._decode(tokens[i : i + chunk_size]) for i in range(0, len(tokens), chunk_size)]
 
 
 # -----------------------

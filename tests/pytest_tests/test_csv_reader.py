@@ -4,6 +4,7 @@ import pytest
 
 from tests.data.csv_reader import read_csv_to_list, resolve_path
 
+
 def _write_csv(tmp_path: Path, name: str, content: str) -> Path:
     file_path = tmp_path / name
     file_path.write_text(content, encoding="utf-8")

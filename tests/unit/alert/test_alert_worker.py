@@ -26,11 +26,13 @@ class AlertWorkerTestCase(unittest.TestCase):
         self.env_path = self.data_dir / ".env"
         self.db_path = self.data_dir / "alert_worker_test.db"
         self.env_path.write_text(
-            "\n".join([
-                "STOCK_LIST=600519",
-                "GEMINI_API_KEY=test",
-                f"DATABASE_PATH={self.db_path}",
-            ])
+            "\n".join(
+                [
+                    "STOCK_LIST=600519",
+                    "GEMINI_API_KEY=test",
+                    f"DATABASE_PATH={self.db_path}",
+                ]
+            )
             + "\n",
             encoding="utf-8",
         )
@@ -74,13 +76,13 @@ class AlertWorkerTestCase(unittest.TestCase):
         return self.service.list_notifications(page_size=100, **filters)["items"]
 
     def _dispatch_result(
-            self,
-            success: bool = True,
-            *,
-            dispatched: bool = True,
-            status: str | None = None,
-            channel: str = "custom",
-            error_code: str | None = None,
+        self,
+        success: bool = True,
+        *,
+        dispatched: bool = True,
+        status: str | None = None,
+        channel: str = "custom",
+        error_code: str | None = None,
     ) -> NotificationDispatchResult:
         if status is None:
             status = "sent" if success else "all_failed"
@@ -90,7 +92,9 @@ class AlertWorkerTestCase(unittest.TestCase):
                 ChannelAttemptResult(
                     channel=channel,
                     success=success,
-                    error_code=error_code if error_code is not None else (None if success else "send_failed"),
+                    error_code=error_code
+                    if error_code is not None
+                    else (None if success else "send_failed"),
                     retryable=not success,
                 )
             )
@@ -114,19 +118,21 @@ class AlertWorkerTestCase(unittest.TestCase):
     def test_p6_triggered_stock_alert_links_latest_active_decision_signal(self) -> None:
         self._create_rule(target="600519")
         signal_service = DecisionSignalService()
-        signal_service.create_signal({
-            "stock_code": "600519",
-            "stock_name": "贵州茅台",
-            "market": "cn",
-            "source_type": "analysis",
-            "source_report_id": 1390,
-            "trace_id": "analysis-1390",
-            "trigger_source": "api",
-            "action": "sell",
-            "reason": "跌破关键支撑",
-            "watch_conditions": "观察能否收回均线",
-            "risk_summary": "下行风险扩大",
-        })
+        signal_service.create_signal(
+            {
+                "stock_code": "600519",
+                "stock_name": "贵州茅台",
+                "market": "cn",
+                "source_type": "analysis",
+                "source_report_id": 1390,
+                "trace_id": "analysis-1390",
+                "trigger_source": "api",
+                "action": "sell",
+                "reason": "跌破关键支撑",
+                "watch_conditions": "观察能否收回均线",
+                "risk_summary": "下行风险扩大",
+            }
+        )
         notifier = self._notifier()
         worker = AlertWorker(
             config_provider=lambda: self._config(),
@@ -136,13 +142,15 @@ class AlertWorkerTestCase(unittest.TestCase):
         )
 
         with patch(
-                "ai_stock.agent.events.EventMonitor._get_realtime_quote",
-                new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
+            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
+            new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
         ):
             stats = worker.run_once()
 
         self.assertEqual(stats["triggered"], 1)
-        all_signals = signal_service.list_signals(stock_code="600519", market="cn", page_size=10)["items"]
+        all_signals = signal_service.list_signals(stock_code="600519", market="cn", page_size=10)[
+            "items"
+        ]
         self.assertEqual(len(all_signals), 1)
         self.assertEqual(all_signals[0]["source_type"], "analysis")
         trigger = self._triggers(status="triggered")[0]
@@ -166,15 +174,15 @@ class AlertWorkerTestCase(unittest.TestCase):
         )
 
         with patch(
-                "ai_stock.agent.events.EventMonitor._get_realtime_quote",
-                new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
+            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
+            new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
         ):
             stats = worker.run_once()
 
         self.assertEqual(stats["triggered"], 1)
-        signals = signal_service.list_signals(source_type="alert", stock_code="600519", market="cn", page_size=10)[
-            "items"
-        ]
+        signals = signal_service.list_signals(
+            source_type="alert", stock_code="600519", market="cn", page_size=10
+        )["items"]
         self.assertEqual(len(signals), 1)
         item = signals[0]
         self.assertEqual(item["action"], "alert")
@@ -184,7 +192,9 @@ class AlertWorkerTestCase(unittest.TestCase):
         self.assertTrue(str(item["trace_id"]).startswith("alert-rule-"))
         self.assertEqual(item["metadata"]["rule_id"], 1)
         self.assertEqual(item["metadata"]["alert_type"], "price_change_percent")
-        self.assertEqual(self._triggers(status="triggered")[0]["decision_signal_summary"]["id"], item["id"])
+        self.assertEqual(
+            self._triggers(status="triggered")[0]["decision_signal_summary"]["id"], item["id"]
+        )
 
     def test_p6_alert_signal_trace_id_is_idempotent_for_same_rule(self) -> None:
         self._create_rule(target="600519")
@@ -201,15 +211,15 @@ class AlertWorkerTestCase(unittest.TestCase):
         )
 
         with patch(
-                "ai_stock.agent.events.EventMonitor._get_realtime_quote",
-                new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
+            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
+            new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
         ):
             worker.run_once()
             worker.run_once()
 
-        signals = signal_service.list_signals(source_type="alert", stock_code="600519", market="cn", page_size=10)[
-            "items"
-        ]
+        signals = signal_service.list_signals(
+            source_type="alert", stock_code="600519", market="cn", page_size=10
+        )["items"]
         self.assertEqual(len(signals), 1)
         self.assertIsNone(signals[0]["market_phase"])
         self.assertEqual(len(self._triggers(status="triggered")), 2)
@@ -222,28 +232,30 @@ class AlertWorkerTestCase(unittest.TestCase):
             decision_signal_service=signal_service,
         )
         for runtime_rule in (
-                SimpleNamespace(
-                    key="market:cn",
-                    rule=SimpleNamespace(target_scope="market", target="cn", metadata={}),
-                    source="db",
-                    severity="warning",
-                    effective_target="cn",
-                    display_target="cn",
+            SimpleNamespace(
+                key="market:cn",
+                rule=SimpleNamespace(target_scope="market", target="cn", metadata={}),
+                source="db",
+                severity="warning",
+                effective_target="cn",
+                display_target="cn",
+            ),
+            SimpleNamespace(
+                key="single_symbol:SPX",
+                rule=SimpleNamespace(
+                    target_scope="single_symbol",
+                    stock_code="SPX",
+                    metadata={},
                 ),
-                SimpleNamespace(
-                    key="single_symbol:SPX",
-                    rule=SimpleNamespace(
-                        target_scope="single_symbol",
-                        stock_code="SPX",
-                        metadata={},
-                    ),
-                    source="db",
-                    severity="warning",
-                    effective_target="SPX",
-                    display_target="SPX",
-                ),
+                source="db",
+                severity="warning",
+                effective_target="SPX",
+                display_target="SPX",
+            ),
         ):
-            worker._attach_decision_signal_summary_safely(runtime_rule, {"record_status": "triggered"})
+            worker._attach_decision_signal_summary_safely(
+                runtime_rule, {"record_status": "triggered"}
+            )
 
         signal_service.get_latest_active.assert_not_called()
         signal_service.create_signal.assert_not_called()
@@ -264,8 +276,8 @@ class AlertWorkerTestCase(unittest.TestCase):
         )
 
         with patch(
-                "ai_stock.agent.events.EventMonitor._get_realtime_quote",
-                new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
+            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
+            new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
         ):
             stats = worker.run_once()
 
@@ -273,11 +285,10 @@ class AlertWorkerTestCase(unittest.TestCase):
         self.assertEqual(stats["recorded"], 1)
         self.assertEqual(stats["notified"], 0)
         self.assertEqual(len(self._triggers(status="triggered")), 1)
-        signals = signal_service.list_signals(source_type="alert", stock_code="600519", market="cn", page_size=10)[
-            "items"
-        ]
+        signals = signal_service.list_signals(
+            source_type="alert", stock_code="600519", market="cn", page_size=10
+        )["items"]
         self.assertEqual(len(signals), 1)
-
 
     def test_enabled_db_rule_triggers_and_disabled_rule_is_ignored(self) -> None:
         enabled_rule = self._create_rule(target="600519")
@@ -294,7 +305,9 @@ class AlertWorkerTestCase(unittest.TestCase):
             seen_codes.append(stock_code)
             return SimpleNamespace(change_pct=1810.0)
 
-        worker = AlertWorker(config_provider=lambda: self._config(), service=self.service, notifier=notifier)
+        worker = AlertWorker(
+            config_provider=lambda: self._config(), service=self.service, notifier=notifier
+        )
         with patch("ai_stock.agent.events.EventMonitor._get_realtime_quote", new=_quote):
             stats = worker.run_once()
 
@@ -374,9 +387,7 @@ class AlertWorkerTestCase(unittest.TestCase):
         self.assertEqual(targets, {"600519", "300750"})
 
     def test_legacy_rules_keep_existing_duplicate_trigger_history(self) -> None:
-        legacy_rules = (
-            '[{"stock_code":"600519","alert_type":"price_change_percent","direction":"up","change_pct":1800}]'
-        )
+        legacy_rules = '[{"stock_code":"600519","alert_type":"price_change_percent","direction":"up","change_pct":1800}]'
         notifier = self._notifier()
 
         async def _quote(_monitor, _stock_code):
@@ -405,11 +416,15 @@ class AlertWorkerTestCase(unittest.TestCase):
         before = self.env_path.read_text(encoding="utf-8")
         self._create_rule(target="600519")
         notifier = self._notifier()
-        worker = AlertWorker(config_provider=lambda: self._config("[invalid"), service=self.service, notifier=notifier)
+        worker = AlertWorker(
+            config_provider=lambda: self._config("[invalid"),
+            service=self.service,
+            notifier=notifier,
+        )
 
         with patch(
-                "ai_stock.agent.events.EventMonitor._get_realtime_quote",
-                new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
+            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
+            new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
         ):
             stats = worker.run_once()
 
@@ -423,7 +438,9 @@ class AlertWorkerTestCase(unittest.TestCase):
             '[{"stock_code":"600519","alert_type":"price_change_percent","direction":"sideways","change_pct":1800},'
             '{"stock_code":"300750","alert_type":"price_change_percent","direction":"down","change_pct":0}]'
         )
-        worker = AlertWorker(config_provider=lambda: self._config(invalid_rules), service=self.service)
+        worker = AlertWorker(
+            config_provider=lambda: self._config(invalid_rules), service=self.service
+        )
 
         stats = worker.run_once()
 
@@ -443,9 +460,14 @@ class AlertWorkerTestCase(unittest.TestCase):
     def test_missing_quote_writes_skipped_trigger_without_notification(self) -> None:
         self._create_rule(target="600519")
         notifier = self._notifier()
-        worker = AlertWorker(config_provider=lambda: self._config(), service=self.service, notifier=notifier)
+        worker = AlertWorker(
+            config_provider=lambda: self._config(), service=self.service, notifier=notifier
+        )
 
-        with patch("ai_stock.agent.events.EventMonitor._get_realtime_quote", new=AsyncMock(return_value=None)):
+        with patch(
+            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
+            new=AsyncMock(return_value=None),
+        ):
             stats = worker.run_once()
 
         self.assertEqual(stats["skipped"], 1)
@@ -455,14 +477,18 @@ class AlertWorkerTestCase(unittest.TestCase):
         self.assertIn("No realtime quote", triggers[0]["diagnostics"])
         notifier.send_with_results.assert_not_called()
 
-    def test_price_change_percent_numeric_yyyymmdd_quote_date_writes_correct_timestamp(self) -> None:
+    def test_price_change_percent_numeric_yyyymmdd_quote_date_writes_correct_timestamp(
+        self,
+    ) -> None:
         rule = self._create_rule(target="600519")
         notifier = self._notifier()
-        worker = AlertWorker(config_provider=lambda: self._config(), service=self.service, notifier=notifier)
+        worker = AlertWorker(
+            config_provider=lambda: self._config(), service=self.service, notifier=notifier
+        )
 
         with patch(
-                "ai_stock.agent.events.EventMonitor._get_realtime_quote",
-                new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0, date=20260517)),
+            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
+            new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0, date=20260517)),
         ):
             stats = worker.run_once()
 
@@ -474,11 +500,15 @@ class AlertWorkerTestCase(unittest.TestCase):
     def test_price_change_percent_space_separated_quote_time_writes_timestamp(self) -> None:
         rule = self._create_rule(target="600519")
         notifier = self._notifier()
-        worker = AlertWorker(config_provider=lambda: self._config(), service=self.service, notifier=notifier)
+        worker = AlertWorker(
+            config_provider=lambda: self._config(), service=self.service, notifier=notifier
+        )
 
         with patch(
-                "ai_stock.agent.events.EventMonitor._get_realtime_quote",
-                new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0, quote_time="2026-05-17 15:00:00")),
+            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
+            new=AsyncMock(
+                return_value=SimpleNamespace(change_pct=1810.0, quote_time="2026-05-17 15:00:00")
+            ),
         ):
             stats = worker.run_once()
 
@@ -490,11 +520,13 @@ class AlertWorkerTestCase(unittest.TestCase):
     def test_ambiguous_numeric_quote_timestamp_is_not_written_as_epoch(self) -> None:
         rule = self._create_rule(target="600519")
         notifier = self._notifier()
-        worker = AlertWorker(config_provider=lambda: self._config(), service=self.service, notifier=notifier)
+        worker = AlertWorker(
+            config_provider=lambda: self._config(), service=self.service, notifier=notifier
+        )
 
         with patch(
-                "ai_stock.agent.events.EventMonitor._get_realtime_quote",
-                new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0, timestamp=1700000000)),
+            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
+            new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0, timestamp=1700000000)),
         ):
             stats = worker.run_once()
 
@@ -552,7 +584,9 @@ class AlertWorkerTestCase(unittest.TestCase):
                 "message": f"{status} test",
             }
 
-        worker = AlertWorker(config_provider=lambda: self._config(), service=self.service, notifier=self._notifier())
+        worker = AlertWorker(
+            config_provider=lambda: self._config(), service=self.service, notifier=self._notifier()
+        )
         with patch.object(self.service, "_evaluate_rule", new=_evaluate):
             first = worker.run_once()
             second = worker.run_once()
@@ -563,16 +597,18 @@ class AlertWorkerTestCase(unittest.TestCase):
             self.assertEqual(len(self._triggers(status=status)), 2)
 
     def test_unsupported_persisted_rule_is_skipped_without_crashing_worker(self) -> None:
-        self.service.repo.create_rule({
-            "name": "Future rule",
-            "target_scope": "single_symbol",
-            "target": "600519",
-            "alert_type": "future_indicator",
-            "parameters": "{}",
-            "severity": "warning",
-            "enabled": True,
-            "source": "api",
-        })
+        self.service.repo.create_rule(
+            {
+                "name": "Future rule",
+                "target_scope": "single_symbol",
+                "target": "600519",
+                "alert_type": "future_indicator",
+                "parameters": "{}",
+                "severity": "warning",
+                "enabled": True,
+                "source": "api",
+            }
+        )
 
         worker = AlertWorker(config_provider=lambda: self._config(), service=self.service)
         stats = worker.run_once()
@@ -580,8 +616,6 @@ class AlertWorkerTestCase(unittest.TestCase):
         self.assertEqual(stats["loaded"], 0)
         self.assertEqual(stats["evaluated"], 0)
         self.assertEqual(self._triggers(), [])
-
-
 
     def test_single_rule_failure_does_not_block_other_rules(self) -> None:
         self._create_rule(target="600519")
@@ -598,7 +632,9 @@ class AlertWorkerTestCase(unittest.TestCase):
                 raise RuntimeError("token=secret-token failed at https://example.com/webhook")
             return {"pct_chg": "-3.25%"}
 
-        worker = AlertWorker(config_provider=lambda: self._config(), service=self.service, notifier=notifier)
+        worker = AlertWorker(
+            config_provider=lambda: self._config(), service=self.service, notifier=notifier
+        )
         with patch("ai_stock.agent.events.EventMonitor._get_realtime_quote", new=_quote):
             stats = worker.run_once()
 
@@ -618,14 +654,18 @@ class AlertWorkerTestCase(unittest.TestCase):
             alert_type="price_change_percent",
             parameters={"direction": "down", "change_pct": 3.0},
         )
-        notifier = self._notifier(RuntimeError("webhook secret failed"), self._dispatch_result(True))
+        notifier = self._notifier(
+            RuntimeError("webhook secret failed"), self._dispatch_result(True)
+        )
 
         async def _quote(_monitor, stock_code):
             if stock_code == "600519":
                 return SimpleNamespace(change_pct=1810.0)
             return {"pct_chg": "-3.25%"}
 
-        worker = AlertWorker(config_provider=lambda: self._config(), service=self.service, notifier=notifier)
+        worker = AlertWorker(
+            config_provider=lambda: self._config(), service=self.service, notifier=notifier
+        )
         with patch("ai_stock.agent.events.EventMonitor._get_realtime_quote", new=_quote):
             stats = worker.run_once()
 
@@ -645,15 +685,22 @@ class AlertWorkerTestCase(unittest.TestCase):
                     success=True,
                     status="partial_failed",
                     channel_results=[
-                        ChannelAttemptResult(channel="wechat", success=False, error_code="send_failed", retryable=True),
+                        ChannelAttemptResult(
+                            channel="wechat",
+                            success=False,
+                            error_code="send_failed",
+                            retryable=True,
+                        ),
                         ChannelAttemptResult(channel="custom", success=True, latency_ms=12),
                     ],
                 )
 
-        worker = AlertWorker(config_provider=lambda: self._config(), service=self.service, notifier=FakeNotifier())
+        worker = AlertWorker(
+            config_provider=lambda: self._config(), service=self.service, notifier=FakeNotifier()
+        )
         with patch(
-                "ai_stock.agent.events.EventMonitor._get_realtime_quote",
-                new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
+            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
+            new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
         ):
             stats = worker.run_once()
 
@@ -684,10 +731,12 @@ class AlertWorkerTestCase(unittest.TestCase):
                     message="cooldown: duplicated static notification",
                 )
 
-        worker = AlertWorker(config_provider=lambda: self._config(), service=self.service, notifier=FakeNotifier())
+        worker = AlertWorker(
+            config_provider=lambda: self._config(), service=self.service, notifier=FakeNotifier()
+        )
         with patch(
-                "ai_stock.agent.events.EventMonitor._get_realtime_quote",
-                new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
+            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
+            new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
         ):
             stats = worker.run_once()
 
@@ -708,12 +757,16 @@ class AlertWorkerTestCase(unittest.TestCase):
     def test_no_channel_and_all_failed_do_not_upsert_cooldown(self) -> None:
         rule = self._create_rule(target="600519", cooldown_policy={"cooldown_seconds": 60})
         dispatches = [
-            NotificationDispatchResult(dispatched=False, success=False, status="no_channel", message="no channel"),
+            NotificationDispatchResult(
+                dispatched=False, success=False, status="no_channel", message="no channel"
+            ),
             NotificationDispatchResult(
                 dispatched=True,
                 success=False,
                 status="all_failed",
-                channel_results=[ChannelAttemptResult(channel="wechat", success=False, error_code="send_failed")],
+                channel_results=[
+                    ChannelAttemptResult(channel="wechat", success=False, error_code="send_failed")
+                ],
             ),
         ]
 
@@ -721,10 +774,12 @@ class AlertWorkerTestCase(unittest.TestCase):
             def send_with_results(self, *_args, **_kwargs):
                 return dispatches.pop(0)
 
-        worker = AlertWorker(config_provider=lambda: self._config(), service=self.service, notifier=FakeNotifier())
+        worker = AlertWorker(
+            config_provider=lambda: self._config(), service=self.service, notifier=FakeNotifier()
+        )
         with patch(
-                "ai_stock.agent.events.EventMonitor._get_realtime_quote",
-                new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
+            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
+            new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
         ):
             first = worker.run_once()
             second = worker.run_once()
@@ -753,8 +808,8 @@ class AlertWorkerTestCase(unittest.TestCase):
             fingerprint_ttl_seconds=60,
         )
         with patch(
-                "ai_stock.agent.events.EventMonitor._get_realtime_quote",
-                new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
+            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
+            new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
         ):
             worker.run_once()
             now["value"] += 30
@@ -781,8 +836,8 @@ class AlertWorkerTestCase(unittest.TestCase):
             fingerprint_ttl_seconds=60,
         )
         with patch(
-                "ai_stock.agent.events.EventMonitor._get_realtime_quote",
-                new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
+            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
+            new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
         ):
             worker.run_once()
             now["value"] += 10
@@ -805,8 +860,8 @@ class AlertWorkerTestCase(unittest.TestCase):
             fingerprint_ttl_seconds=60,
         )
         with patch(
-                "ai_stock.agent.events.EventMonitor._get_realtime_quote",
-                new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
+            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
+            new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
         ):
             worker.run_once()
             now["value"] += 10
@@ -834,8 +889,8 @@ class AlertWorkerTestCase(unittest.TestCase):
             fingerprint_ttl_seconds=60,
         )
         with patch(
-                "ai_stock.agent.events.EventMonitor._get_realtime_quote",
-                new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
+            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
+            new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
         ):
             first = worker.run_once()
             now["value"] += 10
@@ -851,6 +906,7 @@ class AlertWorkerTestCase(unittest.TestCase):
         self.assertEqual(fourth["notified"], 0)
         self.assertEqual(notifier.send_with_results.call_count, 3)
         self.assertEqual(len(self._triggers(status="triggered")), 4)
+
 
 if __name__ == "__main__":
     unittest.main()

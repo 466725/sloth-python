@@ -17,20 +17,26 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
     @patch("ai_stock.config.setup_env")
     def test_removed_openai_vision_model_is_ignored(self, _mock_setup_env):
         for vision_model in ("", "gemini/current"):
-            with self.subTest(vision_model=vision_model), patch.dict(
-                os.environ,
-                {"OPENAI_VISION_MODEL": "openai/old", "VISION_MODEL": vision_model},
-                clear=True,
+            with (
+                self.subTest(vision_model=vision_model),
+                patch.dict(
+                    os.environ,
+                    {"OPENAI_VISION_MODEL": "openai/old", "VISION_MODEL": vision_model},
+                    clear=True,
+                ),
             ):
                 config = Config._load_from_env()
                 self.assertEqual(config.vision_model, vision_model)
                 self.assertFalse(hasattr(config, "openai_vision_model"))
-                self.assertFalse(any(issue.field == "OPENAI_VISION_MODEL" for issue in config.validate_structured()))
+                self.assertFalse(
+                    any(
+                        issue.field == "OPENAI_VISION_MODEL"
+                        for issue in config.validate_structured()
+                    )
+                )
 
     @patch("ai_stock.config.setup_env")
-    def test_load_from_env_reads_tickflow_api_key(
-        self, _mock_setup_env
-    ):
+    def test_load_from_env_reads_tickflow_api_key(self, _mock_setup_env):
         with patch.dict(
             os.environ,
             {
@@ -44,9 +50,7 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertEqual(config.tickflow_api_key, "tf-secret")
 
     @patch("ai_stock.config.setup_env")
-    def test_load_from_env_keeps_default_behavior_without_tickflow_api_key(
-        self, _mock_setup_env
-    ):
+    def test_load_from_env_keeps_default_behavior_without_tickflow_api_key(self, _mock_setup_env):
         with patch.dict(
             os.environ,
             {
@@ -63,9 +67,7 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         )
 
     @patch("ai_stock.config.setup_env")
-    def test_load_from_env_uses_stable_fundamental_timeout_defaults(
-        self, _mock_setup_env
-    ):
+    def test_load_from_env_uses_stable_fundamental_timeout_defaults(self, _mock_setup_env):
         with patch.dict(
             os.environ,
             {

@@ -53,6 +53,7 @@ US_PROFILE = MarketProfile(
     has_sector_rankings=False,
 )
 
+
 def get_profile(region: str) -> MarketProfile:
     """根据 region 返回对应的 MarketProfile"""
     if region == "us":

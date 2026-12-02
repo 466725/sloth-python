@@ -43,15 +43,17 @@ class GoogleAnalyticsTracker:
         elif request.method == "POST":
             try:
                 decoded_payload = json.loads(request.post_data or "{}")
-                payload = decoded_payload if isinstance(decoded_payload, dict) else {"data": decoded_payload}
+                payload = (
+                    decoded_payload
+                    if isinstance(decoded_payload, dict)
+                    else {"data": decoded_payload}
+                )
             except Exception:
                 payload = {"raw_body": request.post_data or ""}
         else:
             payload = {}
 
-        self.events.append(
-            {"url": request.url, "method": request.method, "payload": payload}
-        )
+        self.events.append({"url": request.url, "method": request.method, "payload": payload})
 
     def get_events(self) -> list[dict[str, Any]]:
         return list(self.events)

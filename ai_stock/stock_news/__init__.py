@@ -5,10 +5,10 @@ from .provider import CompositeNewsProvider
 from .yfinance_news_fetcher import YFinanceNewsFetcher
 
 __all__ = [
-	"AIStockNewsAgent",
-	"StockNewsContext",
-	"CompositeNewsProvider",
-	"FinnhubNewsFetcher",
-	"AlphaVantageNewsFetcher",
-	"YFinanceNewsFetcher",
+    "AIStockNewsAgent",
+    "StockNewsContext",
+    "CompositeNewsProvider",
+    "FinnhubNewsFetcher",
+    "AlphaVantageNewsFetcher",
+    "YFinanceNewsFetcher",
 ]

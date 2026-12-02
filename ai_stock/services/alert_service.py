@@ -197,7 +197,9 @@ class AlertService:
         return self._evaluation_error(rule, f"unsupported runtime alert type: {rule.alert_type}")
 
     @staticmethod
-    def _dry_run_response_for_single(payload: RuntimeAlertPayload, result: Dict[str, Any]) -> Dict[str, Any]:
+    def _dry_run_response_for_single(
+        payload: RuntimeAlertPayload, result: Dict[str, Any]
+    ) -> Dict[str, Any]:
         target_result = {
             "target": payload.effective_target,
             "display_target": payload.display_target,
@@ -223,8 +225,9 @@ class AlertService:
         }
         return response
 
-
-    async def _evaluate_price_change(self, rule: PriceChangeAlert, monitor: EventMonitor) -> Dict[str, Any]:
+    async def _evaluate_price_change(
+        self, rule: PriceChangeAlert, monitor: EventMonitor
+    ) -> Dict[str, Any]:
         threshold = abs(float(rule.change_pct))
         try:
             quote = await monitor._get_realtime_quote(rule.stock_code)
@@ -264,9 +267,8 @@ class AlertService:
             )
 
         direction = rule.direction.lower()
-        triggered = (
-            (direction == "up" and current_change_pct >= threshold)
-            or (direction == "down" and current_change_pct <= -threshold)
+        triggered = (direction == "up" and current_change_pct >= threshold) or (
+            direction == "down" and current_change_pct <= -threshold
         )
         if triggered:
             return self._triggered(
@@ -285,8 +287,6 @@ class AlertService:
             data_source="realtime_quote",
             data_timestamp=self._extract_quote_datetime(quote),
         )
-
-
 
     def _triggered(
         self,
@@ -354,7 +354,9 @@ class AlertService:
             "triggered": False,
             "observed_value": None,
             "threshold": threshold if threshold is not None else self._threshold_for_rule(rule),
-            "data_source": data_source if data_source is not None else self._data_source_for_rule(rule),
+            "data_source": data_source
+            if data_source is not None
+            else self._data_source_for_rule(rule),
             "data_timestamp": data_timestamp,
             "reason": sanitized_message,
             "message": sanitized_message,
@@ -410,7 +412,6 @@ class AlertService:
                 return None
         return None
 
-
     @staticmethod
     def _coerce_datetime(value: Any) -> Optional[datetime]:
         if value is None:
@@ -433,7 +434,7 @@ class AlertService:
                     numeric_value = int(value)
                 else:
                     numeric_value = int(value)
-            except (OverflowError, ValueError):
+            except OverflowError, ValueError:
                 return None
             # Numeric provider timestamps are ambiguous (seconds, millis, or
             # compact trade dates). Only accept the explicit YYYYMMDD shape.
@@ -505,7 +506,9 @@ class AlertService:
             "page_size": page_size,
         }
 
-    def _normalize_rule_payload(self, payload: Dict[str, Any], *, source: str = "api") -> Dict[str, Any]:
+    def _normalize_rule_payload(
+        self, payload: Dict[str, Any], *, source: str = "api"
+    ) -> Dict[str, Any]:
         target_scope = str(payload.get("target_scope") or "single_symbol").strip()
         if target_scope not in SUPPORTED_TARGET_SCOPES:
             raise AlertServiceError(f"unsupported target_scope: {target_scope}")
@@ -516,7 +519,9 @@ class AlertService:
 
         alert_type = str(payload.get("alert_type") or "").strip().lower()
         if alert_type not in SUPPORTED_ALERT_TYPES:
-            raise UnsupportedAlertTypeError(f"unsupported alert_type for Alert API: {alert_type or '<empty>'}")
+            raise UnsupportedAlertTypeError(
+                f"unsupported alert_type for Alert API: {alert_type or '<empty>'}"
+            )
 
         severity = str(payload.get("severity") or "warning").strip().lower()
         if severity not in SUPPORTED_SEVERITIES:
@@ -531,7 +536,9 @@ class AlertService:
             raise AlertServiceError(str(exc)) from exc
 
         return {
-            "name": self._default_rule_name(target=target, alert_type=alert_type, parameters=parameters),
+            "name": self._default_rule_name(
+                target=target, alert_type=alert_type, parameters=parameters
+            ),
             "target_scope": target_scope,
             "target": target,
             "alert_type": alert_type,
@@ -547,7 +554,6 @@ class AlertService:
         for field_name, value in payload.items():
             if value is None and field_name not in NULLABLE_RULE_UPDATE_FIELDS:
                 raise AlertServiceError(f"{field_name} must not be null")
-
 
     def _normalize_parameters(self, alert_type: str, parameters: Dict[str, Any]) -> Dict[str, Any]:
         if not isinstance(parameters, dict):
@@ -576,7 +582,10 @@ class AlertService:
 
     def build_runtime_payload(self, row: AlertRuleRecord) -> RuntimeAlertPayload | None:
         data = self._serialize_rule_base(row)
-        if data["target_scope"] not in SUPPORTED_TARGET_SCOPES or data["alert_type"] not in SUPPORTED_ALERT_TYPES:
+        if (
+            data["target_scope"] not in SUPPORTED_TARGET_SCOPES
+            or data["alert_type"] not in SUPPORTED_ALERT_TYPES
+        ):
             logger.info(
                 "[AlertService] Skipping retired alert rule %s with scope=%s type=%s",
                 data["id"],
@@ -615,21 +624,27 @@ class AlertService:
                 change_pct=float(parameters["change_pct"]),
                 metadata=metadata,
             )
-        raise UnsupportedAlertTypeError(f"unsupported alert_type for Alert API: {data['alert_type']}")
+        raise UnsupportedAlertTypeError(
+            f"unsupported alert_type for Alert API: {data['alert_type']}"
+        )
 
     @staticmethod
-    def _semantic_key(target_scope: str, target: str, alert_type: str, parameters: Dict[str, Any]) -> str:
+    def _semantic_key(
+        target_scope: str, target: str, alert_type: str, parameters: Dict[str, Any]
+    ) -> str:
         canonical_params = json.dumps(parameters or {}, ensure_ascii=False, sort_keys=True)
         return f"{target_scope}:{target}:{alert_type}:{canonical_params}"
 
     def _serialize_rule(self, row: AlertRuleRecord) -> Dict[str, Any]:
         data = self._serialize_rule_base(row)
         cooldown_summary = self._cooldown_summary_for_rule(row)
-        data.update({
-            "last_triggered_at": cooldown_summary.get("last_triggered_at"),
-            "cooldown_until": cooldown_summary.get("cooldown_until"),
-            "cooldown_active": cooldown_summary.get("cooldown_active"),
-        })
+        data.update(
+            {
+                "last_triggered_at": cooldown_summary.get("last_triggered_at"),
+                "cooldown_until": cooldown_summary.get("cooldown_until"),
+                "cooldown_active": cooldown_summary.get("cooldown_active"),
+            }
+        )
         return data
 
     def _serialize_rule_base(self, row: AlertRuleRecord) -> Dict[str, Any]:
@@ -688,7 +703,9 @@ class AlertService:
             and row.cooldown_until > datetime.now()
         )
         return {
-            "last_triggered_at": row.last_triggered_at.isoformat() if row.last_triggered_at else None,
+            "last_triggered_at": row.last_triggered_at.isoformat()
+            if row.last_triggered_at
+            else None,
             "cooldown_until": row.cooldown_until.isoformat() if row.cooldown_until else None,
             "cooldown_active": cooldown_active,
         }
@@ -725,17 +742,21 @@ class AlertService:
             return result
         try:
             parsed = json.loads(diagnostics)
-        except (TypeError, ValueError, json.JSONDecodeError):
+        except TypeError, ValueError, json.JSONDecodeError:
             result["analysis_visibility_source"] = "legacy_text"
             return result
         if not isinstance(parsed, dict):
             result["analysis_visibility_source"] = "legacy_text"
             return result
-        result["decision_signal_summary"] = summarize_decision_signal(parsed.get("decision_signal_summary"))
+        result["decision_signal_summary"] = summarize_decision_signal(
+            parsed.get("decision_signal_summary")
+        )
         visibility = parsed.get("analysis_visibility")
         if not isinstance(visibility, dict):
             return result
-        phase = extract_market_phase_summary({MARKET_PHASE_SUMMARY_KEY: visibility.get("market_phase_summary")})
+        phase = extract_market_phase_summary(
+            {MARKET_PHASE_SUMMARY_KEY: visibility.get("market_phase_summary")}
+        )
         overview = extract_analysis_context_pack_overview(
             {ANALYSIS_CONTEXT_PACK_OVERVIEW_KEY: visibility.get("analysis_context_pack_overview")}
         )
@@ -781,7 +802,7 @@ class AlertService:
             return default
         try:
             return json.loads(raw)
-        except (TypeError, json.JSONDecodeError):
+        except TypeError, json.JSONDecodeError:
             return default
 
     @staticmethod

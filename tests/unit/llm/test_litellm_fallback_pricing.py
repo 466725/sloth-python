@@ -16,7 +16,11 @@ except ModuleNotFoundError:
 
 from ai_stock.agent import llm_adapter
 from ai_stock.analyzer import GeminiAnalyzer
-from ai_stock.llm.analysis_metadata import current_analysis_llm, record_analysis_llm, track_analysis_llm
+from ai_stock.llm.analysis_metadata import (
+    current_analysis_llm,
+    record_analysis_llm,
+    track_analysis_llm,
+)
 from ai_stock.llm.generation_params import clear_litellm_generation_param_recovery_cache
 
 
@@ -83,9 +87,11 @@ class LiteLLMFallbackPricingTestCase(unittest.TestCase):
             "Unsupported value: 'temperature' does not support 0.3 with this model. "
             "Only the default (1.0) value is supported."
         )
-        with patch.object(analyzer, "_dispatch_litellm_completion", side_effect=[error, object()]), \
-                patch.object(analyzer, "_extract_completion_text", return_value="ok"), \
-                patch.object(analyzer, "_normalize_usage", return_value={}):
+        with (
+            patch.object(analyzer, "_dispatch_litellm_completion", side_effect=[error, object()]),
+            patch.object(analyzer, "_extract_completion_text", return_value="ok"),
+            patch.object(analyzer, "_normalize_usage", return_value={}),
+        ):
             self.assertEqual(call(), ("openai/temp-retry-history", 1.0))
 
     def test_agent_records_omitted_temperature_after_retry(self) -> None:
@@ -95,14 +101,20 @@ class LiteLLMFallbackPricingTestCase(unittest.TestCase):
 
         @track_analysis_llm
         def call():
-            adapter._call_litellm_model([{"role": "user", "content": "hi"}], [], adapter._config.litellm_model)
+            adapter._call_litellm_model(
+                [{"role": "user", "content": "hi"}], [], adapter._config.litellm_model
+            )
             metadata = current_analysis_llm()
             return metadata.model, metadata.temperature
 
-        with patch.object(llm_adapter.litellm, "completion", side_effect=[
-            RuntimeError("Unsupported parameter: temperature is not supported"),
-            _fake_litellm_response(),
-        ]):
+        with patch.object(
+            llm_adapter.litellm,
+            "completion",
+            side_effect=[
+                RuntimeError("Unsupported parameter: temperature is not supported"),
+                _fake_litellm_response(),
+            ],
+        ):
             self.assertEqual(call(), ("openai/agent-history-retry", None))
 
     def test_streamed_analysis_records_request_metadata(self) -> None:
@@ -115,9 +127,11 @@ class LiteLLMFallbackPricingTestCase(unittest.TestCase):
             metadata = current_analysis_llm()
             return metadata.model, metadata.temperature
 
-        with patch.object(analyzer, "_dispatch_litellm_completion", return_value=object()), \
-                patch.object(analyzer, "_consume_litellm_stream", return_value=("ok", {})), \
-                patch("ai_stock.analyzer.attach_message_hmacs", return_value={}):
+        with (
+            patch.object(analyzer, "_dispatch_litellm_completion", return_value=object()),
+            patch.object(analyzer, "_consume_litellm_stream", return_value=("ok", {})),
+            patch("ai_stock.analyzer.attach_message_hmacs", return_value={}),
+        ):
             self.assertEqual(call(), ("openai/history-stream", 0.4))
 
     def test_register_fallback_pricing_registers_unknown_openai_model(self) -> None:
@@ -126,7 +140,9 @@ class LiteLLMFallbackPricingTestCase(unittest.TestCase):
         def _register(payload):
             registered.append(payload)
 
-        with patch.object(llm_adapter.litellm, "register_model", side_effect=_register, create=True):
+        with patch.object(
+            llm_adapter.litellm, "register_model", side_effect=_register, create=True
+        ):
             with patch.object(llm_adapter.litellm, "model_cost", {}, create=True):
                 llm_adapter._FALLBACK_MODEL_PRICING_REGISTERED.clear()
                 llm_adapter.register_fallback_model_pricing(["openai/mimo-alpha"])
@@ -139,10 +155,19 @@ class LiteLLMFallbackPricingTestCase(unittest.TestCase):
         def _register(payload):
             registered.append(payload)
 
-        with patch.object(llm_adapter.litellm, "register_model", side_effect=_register, create=True):
-            with patch.object(llm_adapter.litellm, "model_cost", {"already-priced-model": {"input_cost_per_token": 1.0}}, create=True):
+        with patch.object(
+            llm_adapter.litellm, "register_model", side_effect=_register, create=True
+        ):
+            with patch.object(
+                llm_adapter.litellm,
+                "model_cost",
+                {"already-priced-model": {"input_cost_per_token": 1.0}},
+                create=True,
+            ):
                 llm_adapter._FALLBACK_MODEL_PRICING_REGISTERED.clear()
-                llm_adapter.register_fallback_model_pricing(["openai/already-priced-model", "openai/mimo-beta"])
+                llm_adapter.register_fallback_model_pricing(
+                    ["openai/already-priced-model", "openai/mimo-beta"]
+                )
 
         self.assertFalse(any("already-priced-model" in payload for payload in registered))
         self.assertTrue(any("mimo-beta" in payload for payload in registered))
@@ -160,8 +185,10 @@ class LiteLLMFallbackPricingTestCase(unittest.TestCase):
             events.append(("completion", _kwargs["model"]))
             return _fake_litellm_response()
 
-        with patch.object(llm_adapter, "register_fallback_model_pricing", side_effect=_register), \
-                patch.object(llm_adapter.litellm, "completion", side_effect=_completion):
+        with (
+            patch.object(llm_adapter, "register_fallback_model_pricing", side_effect=_register),
+            patch.object(llm_adapter.litellm, "completion", side_effect=_completion),
+        ):
             result = adapter._call_litellm_model(
                 [{"role": "user", "content": "hi"}],
                 [],
@@ -169,4 +196,6 @@ class LiteLLMFallbackPricingTestCase(unittest.TestCase):
             )
 
         self.assertEqual(result.content, "agent ok")
-        self.assertEqual(events[:2], [("register", ["openai/mimo-alpha"]), ("completion", "openai/mimo-alpha")])
+        self.assertEqual(
+            events[:2], [("register", ["openai/mimo-alpha"]), ("completion", "openai/mimo-alpha")]
+        )

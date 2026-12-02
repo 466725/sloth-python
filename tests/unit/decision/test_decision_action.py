@@ -167,7 +167,9 @@ def test_normalize_decision_action_handles_negated_trade_actions(value: str, exp
         "not to buy",
     ],
 )
-def test_build_action_fields_prioritizes_negated_buy_advice_over_embedded_buy_phrase(advice: str) -> None:
+def test_build_action_fields_prioritizes_negated_buy_advice_over_embedded_buy_phrase(
+    advice: str,
+) -> None:
     assert build_action_fields(operation_advice=advice) == {
         "action": "avoid",
         "action_label": "回避",
@@ -199,7 +201,9 @@ def test_build_action_fields_prioritizes_negated_buy_advice_over_embedded_buy_ph
         "avoid reducing exposure before earnings",
     ],
 )
-def test_build_action_fields_prioritizes_negated_hold_advice_over_embedded_trade_phrase(advice: str) -> None:
+def test_build_action_fields_prioritizes_negated_hold_advice_over_embedded_trade_phrase(
+    advice: str,
+) -> None:
     assert build_action_fields(operation_advice=advice) == {
         "action": "hold",
         "action_label": "持有",

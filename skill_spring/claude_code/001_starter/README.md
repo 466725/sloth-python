@@ -49,9 +49,10 @@ Use `Field` from pydantic for parameter descriptions:
 ```python
 from pydantic import Field
 
+
 def my_tool(
     param1: str = Field(description="Detailed description of this parameter"),
-    param2: int = Field(description="Explain what this parameter does")
+    param2: int = Field(description="Explain what this parameter does"),
 ) -> ReturnType:
     """Comprehensive docstring here"""
     # Implementation

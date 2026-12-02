@@ -7,6 +7,7 @@ Covers:
 - LLM availability check honours channels and legacy keys via llm_model_list
 - validate() backward-compat: still returns List[str] with the same messages
 """
+
 import pytest
 from unittest.mock import patch
 
@@ -17,6 +18,7 @@ from ai_stock.config import Config, ConfigIssue
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_config(**kwargs) -> Config:
     """Build a minimal Config object with sensible defaults for testing.
 
@@ -26,7 +28,12 @@ def _make_config(**kwargs) -> Config:
     defaults = dict(
         stock_list=["600519"],
         # Populate llm_model_list as the three-tier signal
-        llm_model_list=[{"model_name": "gemini/gemini-2.0-flash", "litellm_params": {"model": "gemini/gemini-2.0-flash", "api_key": "sk-test"}}],
+        llm_model_list=[
+            {
+                "model_name": "gemini/gemini-2.0-flash",
+                "litellm_params": {"model": "gemini/gemini-2.0-flash", "api_key": "sk-test"},
+            }
+        ],
         litellm_model="gemini/gemini-2.0-flash",
         gemini_api_keys=[],
         openai_api_keys=[],
@@ -59,6 +66,7 @@ def _fields(issues):
 # ConfigIssue basics
 # ---------------------------------------------------------------------------
 
+
 class TestConfigIssue:
     def test_str_equals_message(self):
         issue = ConfigIssue(severity="error", message="something went wrong", field="FOO")
@@ -73,9 +81,11 @@ class TestConfigIssue:
         issue = ConfigIssue(severity="info", message="hello")
         assert issue.field == ""
 
+
 # ---------------------------------------------------------------------------
 # validate_structured() — stock list
 # ---------------------------------------------------------------------------
+
 
 class TestValidateStructuredStockList:
     def test_empty_stock_list_is_error(self):
@@ -148,12 +158,21 @@ class TestValidateStructuredStockList:
 # validate_structured() — LLM availability (three-tier check)
 # ---------------------------------------------------------------------------
 
+
 class TestValidateStructuredLLM:
     @pytest.mark.parametrize(
         ("keys", "expected_model", "expected_placeholder"),
         [
-            ({"GEMINI_API_KEY": "gemini-test-key"}, "gemini/gemini-3.1-pro-preview", "__legacy_gemini__"),
-            ({"DEEPSEEK_API_KEY": "deepseek-test-key"}, "deepseek/deepseek-chat", "__legacy_deepseek__"),
+            (
+                {"GEMINI_API_KEY": "gemini-test-key"},
+                "gemini/gemini-3.1-pro-preview",
+                "__legacy_gemini__",
+            ),
+            (
+                {"DEEPSEEK_API_KEY": "deepseek-test-key"},
+                "deepseek/deepseek-chat",
+                "__legacy_deepseek__",
+            ),
             ({"OPENAI_API_KEY": "openai-test-key"}, "openai/gpt-5.5", "__legacy_openai__"),
         ],
     )
@@ -203,11 +222,13 @@ class TestValidateStructuredLLM:
         assert "ANSPIRE_API_KEYS" in error.message
         assert "DEEPSEEK_API_KEY" in error.message
 
-
     def test_legacy_gemini_key_no_error(self):
         """Legacy GEMINI_API_KEY path: llm_model_list populated = no error."""
         model_list = [
-            {"model_name": "__legacy_gemini__", "litellm_params": {"model": "__legacy_gemini__", "api_key": "sk-gem"}},
+            {
+                "model_name": "__legacy_gemini__",
+                "litellm_params": {"model": "__legacy_gemini__", "api_key": "sk-gem"},
+            },
         ]
         cfg = _make_config(llm_model_list=model_list, gemini_api_keys=["sk-gem"])
         issues = cfg.validate_structured()
@@ -216,7 +237,10 @@ class TestValidateStructuredLLM:
     def test_deepseek_only_no_error(self):
         """DEEPSEEK_API_KEY path (was missing in old validate()): no error."""
         model_list = [
-            {"model_name": "__legacy_deepseek__", "litellm_params": {"model": "__legacy_deepseek__", "api_key": "sk-ds"}},
+            {
+                "model_name": "__legacy_deepseek__",
+                "litellm_params": {"model": "__legacy_deepseek__", "api_key": "sk-ds"},
+            },
         ]
         cfg = _make_config(
             llm_model_list=model_list,
@@ -251,6 +275,7 @@ class TestValidateStructuredLLM:
 # validate_structured() — notification & search
 # ---------------------------------------------------------------------------
 
+
 class TestValidateStructuredNotification:
     def test_notification_configured_no_warning(self):
         cfg = _make_config(email_sender="sender@example.com", email_password="app-password")
@@ -269,12 +294,9 @@ class TestValidateStructuredNotification:
         issues = cfg.validate_structured()
 
         assert any(
-            i.severity == "error"
-            and i.field == missing_field
-            and "邮件通知配置不完整" in i.message
+            i.severity == "error" and i.field == missing_field and "邮件通知配置不完整" in i.message
             for i in issues
         )
-
 
     def test_invalid_notification_noise_config_reports_errors(self):
         cfg = _make_config(
@@ -292,8 +314,7 @@ class TestValidateStructuredNotification:
         issues = cfg.validate_structured()
 
         assert any(
-            issue.field == "NOTIFICATION_DAILY_DIGEST_ENABLED"
-            and issue.severity == "warning"
+            issue.field == "NOTIFICATION_DAILY_DIGEST_ENABLED" and issue.severity == "warning"
             for issue in issues
         )
 
@@ -324,6 +345,7 @@ class TestValidateStructuredNotification:
 # Vision key validation
 # ---------------------------------------------------------------------------
 
+
 class TestVisionKeyValidation:
     def test_vision_model_set_no_key_is_warning(self):
         cfg = _make_config(
@@ -342,9 +364,7 @@ class TestVisionKeyValidation:
             gemini_api_keys=["sk-gemini-testkey-1234"],
         )
         issues = cfg.validate_structured()
-        assert not any(
-            i.field == "VISION_MODEL" and i.severity == "warning" for i in issues
-        )
+        assert not any(i.field == "VISION_MODEL" and i.severity == "warning" for i in issues)
 
     def test_vision_model_set_with_short_key_still_warns(self):
         """Short keys (len < 8) are filtered at runtime; validation should warn."""
@@ -362,7 +382,10 @@ class TestVisionKeyValidation:
         """Primary model's provider key is checked even when absent from VISION_PROVIDER_PRIORITY."""
         cfg = _make_config(
             llm_model_list=[
-                {"model_name": "openai/gpt-4o", "litellm_params": {"model": "openai/gpt-4o", "api_key": "sk-test"}},
+                {
+                    "model_name": "openai/gpt-4o",
+                    "litellm_params": {"model": "openai/gpt-4o", "api_key": "sk-test"},
+                },
             ],
             litellm_model="openai/gpt-4o",
             vision_model="openai/gpt-4o",
@@ -389,6 +412,7 @@ class TestVisionKeyValidation:
 # ---------------------------------------------------------------------------
 # validate() backward compatibility
 # ---------------------------------------------------------------------------
+
 
 class TestValidateBackwardCompat:
     def test_returns_list_of_str(self):

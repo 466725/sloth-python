@@ -6,6 +6,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 Provider = Callable[..., Any]
 
+
 # Stock data agent for collecting market data
 @dataclass
 class StockDataContext:
@@ -23,6 +24,7 @@ class StockDataContext:
             "realtime_quote": self.realtime_quote,
             "fundamentals": self.fundamentals,
         }
+
 
 class AIStockDataAgent:
     """Collects stock market data needed by prediction strategies.
@@ -47,7 +49,9 @@ class AIStockDataAgent:
         market: str = "cn",
         lookback_days: int = 120,
     ) -> StockDataContext:
-        history = self._safe_call(self.history_provider, symbol=symbol, market=market, lookback_days=lookback_days)
+        history = self._safe_call(
+            self.history_provider, symbol=symbol, market=market, lookback_days=lookback_days
+        )
         realtime_quote = self._safe_call(self.realtime_provider, symbol=symbol, market=market)
         fundamentals = self._safe_call(self.fundamentals_provider, symbol=symbol, market=market)
 

@@ -115,7 +115,9 @@ class IntelligenceService:
         try:
             return self._source_to_dict(self.repo.create_source(fields))
         except IntegrityError as exc:
-            raise IntelligenceServiceError(f"intelligence source name already exists: {fields['name']}") from exc
+            raise IntelligenceServiceError(
+                f"intelligence source name already exists: {fields['name']}"
+            ) from exc
 
     def list_sources(self, **filters: Any) -> Dict[str, Any]:
         rows, total = self.repo.list_sources(**filters)
@@ -138,15 +140,23 @@ class IntelligenceService:
             templates.append(dict(template))
         return {"items": templates, "total": len(templates)}
 
-    def create_source_from_template(self, template_id: str, overrides: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def create_source_from_template(
+        self, template_id: str, overrides: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
         selected = next(
-            (dict(template) for template in self._builtin_source_templates() if template["template_id"] == template_id),
+            (
+                dict(template)
+                for template in self._builtin_source_templates()
+                if template["template_id"] == template_id
+            ),
             None,
         )
         if selected is None:
             raise IntelligenceServiceError(f"Intelligence source template not found: {template_id}")
         payload = {key: value for key, value in selected.items() if key != "template_id"}
-        payload.update({key: value for key, value in (overrides or {}).items() if value is not None})
+        payload.update(
+            {key: value for key, value in (overrides or {}).items() if value is not None}
+        )
         return self.create_source(payload)
 
     def create_default_sources(self, overrides: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -156,7 +166,9 @@ class IntelligenceService:
         items = []
         for template in self._builtin_source_templates():
             payload = {key: value for key, value in template.items() if key != "template_id"}
-            payload.update({key: value for key, value in request_fields.items() if value is not None})
+            payload.update(
+                {key: value for key, value in request_fields.items() if value is not None}
+            )
             existing = self.repo.get_source_by_name(str(payload["name"]))
             if existing is not None:
                 items.append({"created": False, "source": self._source_to_dict(existing)})
@@ -177,7 +189,9 @@ class IntelligenceService:
 
     def test_source(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         fields = self._normalize_source_fields(payload)
-        entries = self._fetch_feed_entries(fields, limit=min(5, self.config.news_intel_max_items_per_source))
+        entries = self._fetch_feed_entries(
+            fields, limit=min(5, self.config.news_intel_max_items_per_source)
+        )
         return {
             "ok": True,
             "source": self._redact_source_fields(fields),
@@ -196,12 +210,18 @@ class IntelligenceService:
             raise IntelligenceServiceError(f"unsupported market: {market}")
         now = datetime.now()
         try:
-            entries = self._fetch_feed_entries(self._source_to_fields(source), limit=self.config.news_intel_max_items_per_source)
+            entries = self._fetch_feed_entries(
+                self._source_to_fields(source), limit=self.config.news_intel_max_items_per_source
+            )
             item_fields = [self._entry_to_item_fields(entry, source, now) for entry in entries]
             saved = 0 if dry_run else self.repo.upsert_items(item_fields)
-            deleted = 0 if dry_run else self.repo.apply_retention(self.config.news_intel_retention_days)
+            deleted = (
+                0 if dry_run else self.repo.apply_retention(self.config.news_intel_retention_days)
+            )
             if not dry_run:
-                self.repo.update_source_status(source.id, status="success", error=None, fetched_at=now)
+                self.repo.update_source_status(
+                    source.id, status="success", error=None, fetched_at=now
+                )
             return {
                 "ok": True,
                 "source_id": source.id,
@@ -215,7 +235,9 @@ class IntelligenceService:
             error = self._sanitize_error(exc)
             if not dry_run:
                 self.repo.update_source_status(source.id, status="failed", error=error)
-            logger.warning("Intelligence source fetch failed id=%s name=%s: %s", source.id, source.name, error)
+            logger.warning(
+                "Intelligence source fetch failed id=%s name=%s: %s", source.id, source.name, error
+            )
             raise
 
     def fetch_enabled_sources(self) -> Dict[str, Any]:
@@ -229,7 +251,9 @@ class IntelligenceService:
                 try:
                     results.append(self.fetch_source(row.id))
                 except Exception as exc:
-                    results.append({"ok": False, "source_id": row.id, "error": self._sanitize_error(exc)})
+                    results.append(
+                        {"ok": False, "source_id": row.id, "error": self._sanitize_error(exc)}
+                    )
             if source_count >= total:
                 break
             page += 1
@@ -295,21 +319,27 @@ class IntelligenceService:
             ip = None
         if ip is not None:
             if self._is_blocked_ip(ip):
-                raise IntelligenceServiceError("source url must not target private or local network addresses")
+                raise IntelligenceServiceError(
+                    "source url must not target private or local network addresses"
+                )
             return
         try:
             addr_infos = socket.getaddrinfo(hostname, None)
         except OSError as exc:
-            raise IntelligenceServiceError(f"source url host DNS resolution failed: {hostname}") from exc
+            raise IntelligenceServiceError(
+                f"source url host DNS resolution failed: {hostname}"
+            ) from exc
         if not addr_infos:
             raise IntelligenceServiceError(f"source url host DNS resolution failed: {hostname}")
         for info in addr_infos:
             try:
                 ip = ipaddress.ip_address(info[4][0])
-            except (IndexError, ValueError):
+            except IndexError, ValueError:
                 continue
             if self._is_blocked_ip(ip):
-                raise IntelligenceServiceError("source url must not target private or local network addresses")
+                raise IntelligenceServiceError(
+                    "source url must not target private or local network addresses"
+                )
             has_public_address = True
         if not has_public_address:
             raise IntelligenceServiceError(f"source url host DNS resolution failed: {hostname}")
@@ -474,10 +504,12 @@ class IntelligenceService:
         for info in addr_infos or []:
             try:
                 ip = ipaddress.ip_address(info[4][0])
-            except (IndexError, TypeError, ValueError):
+            except IndexError, TypeError, ValueError:
                 continue
             if IntelligenceService._is_blocked_ip(ip):
-                raise IntelligenceServiceError("source url must not target private or local network addresses")
+                raise IntelligenceServiceError(
+                    "source url must not target private or local network addresses"
+                )
 
     def _parse_feed(self, content: bytes, *, source_name: str, limit: int) -> List[FeedEntry]:
         try:
@@ -487,13 +519,23 @@ class IntelligenceService:
         tag = self._strip_ns(root.tag).lower()
         if tag == "rss":
             nodes = root.findall("./channel/item")
-            return [entry for entry in (self._parse_rss_item(node, source_name) for node in nodes[:limit]) if entry]
+            return [
+                entry
+                for entry in (self._parse_rss_item(node, source_name) for node in nodes[:limit])
+                if entry
+            ]
         if tag == "feed":
             nodes = root.findall("./{*}entry") or root.findall("./entry")
-            return [entry for entry in (self._parse_atom_entry(node, source_name) for node in nodes[:limit]) if entry]
+            return [
+                entry
+                for entry in (self._parse_atom_entry(node, source_name) for node in nodes[:limit])
+                if entry
+            ]
         raise IntelligenceServiceError("unsupported feed format; expected RSS or Atom")
 
-    def _parse_newsnow_payload(self, payload: Any, *, source_name: str, limit: int) -> List[FeedEntry]:
+    def _parse_newsnow_payload(
+        self, payload: Any, *, source_name: str, limit: int
+    ) -> List[FeedEntry]:
         if not isinstance(payload, dict):
             raise IntelligenceServiceError("invalid NewsNow response: expected object")
         items = payload.get("items")
@@ -505,13 +547,15 @@ class IntelligenceService:
                 continue
             extra = item.get("extra") if isinstance(item.get("extra"), dict) else {}
             published_raw = item.get("pubDate") or extra.get("date")
-            entries.append(self._build_entry(
-                str(item.get("title") or ""),
-                str(extra.get("info") or extra.get("hover") or ""),
-                str(item.get("url") or item.get("mobileUrl") or ""),
-                source_name,
-                self._parse_datetime_or_timestamp(published_raw),
-            ))
+            entries.append(
+                self._build_entry(
+                    str(item.get("title") or ""),
+                    str(extra.get("info") or extra.get("hover") or ""),
+                    str(item.get("url") or item.get("mobileUrl") or ""),
+                    source_name,
+                    self._parse_datetime_or_timestamp(published_raw),
+                )
+            )
         return [entry for entry in entries if entry]
 
     def _parse_rss_item(self, node: ET.Element, source_name: str) -> Optional[FeedEntry]:
@@ -526,7 +570,9 @@ class IntelligenceService:
     def _parse_atom_entry(self, node: ET.Element, source_name: str) -> Optional[FeedEntry]:
         url = ""
         for link in node.findall("./{*}link") or node.findall("./link"):
-            if (link.attrib.get("rel") or "alternate").lower() == "alternate" and link.attrib.get("href"):
+            if (link.attrib.get("rel") or "alternate").lower() == "alternate" and link.attrib.get(
+                "href"
+            ):
                 url = link.attrib["href"].strip()
                 break
         return self._build_entry(
@@ -537,7 +583,9 @@ class IntelligenceService:
             self._parse_datetime(self._text(node, "published") or self._text(node, "updated")),
         )
 
-    def _build_entry(self, title: str, summary: str, url: str, source_name: str, published_at: Optional[datetime]) -> Optional[FeedEntry]:
+    def _build_entry(
+        self, title: str, summary: str, url: str, source_name: str, published_at: Optional[datetime]
+    ) -> Optional[FeedEntry]:
         title = self._clean_text(title)[:300]
         summary = self._clean_text(summary)[:2000]
         url = url.strip()
@@ -550,11 +598,17 @@ class IntelligenceService:
                 return None
             url_key = url
         else:
-            digest = hashlib.sha256(f"{source_name}|{title}|{published_at}".encode("utf-8")).hexdigest()[:24]
+            digest = hashlib.sha256(
+                f"{source_name}|{title}|{published_at}".encode("utf-8")
+            ).hexdigest()[:24]
             url_key = f"no-url:intel:{digest}"
-        return FeedEntry(title or url_key, summary, url_key, source_name, published_at, {"source": source_name})
+        return FeedEntry(
+            title or url_key, summary, url_key, source_name, published_at, {"source": source_name}
+        )
 
-    def _entry_to_item_fields(self, entry: FeedEntry, source: IntelligenceSource, now: datetime) -> Dict[str, Any]:
+    def _entry_to_item_fields(
+        self, entry: FeedEntry, source: IntelligenceSource, now: datetime
+    ) -> Dict[str, Any]:
         return {
             "source_id": source.id,
             "source_name": source.name,
@@ -617,9 +671,12 @@ class IntelligenceService:
             "published_at": IntelligenceService._iso(item.published_at),
             "fetched_at": IntelligenceService._iso(item.fetched_at),
             "scope_type": item.scope_type,
-            "scope_value": None if (
-                item.scope_type == "market" and item.scope_value == INTELLIGENCE_ITEM_NULL_SCOPE_VALUE
-            ) else item.scope_value,
+            "scope_value": None
+            if (
+                item.scope_type == "market"
+                and item.scope_value == INTELLIGENCE_ITEM_NULL_SCOPE_VALUE
+            )
+            else item.scope_value,
             "market": item.market,
         }
 
@@ -639,7 +696,10 @@ class IntelligenceService:
 
     @staticmethod
     def _sanitize_error(exc: Exception) -> str:
-        return sanitize_diagnostic_text(str(exc), max_length=500) or "internal intelligence service error"
+        return (
+            sanitize_diagnostic_text(str(exc), max_length=500)
+            or "internal intelligence service error"
+        )
 
     @staticmethod
     def _strip_ns(tag: str) -> str:
@@ -663,7 +723,7 @@ class IntelligenceService:
             return None
         try:
             parsed = parsedate_to_datetime(raw)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             try:
                 parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
             except ValueError:
@@ -680,7 +740,7 @@ class IntelligenceService:
                 timestamp = timestamp / 1000
             try:
                 return datetime.fromtimestamp(timestamp, tz=timezone.utc).replace(tzinfo=None)
-            except (OSError, OverflowError, ValueError):
+            except OSError, OverflowError, ValueError:
                 return None
         raw = str(value or "").strip()
         if raw.isdigit():
@@ -690,24 +750,27 @@ class IntelligenceService:
     def _builtin_source_templates(self) -> List[Dict[str, Any]]:
         templates = [dict(template) for template in _BUILTIN_SOURCE_TEMPLATES]
         for item in _NEWSNOW_DEFAULT_SOURCE_DEFS:
-            templates.append({
-                "template_id": item["template_id"],
-                "name": item["name"],
-                "source_type": "newsnow",
-                "url": self._build_newsnow_url(item["source_id"]),
-                "scope_type": "market",
-                "market": item["market"],
-                "description": item["description"],
-            })
+            templates.append(
+                {
+                    "template_id": item["template_id"],
+                    "name": item["name"],
+                    "source_type": "newsnow",
+                    "url": self._build_newsnow_url(item["source_id"]),
+                    "scope_type": "market",
+                    "market": item["market"],
+                    "description": item["description"],
+                }
+            )
         return templates
 
     def _build_newsnow_url(self, source_id: str) -> str:
-        base_url = (self.config.newsnow_base_url or "https://newsnow.busiyi.world").strip().rstrip("/")
+        base_url = (
+            (self.config.newsnow_base_url or "https://newsnow.busiyi.world").strip().rstrip("/")
+        )
         parsed = urlparse(f"{base_url}/api/s")
         query = dict(parse_qsl(parsed.query, keep_blank_values=True))
         query["id"] = source_id
         return urlunparse(parsed._replace(query=urlencode(query)))
-
 
     @staticmethod
     def _iso(value: Optional[datetime]) -> Optional[str]:

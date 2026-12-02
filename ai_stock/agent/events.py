@@ -42,9 +42,11 @@ class AlertStatus(str, Enum):
     DISMISSED = "dismissed"
 
 
-_RUNTIME_SUPPORTED_ALERT_TYPES = frozenset({
-    AlertType.PRICE_CHANGE_PERCENT,
-})
+_RUNTIME_SUPPORTED_ALERT_TYPES = frozenset(
+    {
+        AlertType.PRICE_CHANGE_PERCENT,
+    }
+)
 
 
 def _supported_alert_type_names() -> str:
@@ -88,7 +90,7 @@ def _read_quote_float(quote: Any, *field_names: str) -> Optional[float]:
 
         try:
             return float(raw_value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             continue
 
     return None
@@ -97,6 +99,7 @@ def _read_quote_float(quote: Any, *field_names: str) -> Optional[float]:
 @dataclass
 class AlertRule:
     """Base alert rule definition."""
+
     stock_code: str
     alert_type: AlertType
     description: str = ""
@@ -107,11 +110,10 @@ class AlertRule:
     metadata: Dict[str, Any] = field(default_factory=dict)
 
 
-
-
 @dataclass
 class PriceChangeAlert(AlertRule):
     """Alert when intraday price change crosses a percentage threshold."""
+
     alert_type: AlertType = AlertType.PRICE_CHANGE_PERCENT
     direction: str = "up"  # "up" or "down"
     change_pct: float = 3.0
@@ -121,13 +123,10 @@ class PriceChangeAlert(AlertRule):
             self.description = f"{self.stock_code} change {self.direction} {self.change_pct}%"
 
 
-
-
-
-
 @dataclass
 class TriggeredAlert:
     """An alert that was triggered, ready for notification."""
+
     rule: AlertRule
     triggered_at: float = field(default_factory=time.time)
     current_value: Any = None
@@ -161,9 +160,9 @@ class EventMonitor:
         now = time.time()
         before = len(self.rules)
         self.rules = [
-            r for r in self.rules
-            if r.status != AlertStatus.EXPIRED
-            and (now - r.created_at) < r.ttl_hours * 3600
+            r
+            for r in self.rules
+            if r.status != AlertStatus.EXPIRED and (now - r.created_at) < r.ttl_hours * 3600
         ]
         removed = before - len(self.rules)
         if removed:
@@ -221,7 +220,6 @@ class EventMonitor:
     async def _get_realtime_quote(self, stock_code: str) -> Any:
         return await asyncio.to_thread(self._fetch_realtime_quote, stock_code)
 
-
     async def _check_price_change(self, rule: PriceChangeAlert) -> Optional[TriggeredAlert]:
         """Check price-change percentage alert against realtime quote."""
         try:
@@ -252,12 +250,11 @@ class EventMonitor:
                     rule=rule,
                     current_value=current_change_pct,
                     message=f"🔔 {rule.stock_code} change {direction} {threshold:.2f}%: "
-                            f"current = {current_change_pct:+.2f}%",
+                    f"current = {current_change_pct:+.2f}%",
                 )
         except Exception as exc:
             logger.debug("[EventMonitor] _check_price_change error: %s", exc)
         return None
-
 
     # -----------------------------------------------------------------
     # Persistence helpers
@@ -303,7 +300,7 @@ class EventMonitor:
                 raw_created = entry.get("created_at")
                 try:
                     rule.created_at = float(raw_created) if raw_created is not None else time.time()
-                except (TypeError, ValueError):
+                except TypeError, ValueError:
                     rule.created_at = time.time()
                 rule.ttl_hours = float(entry.get("ttl_hours", 24.0))
                 monitor.add_alert(rule)
@@ -387,6 +384,7 @@ def build_event_monitor_from_config(config=None, notifier=None) -> Optional[Even
     """Build an EventMonitor from runtime config and attach notification callbacks."""
     if config is None:
         from ai_stock.config import get_config
+
         config = get_config()
 
     if not getattr(config, "agent_event_monitor_enabled", False):
@@ -414,7 +412,9 @@ def build_event_monitor_from_config(config=None, notifier=None) -> Optional[Even
     def _notify(triggered: TriggeredAlert) -> None:
         title = f"Event Alert | {triggered.rule.stock_code}"
         content = triggered.message or triggered.rule.description or "Alert triggered"
-        alert_text = NotificationBuilder.build_simple_alert(title=title, content=content, alert_type="warning")
+        alert_text = NotificationBuilder.build_simple_alert(
+            title=title, content=content, alert_type="warning"
+        )
         sent = notification_service.send(alert_text, route_type="alert")
         if not sent:
             logger.info("[EventMonitor] No notification channel available for alert: %s", title)

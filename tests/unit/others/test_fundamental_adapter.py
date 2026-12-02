@@ -52,7 +52,9 @@ class TestFundamentalAdapter(unittest.TestCase):
                 "日期": ["2026-01-01"],
             }
         )
-        with patch.object(adapter, "_call_df_candidates", return_value=(df, "stock_lhb_stock_statistic_em", [])):
+        with patch.object(
+            adapter, "_call_df_candidates", return_value=(df, "stock_lhb_stock_statistic_em", [])
+        ):
             result = adapter.get_dragon_tiger_flag("600519")
         self.assertEqual(result["status"], "ok")
         self.assertFalse(result["is_on_list"])
@@ -67,7 +69,9 @@ class TestFundamentalAdapter(unittest.TestCase):
                 "日期": [today],
             }
         )
-        with patch.object(adapter, "_call_df_candidates", return_value=(df, "stock_lhb_stock_statistic_em", [])):
+        with patch.object(
+            adapter, "_call_df_candidates", return_value=(df, "stock_lhb_stock_statistic_em", [])
+        ):
             result = adapter.get_dragon_tiger_flag("600519")
         self.assertEqual(result["status"], "ok")
         self.assertTrue(result["is_on_list"])

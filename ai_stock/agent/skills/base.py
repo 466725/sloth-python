@@ -55,6 +55,7 @@ class Skill:
         subagent_type: Optional subagent type hint from frontmatter.
         preferred_model: Optional model hint from frontmatter.
     """
+
     name: str
     display_name: str
     description: str
@@ -111,7 +112,7 @@ def _coerce_int(value: object, default: int = 100) -> int:
         return default
     try:
         return int(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return default
 
 
@@ -169,9 +170,7 @@ def load_skill_from_yaml(filepath: Union[str, Path]) -> Skill:
     required_fields = ["name", "display_name", "description", "instructions"]
     missing = [fld for fld in required_fields if not data.get(fld)]
     if missing:
-        raise ValueError(
-            f"Skill file {filepath.name} missing required fields: {missing}"
-        )
+        raise ValueError(f"Skill file {filepath.name} missing required fields: {missing}")
 
     return Skill(
         name=str(data["name"]).strip(),
@@ -214,15 +213,8 @@ def load_skill_from_markdown(filepath: Union[str, Path]) -> Skill:
         raise ValueError(f"Skill file {filepath.name} missing markdown instructions")
 
     skill_name = str(metadata.get("name") or filepath.parent.name).strip()
-    display_name = str(
-        metadata.get("display_name")
-        or metadata.get("title")
-        or skill_name
-    ).strip()
-    description = str(
-        metadata.get("description")
-        or _infer_skill_description(instructions)
-    ).strip()
+    display_name = str(metadata.get("display_name") or metadata.get("title") or skill_name).strip()
+    description = str(metadata.get("description") or _infer_skill_description(instructions)).strip()
     if not skill_name or not description:
         raise ValueError(f"Skill file {filepath.name} missing required name/description")
 
@@ -383,9 +375,7 @@ class SkillManager:
         skills = load_skills_from_directory(directory)
         for skill in skills:
             if skill.name in self._skills:
-                logger.info(
-                    f"Custom skill '{skill.name}' overrides built-in"
-                )
+                logger.info(f"Custom skill '{skill.name}' overrides built-in")
             self.register(skill)
 
         logger.info(f"Loaded {len(skills)} custom skills from {directory}")
@@ -460,7 +450,9 @@ class SkillManager:
             for skill in skills_in_cat:
                 rules_ref = ""
                 if skill.core_rules:
-                    rules_ref = f"（关联核心理念：第{'、'.join(str(r) for r in skill.core_rules)}条）"
+                    rules_ref = (
+                        f"（关联核心理念：第{'、'.join(str(r) for r in skill.core_rules)}条）"
+                    )
                 support_ref = ""
                 if skill.bundle_dir and skill.entrypoint.endswith("skill.md"):
                     support_ref = "（bundle）"

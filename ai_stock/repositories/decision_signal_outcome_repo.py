@@ -51,13 +51,17 @@ class DecisionSignalOutcomeRepository:
             conditions.append(DecisionSignalRecord.status.in_(statuses))
         where_clause = and_(*conditions) if conditions else True
         with self.db.get_session() as session:
-            rows = session.execute(
-                select(DecisionSignalRecord)
-                .where(where_clause)
-                .order_by(desc(DecisionSignalRecord.created_at), desc(DecisionSignalRecord.id))
-                .offset(safe_offset)
-                .limit(safe_limit)
-            ).scalars().all()
+            rows = (
+                session.execute(
+                    select(DecisionSignalRecord)
+                    .where(where_clause)
+                    .order_by(desc(DecisionSignalRecord.created_at), desc(DecisionSignalRecord.id))
+                    .offset(safe_offset)
+                    .limit(safe_limit)
+                )
+                .scalars()
+                .all()
+            )
             return list(rows)
 
     def list_outcomes_for_signals(
@@ -69,13 +73,16 @@ class DecisionSignalOutcomeRepository:
         if not signal_ids:
             return []
         with self.db.get_session() as session:
-            rows = session.execute(
-                select(DecisionSignalOutcomeRecord)
-                .where(
-                    DecisionSignalOutcomeRecord.signal_id.in_(signal_ids),
-                    DecisionSignalOutcomeRecord.engine_version == engine_version,
+            rows = (
+                session.execute(
+                    select(DecisionSignalOutcomeRecord).where(
+                        DecisionSignalOutcomeRecord.signal_id.in_(signal_ids),
+                        DecisionSignalOutcomeRecord.engine_version == engine_version,
+                    )
                 )
-            ).scalars().all()
+                .scalars()
+                .all()
+            )
             return list(rows)
 
     def get_outcome(
@@ -151,18 +158,28 @@ class DecisionSignalOutcomeRepository:
         where_clause = and_(*conditions) if conditions else True
         offset = (safe_page - 1) * safe_page_size
         with self.db.get_session() as session:
-            total = session.execute(
-                select(func.count(DecisionSignalOutcomeRecord.id))
-                .select_from(DecisionSignalOutcomeRecord)
-                .where(where_clause)
-            ).scalar() or 0
-            rows = session.execute(
-                select(DecisionSignalOutcomeRecord)
-                .where(where_clause)
-                .order_by(desc(DecisionSignalOutcomeRecord.updated_at), desc(DecisionSignalOutcomeRecord.id))
-                .offset(offset)
-                .limit(safe_page_size)
-            ).scalars().all()
+            total = (
+                session.execute(
+                    select(func.count(DecisionSignalOutcomeRecord.id))
+                    .select_from(DecisionSignalOutcomeRecord)
+                    .where(where_clause)
+                ).scalar()
+                or 0
+            )
+            rows = (
+                session.execute(
+                    select(DecisionSignalOutcomeRecord)
+                    .where(where_clause)
+                    .order_by(
+                        desc(DecisionSignalOutcomeRecord.updated_at),
+                        desc(DecisionSignalOutcomeRecord.id),
+                    )
+                    .offset(offset)
+                    .limit(safe_page_size)
+                )
+                .scalars()
+                .all()
+            )
             return list(rows), int(total)
 
     def list_stats_rows(
@@ -178,11 +195,18 @@ class DecisionSignalOutcomeRepository:
         if statuses:
             conditions.append(DecisionSignalRecord.status.in_(statuses))
         with self.db.get_session() as session:
-            rows = session.execute(
-                select(DecisionSignalOutcomeRecord)
-                .join(DecisionSignalRecord, DecisionSignalRecord.id == DecisionSignalOutcomeRecord.signal_id)
-                .where(and_(*conditions))
-            ).scalars().all()
+            rows = (
+                session.execute(
+                    select(DecisionSignalOutcomeRecord)
+                    .join(
+                        DecisionSignalRecord,
+                        DecisionSignalRecord.id == DecisionSignalOutcomeRecord.signal_id,
+                    )
+                    .where(and_(*conditions))
+                )
+                .scalars()
+                .all()
+            )
             return list(rows)
 
     def get_feedback(self, *, signal_id: int) -> Optional[DecisionSignalFeedbackRecord]:

@@ -258,20 +258,12 @@ These are the implementation rules future AI agents or developers should follow.
     "generated_at": "...",
     "symbol": "AAPL",
     "market": "us",
-    "prediction": {
-        "direction": "up",
-        "confidence": 0.68,
-        "reason": "..."
-    },
+    "prediction": {"direction": "up", "confidence": 0.68, "reason": "..."},
     "strategy_names": ["bull_trend", "growth_quality"],
     "stock_data": {},
     "stock_news": {},
-    "agent_outputs": {
-        "data_analysis": {},
-        "news_analysis": {},
-        "strategy_analysis": {}
-    },
-    "report_markdown": "..."
+    "agent_outputs": {"data_analysis": {}, "news_analysis": {}, "strategy_analysis": {}},
+    "report_markdown": "...",
 }
 ```
 

@@ -175,7 +175,9 @@ class TestPrefetchStockNames(unittest.TestCase):
 
         self.assertTrue(success)
         self.assertIsNone(error)
-        pipeline.fetcher_manager.get_stock_name.assert_called_once_with("600519", allow_realtime=False)
+        pipeline.fetcher_manager.get_stock_name.assert_called_once_with(
+            "600519", allow_realtime=False
+        )
 
     def test_batch_get_stock_names_serializes_shared_fetcher_access(self):
         manager = DataFetcherManager.__new__(DataFetcherManager)

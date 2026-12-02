@@ -131,30 +131,43 @@ class AlertRepository:
         where_clause = and_(*conditions) if conditions else True
         offset = (page - 1) * page_size
         with self.db.get_session() as session:
-            total = session.execute(
-                select(func.count(AlertRuleRecord.id)).select_from(AlertRuleRecord).where(where_clause)
-            ).scalar() or 0
-            rows = session.execute(
-                select(AlertRuleRecord)
-                .where(where_clause)
-                .order_by(desc(AlertRuleRecord.updated_at), desc(AlertRuleRecord.id))
-                .offset(offset)
-                .limit(page_size)
-            ).scalars().all()
+            total = (
+                session.execute(
+                    select(func.count(AlertRuleRecord.id))
+                    .select_from(AlertRuleRecord)
+                    .where(where_clause)
+                ).scalar()
+                or 0
+            )
+            rows = (
+                session.execute(
+                    select(AlertRuleRecord)
+                    .where(where_clause)
+                    .order_by(desc(AlertRuleRecord.updated_at), desc(AlertRuleRecord.id))
+                    .offset(offset)
+                    .limit(page_size)
+                )
+                .scalars()
+                .all()
+            )
             return list(rows), int(total)
 
     def list_enabled_rules(self, *, limit: int = 1000) -> List[AlertRuleRecord]:
         safe_limit = max(1, min(int(limit), 1000))
         with self.db.get_session() as session:
-            rows = session.execute(
-                select(AlertRuleRecord)
-                .where(
-                    AlertRuleRecord.enabled.is_(True),
-                    AlertRuleRecord.alert_type == "price_change_percent",
+            rows = (
+                session.execute(
+                    select(AlertRuleRecord)
+                    .where(
+                        AlertRuleRecord.enabled.is_(True),
+                        AlertRuleRecord.alert_type == "price_change_percent",
+                    )
+                    .order_by(desc(AlertRuleRecord.updated_at), desc(AlertRuleRecord.id))
+                    .limit(safe_limit)
                 )
-                .order_by(desc(AlertRuleRecord.updated_at), desc(AlertRuleRecord.id))
-                .limit(safe_limit)
-            ).scalars().all()
+                .scalars()
+                .all()
+            )
             return list(rows)
 
     def create_trigger(self, fields: Dict[str, Any]) -> AlertTriggerRecord:
@@ -328,16 +341,25 @@ class AlertRepository:
         where_clause = and_(*conditions) if conditions else True
         offset = (page - 1) * page_size
         with self.db.get_session() as session:
-            total = session.execute(
-                select(func.count(AlertTriggerRecord.id)).select_from(AlertTriggerRecord).where(where_clause)
-            ).scalar() or 0
-            rows = session.execute(
-                select(AlertTriggerRecord)
-                .where(where_clause)
-                .order_by(desc(AlertTriggerRecord.triggered_at), desc(AlertTriggerRecord.id))
-                .offset(offset)
-                .limit(page_size)
-            ).scalars().all()
+            total = (
+                session.execute(
+                    select(func.count(AlertTriggerRecord.id))
+                    .select_from(AlertTriggerRecord)
+                    .where(where_clause)
+                ).scalar()
+                or 0
+            )
+            rows = (
+                session.execute(
+                    select(AlertTriggerRecord)
+                    .where(where_clause)
+                    .order_by(desc(AlertTriggerRecord.triggered_at), desc(AlertTriggerRecord.id))
+                    .offset(offset)
+                    .limit(page_size)
+                )
+                .scalars()
+                .all()
+            )
             return list(rows), int(total)
 
     def list_notifications(
@@ -360,16 +382,25 @@ class AlertRepository:
         where_clause = and_(*conditions) if conditions else True
         offset = (page - 1) * page_size
         with self.db.get_session() as session:
-            total = session.execute(
-                select(func.count(AlertNotificationRecord.id))
-                .select_from(AlertNotificationRecord)
-                .where(where_clause)
-            ).scalar() or 0
-            rows = session.execute(
-                select(AlertNotificationRecord)
-                .where(where_clause)
-                .order_by(desc(AlertNotificationRecord.created_at), desc(AlertNotificationRecord.id))
-                .offset(offset)
-                .limit(page_size)
-            ).scalars().all()
+            total = (
+                session.execute(
+                    select(func.count(AlertNotificationRecord.id))
+                    .select_from(AlertNotificationRecord)
+                    .where(where_clause)
+                ).scalar()
+                or 0
+            )
+            rows = (
+                session.execute(
+                    select(AlertNotificationRecord)
+                    .where(where_clause)
+                    .order_by(
+                        desc(AlertNotificationRecord.created_at), desc(AlertNotificationRecord.id)
+                    )
+                    .offset(offset)
+                    .limit(page_size)
+                )
+                .scalars()
+                .all()
+            )
             return list(rows), int(total)

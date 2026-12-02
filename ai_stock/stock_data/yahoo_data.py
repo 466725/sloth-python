@@ -27,23 +27,18 @@ class YFinanceHelper:
     # 2. Historical Price Data
     # ---------------------------------------------------------
     def get_history(
-            self,
-            period: str = "1mo",
-            interval: str = "1d",
-            start: Optional[str] = None,
-            end: Optional[str] = None,
+        self,
+        period: str = "1mo",
+        interval: str = "1d",
+        start: Optional[str] = None,
+        end: Optional[str] = None,
     ):
         """
         Fetch OHLCV historical metadata.
         period examples: '1d', '5d', '1mo', '6mo', '1y', '5y', 'max'
         interval examples: '1m', '5m', '1h', '1d', '1wk'
         """
-        return self.ticker.history(
-            period=period,
-            interval=interval,
-            start=start,
-            end=end
-        )
+        return self.ticker.history(period=period, interval=interval, start=start, end=end)
 
     # ---------------------------------------------------------
     # 3. Dividends & Splits

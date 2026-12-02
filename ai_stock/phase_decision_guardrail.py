@@ -64,8 +64,27 @@ _IMMEDIATE_ACTION_MARKERS_ZH = (
     "立即减仓",
     "马上减仓",
 )
-_IMMEDIATE_ACTION_MARKERS_EN = ("buy now", "sell now", "immediate buy", "immediate sell", "add now", "reduce now")
-_NEGATION_PREFIXES_ZH = ("暂不", "不建议", "禁止", "不要", "无需", "避免", "不能", "不可", "不宜", "勿", "不")
+_IMMEDIATE_ACTION_MARKERS_EN = (
+    "buy now",
+    "sell now",
+    "immediate buy",
+    "immediate sell",
+    "add now",
+    "reduce now",
+)
+_NEGATION_PREFIXES_ZH = (
+    "暂不",
+    "不建议",
+    "禁止",
+    "不要",
+    "无需",
+    "避免",
+    "不能",
+    "不可",
+    "不宜",
+    "勿",
+    "不",
+)
 _NEGATION_PREFIXES_EN = ("do not", "don't", "dont", "not", "no", "avoid", "hold off", "without")
 
 
@@ -81,9 +100,15 @@ def apply_phase_decision_guardrails(
     if result is None:
         return []
 
-    language = normalize_report_language(report_language or getattr(result, "report_language", "zh"))
+    language = normalize_report_language(
+        report_language or getattr(result, "report_language", "zh")
+    )
     phase_summary = _safe_phase_summary(market_phase_summary)
-    overview = analysis_context_pack_overview if isinstance(analysis_context_pack_overview, Mapping) else None
+    overview = (
+        analysis_context_pack_overview
+        if isinstance(analysis_context_pack_overview, Mapping)
+        else None
+    )
     adjustments: List[str] = []
 
     dashboard_value = getattr(result, "dashboard", None)
@@ -139,7 +164,9 @@ def apply_phase_decision_guardrails(
             result.confidence_level = "Low" if language == "en" else "低"
             adjustments.append("confidence_capped_non_intraday_action")
 
-    if phase in INTRADAY_PHASES and _contains_postmarket_recap(result, phase_decision, language=language):
+    if phase in INTRADAY_PHASES and _contains_postmarket_recap(
+        result, phase_decision, language=language
+    ):
         reason = (
             "Intraday output contained post-market recap wording; replaced with phase-safe action wording."
             if language == "en"
@@ -244,7 +271,9 @@ def _has_immediate_buy_sell_signal(
             phase_decision.get("immediate_action"),
         )
     ).lower()
-    immediate_markers = _IMMEDIATE_ACTION_MARKERS_EN if language == "en" else _IMMEDIATE_ACTION_MARKERS_ZH
+    immediate_markers = (
+        _IMMEDIATE_ACTION_MARKERS_EN if language == "en" else _IMMEDIATE_ACTION_MARKERS_ZH
+    )
     if _contains_non_negated_marker(haystack, immediate_markers, language=language):
         return True
     return _safe_text(getattr(result, "decision_type", "")).lower() in {"buy", "sell"}
@@ -269,12 +298,14 @@ def _contains_non_negated_marker(text: str, markers: tuple[str, ...], *, languag
 
 def _is_negated_marker(text: str, marker_index: int, *, language: str) -> bool:
     window = 24 if language == "en" else 8
-    prefix = text[max(0, marker_index - window):marker_index].rstrip()
+    prefix = text[max(0, marker_index - window) : marker_index].rstrip()
     negations = _NEGATION_PREFIXES_EN if language == "en" else _NEGATION_PREFIXES_ZH
     return any(prefix.endswith(item) for item in negations)
 
 
-def _contains_postmarket_recap(result: "AnalysisResult", phase_decision: Mapping[str, Any], *, language: str) -> bool:
+def _contains_postmarket_recap(
+    result: "AnalysisResult", phase_decision: Mapping[str, Any], *, language: str
+) -> bool:
     dashboard_value = getattr(result, "dashboard", None)
     dashboard = dashboard_value if isinstance(dashboard_value, dict) else {}
     core = dashboard.get("core_conclusion")
@@ -331,11 +362,23 @@ def _adjustment_limitation_text(adjustment: str, *, language: str) -> str:
     if adjustment == "postmarket_recap_wording_adjusted":
         return "post-market recap wording adjusted" if language == "en" else "已修正盘后复盘口吻"
     if adjustment == "non_intraday_action_adjusted":
-        return "non-intraday immediate action adjusted" if language == "en" else "非盘中阶段已修正即时买卖动作"
+        return (
+            "non-intraday immediate action adjusted"
+            if language == "en"
+            else "非盘中阶段已修正即时买卖动作"
+        )
     if adjustment == "confidence_capped_non_intraday_action":
-        return "confidence capped for non-intraday action" if language == "en" else "非盘中阶段已限制买卖置信度"
+        return (
+            "confidence capped for non-intraday action"
+            if language == "en"
+            else "非盘中阶段已限制买卖置信度"
+        )
     if adjustment == "confidence_capped_core_data_degraded":
-        return "confidence capped due to degraded core data" if language == "en" else "核心数据受限已降低置信度"
+        return (
+            "confidence capped due to degraded core data"
+            if language == "en"
+            else "核心数据受限已降低置信度"
+        )
     return adjustment
 
 

@@ -71,7 +71,7 @@ def _coerce_config_int(raw_value: object, default: int, *, field_name: str | Non
 
     try:
         return int(raw_value)
-    except (TypeError, ValueError, OverflowError):
+    except TypeError, ValueError, OverflowError:
         if field_name:
             logger.warning(
                 "[AgentFactory] Invalid value for %s: %r, fallback to default %s",
@@ -187,11 +187,20 @@ def get_tool_registry():
     from ai_stock.agent.tools.backtest_tools import ALL_BACKTEST_TOOLS
 
     registry = ToolRegistry()
-    for tool_fn in ALL_DATA_TOOLS + ALL_ANALYSIS_TOOLS + ALL_SEARCH_TOOLS + ALL_MARKET_TOOLS + ALL_BACKTEST_TOOLS:
+    for tool_fn in (
+        ALL_DATA_TOOLS
+        + ALL_ANALYSIS_TOOLS
+        + ALL_SEARCH_TOOLS
+        + ALL_MARKET_TOOLS
+        + ALL_BACKTEST_TOOLS
+    ):
         registry.register(tool_fn)
 
     _TOOL_REGISTRY = registry
-    logger.info("[AgentFactory] ToolRegistry cached (%d tools)", len(registry._tools) if hasattr(registry, "_tools") else -1)
+    logger.info(
+        "[AgentFactory] ToolRegistry cached (%d tools)",
+        len(registry._tools) if hasattr(registry, "_tools") else -1,
+    )
     return _TOOL_REGISTRY
 
 
@@ -210,6 +219,7 @@ def get_skill_manager(config=None):
 
     if config is None:
         from ai_stock.config import get_config
+
         config = get_config()
 
     current_custom_dir = getattr(config, "agent_skill_dir", None)
@@ -219,8 +229,11 @@ def get_skill_manager(config=None):
     from ai_stock.agent.skills.base import SkillManager
 
     if _SKILL_MANAGER_PROTOTYPE is not None:
-        logger.info("[AgentFactory] SkillManager prototype invalidated (agent_skill_dir changed: %r -> %r)",
-                    _SKILL_MANAGER_CUSTOM_DIR, current_custom_dir)
+        logger.info(
+            "[AgentFactory] SkillManager prototype invalidated (agent_skill_dir changed: %r -> %r)",
+            _SKILL_MANAGER_CUSTOM_DIR,
+            current_custom_dir,
+        )
 
     skill_manager = SkillManager()
     skill_manager.load_builtin_skills()
@@ -229,11 +242,15 @@ def get_skill_manager(config=None):
         try:
             skill_manager.load_custom_skills(current_custom_dir)
         except Exception as exc:
-            logger.warning("[AgentFactory] Failed to load custom skills from %s: %s", current_custom_dir, exc)
+            logger.warning(
+                "[AgentFactory] Failed to load custom skills from %s: %s", current_custom_dir, exc
+            )
 
     _SKILL_MANAGER_PROTOTYPE = skill_manager
     _SKILL_MANAGER_CUSTOM_DIR = current_custom_dir
-    logger.info("[AgentFactory] SkillManager prototype cached (%d skills)", len(skill_manager._skills))
+    logger.info(
+        "[AgentFactory] SkillManager prototype cached (%d skills)", len(skill_manager._skills)
+    )
     return copy.deepcopy(_SKILL_MANAGER_PROTOTYPE)
 
 
@@ -241,6 +258,7 @@ def resolve_skill_prompt_state(config=None, skills: Optional[List[str]] = None) 
     """Resolve active skills and prompt fragments for analyzer / agent entrypoints."""
     if config is None:
         from ai_stock.config import get_config
+
         config = get_config()
 
     from ai_stock.agent.skills.defaults import (
@@ -313,6 +331,7 @@ def build_agent_executor(config=None, skills: Optional[List[str]] = None):
     """
     if config is None:
         from ai_stock.config import get_config
+
         config = get_config()
 
     arch = getattr(config, "agent_arch", "single")
@@ -342,6 +361,7 @@ def build_agent_executor(config=None, skills: Optional[List[str]] = None):
         )
 
     from ai_stock.agent.executor import AgentExecutor
+
     # Intentionally do not mutate config routing fields here. We only coerce
     # execution params (max_steps/timeout_seconds) from config values; provider,
     # model and base URL stay unchanged and are consumed by
@@ -365,7 +385,9 @@ def build_agent_executor(config=None, skills: Optional[List[str]] = None):
     )
 
 
-def _build_orchestrator(config, registry, llm_adapter, skill_manager, *, technical_skill_policy: str = ""):
+def _build_orchestrator(
+    config, registry, llm_adapter, skill_manager, *, technical_skill_policy: str = ""
+):
     """Build and return an :class:`AgentOrchestrator` (multi-agent mode).
 
     The orchestrator presents the same ``run()`` / ``chat()`` interface as

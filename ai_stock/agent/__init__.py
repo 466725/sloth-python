@@ -21,21 +21,27 @@ def __getattr__(name):
     """Lazy import to avoid triggering json_repair etc. on package access."""
     if name == "AgentExecutor":
         from ai_stock.agent.executor import AgentExecutor
+
         return AgentExecutor
     if name == "AgentResult":
         from ai_stock.agent.executor import AgentResult
+
         return AgentResult
     if name == "RunLoopResult":
         from ai_stock.agent.runner import RunLoopResult
+
         return RunLoopResult
     if name in ("AgentContext", "AgentOpinion", "StageResult", "AgentRunStats"):
         from ai_stock.agent import protocols
+
         return getattr(protocols, name)
     if name == "AgentOrchestrator":
         from ai_stock.agent.orchestrator import AgentOrchestrator
+
         return AgentOrchestrator
     if name == "AgentMemory":
         from ai_stock.agent.memory import AgentMemory
+
         return AgentMemory
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 

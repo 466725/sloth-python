@@ -24,7 +24,7 @@ RETIRED_NOTIFICATION_KEY_PREFIXES = (
 def is_retired_notification_key(key: str) -> bool:
     """Identify obsolete channel settings, including legacy unregistered keys."""
     normalized = key.upper()
-    return (
-        normalized.startswith(RETIRED_NOTIFICATION_KEY_PREFIXES)
-        or normalized in {"WEBHOOK_VERIFY_SSL", "AGENT_NL_ROUTING"}
-    )
+    return normalized.startswith(RETIRED_NOTIFICATION_KEY_PREFIXES) or normalized in {
+        "WEBHOOK_VERIFY_SSL",
+        "AGENT_NL_ROUTING",
+    }

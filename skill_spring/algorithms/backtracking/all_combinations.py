@@ -6,11 +6,11 @@ Time complexity: O(C(n,k)) which is O(n choose k) = O((n!/(k! * (n - k)!)))
 
 
 def backtrack(
-        increment: int,
-        total_number: int,
-        level: int,
-        path: list[int],
-        result_list: list[list[int]],
+    increment: int,
+    total_number: int,
+    level: int,
+    path: list[int],
+    result_list: list[list[int]],
 ) -> None:
     if level == 0:
         result_list.append(path[:])

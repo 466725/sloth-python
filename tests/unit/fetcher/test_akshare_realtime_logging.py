@@ -37,8 +37,16 @@ class _DummyResponse:
 
 def _make_sina_payload() -> str:
     fields = [
-        "大秦铁路", "5.100", "5.000", "5.190", "5.200", "5.050", "5.180", "5.190",
-        "123456", "789012"
+        "大秦铁路",
+        "5.100",
+        "5.000",
+        "5.190",
+        "5.200",
+        "5.050",
+        "5.180",
+        "5.190",
+        "123456",
+        "789012",
     ]
     fields.extend(["0"] * 20)
     fields.extend(["2026-03-08", "15:00:00"])
@@ -88,7 +96,9 @@ def akshare_fetcher(monkeypatch):
 
 def test_sina_realtime_success_logs_endpoint(caplog, monkeypatch, akshare_fetcher):
     breaker = _DummyCircuitBreaker()
-    monkeypatch.setattr("ai_stock.stock_data.akshare_fetcher.get_realtime_circuit_breaker", lambda: breaker)
+    monkeypatch.setattr(
+        "ai_stock.stock_data.akshare_fetcher.get_realtime_circuit_breaker", lambda: breaker
+    )
     monkeypatch.setattr(
         "ai_stock.stock_data.akshare_fetcher.requests.get",
         lambda *args, **kwargs: _DummyResponse(200, _make_sina_payload()),
@@ -107,7 +117,9 @@ def test_sina_realtime_success_logs_endpoint(caplog, monkeypatch, akshare_fetche
 
 def test_sina_realtime_remote_disconnect_logs_category(caplog, monkeypatch, akshare_fetcher):
     breaker = _DummyCircuitBreaker()
-    monkeypatch.setattr("ai_stock.stock_data.akshare_fetcher.get_realtime_circuit_breaker", lambda: breaker)
+    monkeypatch.setattr(
+        "ai_stock.stock_data.akshare_fetcher.get_realtime_circuit_breaker", lambda: breaker
+    )
 
     def _raise_disconnect(*args, **kwargs):
         raise requests.exceptions.ConnectionError("Remote end closed connection without response")
@@ -128,7 +140,9 @@ def test_sina_realtime_remote_disconnect_logs_category(caplog, monkeypatch, aksh
 
 def test_tencent_realtime_http_status_logs_endpoint(caplog, monkeypatch, akshare_fetcher):
     breaker = _DummyCircuitBreaker()
-    monkeypatch.setattr("ai_stock.stock_data.akshare_fetcher.get_realtime_circuit_breaker", lambda: breaker)
+    monkeypatch.setattr(
+        "ai_stock.stock_data.akshare_fetcher.get_realtime_circuit_breaker", lambda: breaker
+    )
     monkeypatch.setattr(
         "ai_stock.stock_data.akshare_fetcher.requests.get",
         lambda *args, **kwargs: _DummyResponse(503, "service unavailable"),
@@ -148,7 +162,9 @@ def test_tencent_realtime_http_status_logs_endpoint(caplog, monkeypatch, akshare
 
 def test_tencent_realtime_success_logs_endpoint(caplog, monkeypatch, akshare_fetcher):
     breaker = _DummyCircuitBreaker()
-    monkeypatch.setattr("ai_stock.stock_data.akshare_fetcher.get_realtime_circuit_breaker", lambda: breaker)
+    monkeypatch.setattr(
+        "ai_stock.stock_data.akshare_fetcher.get_realtime_circuit_breaker", lambda: breaker
+    )
     monkeypatch.setattr(
         "ai_stock.stock_data.akshare_fetcher.requests.get",
         lambda *args, **kwargs: _DummyResponse(200, _make_tencent_payload()),
@@ -167,9 +183,13 @@ def test_tencent_realtime_success_logs_endpoint(caplog, monkeypatch, akshare_fet
     assert "[实时行情-腾讯] 601006 大秦铁路:" in caplog.text
 
 
-def test_tencent_realtime_volume_keeps_share_unit_when_turnover_matches(monkeypatch, akshare_fetcher):
+def test_tencent_realtime_volume_keeps_share_unit_when_turnover_matches(
+    monkeypatch, akshare_fetcher
+):
     breaker = _DummyCircuitBreaker()
-    monkeypatch.setattr("ai_stock.stock_data.akshare_fetcher.get_realtime_circuit_breaker", lambda: breaker)
+    monkeypatch.setattr(
+        "ai_stock.stock_data.akshare_fetcher.get_realtime_circuit_breaker", lambda: breaker
+    )
     monkeypatch.setattr(
         "ai_stock.stock_data.akshare_fetcher.requests.get",
         lambda *args, **kwargs: _DummyResponse(
@@ -197,7 +217,9 @@ def test_tencent_realtime_volume_falls_back_to_legacy_hand_unit_when_not_cross_c
     monkeypatch, akshare_fetcher
 ):
     breaker = _DummyCircuitBreaker()
-    monkeypatch.setattr("ai_stock.stock_data.akshare_fetcher.get_realtime_circuit_breaker", lambda: breaker)
+    monkeypatch.setattr(
+        "ai_stock.stock_data.akshare_fetcher.get_realtime_circuit_breaker", lambda: breaker
+    )
     monkeypatch.setattr(
         "ai_stock.stock_data.akshare_fetcher.requests.get",
         lambda *args, **kwargs: _DummyResponse(

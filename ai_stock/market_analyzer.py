@@ -48,50 +48,52 @@ _CHINESE_SECTION_PATTERNS = {
 @dataclass
 class MarketIndex:
     """大盘指数数据"""
-    code: str                    # 指数代码
-    name: str                    # 指数名称
-    current: float = 0.0         # 当前点位
-    change: float = 0.0          # 涨跌点数
-    change_pct: float = 0.0      # 涨跌幅(%)
-    open: float = 0.0            # 开盘点位
-    high: float = 0.0            # 最高点位
-    low: float = 0.0             # 最低点位
-    prev_close: float = 0.0      # 昨收点位
-    volume: float = 0.0          # 成交量（手）
-    amount: float = 0.0          # 成交额（元）
-    amplitude: float = 0.0       # 振幅(%)
-    
+
+    code: str  # 指数代码
+    name: str  # 指数名称
+    current: float = 0.0  # 当前点位
+    change: float = 0.0  # 涨跌点数
+    change_pct: float = 0.0  # 涨跌幅(%)
+    open: float = 0.0  # 开盘点位
+    high: float = 0.0  # 最高点位
+    low: float = 0.0  # 最低点位
+    prev_close: float = 0.0  # 昨收点位
+    volume: float = 0.0  # 成交量（手）
+    amount: float = 0.0  # 成交额（元）
+    amplitude: float = 0.0  # 振幅(%)
+
     def to_dict(self) -> Dict[str, Any]:
         return {
-            'code': self.code,
-            'name': self.name,
-            'current': self.current,
-            'change': self.change,
-            'change_pct': self.change_pct,
-            'open': self.open,
-            'high': self.high,
-            'low': self.low,
-            'volume': self.volume,
-            'amount': self.amount,
-            'amplitude': self.amplitude,
+            "code": self.code,
+            "name": self.name,
+            "current": self.current,
+            "change": self.change,
+            "change_pct": self.change_pct,
+            "open": self.open,
+            "high": self.high,
+            "low": self.low,
+            "volume": self.volume,
+            "amount": self.amount,
+            "amplitude": self.amplitude,
         }
 
 
 @dataclass
 class MarketOverview:
     """市场概览数据"""
-    date: str                           # 日期
+
+    date: str  # 日期
     indices: List[MarketIndex] = field(default_factory=list)  # 主要指数
-    up_count: int = 0                   # 上涨家数
-    down_count: int = 0                 # 下跌家数
-    flat_count: int = 0                 # 平盘家数
-    limit_up_count: int = 0             # 涨停家数
-    limit_down_count: int = 0           # 跌停家数
-    total_amount: float = 0.0           # 两市成交额（亿元）
+    up_count: int = 0  # 上涨家数
+    down_count: int = 0  # 下跌家数
+    flat_count: int = 0  # 平盘家数
+    limit_up_count: int = 0  # 涨停家数
+    limit_down_count: int = 0  # 跌停家数
+    total_amount: float = 0.0  # 两市成交额（亿元）
     # north_flow: float = 0.0           # 北向资金净流入（亿元）- 已废弃，接口不可用
-    
+
     # 板块涨幅榜
-    top_sectors: List[Dict] = field(default_factory=list)     # 涨幅前5板块
+    top_sectors: List[Dict] = field(default_factory=list)  # 涨幅前5板块
     bottom_sectors: List[Dict] = field(default_factory=list)  # 跌幅前5板块
 
 
@@ -108,7 +110,7 @@ class MarketLightReviewResult:
 class MarketAnalyzer:
     """
     大盘复盘分析器
-    
+
     功能：
     1. 获取大盘指数实时行情
     2. 获取市场涨跌统计
@@ -116,7 +118,7 @@ class MarketAnalyzer:
     4. 搜索市场新闻
     5. 生成大盘复盘报告
     """
-    
+
     def __init__(
         self,
         search_service: Optional[SearchService] = None,
@@ -181,7 +183,9 @@ class MarketAnalyzer:
     def _get_index_change_arrow(self, change_pct: float) -> str:
         if change_pct == 0:
             return "⚪"
-        color_scheme = getattr(getattr(self, "config", None), "market_review_color_scheme", "green_up")
+        color_scheme = getattr(
+            getattr(self, "config", None), "market_review_color_scheme", "green_up"
+        )
         if color_scheme == "red_up":
             return "🔴" if change_pct > 0 else "🟢"
         return "🟢" if change_pct > 0 else "🔴"
@@ -287,13 +291,13 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
     def get_market_overview(self) -> MarketOverview:
         """
         获取市场概览数据
-        
+
         Returns:
             MarketOverview: 市场概览数据对象
         """
-        today = datetime.now().strftime('%Y-%m-%d')
+        today = datetime.now().strftime("%Y-%m-%d")
         overview = MarketOverview(date=today)
-        
+
         # 1. 获取主要指数行情（按 region 切换 A 股/美股）
         overview.indices = self._get_main_indices()
 
@@ -304,13 +308,12 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
         # 3. 获取板块涨跌榜（A 股有，美股暂无）
         if self.profile.has_sector_rankings:
             self._get_sector_rankings(overview)
-        
+
         # 4. 获取北向资金（可选）
         # self._get_north_flow(overview)
-        
+
         return overview
 
-    
     def _get_main_indices(self) -> List[MarketIndex]:
         """获取主要指数实时行情"""
         indices = []
@@ -324,23 +327,25 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
             if data_list:
                 for item in data_list:
                     index = MarketIndex(
-                        code=item['code'],
-                        name=item['name'],
-                        current=item['current'],
-                        change=item['change'],
-                        change_pct=item['change_pct'],
-                        open=item['open'],
-                        high=item['high'],
-                        low=item['low'],
-                        prev_close=item['prev_close'],
-                        volume=item['volume'],
-                        amount=item['amount'],
-                        amplitude=item['amplitude']
+                        code=item["code"],
+                        name=item["name"],
+                        current=item["current"],
+                        change=item["change"],
+                        change_pct=item["change_pct"],
+                        open=item["open"],
+                        high=item["high"],
+                        low=item["low"],
+                        prev_close=item["prev_close"],
+                        volume=item["volume"],
+                        amount=item["amount"],
+                        amplitude=item["amplitude"],
                     )
                     indices.append(index)
 
             if not indices:
-                logger.warning("[大盘] %s action=get_main_indices status=empty", self._log_context())
+                logger.warning(
+                    "[大盘] %s action=get_main_indices status=empty", self._log_context()
+                )
             else:
                 logger.info(
                     "[大盘] %s action=get_main_indices status=success count=%d",
@@ -349,7 +354,9 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
                 )
 
         except Exception as e:
-            logger.error("[大盘] %s action=get_main_indices status=failed error=%s", self._log_context(), e)
+            logger.error(
+                "[大盘] %s action=get_main_indices status=failed error=%s", self._log_context(), e
+            )
 
         return indices
 
@@ -361,12 +368,12 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
             stats = self.data_manager.get_market_stats(purpose=f"market_review:{self.region}")
 
             if stats:
-                overview.up_count = stats.get('up_count', 0)
-                overview.down_count = stats.get('down_count', 0)
-                overview.flat_count = stats.get('flat_count', 0)
-                overview.limit_up_count = stats.get('limit_up_count', 0)
-                overview.limit_down_count = stats.get('limit_down_count', 0)
-                overview.total_amount = stats.get('total_amount', 0.0)
+                overview.up_count = stats.get("up_count", 0)
+                overview.down_count = stats.get("down_count", 0)
+                overview.flat_count = stats.get("flat_count", 0)
+                overview.limit_up_count = stats.get("limit_up_count", 0)
+                overview.limit_down_count = stats.get("limit_down_count", 0)
+                overview.total_amount = stats.get("total_amount", 0.0)
 
                 logger.info(
                     "[大盘] %s action=get_market_stats status=success up=%s down=%s flat=%s "
@@ -380,10 +387,14 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
                     overview.total_amount,
                 )
             else:
-                logger.warning("[大盘] %s action=get_market_stats status=empty", self._log_context())
+                logger.warning(
+                    "[大盘] %s action=get_market_stats status=empty", self._log_context()
+                )
 
         except Exception as e:
-            logger.error("[大盘] %s action=get_market_stats status=failed error=%s", self._log_context(), e)
+            logger.error(
+                "[大盘] %s action=get_market_stats status=failed error=%s", self._log_context(), e
+            )
 
     def _get_sector_rankings(self, overview: MarketOverview):
         """获取板块涨跌榜"""
@@ -399,23 +410,29 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
                 logger.info(
                     "[大盘] %s action=get_sector_rankings status=success top=%s bottom=%s",
                     self._log_context(),
-                    [s['name'] for s in overview.top_sectors],
-                    [s['name'] for s in overview.bottom_sectors],
+                    [s["name"] for s in overview.top_sectors],
+                    [s["name"] for s in overview.bottom_sectors],
                 )
             else:
-                logger.warning("[大盘] %s action=get_sector_rankings status=empty", self._log_context())
+                logger.warning(
+                    "[大盘] %s action=get_sector_rankings status=empty", self._log_context()
+                )
 
         except Exception as e:
-            logger.error("[大盘] %s action=get_sector_rankings status=failed error=%s", self._log_context(), e)
-    
+            logger.error(
+                "[大盘] %s action=get_sector_rankings status=failed error=%s",
+                self._log_context(),
+                e,
+            )
+
     # def _get_north_flow(self, overview: MarketOverview):
     #     """获取北向资金流入"""
     #     try:
     #         logger.info("[大盘] 获取北向资金...")
-    #         
+    #
     #         # 获取北向资金数据
     #         df = ak.stock_hsgt_north_net_flow_in_em(symbol="北上")
-    #         
+    #
     #         if df is not None and not df.empty:
     #             # 取最新一条数据
     #             latest = df.iloc[-1]
@@ -423,16 +440,16 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
     #                 overview.north_flow = float(latest['当日净流入']) / 1e8  # 转为亿元
     #             elif '净流入' in df.columns:
     #                 overview.north_flow = float(latest['净流入']) / 1e8
-    #                 
+    #
     #             logger.info(f"[大盘] 北向资金净流入: {overview.north_flow:.2f}亿")
-    #             
+    #
     #     except Exception as e:
     #         logger.warning(f"[大盘] 获取北向资金失败: {e}")
-    
+
     def search_market_news(self) -> List[Dict]:
         """
         搜索市场新闻
-        
+
         Returns:
             新闻列表
         """
@@ -442,7 +459,7 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
                 self._log_context(),
             )
             return []
-        
+
         all_news = []
 
         # 按 region 使用不同的新闻搜索词
@@ -452,10 +469,10 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
             "cn": "大盘" if review_language == "zh" else "A-share market",
             "us": "美股市场" if review_language == "zh" else "US market",
         }
-        
+
         try:
             logger.info("[大盘] %s action=search_market_news status=start", self._log_context())
-            
+
             # 根据 region 设置搜索上下文名称，避免美股搜索被解读为 A 股语境
             market_name = market_names.get(self.region, "大盘")
             for query in search_queries:
@@ -463,7 +480,7 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
                     stock_code="market",
                     stock_name=market_name,
                     max_results=3,
-                    focus_keywords=query.split()
+                    focus_keywords=query.split(),
                 )
                 if response and response.results:
                     all_news.extend(response.results)
@@ -472,26 +489,28 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
                         self._log_context(),
                         len(response.results),
                     )
-            
+
             logger.info(
                 "[大盘] %s action=search_market_news status=success count=%d",
                 self._log_context(),
                 len(all_news),
             )
-            
+
         except Exception as e:
-            logger.error("[大盘] %s action=search_market_news status=failed error=%s", self._log_context(), e)
-        
+            logger.error(
+                "[大盘] %s action=search_market_news status=failed error=%s", self._log_context(), e
+            )
+
         return all_news
-    
+
     def generate_market_review(self, overview: MarketOverview, news: List) -> str:
         """
         使用大模型生成大盘复盘报告
-        
+
         Args:
             overview: 市场概览数据
             news: 市场新闻列表 (SearchResult 对象列表)
-            
+
         Returns:
             大盘复盘报告文本
         """
@@ -514,7 +533,9 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
                 model=getattr(self.config, "litellm_model", None),
                 call_type="market_review",
             )
-            review = self.analyzer.generate_text(prompt, max_tokens=8192, temperature=self.config.llm_temperature)
+            review = self.analyzer.generate_text(
+                prompt, max_tokens=8192, temperature=self.config.llm_temperature
+            )
         except Exception as exc:
             record_llm_run(
                 success=False,
@@ -558,7 +579,10 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
         """Build the structured market-review contract consumed by API, Web, and notifications."""
         language = self._get_review_language()
         sections = self._split_report_sections(report)
-        title = self._extract_report_title(report) or self._get_review_title(overview.date).lstrip("# ").strip()
+        title = (
+            self._extract_report_title(report)
+            or self._get_review_title(overview.date).lstrip("# ").strip()
+        )
         light = market_light_snapshot or self.build_market_light_snapshot(overview)
         breadth_dimensions = None
         if isinstance(light, dict):
@@ -567,7 +591,11 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
                 breadth_dimensions = dimensions.get("breadth")
 
         breadth_supported = bool(self.profile.has_market_stats)
-        if breadth_supported and isinstance(breadth_dimensions, dict) and "available" in breadth_dimensions:
+        if (
+            breadth_supported
+            and isinstance(breadth_dimensions, dict)
+            and "available" in breadth_dimensions
+        ):
             breadth_supported = bool(breadth_dimensions.get("available"))
 
         has_breadth_data = False
@@ -575,7 +603,9 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
             if isinstance(breadth_dimensions, dict) and "available" in breadth_dimensions:
                 has_breadth_data = bool(breadth_dimensions.get("available"))
             else:
-                breadth_available = overview.up_count + overview.down_count + overview.flat_count > 0
+                breadth_available = (
+                    overview.up_count + overview.down_count + overview.flat_count > 0
+                )
                 limit_available = overview.limit_up_count + overview.limit_down_count > 0
                 has_breadth_data = bool(breadth_available or limit_available)
 
@@ -651,11 +681,13 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
             if not markdown:
                 continue
             key = re.sub(r"[^0-9a-zA-Z\u4e00-\u9fff]+", "_", title).strip("_").lower()
-            sections.append({
-                "key": key or f"section_{index + 1}",
-                "title": title,
-                "markdown": markdown,
-            })
+            sections.append(
+                {
+                    "key": key or f"section_{index + 1}",
+                    "title": title,
+                    "markdown": markdown,
+                }
+            )
         return sections
 
     @classmethod
@@ -664,10 +696,12 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
             "title": cls._compact_news_text(cls._get_news_field(item, "title"), limit=120),
             "snippet": cls._compact_news_text(cls._get_news_field(item, "snippet"), limit=260),
             "source": cls._compact_news_text(cls._get_news_field(item, "source"), limit=80),
-            "published_date": cls._compact_news_text(cls._get_news_field(item, "published_date"), limit=40),
+            "published_date": cls._compact_news_text(
+                cls._get_news_field(item, "published_date"), limit=40
+            ),
             "url": cls._compact_news_text(cls._get_news_field(item, "url"), limit=240),
         }
-    
+
     def _inject_data_into_review(
         self,
         review: str,
@@ -712,20 +746,21 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
     def _insert_after_section(text: str, heading_pattern: str, block: str) -> str:
         """Insert a data block at the end of a markdown section (before the next ### heading)."""
         import re
+
         # Find the heading
         match = re.search(heading_pattern, text)
         if not match:
             return text
         start = match.end()
         # Find the next ### heading after this one
-        next_heading = re.search(r'\n###\s', text[start:])
+        next_heading = re.search(r"\n###\s", text[start:])
         if next_heading:
             insert_pos = start + next_heading.start()
         else:
             # No next heading — append at end
             insert_pos = len(text)
         # Insert the block before the next heading, with spacing
-        return text[:insert_pos].rstrip() + '\n\n' + block + '\n\n' + text[insert_pos:].lstrip('\n')
+        return text[:insert_pos].rstrip() + "\n\n" + block + "\n\n" + text[insert_pos:].lstrip("\n")
 
     def _build_stats_block(self, overview: MarketOverview) -> str:
         """Build market statistics block."""
@@ -834,7 +869,9 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
         if overview.limit_up_count or overview.limit_down_count:
             reasons.append(f"涨跌停差 {overview.limit_up_count - overview.limit_down_count:+d}")
         if not reasons and overview.total_amount:
-            reasons.append(f"成交额 {overview.total_amount:.0f} 亿，{self._describe_turnover(overview.total_amount)}")
+            reasons.append(
+                f"成交额 {overview.total_amount:.0f} 亿，{self._describe_turnover(overview.total_amount)}"
+            )
         if not reasons:
             reasons.append("结构化涨跌数据有限，按可用行情综合判断")
         return reasons[:4]
@@ -855,9 +892,13 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
             avg_change = sum(index_changes) / len(index_changes)
             reasons.append(f"average major-index change {avg_change:+.2f}%")
         if overview.limit_up_count or overview.limit_down_count:
-            reasons.append(f"limit-up/down spread {overview.limit_up_count - overview.limit_down_count:+d}")
+            reasons.append(
+                f"limit-up/down spread {overview.limit_up_count - overview.limit_down_count:+d}"
+            )
         if not reasons and overview.total_amount:
-            reasons.append(f"turnover {overview.total_amount:.0f} ({self._get_turnover_unit_label()})")
+            reasons.append(
+                f"turnover {overview.total_amount:.0f} ({self._get_turnover_unit_label()})"
+            )
         if not reasons:
             reasons.append("limited structured breadth data; using available market inputs")
         return reasons[:4]
@@ -894,17 +935,21 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
         lines = []
         if overview.top_sectors:
             if self._get_review_language() == "en":
-                lines.extend([
-                    "#### Leading Sectors",
-                    "| Rank | Sector | Change |",
-                    "|------|--------|--------|",
-                ])
+                lines.extend(
+                    [
+                        "#### Leading Sectors",
+                        "| Rank | Sector | Change |",
+                        "|------|--------|--------|",
+                    ]
+                )
             else:
-                lines.extend([
-                    "#### 领涨板块 Top 5",
-                    "| 排名 | 板块 | 涨跌幅 |",
-                    "|------|------|--------|",
-                ])
+                lines.extend(
+                    [
+                        "#### 领涨板块 Top 5",
+                        "| 排名 | 板块 | 涨跌幅 |",
+                        "|------|------|--------|",
+                    ]
+                )
             for rank, sector in enumerate(overview.top_sectors[:5], 1):
                 lines.append(
                     f"| {rank} | {sector.get('name', '-')} | {self._format_signed_pct(sector.get('change_pct'))} |"
@@ -913,17 +958,21 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
             if lines:
                 lines.append("")
             if self._get_review_language() == "en":
-                lines.extend([
-                    "#### Lagging Sectors",
-                    "| Rank | Sector | Change |",
-                    "|------|--------|--------|",
-                ])
+                lines.extend(
+                    [
+                        "#### Lagging Sectors",
+                        "| Rank | Sector | Change |",
+                        "|------|--------|--------|",
+                    ]
+                )
             else:
-                lines.extend([
-                    "#### 领跌板块 Top 5",
-                    "| 排名 | 板块 | 涨跌幅 |",
-                    "|------|------|--------|",
-                ])
+                lines.extend(
+                    [
+                        "#### 领跌板块 Top 5",
+                        "| 排名 | 板块 | 涨跌幅 |",
+                        "|------|------|--------|",
+                    ]
+                )
             for rank, sector in enumerate(overview.bottom_sectors[:5], 1):
                 lines.append(
                     f"| {rank} | {sector.get('name', '-')} | {self._format_signed_pct(sector.get('change_pct'))} |"
@@ -961,7 +1010,9 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
     @classmethod
     def _format_news_catalyst_line(cls, idx: int, item: Any, *, language: str = "zh") -> str:
         fallback_title = "Untitled catalyst" if language == "en" else "未命名线索"
-        title = cls._compact_news_text(cls._get_news_field(item, "title"), limit=90) or fallback_title
+        title = (
+            cls._compact_news_text(cls._get_news_field(item, "title"), limit=90) or fallback_title
+        )
         source = cls._compact_news_text(cls._get_news_field(item, "source"), limit=40)
         date_text = cls._compact_news_text(cls._get_news_field(item, "published_date"), limit=24)
         url = cls._compact_news_text(cls._get_news_field(item, "url"), limit=0)
@@ -994,7 +1045,7 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
     def _format_signed_pct(value: Any) -> str:
         try:
             numeric_value = float(value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return "N/A"
         return f"{numeric_value:+.2f}%"
 
@@ -1087,12 +1138,18 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
         indices_text = ""
         for idx in overview.indices:
             direction = "↑" if idx.change_pct > 0 else "↓" if idx.change_pct < 0 else "-"
-            indices_text += f"- {idx.name}: {idx.current:.2f} ({direction}{abs(idx.change_pct):.2f}%)\n"
-        
+            indices_text += (
+                f"- {idx.name}: {idx.current:.2f} ({direction}{abs(idx.change_pct):.2f}%)\n"
+            )
+
         # 板块信息
-        top_sectors_text = ", ".join([f"{s['name']}({s['change_pct']:+.2f}%)" for s in overview.top_sectors[:3]])
-        bottom_sectors_text = ", ".join([f"{s['name']}({s['change_pct']:+.2f}%)" for s in overview.bottom_sectors[:3]])
-        
+        top_sectors_text = ", ".join(
+            [f"{s['name']}({s['change_pct']:+.2f}%)" for s in overview.top_sectors[:3]]
+        )
+        bottom_sectors_text = ", ".join(
+            [f"{s['name']}({s['change_pct']:+.2f}%)" for s in overview.bottom_sectors[:3]]
+        )
+
         # 新闻信息 - 支持 SearchResult 对象或字典
         news_text = ""
         for i, n in enumerate(news[:6], 1):
@@ -1100,13 +1157,15 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
             title = self._compact_news_text(self._get_news_field(n, "title"), limit=90)
             snippet = self._compact_news_text(self._get_news_field(n, "snippet"), limit=220)
             source = self._compact_news_text(self._get_news_field(n, "source"), limit=60)
-            published_date = self._compact_news_text(self._get_news_field(n, "published_date"), limit=30)
+            published_date = self._compact_news_text(
+                self._get_news_field(n, "published_date"), limit=30
+            )
             url = self._compact_news_text(self._get_news_field(n, "url"), limit=180)
             meta_parts = [part for part in (source, published_date) if part]
             meta = f" ({' / '.join(meta_parts)})" if meta_parts else ""
             url_line = f"\n   URL: {url}" if url else ""
             news_text += f"{i}. {title}{meta}\n   {snippet or '-'}{url_line}\n"
-        
+
         # 按 region 组装市场概况与板块区块（美股无涨跌家数、板块数据）
         stats_block = ""
         sector_block = ""
@@ -1223,7 +1282,7 @@ Output the report content directly, no extra commentary.
 """
 
         # A 股场景使用中文提示语
-        return f"""你是一位专业的A/H/美股市场分析师，请根据以下数据生成一份结构化的{self._get_market_scope_name('zh')}大盘复盘报告。
+        return f"""你是一位专业的A/H/美股市场分析师，请根据以下数据生成一份结构化的{self._get_market_scope_name("zh")}大盘复盘报告。
 
 【重要】输出要求：
 - 必须输出纯 Markdown 文本格式
@@ -1287,7 +1346,7 @@ Output the report content directly, no extra commentary.
 
 请直接输出复盘报告内容，不要输出其他说明文字。
 """
-    
+
     def _generate_template_review(self, overview: MarketOverview, news: List) -> str:
         """使用模板生成复盘报告（无大模型时的备选方案）"""
         template_language = self._get_template_review_language()
@@ -1314,17 +1373,19 @@ Output the report content directly, no extra commentary.
                 market_mood = self._get_market_mood_text("strong_down", template_language)
         else:
             market_mood = self._get_market_mood_text("range", template_language)
-        
+
         # 指数行情（简洁格式）
         indices_text = ""
         for idx in overview.indices[:4]:
             direction = "↑" if idx.change_pct > 0 else "↓" if idx.change_pct < 0 else "-"
-            indices_text += f"- **{idx.name}**: {idx.current:.2f} ({direction}{abs(idx.change_pct):.2f}%)\n"
-        
+            indices_text += (
+                f"- **{idx.name}**: {idx.current:.2f} ({direction}{abs(idx.change_pct):.2f}%)\n"
+            )
+
         # 板块信息
         separator = ", " if template_language == "en" else "、"
-        top_text = separator.join([s['name'] for s in overview.top_sectors[:3]])
-        bottom_text = separator.join([s['name'] for s in overview.bottom_sectors[:3]])
+        top_text = separator.join([s["name"] for s in overview.top_sectors[:3]])
+        bottom_text = separator.join([s["name"] for s in overview.bottom_sectors[:3]])
 
         if template_language == "en":
             stats_section = ""
@@ -1363,7 +1424,7 @@ Market conditions can change quickly. The data above is for reference only and d
 {self._get_strategy_markdown_block(template_language)}
 
 ---
-*Review Time: {datetime.now().strftime('%H:%M')}*
+*Review Time: {datetime.now().strftime("%H:%M")}*
 """
             return report
 
@@ -1397,9 +1458,9 @@ Market conditions can change quickly. The data above is for reference only and d
 - 市场有风险，投资需谨慎。以上数据仅供参考，不构成投资建议。
 
 ---
-*复盘时间: {datetime.now().strftime('%H:%M')}*
+*复盘时间: {datetime.now().strftime("%H:%M")}*
 """
-    
+
     def _run_daily_review_parts(self) -> MarketLightReviewResult:
         """Run market review once and keep report/snapshot on the same overview."""
         logger.info("========== 开始大盘复盘分析 ==========")
@@ -1455,15 +1516,21 @@ Market conditions can change quickly. The data above is for reference only and d
                 if url and url in seen_urls:
                     continue
                 seen_urls.add(url)
-                merged_local.append({
-                    "title": item.get("title") or "未命名资讯",
-                    "snippet": item.get("summary") or "",
-                    "source": item.get("source") or item.get("source_name") or "local-intel",
-                    "published_date": item.get("published_at") or "",
-                    "url": "" if url.startswith("no-url:intel:") else url,
-                })
+                merged_local.append(
+                    {
+                        "title": item.get("title") or "未命名资讯",
+                        "snippet": item.get("summary") or "",
+                        "source": item.get("source") or item.get("source_name") or "local-intel",
+                        "published_date": item.get("published_at") or "",
+                        "url": "" if url.startswith("no-url:intel:") else url,
+                    }
+                )
         except Exception as exc:
-            logger.debug("[大盘] %s action=load_local_intelligence status=failed error=%s", self._log_context(), exc)
+            logger.debug(
+                "[大盘] %s action=load_local_intelligence status=failed error=%s",
+                self._log_context(),
+                exc,
+            )
         merged_news = []
         merged_local_index = 0
         merged_search_index = 0
@@ -1493,15 +1560,16 @@ Market conditions can change quickly. The data above is for reference only and d
 # 测试入口
 if __name__ == "__main__":
     import sys
-    sys.path.insert(0, '../src')
-    
+
+    sys.path.insert(0, "../src")
+
     logging.basicConfig(
         level=logging.INFO,
-        format='%(asctime)s | %(levelname)-8s | %(name)-20s | %(message)s',
+        format="%(asctime)s | %(levelname)-8s | %(name)-20s | %(message)s",
     )
-    
+
     analyzer = MarketAnalyzer()
-    
+
     # 测试获取市场概览
     overview = analyzer.get_market_overview()
     print(f"\n=== 市场概览 ===")
@@ -1511,7 +1579,7 @@ if __name__ == "__main__":
         print(f"  {idx.name}: {idx.current:.2f} ({idx.change_pct:+.2f}%)")
     print(f"上涨: {overview.up_count} | 下跌: {overview.down_count}")
     print(f"成交额: {overview.total_amount:.0f}亿")
-    
+
     # 测试生成模板报告
     report = analyzer._generate_template_review(overview, [])
     print(f"\n=== 复盘报告 ===")

@@ -3,7 +3,7 @@ import os
 import sys
 from types import SimpleNamespace
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 from tests.unit.llm.litellm_stub import ensure_litellm_stub, remove_litellm_stub
 
@@ -82,7 +82,9 @@ def test_convert_messages_only_sends_provider_trace_to_matching_target_model() -
 
     assert matching[0]["content"] == [{"type": "thinking", "thinking": "opaque"}]
     assert matching[0]["reasoning_content"] == "provider-only"
-    assert matching[0]["tool_calls"][0]["provider_specific_fields"] == {"thought_signature": "sig-1"}
+    assert matching[0]["tool_calls"][0]["provider_specific_fields"] == {
+        "thought_signature": "sig-1"
+    }
 
     assert mismatched == []
 
@@ -125,7 +127,9 @@ def test_convert_messages_skips_entire_trace_segment_for_mismatched_attempt() ->
 
     assert [msg["role"] for msg in fallback] == ["user", "assistant", "tool", "assistant"]
     assert fallback[1]["reasoning_content"] == "provider-only"
-    assert fallback[1]["tool_calls"][0]["provider_specific_fields"] == {"thought_signature": "sig-1"}
+    assert fallback[1]["tool_calls"][0]["provider_specific_fields"] == {
+        "thought_signature": "sig-1"
+    }
     assert fallback[2]["tool_call_id"] == "call_1"
 
 
@@ -153,7 +157,9 @@ def test_convert_messages_matches_slashless_openai_target_without_provider_leaka
     mismatched = adapter._convert_messages(messages, target_model="claude-router")
 
     assert matching[0]["reasoning_content"] == "provider-only"
-    assert matching[0]["tool_calls"][0]["provider_specific_fields"] == {"thought_signature": "sig-1"}
+    assert matching[0]["tool_calls"][0]["provider_specific_fields"] == {
+        "thought_signature": "sig-1"
+    }
     assert mismatched == []
 
 
@@ -178,7 +184,10 @@ def test_parse_litellm_response_extracts_claude_blocks_and_tool_provider_fields(
                                 arguments='{"message": "hello"}',
                                 provider_specific_fields=None,
                             ),
-                            provider_specific_fields={"thought_signature": "sig-1", "extra": "keep"},
+                            provider_specific_fields={
+                                "thought_signature": "sig-1",
+                                "extra": "keep",
+                            },
                         )
                     ],
                 )
@@ -350,7 +359,9 @@ def test_parse_litellm_response_reads_private_hidden_usage_best_effort(monkeypat
     assert parsed.usage["messages_hmac"]
 
 
-def test_parse_litellm_response_preserves_anthropic_litellm_prompt_tokens_without_input_tokens(monkeypatch) -> None:
+def test_parse_litellm_response_preserves_anthropic_litellm_prompt_tokens_without_input_tokens(
+    monkeypatch,
+) -> None:
     monkeypatch.setenv("LLM_USAGE_HMAC_SECRET", "anthropic-normalized-secret")
     adapter = LLMToolAdapter.__new__(LLMToolAdapter)
     adapter._config = SimpleNamespace(llm_model_list=[])

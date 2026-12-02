@@ -49,7 +49,9 @@ def _attach_video_if_present(video_path: Path, name: str) -> None:
     if attachment_type is None:
         allure.attach.file(str(video_path), name=name)
         return
-    allure.attach.file(str(video_path), name=name, attachment_type=attachment_type, extension="webm")
+    allure.attach.file(
+        str(video_path), name=name, attachment_type=attachment_type, extension="webm"
+    )
 
 
 def _attach_page_screenshot(page, name: str) -> None:
@@ -100,4 +102,3 @@ def tangerine_homepage(request: pytest.FixtureRequest):
                 video_path.unlink()
 
         browser.close()
-

@@ -21,11 +21,7 @@ def scan_ports(target: str, ports: list[int]) -> None:
     print(f"\nScanning {target} for ports {ports_str}...\n")
 
     try:
-        scan_result = scanner.scan(
-            hosts=target,
-            ports=ports_str,
-            arguments="-Pn"
-        )
+        scan_result = scanner.scan(hosts=target, ports=ports_str, arguments="-Pn")
 
         if target not in scan_result.get("scan", {}):
             print(f"Host {target} is down or unreachable.")

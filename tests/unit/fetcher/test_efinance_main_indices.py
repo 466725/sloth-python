@@ -34,8 +34,9 @@ class TestEfinanceMainIndices(unittest.TestCase):
         )
 
         with patch.dict(sys.modules, {"efinance": fake_efinance}):
-            with patch.object(fetcher, "_set_random_user_agent", return_value=None), patch.object(
-                fetcher, "_enforce_rate_limit", return_value=None
+            with (
+                patch.object(fetcher, "_set_random_user_agent", return_value=None),
+                patch.object(fetcher, "_enforce_rate_limit", return_value=None),
             ):
                 data = fetcher.get_main_indices(region="cn")
 
@@ -68,8 +69,9 @@ class TestEfinanceMainIndices(unittest.TestCase):
         )
 
         with patch.dict(sys.modules, {"efinance": fake_efinance}):
-            with patch.object(fetcher, "_set_random_user_agent", return_value=None), patch.object(
-                fetcher, "_enforce_rate_limit", return_value=None
+            with (
+                patch.object(fetcher, "_set_random_user_agent", return_value=None),
+                patch.object(fetcher, "_enforce_rate_limit", return_value=None),
             ):
                 data = fetcher.get_main_indices(region="cn")
 

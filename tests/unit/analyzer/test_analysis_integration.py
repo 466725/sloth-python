@@ -18,6 +18,7 @@ from api.app import create_app
 from ai_stock.services.task_queue import AnalysisTaskQueue, TaskStatus
 from ai_stock.config import Config
 
+
 @pytest.fixture
 def client():
     app = create_app()
@@ -31,6 +32,7 @@ def mock_task_queue():
         mock_get.return_value = queue
         yield queue
 
+
 class TestAnalysisIntegration:
     """End-to-end integration tests for the analysis flow."""
 
@@ -39,7 +41,7 @@ class TestAnalysisIntegration:
         # Setup mock behavior
         mock_task_queue.submit_tasks_batch.return_value = (
             [MagicMock(task_id="test_task_123", stock_code="600519", analysis_phase="auto")],
-            []
+            [],
         )
 
         # Trigger analysis with a stock name
@@ -49,8 +51,8 @@ class TestAnalysisIntegration:
                 "stock_code": "贵州茅台",
                 "async_mode": True,
                 "original_query": "贵州茅台",
-                "selection_source": "manual"
-            }
+                "selection_source": "manual",
+            },
         )
 
         assert response.status_code == 202
@@ -78,10 +80,7 @@ class TestAnalysisIntegration:
 
         client.post(
             "/api/v1/analysis/analyze",
-            json={
-                "stock_codes": ["600519", "600519.SH"],
-                "async_mode": True
-            }
+            json={"stock_codes": ["600519", "600519.SH"], "async_mode": True},
         )
 
         # Should only submit once after de-duplication
@@ -95,11 +94,7 @@ class TestAnalysisIntegration:
         """Test that excessive stock codes are rejected."""
         too_many_codes = [f"{i:06d}" for i in range(101)]
         response = client.post(
-            "/api/v1/analysis/analyze",
-            json={
-                "stock_codes": too_many_codes,
-                "async_mode": True
-            }
+            "/api/v1/analysis/analyze", json={"stock_codes": too_many_codes, "async_mode": True}
         )
 
         assert response.status_code == 400
@@ -115,8 +110,8 @@ class TestAnalysisIntegration:
                 "stock_codes": ["600519", "000001"],
                 "stock_name": "贵州茅台",
                 "original_query": "茅台",
-                "async_mode": True
-            }
+                "async_mode": True,
+            },
         )
 
         # Batch request: metadata should be None
@@ -131,7 +126,7 @@ class TestAnalysisIntegration:
         """Explicit analysis_phase is passed through to the task queue."""
         mock_task_queue.submit_tasks_batch.return_value = (
             [MagicMock(task_id="test_task_phase", stock_code="600519", analysis_phase="intraday")],
-            []
+            [],
         )
 
         response = client.post(

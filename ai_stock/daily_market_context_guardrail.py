@@ -10,8 +10,26 @@ from ai_stock.report.report_language import normalize_report_language
 
 
 _CONSERVATIVE_TAGS = {"high_risk", "market_cooling", "conservative", "low_position_cap"}
-_CONSERVATIVE_TEXT_MARKERS_ZH = ("退潮", "观望", "高风险", "谨慎", "保守", "仓位上限", "仓位不超过", "轻仓")
-_CONSERVATIVE_TEXT_MARKERS_EN = ("high risk", "risk-off", "risk off", "watch", "cautious", "conservative", "position cap", "position limit")
+_CONSERVATIVE_TEXT_MARKERS_ZH = (
+    "退潮",
+    "观望",
+    "高风险",
+    "谨慎",
+    "保守",
+    "仓位上限",
+    "仓位不超过",
+    "轻仓",
+)
+_CONSERVATIVE_TEXT_MARKERS_EN = (
+    "high risk",
+    "risk-off",
+    "risk off",
+    "watch",
+    "cautious",
+    "conservative",
+    "position cap",
+    "position limit",
+)
 _AGGRESSIVE_BUY_MARKERS_ZH = (
     "立即买入",
     "马上买入",
@@ -24,8 +42,27 @@ _AGGRESSIVE_BUY_MARKERS_ZH = (
     "追高",
     "加仓",
 )
-_AGGRESSIVE_BUY_MARKERS_EN = ("buy now", "strong buy", "aggressive buy", "chase", "add aggressively")
-_NEGATION_HINTS_ZH = ("暂不", "不建议", "不应", "不宜", "不能", "无法", "不允许", "禁止", "避免", "不要", "别", "先不")
+_AGGRESSIVE_BUY_MARKERS_EN = (
+    "buy now",
+    "strong buy",
+    "aggressive buy",
+    "chase",
+    "add aggressively",
+)
+_NEGATION_HINTS_ZH = (
+    "暂不",
+    "不建议",
+    "不应",
+    "不宜",
+    "不能",
+    "无法",
+    "不允许",
+    "禁止",
+    "避免",
+    "不要",
+    "别",
+    "先不",
+)
 _NEGATION_HINTS_EN = (" not ", "do not", "don't", "no ", "never", "avoid")
 _NEGATION_LOOKBACK = 16
 _GUARDRAIL_SENTIMENT_SCORE = 52
@@ -46,7 +83,9 @@ def apply_daily_market_context_guardrail(
     if result is None or not _is_conservative_context(daily_market_context):
         return []
 
-    language = normalize_report_language(report_language or getattr(result, "report_language", "zh"))
+    language = normalize_report_language(
+        report_language or getattr(result, "report_language", "zh")
+    )
     if not _has_aggressive_buy_signal(result, language=language):
         return []
 
@@ -156,8 +195,11 @@ def _append_softening_limitation(phase_decision: dict[str, Any], *, language: st
         else "大盘环境要求降低进攻性并控制仓位。"
     )
     phase_decision["confidence_reason"] = (
-        f"{reason}；{reason_note}" if reason and language != "en" else
-        f"{reason}; {reason_note}" if reason else reason_note
+        f"{reason}；{reason_note}"
+        if reason and language != "en"
+        else f"{reason}; {reason_note}"
+        if reason
+        else reason_note
     )
 
 
@@ -210,7 +252,7 @@ def _contains_any(
             marker_pos = lowered.find(marker_lower, marker_pos)
             if marker_pos == -1:
                 break
-            context = lowered[max(0, marker_pos - _NEGATION_LOOKBACK):marker_pos]
+            context = lowered[max(0, marker_pos - _NEGATION_LOOKBACK) : marker_pos]
             has_negation = _contains_negation_near_marker(context, negation_hints)
             if require_negation:
                 if has_negation:
@@ -237,9 +279,10 @@ def _contains_negation_near_marker(context: str, negation_hints: tuple[str, ...]
 def _cap_conservative_sentiment_score(value: Any) -> int:
     try:
         score = int(float(value))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return _GUARDRAIL_SENTIMENT_SCORE
     return min(_GUARDRAIL_SENTIMENT_SCORE, max(0, score))
+
 
 def _is_high_confidence(value: Any) -> bool:
     return str(value or "").strip().lower() in {"高", "high"}

@@ -143,7 +143,9 @@ class AlertWorker:
         for runtime_rule in runtime_rules:
             stats["evaluated"] += 1
             try:
-                result = asyncio.run(self.service._evaluate_rule(runtime_rule.rule, monitor, daily_cache=daily_cache))
+                result = asyncio.run(
+                    self.service._evaluate_rule(runtime_rule.rule, monitor, daily_cache=daily_cache)
+                )
             except Exception as exc:
                 result = {
                     "rule_id": self.service._runtime_rule_id(runtime_rule.rule),
@@ -179,7 +181,9 @@ class AlertWorker:
                         stats["notification_attempts"] += 1
                         continue
                     dispatch = self._send_notification_safely(runtime_rule, result)
-                    stats["notification_attempts"] += self._record_notification_attempts_safely(trigger_id, dispatch)
+                    stats["notification_attempts"] += self._record_notification_attempts_safely(
+                        trigger_id, dispatch
+                    )
                     if self._dispatch_has_real_channel_success(dispatch):
                         self._upsert_db_cooldown_safely(runtime_rule, result)
                         if cooldown_decision.fallback_key:
@@ -190,7 +194,9 @@ class AlertWorker:
                         stats["notified"] += 1
                 elif self._should_notify(runtime_rule.key):
                     dispatch = self._send_notification_safely(runtime_rule, result)
-                    stats["notification_attempts"] += self._record_notification_attempts_safely(trigger_id, dispatch)
+                    stats["notification_attempts"] += self._record_notification_attempts_safely(
+                        trigger_id, dispatch
+                    )
                     if bool(dispatch.success):
                         self._mark_notified(runtime_rule.key)
                         stats["notified"] += 1
@@ -226,7 +232,11 @@ class AlertWorker:
                 )
                 seen_keys.add(payload.key)
             except Exception as exc:
-                logger.warning("[AlertWorker] Skip invalid persisted alert rule %s: %s", getattr(row, "id", "?"), exc)
+                logger.warning(
+                    "[AlertWorker] Skip invalid persisted alert rule %s: %s",
+                    getattr(row, "id", "?"),
+                    exc,
+                )
 
         for key, rule in self._load_legacy_rules(config):
             if key in seen_keys:
@@ -269,14 +279,18 @@ class AlertWorker:
         return legacy_rules
 
     @staticmethod
-    def _semantic_key(target_scope: str, target: str, alert_type: str, parameters: Dict[str, Any]) -> str:
+    def _semantic_key(
+        target_scope: str, target: str, alert_type: str, parameters: Dict[str, Any]
+    ) -> str:
         canonical_params = json.dumps(parameters or {}, ensure_ascii=False, sort_keys=True)
         return f"{target_scope}:{target}:{alert_type}:{canonical_params}"
 
-    def _record_trigger(self, runtime_rule: RuntimeAlertRule, result: Dict[str, Any], status: str) -> TriggerWriteResult:
+    def _record_trigger(
+        self, runtime_rule: RuntimeAlertRule, result: Dict[str, Any], status: str
+    ) -> TriggerWriteResult:
         try:
             rule_id = int(result.get("rule_id") or 0) or None
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             rule_id = None
 
         fields = {
@@ -329,7 +343,7 @@ class AlertWorker:
             return None
         try:
             return float(value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return None
 
     def _diagnostics_for_status(
@@ -351,7 +365,7 @@ class AlertWorker:
         if isinstance(value, str) and value.strip():
             try:
                 parsed = json.loads(value)
-            except (TypeError, ValueError, json.JSONDecodeError):
+            except TypeError, ValueError, json.JSONDecodeError:
                 return {"legacy_diagnostics": value}
             return dict(parsed) if isinstance(parsed, dict) else {"legacy_diagnostics": value}
         return {}
@@ -404,15 +418,15 @@ class AlertWorker:
         item = created.get("item") if isinstance(created, dict) else None
         return summarize_decision_signal(item)
 
-    def _symbol_identity_for_decision_signal(self, runtime_rule: RuntimeAlertRule) -> Optional[Tuple[str, str]]:
+    def _symbol_identity_for_decision_signal(
+        self, runtime_rule: RuntimeAlertRule
+    ) -> Optional[Tuple[str, str]]:
         rule = getattr(runtime_rule, "rule", runtime_rule)
         metadata = getattr(rule, "metadata", None)
         if not isinstance(metadata, dict):
             metadata = {}
         target_scope = str(
-            getattr(rule, "target_scope", None)
-            or metadata.get("target_scope")
-            or ""
+            getattr(rule, "target_scope", None) or metadata.get("target_scope") or ""
         ).strip()
         if target_scope == "market":
             return None
@@ -444,7 +458,9 @@ class AlertWorker:
         metadata = getattr(rule, "metadata", None)
         if not isinstance(metadata, dict):
             metadata = {}
-        alert_type = self._public_alert_type(getattr(rule, "alert_type", None) or result.get("alert_type"))
+        alert_type = self._public_alert_type(
+            getattr(rule, "alert_type", None) or result.get("alert_type")
+        )
         key_hash = hashlib.sha1(str(runtime_rule.key or "").encode("utf-8")).hexdigest()
         return {
             "stock_code": stock_code,
@@ -455,7 +471,9 @@ class AlertWorker:
             "trace_id": f"alert-rule-{key_hash[:32]}",
             "trigger_source": "alert",
             "action": "alert",
-            "reason": result.get("reason") or result.get("message") or getattr(rule, "description", None),
+            "reason": result.get("reason")
+            or result.get("message")
+            or getattr(rule, "description", None),
             "watch_conditions": self._alert_watch_conditions(runtime_rule, result, alert_type),
             "risk_summary": self._alert_risk_summary(runtime_rule, result),
             "metadata": {
@@ -522,9 +540,13 @@ class AlertWorker:
             "source": source or "alert_trigger_market_context",
         }
 
-    def _alert_market_phase_summary(self, runtime_rule: RuntimeAlertRule) -> Optional[Dict[str, Any]]:
+    def _alert_market_phase_summary(
+        self, runtime_rule: RuntimeAlertRule
+    ) -> Optional[Dict[str, Any]]:
         try:
-            market = get_market_for_stock(normalize_stock_code(self._effective_target(runtime_rule)))
+            market = get_market_for_stock(
+                normalize_stock_code(self._effective_target(runtime_rule))
+            )
             context = build_market_phase_context(
                 market=market,
                 trigger_source="alert",
@@ -544,13 +566,17 @@ class AlertWorker:
             if isinstance(diagnostics, str):
                 try:
                     diagnostics = json.loads(diagnostics)
-                except (TypeError, ValueError, json.JSONDecodeError):
+                except TypeError, ValueError, json.JSONDecodeError:
                     diagnostics = None
             if isinstance(diagnostics, dict):
                 overview = diagnostics.get("analysis_context_pack_overview")
-        return extract_analysis_context_pack_overview({ANALYSIS_CONTEXT_PACK_OVERVIEW_KEY: overview})
+        return extract_analysis_context_pack_overview(
+            {ANALYSIS_CONTEXT_PACK_OVERVIEW_KEY: overview}
+        )
 
-    def _recent_history_pack_overview(self, runtime_rule: RuntimeAlertRule) -> Optional[Dict[str, Any]]:
+    def _recent_history_pack_overview(
+        self, runtime_rule: RuntimeAlertRule
+    ) -> Optional[Dict[str, Any]]:
         rule = getattr(runtime_rule, "rule", runtime_rule)
         target_scope = str(getattr(rule, "target_scope", "") or "")
         if target_scope == "market":
@@ -566,12 +592,22 @@ class AlertWorker:
             candidates = HistoryService._history_code_filter_candidates(target)
             records: List[Any] = []
             for candidate in candidates:
-                records.extend(self.service.db.get_analysis_history(code=candidate, days=30, limit=1))
-            records = sorted(records, key=lambda item: getattr(item, "created_at", None) or datetime.min, reverse=True)
+                records.extend(
+                    self.service.db.get_analysis_history(code=candidate, days=30, limit=1)
+                )
+            records = sorted(
+                records,
+                key=lambda item: getattr(item, "created_at", None) or datetime.min,
+                reverse=True,
+            )
             if records:
-                overview = extract_analysis_context_pack_overview(getattr(records[0], "context_snapshot", None))
+                overview = extract_analysis_context_pack_overview(
+                    getattr(records[0], "context_snapshot", None)
+                )
         except Exception as exc:
-            logger.debug("[AlertWorker] recent history overview unavailable for %s: %s", target, exc)
+            logger.debug(
+                "[AlertWorker] recent history overview unavailable for %s: %s", target, exc
+            )
             overview = None
         self._analysis_visibility_cache[cache_key] = overview
         return overview
@@ -611,14 +647,25 @@ class AlertWorker:
     def _db_cooldown_fallback_key(rule_key: str) -> str:
         return f"db_cooldown:{rule_key}"
 
-    def _send_notification(self, runtime_rule: RuntimeAlertRule, result: Dict[str, Any]) -> "NotificationDispatchResult":
+    def _send_notification(
+        self, runtime_rule: RuntimeAlertRule, result: Dict[str, Any]
+    ) -> "NotificationDispatchResult":
         from ai_stock.report.notification import NotificationBuilder, NotificationService
 
         notification_service = self.notifier or NotificationService()
         title = f"Event Alert | {self._display_target(runtime_rule)}"
-        content = result.get("reason") or result.get("message") or runtime_rule.rule.description or "Alert triggered"
+        content = (
+            result.get("reason")
+            or result.get("message")
+            or runtime_rule.rule.description
+            or "Alert triggered"
+        )
         diagnostics = self._diagnostics_payload(result.get("diagnostics"))
-        visibility = diagnostics.get("analysis_visibility") if isinstance(diagnostics.get("analysis_visibility"), dict) else None
+        visibility = (
+            diagnostics.get("analysis_visibility")
+            if isinstance(diagnostics.get("analysis_visibility"), dict)
+            else None
+        )
         if visibility is None:
             visibility = self._build_analysis_visibility(runtime_rule, result)
         excerpt = format_public_phase_pack_excerpt(
@@ -631,11 +678,15 @@ class AlertWorker:
         signal_excerpt = format_decision_signal_excerpt(diagnostics.get("decision_signal_summary"))
         if signal_excerpt:
             content = f"{content}\n\n{signal_excerpt}"
-        alert_text = NotificationBuilder.build_simple_alert(title=title, content=content, alert_type="warning")
+        alert_text = NotificationBuilder.build_simple_alert(
+            title=title, content=content, alert_type="warning"
+        )
 
         return notification_service.send_with_results(alert_text, route_type="alert")
 
-    def _send_notification_safely(self, runtime_rule: RuntimeAlertRule, result: Dict[str, Any]) -> "NotificationDispatchResult":
+    def _send_notification_safely(
+        self, runtime_rule: RuntimeAlertRule, result: Dict[str, Any]
+    ) -> "NotificationDispatchResult":
         try:
             return self._send_notification(runtime_rule, result)
         except Exception as exc:
@@ -680,7 +731,9 @@ class AlertWorker:
             )
             return 0
 
-    def _record_notification_attempts(self, trigger_id: Optional[int], dispatch: "NotificationDispatchResult") -> int:
+    def _record_notification_attempts(
+        self, trigger_id: Optional[int], dispatch: "NotificationDispatchResult"
+    ) -> int:
         channel_results = list(dispatch.channel_results or [])
         if not channel_results:
             channel_results = [self._synthetic_attempt_for_dispatch(dispatch)]
@@ -702,7 +755,9 @@ class AlertWorker:
         return recorded
 
     @staticmethod
-    def _synthetic_attempt_for_dispatch(dispatch: "NotificationDispatchResult") -> "ChannelAttemptResult":
+    def _synthetic_attempt_for_dispatch(
+        dispatch: "NotificationDispatchResult",
+    ) -> "ChannelAttemptResult":
         from ai_stock.report.notification import ChannelAttemptResult
 
         status = str(dispatch.status or "unknown")
@@ -726,7 +781,7 @@ class AlertWorker:
             return None
         try:
             return int(value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return None
 
     @staticmethod
@@ -739,7 +794,9 @@ class AlertWorker:
                 return True
         return False
 
-    def _check_db_cooldown(self, runtime_rule: RuntimeAlertRule, trigger_id: Optional[int]) -> DBCooldownDecision:
+    def _check_db_cooldown(
+        self, runtime_rule: RuntimeAlertRule, trigger_id: Optional[int]
+    ) -> DBCooldownDecision:
         """Return the DB cooldown decision for this trigger.
 
         Active persisted cooldowns record a ``__cooldown__`` synthetic
@@ -797,7 +854,8 @@ class AlertWorker:
                         retryable=False,
                         diagnostics=(
                             f"cooldown_until={cooldown.cooldown_until.isoformat()}"
-                            if cooldown.cooldown_until else "cooldown active"
+                            if cooldown.cooldown_until
+                            else "cooldown active"
                         ),
                     )
                 ],
@@ -806,7 +864,9 @@ class AlertWorker:
         )
         return DBCooldownDecision(suppressed=True)
 
-    def _record_cooldown_read_failure_suppression(self, trigger_id: Optional[int], exc: Exception) -> None:
+    def _record_cooldown_read_failure_suppression(
+        self, trigger_id: Optional[int], exc: Exception
+    ) -> None:
         from ai_stock.report.notification import ChannelAttemptResult, NotificationDispatchResult
 
         sanitized = self.service._sanitize_text(str(exc) or "cooldown read failed")
@@ -829,7 +889,9 @@ class AlertWorker:
             ),
         )
 
-    def _upsert_db_cooldown_safely(self, runtime_rule: RuntimeAlertRule, result: Dict[str, Any]) -> None:
+    def _upsert_db_cooldown_safely(
+        self, runtime_rule: RuntimeAlertRule, result: Dict[str, Any]
+    ) -> None:
         cooldown_seconds = self._cooldown_seconds(runtime_rule)
         if cooldown_seconds <= 0:
             return
@@ -856,20 +918,29 @@ class AlertWorker:
 
     @staticmethod
     def _effective_target(runtime_rule: RuntimeAlertRule) -> str:
-        return str(runtime_rule.effective_target or getattr(runtime_rule.rule, "stock_code", "") or "?")
+        return str(
+            runtime_rule.effective_target or getattr(runtime_rule.rule, "stock_code", "") or "?"
+        )
 
     @staticmethod
     def _display_target(runtime_rule: RuntimeAlertRule) -> str:
-        return str(runtime_rule.display_target or runtime_rule.effective_target or getattr(runtime_rule.rule, "stock_code", "") or "?")
+        return str(
+            runtime_rule.display_target
+            or runtime_rule.effective_target
+            or getattr(runtime_rule.rule, "stock_code", "")
+            or "?"
+        )
 
     @staticmethod
     def _cooldown_seconds(runtime_rule: RuntimeAlertRule) -> int:
-        policy = runtime_rule.cooldown_policy if isinstance(runtime_rule.cooldown_policy, dict) else None
+        policy = (
+            runtime_rule.cooldown_policy if isinstance(runtime_rule.cooldown_policy, dict) else None
+        )
         if not policy or "cooldown_seconds" not in policy:
             return DEFAULT_DB_ALERT_COOLDOWN_SECONDS
         try:
             return max(0, int(policy.get("cooldown_seconds") or 0))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return 0
 
     def _now_datetime(self) -> datetime:

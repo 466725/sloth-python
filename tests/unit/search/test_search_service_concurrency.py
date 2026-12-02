@@ -49,7 +49,9 @@ class _DummyProvider(BaseSearchProvider):
     def __init__(self, api_keys):
         super().__init__(api_keys, "DummyProvider")
 
-    def _do_search(self, query: str, api_key: str, max_results: int, days: int = 7) -> SearchResponse:
+    def _do_search(
+        self, query: str, api_key: str, max_results: int, days: int = 7
+    ) -> SearchResponse:
         return SearchResponse(
             query=query,
             results=[
@@ -214,7 +216,9 @@ class SearchServiceConcurrencyTestCase(unittest.TestCase):
         provider = SimpleNamespace(
             is_available=True,
             name="MockProvider",
-            search=MagicMock(side_effect=AssertionError("provider search should not run after cache fills")),
+            search=MagicMock(
+                side_effect=AssertionError("provider search should not run after cache fills")
+            ),
         )
         service._providers = [provider]
 
@@ -257,6 +261,7 @@ class SearchServiceConcurrencyTestCase(unittest.TestCase):
 
         with patch("ai_stock.search_service.SearchService", side_effect=build_service) as mock_cls:
             with patch("ai_stock.config.get_config", return_value=config):
+
                 def worker():
                     try:
                         barrier.wait(timeout=1)

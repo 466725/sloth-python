@@ -30,7 +30,9 @@ class SystemConfigFieldSchema(BaseModel):
     key: str = Field(..., description="Configuration key name")
     title: Optional[str] = Field(None, description="Display title")
     description: Optional[str] = Field(None, description="Field description")
-    category: Literal["data_source", "ai_model", "notification", "system", "agent", "backtest", "uncategorized"]
+    category: Literal[
+        "data_source", "ai_model", "notification", "system", "agent", "backtest", "uncategorized"
+    ]
     data_type: Literal["string", "integer", "number", "boolean", "array", "json", "time"]
     ui_control: Literal["text", "password", "number", "select", "textarea", "switch", "time"]
     is_sensitive: bool
@@ -40,10 +42,18 @@ class SystemConfigFieldSchema(BaseModel):
     options: List[str | SystemConfigOption] = Field(default_factory=list)
     validation: Dict[str, Any] = Field(default_factory=dict)
     display_order: int
-    help_key: Optional[str] = Field(None, description="Stable localization key for detailed help content")
-    examples: List[str] = Field(default_factory=list, description="Safe example values for help panels")
-    docs: List[SystemConfigDocLink] = Field(default_factory=list, description="Related documentation links")
-    warning_codes: List[str] = Field(default_factory=list, description="Stable warning identifiers for help panels")
+    help_key: Optional[str] = Field(
+        None, description="Stable localization key for detailed help content"
+    )
+    examples: List[str] = Field(
+        default_factory=list, description="Safe example values for help panels"
+    )
+    docs: List[SystemConfigDocLink] = Field(
+        default_factory=list, description="Related documentation links"
+    )
+    warning_codes: List[str] = Field(
+        default_factory=list, description="Stable warning identifiers for help panels"
+    )
 
 
 class SystemConfigCategorySchema(BaseModel):
@@ -178,6 +188,7 @@ class ValidateSystemConfigResponse(BaseModel):
 
 class NotificationTestAttempt(BaseModel):
     """One notification delivery attempt result."""
+
     __test__ = False
 
     channel: NotificationTestChannel
@@ -193,13 +204,16 @@ class NotificationTestAttempt(BaseModel):
 
 class TestNotificationChannelRequest(BaseModel):
     """Request payload for testing one notification channel."""
+
     __test__ = False
 
     channel: NotificationTestChannel
     items: List[SystemConfigUpdateItem] = Field(default_factory=list)
     mask_token: str = "******"
     title: str = Field(default="DSA 通知测试", min_length=1, max_length=80)
-    content: str = Field(default="这是一条来自 DSA Web 设置页的通知测试消息。", min_length=1, max_length=1000)
+    content: str = Field(
+        default="这是一条来自 DSA Web 设置页的通知测试消息。", min_length=1, max_length=1000
+    )
     timeout_seconds: float = Field(default=20.0, ge=1.0, le=120.0)
 
 

@@ -15,7 +15,10 @@ import pytest
 
 from ai_stock.config import Config
 from ai_stock.repositories.decision_signal_repo import DecisionSignalCreateResult
-from ai_stock.services.decision_signal_service import DecisionSignalService, DecisionSignalStorageError
+from ai_stock.services.decision_signal_service import (
+    DecisionSignalService,
+    DecisionSignalStorageError,
+)
 from ai_stock.storage import AnalysisHistory, DatabaseManager, DecisionSignalRecord, utc_naive_now
 from ai_stock.utils.sanitize import sanitize_decision_signal_text, sanitize_diagnostic_text
 
@@ -328,7 +331,9 @@ def test_list_signals_backfill_converts_naive_history_created_at_for_invalidatio
     assert item["metadata"]["invalidated_by_signal_id"] == newer_sell["id"]
 
 
-def test_list_signals_invalidates_stale_backfill_when_newer_opposing_signal_exists(isolated_db) -> None:
+def test_list_signals_invalidates_stale_backfill_when_newer_opposing_signal_exists(
+    isolated_db,
+) -> None:
     record_id = isolated_db.save_analysis_history(
         result=_history_result(
             operation_advice="买入",
@@ -394,7 +399,9 @@ def test_list_signals_does_not_backfill_market_review_history(isolated_db) -> No
 
 def test_list_signals_does_not_backfill_ambiguous_history_advice(isolated_db) -> None:
     record_id = isolated_db.save_analysis_history(
-        result=_history_result(operation_advice="", decision_type="", action=None, action_label=None),
+        result=_history_result(
+            operation_advice="", decision_type="", action=None, action_label=None
+        ),
         query_id="query-lazy-ambiguous-signal",
         report_type="simple",
         news_content="新闻摘要",
@@ -411,7 +418,9 @@ def test_list_signals_does_not_backfill_ambiguous_history_advice(isolated_db) ->
         assert session.query(DecisionSignalRecord).count() == 0
 
 
-def test_list_signals_does_not_backfill_ambiguous_history_default_decision_type_hold(isolated_db) -> None:
+def test_list_signals_does_not_backfill_ambiguous_history_default_decision_type_hold(
+    isolated_db,
+) -> None:
     record_id = isolated_db.save_analysis_history(
         result=_history_result(operation_advice="", action=None, action_label=None),
         query_id="query-lazy-ambiguous-hold",
@@ -495,7 +504,9 @@ def test_list_signals_explicit_stock_identities_intersect_filters(isolated_db) -
     assert mismatched_stock_filter == {"items": [], "total": 0, "page": 1, "page_size": 20}
 
 
-def test_list_signals_explicit_empty_stock_identities_returns_empty_without_widening(isolated_db) -> None:
+def test_list_signals_explicit_empty_stock_identities_returns_empty_without_widening(
+    isolated_db,
+) -> None:
     service = DecisionSignalService(db_manager=isolated_db)
     service.create_signal(
         _payload(
@@ -511,9 +522,13 @@ def test_list_signals_explicit_empty_stock_identities_returns_empty_without_wide
     assert listed == {"items": [], "total": 0, "page": 1, "page_size": 20}
 
 
-def test_list_signals_explicit_stock_identities_do_not_trigger_history_backfill(isolated_db) -> None:
+def test_list_signals_explicit_stock_identities_do_not_trigger_history_backfill(
+    isolated_db,
+) -> None:
     record_id = isolated_db.save_analysis_history(
-        result=_history_result(operation_advice="卖出", decision_type="sell", action="sell", action_label="卖出"),
+        result=_history_result(
+            operation_advice="卖出", decision_type="sell", action="sell", action_label="卖出"
+        ),
         query_id="query-explicit-identity-no-backfill",
         report_type="simple",
         news_content="新闻摘要",
@@ -536,7 +551,9 @@ def test_list_signals_explicit_stock_identities_do_not_trigger_history_backfill(
 def test_service_plan_quality_slots_and_explicit_override(isolated_db) -> None:
     service = DecisionSignalService(db_manager=isolated_db)
 
-    minimal = service.create_signal(_payload(source_report_id=201, trace_id="trace-201", entry_low=1680))
+    minimal = service.create_signal(
+        _payload(source_report_id=201, trace_id="trace-201", entry_low=1680)
+    )
     assert minimal["item"]["plan_quality"] == "minimal"
 
     complete = service.create_signal(
@@ -601,10 +618,16 @@ def test_service_rejects_invalid_price_plan_values(isolated_db) -> None:
     ]
     for index, overrides in enumerate(invalid_cases, start=1):
         with pytest.raises(ValueError):
-            service.create_signal(_payload(source_report_id=300 + index, trace_id=f"trace-price-{index}", **overrides))
+            service.create_signal(
+                _payload(source_report_id=300 + index, trace_id=f"trace-price-{index}", **overrides)
+            )
 
     with pytest.raises(ValueError, match="entry_low"):
-        service.create_signal(_payload(source_report_id=306, trace_id="trace-price-range", entry_low=1700, entry_high=1600))
+        service.create_signal(
+            _payload(
+                source_report_id=306, trace_id="trace-price-range", entry_low=1700, entry_high=1600
+            )
+        )
 
 
 def test_decision_signal_sanitizer_redacts_sensitive_url_queries_without_url_tail_leaks() -> None:
@@ -1056,12 +1079,17 @@ def test_service_replaces_non_object_metadata_during_invalidation(isolated_db) -
     assert old_after["metadata"]["metadata_replaced_due_to_non_object"] is True
     assert old_after["metadata"]["invalidated_by_signal_id"] == new_sell["id"]
 
-def test_service_duplicate_old_signal_does_not_invalidate_newer_opposing_signal(isolated_db, monkeypatch) -> None:
+
+def test_service_duplicate_old_signal_does_not_invalidate_newer_opposing_signal(
+    isolated_db, monkeypatch
+) -> None:
     service = DecisionSignalService(db_manager=isolated_db)
     buy_payload = _payload(source_report_id=395, trace_id="trace-old-replay-buy", action="buy")
     old_buy = service.create_signal(buy_payload)["item"]
 
-    monkeypatch.setattr(service, "_invalidate_opposing_active_signals", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(
+        service, "_invalidate_opposing_active_signals", lambda *_args, **_kwargs: None
+    )
     new_sell = service.create_signal(
         _payload(source_report_id=396, trace_id="trace-old-replay-sell", action="sell")
     )["item"]
@@ -1075,7 +1103,9 @@ def test_service_duplicate_old_signal_does_not_invalidate_newer_opposing_signal(
     assert service.get_signal(old_buy["id"])["status"] == "active"
 
 
-def test_service_relaxed_active_fill_does_not_invalidate_newer_opposing_signal(isolated_db, monkeypatch) -> None:
+def test_service_relaxed_active_fill_does_not_invalidate_newer_opposing_signal(
+    isolated_db, monkeypatch
+) -> None:
     service = DecisionSignalService(db_manager=isolated_db)
     buy_payload = _payload(source_report_id=397, trace_id="trace-relaxed-fill-buy", action="buy")
     old_buy = service.create_signal(buy_payload)["item"]
@@ -1086,7 +1116,9 @@ def test_service_relaxed_active_fill_does_not_invalidate_newer_opposing_signal(i
         row.market_phase = None
         session.commit()
 
-    monkeypatch.setattr(service, "_invalidate_opposing_active_signals", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(
+        service, "_invalidate_opposing_active_signals", lambda *_args, **_kwargs: None
+    )
     new_sell = service.create_signal(
         _payload(source_report_id=398, trace_id="trace-relaxed-fill-sell", action="sell")
     )["item"]

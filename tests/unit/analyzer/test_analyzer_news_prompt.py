@@ -28,9 +28,13 @@ class AnalyzerNewsPromptTestCase(unittest.TestCase):
         self.assertFalse(_contains_trend_hint("并未形成上升趋势，继续观察。", _BULLISH_TREND_HINTS))
         self.assertFalse(_contains_trend_hint("没有形成多头排列，继续观察。", _BULLISH_TREND_HINTS))
         self.assertFalse(_contains_trend_hint("当前无多头排列，仍需观察。", _BULLISH_TREND_HINTS))
-        self.assertFalse(_contains_trend_hint("尚不属于上升趋势，反弹仍待确认。", _BULLISH_TREND_HINTS))
+        self.assertFalse(
+            _contains_trend_hint("尚不属于上升趋势，反弹仍待确认。", _BULLISH_TREND_HINTS)
+        )
         self.assertFalse(_contains_trend_hint("当前非多头排列，仍需观察。", _BULLISH_TREND_HINTS))
-        self.assertFalse(_contains_trend_hint("This is not a bullish trend yet.", _BULLISH_TREND_HINTS))
+        self.assertFalse(
+            _contains_trend_hint("This is not a bullish trend yet.", _BULLISH_TREND_HINTS)
+        )
 
     def test_contains_trend_hint_scans_later_non_negated_occurrences(self) -> None:
         self.assertTrue(
@@ -41,34 +45,52 @@ class AnalyzerNewsPromptTestCase(unittest.TestCase):
         )
 
     def test_contains_trend_hint_keeps_contrast_clause_target_hint(self) -> None:
-        self.assertTrue(_contains_trend_hint("不是空头而是多头排列，趋势修复。", _BULLISH_TREND_HINTS))
-        self.assertFalse(_contains_trend_hint("未转为上升趋势，反弹仍待确认。", _BULLISH_TREND_HINTS))
+        self.assertTrue(
+            _contains_trend_hint("不是空头而是多头排列，趋势修复。", _BULLISH_TREND_HINTS)
+        )
+        self.assertFalse(
+            _contains_trend_hint("未转为上升趋势，反弹仍待确认。", _BULLISH_TREND_HINTS)
+        )
 
     def test_contains_trend_hint_ignores_single_character_prefixes_in_common_words(self) -> None:
-        self.assertTrue(_contains_trend_hint("非常明显的多头排列，趋势仍在延续。", _BULLISH_TREND_HINTS))
-        self.assertTrue(_contains_trend_hint("未来上升趋势若放量将进一步确认。", _BULLISH_TREND_HINTS))
+        self.assertTrue(
+            _contains_trend_hint("非常明显的多头排列，趋势仍在延续。", _BULLISH_TREND_HINTS)
+        )
+        self.assertTrue(
+            _contains_trend_hint("未来上升趋势若放量将进一步确认。", _BULLISH_TREND_HINTS)
+        )
         self.assertEqual(
-            _infer_trend_direction({"trend_status": "非常明显的多头排列", "ma_alignment": "未来上升趋势逐步明确"}),
+            _infer_trend_direction(
+                {"trend_status": "非常明显的多头排列", "ma_alignment": "未来上升趋势逐步明确"}
+            ),
             "bullish",
         )
 
     def test_infer_trend_direction_recognizes_weak_bullish_and_bearish_states(self) -> None:
         self.assertEqual(
-            _infer_trend_direction({"trend_status": "弱势多头", "ma_alignment": "弱势多头，MA5>MA10 但 MA10≤MA20"}),
+            _infer_trend_direction(
+                {"trend_status": "弱势多头", "ma_alignment": "弱势多头，MA5>MA10 但 MA10≤MA20"}
+            ),
             "bullish",
         )
         self.assertEqual(
-            _infer_trend_direction({"trend_status": "弱势空头", "ma_alignment": "弱势空头，MA5<MA10 但 MA10≥MA20"}),
+            _infer_trend_direction(
+                {"trend_status": "弱势空头", "ma_alignment": "弱势空头，MA5<MA10 但 MA10≥MA20"}
+            ),
             "bearish",
         )
 
     def test_infer_trend_direction_ignores_negated_bullish_hints(self) -> None:
         self.assertEqual(
-            _infer_trend_direction({"trend_status": "未形成上升趋势", "ma_alignment": "当前非多头排列"}),
+            _infer_trend_direction(
+                {"trend_status": "未形成上升趋势", "ma_alignment": "当前非多头排列"}
+            ),
             "neutral",
         )
         self.assertEqual(
-            _infer_trend_direction({"trend_status": "没有形成多头排列", "ma_alignment": "当前无上升趋势"}),
+            _infer_trend_direction(
+                {"trend_status": "没有形成多头排列", "ma_alignment": "当前无上升趋势"}
+            ),
             "neutral",
         )
 
@@ -92,7 +114,9 @@ class AnalyzerNewsPromptTestCase(unittest.TestCase):
         self.assertIn("### 技能 1: 波段低吸", prompt)
         self.assertNotIn("专注于趋势交易", prompt)
 
-    def test_analysis_prompt_uses_injected_skill_sections_instead_of_hardcoded_trend_baseline(self) -> None:
+    def test_analysis_prompt_uses_injected_skill_sections_instead_of_hardcoded_trend_baseline(
+        self,
+    ) -> None:
         with patch.object(GeminiAnalyzer, "_init_litellm", return_value=None):
             analyzer = GeminiAnalyzer(
                 skill_instructions="### 技能 1: 放量突破\n- 关注成交量和阻力位",
@@ -133,7 +157,10 @@ class AnalyzerNewsPromptTestCase(unittest.TestCase):
             self.assertIn('"phase_decision"', prompt)
             self.assertIn('"watch_conditions"', prompt)
             self.assertIn('"data_limitations"', prompt)
-            self.assertIn("quote/daily_bars/technical 存在 stale、fallback、missing、fetch_failed、partial 或 estimated", prompt)
+            self.assertIn(
+                "quote/daily_bars/technical 存在 stale、fallback、missing、fetch_failed、partial 或 estimated",
+                prompt,
+            )
             self.assertIn("`confidence_level` 不得为高", prompt)
 
     def test_analysis_prompt_contains_actionability_guardrails(self) -> None:
@@ -160,7 +187,10 @@ class AnalyzerNewsPromptTestCase(unittest.TestCase):
                 "earnings": {
                     "data": {
                         "financial_report": {"report_date": "2025-12-31", "revenue": 1000},
-                        "dividend": {"ttm_cash_dividend_per_share": 1.2, "ttm_dividend_yield_pct": 2.4},
+                        "dividend": {
+                            "ttm_cash_dividend_per_share": 1.2,
+                            "ttm_dividend_yield_pct": 2.4,
+                        },
                     }
                 }
             },
@@ -235,7 +265,9 @@ class AnalyzerNewsPromptTestCase(unittest.TestCase):
         self.assertIn("近1日的新闻搜索结果", prompt)
         self.assertIn("超出近1日窗口的新闻一律忽略", prompt)
 
-    def test_format_prompt_injects_market_phase_and_pack_summary_before_technical_data(self) -> None:
+    def test_format_prompt_injects_market_phase_and_pack_summary_before_technical_data(
+        self,
+    ) -> None:
         with patch.object(GeminiAnalyzer, "_init_litellm", return_value=None):
             analyzer = GeminiAnalyzer()
 
@@ -475,7 +507,7 @@ class AnalyzerNewsPromptTestCase(unittest.TestCase):
 
         self.assertIn("当前结构是否满足激活技能的关键触发条件", prompt)
         self.assertNotIn("是否满足 MA5>MA10>MA20 多头排列", prompt)
-        self.assertNotIn("超过5%必须标注\"严禁追高\"", prompt)
+        self.assertNotIn('超过5%必须标注"严禁追高"', prompt)
         self.assertNotIn("MA5>MA10>MA20为多头", prompt)
 
     def test_format_prompt_removes_bullish_reasons_when_final_trend_is_bearish(self) -> None:
@@ -581,7 +613,11 @@ class AnalyzerNewsPromptTestCase(unittest.TestCase):
                 "volume_trend": "量能一般",
                 "buy_signal": "观察",
                 "signal_score": 45,
-                "signal_reasons": ["弱势多头修复", "多头排列，持续上涨", "事件催化存在但技术待确认"],
+                "signal_reasons": [
+                    "弱势多头修复",
+                    "多头排列，持续上涨",
+                    "事件催化存在但技术待确认",
+                ],
                 "risk_factors": ["MA10 压制仍在"],
             },
         }

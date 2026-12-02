@@ -7,10 +7,10 @@ from playwright.async_api import Page, Locator, TimeoutError as PlaywrightTimeou
 
 
 def wait_for_visible(
-        selector: str,
-        timeout: float = 30000,
-        poll_interval: float = 500,
-        raise_on_timeout: bool = True,
+    selector: str,
+    timeout: float = 30000,
+    poll_interval: float = 500,
+    raise_on_timeout: bool = True,
 ):
     """
     Decorator that waits for a Playwright page element to be visible
@@ -42,9 +42,7 @@ def wait_for_visible(
         async def wrapper(*args, **kwargs):
             # Resolve the Page object — accept it as the first positional arg
             # or via a 'page' keyword argument.
-            page: Page = kwargs.get("page") or next(
-                (a for a in args if isinstance(a, Page)), None
-            )
+            page: Page = kwargs.get("page") or next((a for a in args if isinstance(a, Page)), None)
             if page is None:
                 raise ValueError(
                     "wait_for_visible: could not find a Playwright `Page` instance "
@@ -77,9 +75,9 @@ def wait_for_visible(
 # Synchronous variant (uses Playwright's sync API)
 # ---------------------------------------------------------------------------
 def wait_for_visible_sync(
-        selector: str,
-        timeout: float = 30000,
-        raise_on_timeout: bool = True,
+    selector: str,
+    timeout: float = 30000,
+    raise_on_timeout: bool = True,
 ):
     """
     Synchronous version of wait_for_visible for use with
@@ -176,6 +174,7 @@ def repeat(times):
 # Example usage
 # -------------------------
 
+
 @log_call
 def greet(name):
     print(f"Hello, {name}!")
@@ -202,12 +201,10 @@ if __name__ == "__main__":
 
     from playwright.async_api import async_playwright
 
-
     # --- Async example ---
     @wait_for_visible("#hero-heading", timeout=10_000)
     async def scrape_heading(page: Page) -> str:
         return await page.inner_text("#hero-heading")
-
 
     async def main():
         async with async_playwright() as p:
@@ -217,6 +214,5 @@ if __name__ == "__main__":
             heading = await scrape_heading(page)
             print("Heading:", heading)
             await browser.close()
-
 
     asyncio.run(main())

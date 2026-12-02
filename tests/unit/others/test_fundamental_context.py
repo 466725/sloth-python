@@ -61,12 +61,14 @@ class TestFundamentalContext(unittest.TestCase):
             "source_chain": [],
             "errors": [],
         }
-        with patch("ai_stock.config.get_config", return_value=cfg), \
-                patch.object(manager, "get_realtime_quote", return_value=None), \
-                patch(
-                    "ai_stock.stock_data.yfinance_fundamental_adapter.YfinanceFundamentalAdapter.get_fundamental_bundle",
-                    return_value=empty_bundle,
-                ):
+        with (
+            patch("ai_stock.config.get_config", return_value=cfg),
+            patch.object(manager, "get_realtime_quote", return_value=None),
+            patch(
+                "ai_stock.stock_data.yfinance_fundamental_adapter.YfinanceFundamentalAdapter.get_fundamental_bundle",
+                return_value=empty_bundle,
+            ),
+        ):
             ctx = manager.get_fundamental_context("AAPL")
         self.assertEqual(ctx["market"], "us")
         self.assertEqual(ctx["status"], "not_supported")
@@ -102,12 +104,14 @@ class TestFundamentalContext(unittest.TestCase):
             "source_chain": [],
             "errors": [],
         }
-        with patch("ai_stock.config.get_config", return_value=cfg), \
-                patch.object(manager, "get_realtime_quote", return_value=quote), \
-                patch(
-                    "ai_stock.stock_data.fundamental_adapter.AkshareFundamentalAdapter.get_fundamental_bundle",
-                    return_value=bundle,
-                ):
+        with (
+            patch("ai_stock.config.get_config", return_value=cfg),
+            patch.object(manager, "get_realtime_quote", return_value=quote),
+            patch(
+                "ai_stock.stock_data.fundamental_adapter.AkshareFundamentalAdapter.get_fundamental_bundle",
+                return_value=bundle,
+            ),
+        ):
             ctx = manager.get_fundamental_context("159915")
         self.assertEqual(ctx["market"], "cn")
         self.assertIn(ctx["status"], ("partial", "not_supported"))
@@ -124,7 +128,10 @@ class TestFundamentalContext(unittest.TestCase):
         efinance = _DummyFetcher(
             "EfinanceFetcher",
             priority=0,
-            rankings=([{"name": "地产", "change_pct": 2.0}], [{"name": "煤炭", "change_pct": -2.0}]),
+            rankings=(
+                [{"name": "地产", "change_pct": 2.0}],
+                [{"name": "煤炭", "change_pct": -2.0}],
+            ),
         )
         manager = DataFetcherManager(fetchers=[efinance, akshare])
         top, bottom = manager.get_sector_rankings(1)
@@ -147,18 +154,33 @@ class TestFundamentalContext(unittest.TestCase):
             circ_mv=7.0e10,
             source=SimpleNamespace(value="tencent"),
         )
-        with patch("ai_stock.config.get_config", return_value=cfg), \
-                patch.object(manager, "get_realtime_quote", return_value=quote), \
-                patch("ai_stock.stock_data.fundamental_adapter.AkshareFundamentalAdapter.get_fundamental_bundle", return_value={
+        with (
+            patch("ai_stock.config.get_config", return_value=cfg),
+            patch.object(manager, "get_realtime_quote", return_value=quote),
+            patch(
+                "ai_stock.stock_data.fundamental_adapter.AkshareFundamentalAdapter.get_fundamental_bundle",
+                return_value={
                     "growth": {"revenue_yoy": 10.1, "net_profit_yoy": 8.5},
                     "earnings": {"forecast_summary": "预增"},
                     "institution": {"institution_holding_change": 1.2},
                     "source_chain": ["growth:akshare"],
                     "errors": [],
-                }), \
-                patch.object(manager, "get_capital_flow_context", return_value={"status": "partial", "source_chain": []}), \
-                patch.object(manager, "get_dragon_tiger_context", return_value={"status": "partial", "source_chain": []}), \
-                patch.object(manager, "get_board_context", return_value={"status": "partial", "source_chain": []}):
+                },
+            ),
+            patch.object(
+                manager,
+                "get_capital_flow_context",
+                return_value={"status": "partial", "source_chain": []},
+            ),
+            patch.object(
+                manager,
+                "get_dragon_tiger_context",
+                return_value={"status": "partial", "source_chain": []},
+            ),
+            patch.object(
+                manager, "get_board_context", return_value={"status": "partial", "source_chain": []}
+            ),
+        ):
             ctx = manager.get_fundamental_context("600519", budget_seconds=1.5)
         self.assertEqual(ctx["market"], "cn")
         self.assertIn("valuation", ctx)
@@ -204,15 +226,21 @@ class TestFundamentalContext(unittest.TestCase):
             budgets["boards"] = budget_seconds
             return {"status": "not_supported", "source_chain": [], "errors": [], "data": {}}
 
-        with patch("ai_stock.config.get_config", return_value=cfg), \
-                patch.object(manager, "get_realtime_quote", return_value=quote), \
-                patch(
-                    "ai_stock.stock_data.fundamental_adapter.AkshareFundamentalAdapter.get_fundamental_bundle",
-                    return_value=bundle,
-                ), \
-                patch.object(manager, "get_capital_flow_context", side_effect=_capital_flow_side_effect), \
-                patch.object(manager, "get_dragon_tiger_context", side_effect=_dragon_tiger_side_effect), \
-                patch.object(manager, "get_board_context", side_effect=_boards_side_effect):
+        with (
+            patch("ai_stock.config.get_config", return_value=cfg),
+            patch.object(manager, "get_realtime_quote", return_value=quote),
+            patch(
+                "ai_stock.stock_data.fundamental_adapter.AkshareFundamentalAdapter.get_fundamental_bundle",
+                return_value=bundle,
+            ),
+            patch.object(
+                manager, "get_capital_flow_context", side_effect=_capital_flow_side_effect
+            ),
+            patch.object(
+                manager, "get_dragon_tiger_context", side_effect=_dragon_tiger_side_effect
+            ),
+            patch.object(manager, "get_board_context", side_effect=_boards_side_effect),
+        ):
             manager.get_fundamental_context("600519")
 
         self.assertGreater(budgets.get("capital_flow", 0.0), 0.0)
@@ -288,12 +316,14 @@ class TestFundamentalContext(unittest.TestCase):
             "source_chain": [],
             "errors": [],
         }
-        with patch("ai_stock.config.get_config", return_value=cfg), \
-                patch.object(manager, "get_realtime_quote", return_value=quote), \
-                patch(
-                    "ai_stock.stock_data.fundamental_adapter.AkshareFundamentalAdapter.get_fundamental_bundle",
-                    return_value=bundle,
-                ):
+        with (
+            patch("ai_stock.config.get_config", return_value=cfg),
+            patch.object(manager, "get_realtime_quote", return_value=quote),
+            patch(
+                "ai_stock.stock_data.fundamental_adapter.AkshareFundamentalAdapter.get_fundamental_bundle",
+                return_value=bundle,
+            ),
+        ):
             ctx = manager.get_fundamental_context("600519")
 
         self.assertEqual(ctx["coverage"].get("valuation"), "partial")
@@ -317,17 +347,19 @@ class TestFundamentalContext(unittest.TestCase):
             fundamental_fetch_timeout_seconds=0.8,
             fundamental_retry_max=1,
         )
-        with patch("ai_stock.config.get_config", return_value=cfg), \
-                patch(
-                    "ai_stock.stock_data.fundamental_adapter.AkshareFundamentalAdapter.get_capital_flow",
-                    return_value={
-                        "status": "not_supported",
-                        "stock_flow": {},
-                        "sector_rankings": {"top": [], "bottom": []},
-                        "source_chain": [],
-                        "errors": [],
-                    },
-                ):
+        with (
+            patch("ai_stock.config.get_config", return_value=cfg),
+            patch(
+                "ai_stock.stock_data.fundamental_adapter.AkshareFundamentalAdapter.get_capital_flow",
+                return_value={
+                    "status": "not_supported",
+                    "stock_flow": {},
+                    "sector_rankings": {"top": [], "bottom": []},
+                    "source_chain": [],
+                    "errors": [],
+                },
+            ),
+        ):
             ctx = manager.get_capital_flow_context("600519", budget_seconds=0.5)
         self.assertEqual(ctx["status"], "not_supported")
 

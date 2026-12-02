@@ -57,7 +57,9 @@ def _unsupported_fund_flow() -> dict:
 
 
 def _unsupported_fund_flow_caps() -> dict:
-    return {"capital_flow": {"status": "NOT_SUPPORTED", "data": {"stock_flow": {"main_net_inflow": 0}}}}
+    return {
+        "capital_flow": {"status": "NOT_SUPPORTED", "data": {"stock_flow": {"main_net_inflow": 0}}}
+    }
 
 
 def test_capital_flow_bias_is_unavailable_when_stock_flow_data_is_missing() -> None:

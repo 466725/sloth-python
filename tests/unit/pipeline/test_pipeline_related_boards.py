@@ -121,5 +121,6 @@ class PipelineRelatedBoardsTestCase(unittest.TestCase):
         self.assertEqual(enriched["belong_boards"], [{"name": "白酒"}])
         pipeline.fetcher_manager.get_belong_boards.assert_called_once_with("SH600519")
 
+
 if __name__ == "__main__":
     unittest.main()

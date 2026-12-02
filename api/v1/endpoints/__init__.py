@@ -20,6 +20,7 @@ from api.v1.endpoints import (
     alerts,
     decision_signals,
 )
+
 __all__ = [
     "health",
     "analysis",

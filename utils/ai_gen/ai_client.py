@@ -35,4 +35,3 @@ class OpenAIChatScriptClient:
             temperature=0.2,
         )
         return (response.choices[0].message.content or "").strip()
-

@@ -16,13 +16,13 @@ from ai_stock.core import trading_calendar
 
 class _FakeCalendar:
     def __init__(
-            self,
-            sessions,
-            close_hour: int,
-            tz_name: str,
-            open_time: time = time(9, 30),
-            break_start: Optional[time] = None,
-            break_end: Optional[time] = None,
+        self,
+        sessions,
+        close_hour: int,
+        tz_name: str,
+        open_time: time = time(9, 30),
+        break_start: Optional[time] = None,
+        break_end: Optional[time] = None,
     ):
         self._sessions = sorted(sessions)
         self._close_hour = close_hour
@@ -124,11 +124,14 @@ class EffectiveTradingDateTestCase(unittest.TestCase):
         )
         current_time = datetime(2026, 3, 28, 10, 0, tzinfo=ZoneInfo("Asia/Shanghai"))
 
-        with patch.object(trading_calendar, "_XCALS_AVAILABLE", True), patch.object(
+        with (
+            patch.object(trading_calendar, "_XCALS_AVAILABLE", True),
+            patch.object(
                 trading_calendar,
                 "xcals",
                 SimpleNamespace(get_calendar=lambda _ex: fake_calendar),
                 create=True,
+            ),
         ):
             result = trading_calendar.get_effective_trading_date("cn", current_time=current_time)
 
@@ -142,11 +145,14 @@ class EffectiveTradingDateTestCase(unittest.TestCase):
         )
         current_time = datetime(2026, 1, 1, 12, 0, tzinfo=ZoneInfo("Asia/Shanghai"))
 
-        with patch.object(trading_calendar, "_XCALS_AVAILABLE", True), patch.object(
+        with (
+            patch.object(trading_calendar, "_XCALS_AVAILABLE", True),
+            patch.object(
                 trading_calendar,
                 "xcals",
                 SimpleNamespace(get_calendar=lambda _ex: fake_calendar),
                 create=True,
+            ),
         ):
             result = trading_calendar.get_effective_trading_date("cn", current_time=current_time)
 
@@ -167,11 +173,14 @@ class EffectiveTradingDateTestCase(unittest.TestCase):
             tzinfo=ZoneInfo("America/New_York"),
         )
 
-        with patch.object(trading_calendar, "_XCALS_AVAILABLE", True), patch.object(
+        with (
+            patch.object(trading_calendar, "_XCALS_AVAILABLE", True),
+            patch.object(
                 trading_calendar,
                 "xcals",
                 SimpleNamespace(get_calendar=lambda _ex: fake_calendar),
                 create=True,
+            ),
         ):
             result = trading_calendar.get_effective_trading_date("us", current_time=current_time)
 
@@ -192,11 +201,14 @@ class EffectiveTradingDateTestCase(unittest.TestCase):
             tzinfo=ZoneInfo("America/New_York"),
         )
 
-        with patch.object(trading_calendar, "_XCALS_AVAILABLE", True), patch.object(
+        with (
+            patch.object(trading_calendar, "_XCALS_AVAILABLE", True),
+            patch.object(
                 trading_calendar,
                 "xcals",
                 SimpleNamespace(get_calendar=lambda _ex: fake_calendar),
                 create=True,
+            ),
         ):
             result = trading_calendar.get_effective_trading_date("us", current_time=current_time)
 
@@ -210,11 +222,14 @@ class EffectiveTradingDateTestCase(unittest.TestCase):
         )
         current_time = datetime(2026, 3, 27, 1, 0, tzinfo=timezone.utc)
 
-        with patch.object(trading_calendar, "_XCALS_AVAILABLE", True), patch.object(
+        with (
+            patch.object(trading_calendar, "_XCALS_AVAILABLE", True),
+            patch.object(
                 trading_calendar,
                 "xcals",
                 SimpleNamespace(get_calendar=lambda _ex: fake_calendar),
                 create=True,
+            ),
         ):
             result = trading_calendar.get_effective_trading_date("us", current_time=current_time)
 
@@ -223,13 +238,20 @@ class EffectiveTradingDateTestCase(unittest.TestCase):
     def test_unsupported_market_falls_back_to_utc_date(self):
         current_time = datetime(2026, 3, 27, 18, 0, tzinfo=timezone.utc)
 
-        with patch.object(trading_calendar, "_XCALS_AVAILABLE", True), patch.object(
+        with (
+            patch.object(trading_calendar, "_XCALS_AVAILABLE", True),
+            patch.object(
                 trading_calendar,
                 "xcals",
-                SimpleNamespace(get_calendar=lambda _ex: (_ for _ in ()).throw(RuntimeError("boom"))),
+                SimpleNamespace(
+                    get_calendar=lambda _ex: (_ for _ in ()).throw(RuntimeError("boom"))
+                ),
                 create=True,
+            ),
         ):
-            result = trading_calendar.get_effective_trading_date("unknown", current_time=current_time)
+            result = trading_calendar.get_effective_trading_date(
+                "unknown", current_time=current_time
+            )
 
         self.assertEqual(result, date(2026, 3, 27))
 
@@ -238,16 +260,19 @@ class InferMarketPhaseTestCase(unittest.TestCase):
     """Tests for the Issue #1386 P0 market phase baseline."""
 
     def _infer_with_calendar(
-            self,
-            market: str,
-            current_time: datetime,
-            fake_calendar: _FakeCalendar,
+        self,
+        market: str,
+        current_time: datetime,
+        fake_calendar: _FakeCalendar,
     ) -> trading_calendar.MarketPhase:
-        with patch.object(trading_calendar, "_XCALS_AVAILABLE", True), patch.object(
+        with (
+            patch.object(trading_calendar, "_XCALS_AVAILABLE", True),
+            patch.object(
                 trading_calendar,
                 "xcals",
                 _calendar_namespace(fake_calendar),
                 create=True,
+            ),
         ):
             return trading_calendar.infer_market_phase(market, current_time=current_time)
 
@@ -262,9 +287,18 @@ class InferMarketPhaseTestCase(unittest.TestCase):
         )
 
         cases = (
-            (datetime(2026, 3, 27, 9, 29, tzinfo=ZoneInfo("Asia/Shanghai")), trading_calendar.MarketPhase.PREMARKET),
-            (datetime(2026, 3, 27, 9, 30, tzinfo=ZoneInfo("Asia/Shanghai")), trading_calendar.MarketPhase.INTRADAY),
-            (datetime(2026, 3, 27, 11, 29, tzinfo=ZoneInfo("Asia/Shanghai")), trading_calendar.MarketPhase.INTRADAY),
+            (
+                datetime(2026, 3, 27, 9, 29, tzinfo=ZoneInfo("Asia/Shanghai")),
+                trading_calendar.MarketPhase.PREMARKET,
+            ),
+            (
+                datetime(2026, 3, 27, 9, 30, tzinfo=ZoneInfo("Asia/Shanghai")),
+                trading_calendar.MarketPhase.INTRADAY,
+            ),
+            (
+                datetime(2026, 3, 27, 11, 29, tzinfo=ZoneInfo("Asia/Shanghai")),
+                trading_calendar.MarketPhase.INTRADAY,
+            ),
             (
                 datetime(2026, 3, 27, 11, 30, tzinfo=ZoneInfo("Asia/Shanghai")),
                 trading_calendar.MarketPhase.LUNCH_BREAK,
@@ -273,8 +307,14 @@ class InferMarketPhaseTestCase(unittest.TestCase):
                 datetime(2026, 3, 27, 12, 59, tzinfo=ZoneInfo("Asia/Shanghai")),
                 trading_calendar.MarketPhase.LUNCH_BREAK,
             ),
-            (datetime(2026, 3, 27, 13, 0, tzinfo=ZoneInfo("Asia/Shanghai")), trading_calendar.MarketPhase.INTRADAY),
-            (datetime(2026, 3, 27, 14, 56, tzinfo=ZoneInfo("Asia/Shanghai")), trading_calendar.MarketPhase.INTRADAY),
+            (
+                datetime(2026, 3, 27, 13, 0, tzinfo=ZoneInfo("Asia/Shanghai")),
+                trading_calendar.MarketPhase.INTRADAY,
+            ),
+            (
+                datetime(2026, 3, 27, 14, 56, tzinfo=ZoneInfo("Asia/Shanghai")),
+                trading_calendar.MarketPhase.INTRADAY,
+            ),
             (
                 datetime(2026, 3, 27, 14, 57, tzinfo=ZoneInfo("Asia/Shanghai")),
                 trading_calendar.MarketPhase.CLOSING_AUCTION,
@@ -291,7 +331,9 @@ class InferMarketPhaseTestCase(unittest.TestCase):
 
         for current_time, expected in cases:
             with self.subTest(current_time=current_time):
-                self.assertEqual(self._infer_with_calendar("cn", current_time, fake_calendar), expected)
+                self.assertEqual(
+                    self._infer_with_calendar("cn", current_time, fake_calendar), expected
+                )
 
     def test_cn_non_trading_day_returns_non_trading(self):
         fake_calendar = _FakeCalendar(
@@ -362,7 +404,9 @@ class InferMarketPhaseTestCase(unittest.TestCase):
 
         for current_time, expected in cases:
             with self.subTest(current_time=current_time):
-                self.assertEqual(self._infer_with_calendar("us", current_time, fake_calendar), expected)
+                self.assertEqual(
+                    self._infer_with_calendar("us", current_time, fake_calendar), expected
+                )
 
     def test_unknown_market_and_calendar_failures_return_unknown(self):
         current_time = datetime(2026, 3, 27, 10, 0, tzinfo=ZoneInfo("Asia/Shanghai"))
@@ -384,11 +428,16 @@ class InferMarketPhaseTestCase(unittest.TestCase):
                 trading_calendar.infer_market_phase("cn", current_time=current_time),
                 trading_calendar.MarketPhase.UNKNOWN,
             )
-        with patch.object(trading_calendar, "_XCALS_AVAILABLE", True), patch.object(
+        with (
+            patch.object(trading_calendar, "_XCALS_AVAILABLE", True),
+            patch.object(
                 trading_calendar,
                 "xcals",
-                SimpleNamespace(get_calendar=lambda _ex: (_ for _ in ()).throw(RuntimeError("boom"))),
+                SimpleNamespace(
+                    get_calendar=lambda _ex: (_ for _ in ()).throw(RuntimeError("boom"))
+                ),
                 create=True,
+            ),
         ):
             self.assertEqual(
                 trading_calendar.infer_market_phase("cn", current_time=current_time),
@@ -453,16 +502,19 @@ class MarketPhaseContextTestCase(unittest.TestCase):
     """Tests for the Issue #1386 P1a runtime market phase context."""
 
     def _build_with_calendar(
-            self,
-            market: str,
-            current_time: datetime,
-            fake_calendar: _FakeCalendar,
+        self,
+        market: str,
+        current_time: datetime,
+        fake_calendar: _FakeCalendar,
     ) -> trading_calendar.MarketPhaseContext:
-        with patch.object(trading_calendar, "_XCALS_AVAILABLE", True), patch.object(
+        with (
+            patch.object(trading_calendar, "_XCALS_AVAILABLE", True),
+            patch.object(
                 trading_calendar,
                 "xcals",
                 _calendar_namespace(fake_calendar),
                 create=True,
+            ),
         ):
             return trading_calendar.build_market_phase_context(
                 market=market,
@@ -566,14 +618,14 @@ class MarketPhaseContextTestCase(unittest.TestCase):
         )
 
         for (
-                current_time,
-                phase,
-                is_trading_day,
-                is_market_open_now,
-                is_partial_bar,
-                minutes_to_open,
-                minutes_to_close,
-                effective_date,
+            current_time,
+            phase,
+            is_trading_day,
+            is_market_open_now,
+            is_partial_bar,
+            minutes_to_open,
+            minutes_to_close,
+            effective_date,
         ) in cases:
             with self.subTest(phase=phase):
                 ctx = self._build_with_calendar("cn", current_time, fake_calendar)
@@ -589,7 +641,9 @@ class MarketPhaseContextTestCase(unittest.TestCase):
                     effective_date.isoformat(),
                 )
 
-    def test_manual_analysis_phase_overrides_non_trading_day_without_rewriting_calendar_fields(self):
+    def test_manual_analysis_phase_overrides_non_trading_day_without_rewriting_calendar_fields(
+        self,
+    ):
         fake_calendar = _FakeCalendar(
             sessions=[date(2026, 3, 26), date(2026, 3, 27)],
             close_hour=15,
@@ -599,11 +653,14 @@ class MarketPhaseContextTestCase(unittest.TestCase):
             break_end=time(13, 0),
         )
 
-        with patch.object(trading_calendar, "_XCALS_AVAILABLE", True), patch.object(
+        with (
+            patch.object(trading_calendar, "_XCALS_AVAILABLE", True),
+            patch.object(
                 trading_calendar,
                 "xcals",
                 _calendar_namespace(fake_calendar),
                 create=True,
+            ),
         ):
             ctx = trading_calendar.build_market_phase_context(
                 market="cn",
@@ -631,11 +688,14 @@ class MarketPhaseContextTestCase(unittest.TestCase):
             open_time=time(9, 30),
         )
 
-        with patch.object(trading_calendar, "_XCALS_AVAILABLE", True), patch.object(
+        with (
+            patch.object(trading_calendar, "_XCALS_AVAILABLE", True),
+            patch.object(
                 trading_calendar,
                 "xcals",
                 _calendar_namespace(fake_calendar),
                 create=True,
+            ),
         ):
             ctx = trading_calendar.build_market_phase_context(
                 market="cn",
@@ -684,11 +744,16 @@ class MarketPhaseContextTestCase(unittest.TestCase):
     def test_calendar_error_warning_code(self):
         current_time = datetime(2026, 3, 27, 10, 0, tzinfo=ZoneInfo("Asia/Shanghai"))
 
-        with patch.object(trading_calendar, "_XCALS_AVAILABLE", True), patch.object(
+        with (
+            patch.object(trading_calendar, "_XCALS_AVAILABLE", True),
+            patch.object(
                 trading_calendar,
                 "xcals",
-                SimpleNamespace(get_calendar=lambda _ex: (_ for _ in ()).throw(RuntimeError("boom"))),
+                SimpleNamespace(
+                    get_calendar=lambda _ex: (_ for _ in ()).throw(RuntimeError("boom"))
+                ),
                 create=True,
+            ),
         ):
             ctx = trading_calendar.build_market_phase_context(
                 market="cn",

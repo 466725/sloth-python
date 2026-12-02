@@ -56,7 +56,9 @@ def build_decision_signal_payload_from_report(
     raw_code = str(getattr(result, "code", "") or "").strip()
     market = get_market_for_stock(normalize_stock_code(raw_code))
     if not market:
-        logger.warning("Skip decision signal extraction: unrecognized market stock_code=%s", raw_code)
+        logger.warning(
+            "Skip decision signal extraction: unrecognized market stock_code=%s", raw_code
+        )
         return None
 
     dashboard = _as_mapping(getattr(result, "dashboard", None))
@@ -160,7 +162,7 @@ def _first_text(*values: Any) -> Optional[str]:
 def _score_from_result(value: Any) -> Optional[int]:
     try:
         score = int(float(value))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
     return score if 0 <= score <= 100 else None
 
@@ -170,18 +172,30 @@ def _confidence_from_level(value: Any) -> Optional[float]:
     return _CONFIDENCE_MAP.get(key)
 
 
-def _entry_range(ideal_buy: Optional[float], secondary_buy: Optional[float]) -> tuple[Optional[float], Optional[float]]:
+def _entry_range(
+    ideal_buy: Optional[float], secondary_buy: Optional[float]
+) -> tuple[Optional[float], Optional[float]]:
     """Return numeric entry bounds while preserving single-value source semantics."""
 
-    low = ideal_buy if ideal_buy is not None and math.isfinite(ideal_buy) and ideal_buy > 0 else None
-    high = secondary_buy if secondary_buy is not None and math.isfinite(secondary_buy) and secondary_buy > 0 else None
+    low = (
+        ideal_buy if ideal_buy is not None and math.isfinite(ideal_buy) and ideal_buy > 0 else None
+    )
+    high = (
+        secondary_buy
+        if secondary_buy is not None and math.isfinite(secondary_buy) and secondary_buy > 0
+        else None
+    )
     if low is not None and high is not None and low > high:
         return high, low
     return low, high
 
 
-def _extract_market_phase(context_snapshot: Optional[Mapping[str, Any]], result: AnalysisResult) -> Optional[str]:
-    snapshot_phase = _as_mapping(_as_mapping(context_snapshot).get("market_phase_summary")).get("phase")
+def _extract_market_phase(
+    context_snapshot: Optional[Mapping[str, Any]], result: AnalysisResult
+) -> Optional[str]:
+    snapshot_phase = _as_mapping(_as_mapping(context_snapshot).get("market_phase_summary")).get(
+        "phase"
+    )
     if snapshot_phase:
         return str(snapshot_phase)
     result_phase = _as_mapping(getattr(result, "market_phase_summary", None)).get("phase")
@@ -204,7 +218,9 @@ def _extract_market_phase_summary(
     return summary or None
 
 
-def _extract_data_quality(context_snapshot: Optional[Mapping[str, Any]], result: AnalysisResult) -> Optional[Any]:
+def _extract_data_quality(
+    context_snapshot: Optional[Mapping[str, Any]], result: AnalysisResult
+) -> Optional[Any]:
     snapshot_quality = _as_mapping(
         _as_mapping(context_snapshot).get("analysis_context_pack_overview")
     ).get("data_quality")

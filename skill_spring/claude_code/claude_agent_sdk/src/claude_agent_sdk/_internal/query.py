@@ -34,7 +34,9 @@ if TYPE_CHECKING:
     from mcp.server import Server as McpServer
 
     from ..types import SessionKey
-    from claude_agent_sdk._internal.transcript_mirror_batcher import TranscriptMirrorBatcher
+    from claude_agent_sdk._internal.transcript_mirror_batcher import (
+        TranscriptMirrorBatcher,
+    )
 
 logger = logging.getLogger(__name__)
 

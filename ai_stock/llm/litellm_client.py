@@ -7,10 +7,10 @@ from utils.config.config import settings
 
 class LitellmClient:
     def __init__(
-            self,
-            api_key: Optional[str] = None,
-            base_url: Optional[str] = None,
-            model: Optional[str] = None,
+        self,
+        api_key: Optional[str] = None,
+        base_url: Optional[str] = None,
+        model: Optional[str] = None,
     ):
         self.api_key = (api_key or os.getenv("OPENAI_API_KEY", "")).strip()
         self.base_url = (base_url or os.getenv("AI_GEN_BASE_URL", "")).strip() or None
@@ -20,24 +20,24 @@ class LitellmClient:
             raise ValueError("Missing required configuration: api_key or model")
 
     def chat(
-            self,
-            messages: List[Dict[str, str]],
-            model: Optional[str] = None,
-            **kwargs: Any,
+        self,
+        messages: List[Dict[str, str]],
+        model: Optional[str] = None,
+        **kwargs: Any,
     ) -> str:
         """
-            Send a chat completion request.
+        Send a chat completion request.
 
-            :param messages: List of messages [{"role": "...", "content": "..."}]
-            messages example: [
-                {"role": "system", "content": "You are a helpful assistant"},
-                {"role": "user", "content": "Hello"},
-                {"role": "assistant", "content": "Hi! How can I help?"},
-                {"role": "user", "content": "Tell me a joke"}
-            ]
-            :param model: Optional override model
-            :param kwargs: Additional LiteLLM parameters (temperature, max_tokens, etc.)
-            :return: Response text
+        :param messages: List of messages [{"role": "...", "content": "..."}]
+        messages example: [
+            {"role": "system", "content": "You are a helpful assistant"},
+            {"role": "user", "content": "Hello"},
+            {"role": "assistant", "content": "Hi! How can I help?"},
+            {"role": "user", "content": "Tell me a joke"}
+        ]
+        :param model: Optional override model
+        :param kwargs: Additional LiteLLM parameters (temperature, max_tokens, etc.)
+        :return: Response text
         """
         response = completion(
             model=model or self.model,
@@ -51,7 +51,7 @@ class LitellmClient:
 
     def simple_chat(self, prompt: str, **kwargs: Any) -> str:
         """
-            Convenience wrapper for single user prompt.
+        Convenience wrapper for single user prompt.
         """
         return self.chat(
             messages=[{"role": "user", "content": prompt}],
@@ -65,7 +65,10 @@ if __name__ == "__main__":
     response = aiclient.simple_chat("How are you?")
     print(response)
 
-    response = aiclient.chat(messages=[{"role": "user", "content": "Tell me a joke"}], temperature=settings.ai_generation.temperature)
+    response = aiclient.chat(
+        messages=[{"role": "user", "content": "Tell me a joke"}],
+        temperature=settings.ai_generation.temperature,
+    )
     print(response)
     token_utils = TokenUtils()
     token_count = token_utils.count_tokens(response)

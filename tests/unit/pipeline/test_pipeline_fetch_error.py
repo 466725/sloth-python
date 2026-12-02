@@ -48,10 +48,13 @@ class PipelineFetchErrorTestCase(unittest.TestCase):
         pipeline.fetcher_manager.get_daily_data.assert_not_called()
 
     def test_resolve_resume_target_date_normalizes_supported_a_share_formats(self):
-        with patch("ai_stock.core.pipeline.get_market_for_stock", return_value="cn") as mock_market, patch(
+        with (
+            patch("ai_stock.core.pipeline.get_market_for_stock", return_value="cn") as mock_market,
+            patch(
                 "ai_stock.core.pipeline.get_effective_trading_date",
                 return_value=date(2026, 3, 27),
-        ) as mock_target:
+            ) as mock_target,
+        ):
             for code in ("SH600519", "000001.SZ", "BJ920748"):
                 result = StockAnalysisPipeline._resolve_resume_target_date(code)
                 self.assertEqual(result, date(2026, 3, 27))

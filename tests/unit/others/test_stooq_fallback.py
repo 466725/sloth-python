@@ -17,7 +17,7 @@ class TestStooqFallback(unittest.TestCase):
     def setUp(self):
         self.fetcher = YfinanceFetcher()
 
-    @patch('ai_stock.stock_data.yfinance_fetcher.urlopen')
+    @patch("ai_stock.stock_data.yfinance_fetcher.urlopen")
     def test_stooq_success_logic(self, mock_urlopen):
         """测试 Stooq 正常抓取与解析逻辑"""
         # 模拟 Stooq 返回的 CSV 格式数据（实时 + 日线历史）
@@ -32,11 +32,11 @@ class TestStooqFallback(unittest.TestCase):
         )
 
         mock_realtime_response = MagicMock()
-        mock_realtime_response.read.return_value = mock_realtime_payload.encode('utf-8')
+        mock_realtime_response.read.return_value = mock_realtime_payload.encode("utf-8")
         mock_realtime_response.__enter__.return_value = mock_realtime_response
 
         mock_history_response = MagicMock()
-        mock_history_response.read.return_value = mock_history_payload.encode('utf-8')
+        mock_history_response.read.return_value = mock_history_payload.encode("utf-8")
         mock_history_response.__enter__.return_value = mock_history_response
 
         mock_urlopen.side_effect = [mock_realtime_response, mock_history_response]
@@ -57,7 +57,7 @@ class TestStooqFallback(unittest.TestCase):
         self.assertAlmostEqual(quote.amplitude, 3.02, places=2)
 
     @unittest.skipUnless(HAS_YFINANCE, "yfinance is required for this test")
-    @patch('yfinance.Ticker')
+    @patch("yfinance.Ticker")
     def test_fetcher_integration_with_fallback(self, mock_ticker_class):
         """测试 yfinance 失败后自动触发 Stooq 逻辑"""
         # 1. 模拟 yfinance 完全失效
@@ -69,7 +69,7 @@ class TestStooqFallback(unittest.TestCase):
         mock_ticker_class.return_value = mock_ticker
 
         # 2. 模拟 Stooq 成功返回
-        with patch.object(self.fetcher, '_get_us_stock_quote_from_stooq') as mock_stooq:
+        with patch.object(self.fetcher, "_get_us_stock_quote_from_stooq") as mock_stooq:
             mock_stooq.return_value = MagicMock(code="NVDA", price=900.0)
 
             quote = self.fetcher.get_realtime_quote("NVDA")
@@ -79,5 +79,5 @@ class TestStooqFallback(unittest.TestCase):
             mock_stooq.assert_called_once_with("NVDA")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

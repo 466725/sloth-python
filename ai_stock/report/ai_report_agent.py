@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Union
 
+
 # AI Stock Prediction Report Agent
 @dataclass
 class PredictionOutcome:
@@ -147,7 +148,9 @@ class AIReportAgent:
         news_items = stock_news.get("news_items", [])
         sentiment_score = stock_news.get("sentiment_score", 0)
 
-        advice_class = {"BUY": "advice-buy", "SELL": "advice-sell", "HOLD": "advice-hold"}.get(advice, "advice-hold")
+        advice_class = {"BUY": "advice-buy", "SELL": "advice-sell", "HOLD": "advice-hold"}.get(
+            advice, "advice-hold"
+        )
 
         strategies_html = (
             "".join(f"<li>{html.escape(str(name))}</li>" for name in strategy_names)
@@ -164,7 +167,7 @@ class AIReportAgent:
             for item in news_items[:10]
         )
         if not news_rows:
-            news_rows = "<tr><td colspan=\"3\">No news items available.</td></tr>"
+            news_rows = '<tr><td colspan="3">No news items available.</td></tr>'
 
         template = HTML_TEMPLATE_PATH.read_text(encoding="utf-8")
         values = {
@@ -186,6 +189,7 @@ class AIReportAgent:
             template = template.replace(f"{{{{{name}}}}}", value)
         return template
 
+
 # Demo usage of the AIReportAgent class
 if __name__ == "__main__":
     demo_agent = AIReportAgent()
@@ -201,7 +205,11 @@ if __name__ == "__main__":
             "stock_data": {"history": [{"close": 100}, {"close": 108}]},
             "stock_news": {
                 "news_items": [
-                    {"title": "Apple beats earnings", "source": "Reuters", "published_at": "2026-08-20"},
+                    {
+                        "title": "Apple beats earnings",
+                        "source": "Reuters",
+                        "published_at": "2026-08-20",
+                    },
                 ],
                 "sentiment_score": 2,
             },
@@ -251,7 +259,4 @@ if __name__ == "__main__":
         demo_path = AIReportAgent.save_html_report(
             demo_report, f"temps/ai_stock/ai_report_{case['symbol'].lower()}_demo.html"
         )
-        print(
-            f"symbol={case['symbol']} advice={demo_report['advice']} "
-            f"report saved to {demo_path}"
-        )
+        print(f"symbol={case['symbol']} advice={demo_report['advice']} report saved to {demo_path}")

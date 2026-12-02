@@ -22,10 +22,7 @@ class ConversationManagerThreadSafetyTestCase(unittest.TestCase):
             except Exception as exc:  # pragma: no cover - failures are asserted below
                 errors.append(exc)
 
-        threads = [
-            threading.Thread(target=_worker, args=(idx,), daemon=True)
-            for idx in range(6)
-        ]
+        threads = [threading.Thread(target=_worker, args=(idx,), daemon=True) for idx in range(6)]
 
         with patch("ai_stock.agent.conversation.ConversationSession.add_message", autospec=True):
             for thread in threads:

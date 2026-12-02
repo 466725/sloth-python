@@ -163,9 +163,7 @@ class SystemConfigService:
     def _build_display_config_map(cls, raw_config_map: Dict[str, str]) -> Dict[str, str]:
         raw_upper = {key.upper(): value for key, value in raw_config_map.items()}
         aliased_keys = {
-            alias
-            for candidates in cls._DISPLAY_KEY_ALIASES.values()
-            for alias in candidates
+            alias for candidates in cls._DISPLAY_KEY_ALIASES.values() for alias in candidates
         }
         display_map: Dict[str, str] = {}
 
@@ -209,7 +207,9 @@ class SystemConfigService:
         return display_map
 
     @staticmethod
-    def _resolve_display_value(raw_value: str, field_schema: Dict[str, Any], raw_value_exists: bool) -> str:
+    def _resolve_display_value(
+        raw_value: str, field_schema: Dict[str, Any], raw_value_exists: bool
+    ) -> str:
         if raw_value_exists:
             return raw_value
 
@@ -224,7 +224,9 @@ class SystemConfigService:
         return raw_value
 
     @classmethod
-    def _get_schema_config_keys(cls, config_map: Dict[str, str], registered_keys: Set[str]) -> Set[str]:
+    def _get_schema_config_keys(
+        cls, config_map: Dict[str, str], registered_keys: Set[str]
+    ) -> Set[str]:
         """Return registry-backed keys needed by the Web schema payload."""
         keys = set(registered_keys)
         keys.discard("STOCK_LIST")
@@ -262,7 +264,9 @@ class SystemConfigService:
             **saved_config_map,
         }
         if not config_map.get("OPENAI_BASE_URL"):
-            config_map["OPENAI_BASE_URL"] = saved_config_map.get("OPENAI_API_BASE") or os.getenv("OPENAI_API_BASE", "")
+            config_map["OPENAI_BASE_URL"] = saved_config_map.get("OPENAI_API_BASE") or os.getenv(
+                "OPENAI_API_BASE", ""
+            )
         for single_key, legacy_key in self._LEGACY_LLM_MULTI_KEYS.items():
             legacy_values = self._split_csv(config_map.get(legacy_key, ""))
             if legacy_values:
@@ -281,13 +285,11 @@ class SystemConfigService:
         }
 
         category_orders = {
-            item["category"]: item["display_order"]
-            for item in get_category_definitions()
+            item["category"]: item["display_order"] for item in get_category_definitions()
         }
 
         schema_by_key: Dict[str, Dict[str, Any]] = {
-            key: get_field_definition(key, config_map.get(key, ""))
-            for key in all_keys
+            key: get_field_definition(key, config_map.get(key, "")) for key in all_keys
         }
 
         items: List[Dict[str, Any]] = []
@@ -312,7 +314,9 @@ class SystemConfigService:
 
         items.sort(
             key=lambda item: (
-                category_orders.get(schema_by_key[item["key"]].get("category", "uncategorized"), 999),
+                category_orders.get(
+                    schema_by_key[item["key"]].get("category", "uncategorized"), 999
+                ),
                 schema_by_key[item["key"]].get("display_order", 9999),
                 item["key"],
             )
@@ -328,7 +332,9 @@ class SystemConfigService:
             "updated_at": self._manager.get_updated_at(),
         }
 
-    def validate(self, items: Sequence[Dict[str, str]], mask_token: str = "******") -> Dict[str, Any]:
+    def validate(
+        self, items: Sequence[Dict[str, str]], mask_token: str = "******"
+    ) -> Dict[str, Any]:
         """Validate submitted items without writing to `.env`."""
         issues = self._collect_issues(items=items, mask_token=mask_token)
         valid = not any(issue["severity"] == "error" for issue in issues)
@@ -407,7 +413,9 @@ class SystemConfigService:
                         "channel": normalized_channel,
                         "success": False,
                         "message": str(exc),
-                        "target": self._resolve_notification_test_target(normalized_channel, effective_map),
+                        "target": self._resolve_notification_test_target(
+                            normalized_channel, effective_map
+                        ),
                         "error_code": error_code,
                         "stage": "notification_send",
                         "retryable": retryable,
@@ -492,7 +500,6 @@ class SystemConfigService:
             content=content,
             reload_now=reload_now,
         )
-
 
     def update(
         self,
@@ -594,7 +601,7 @@ class SystemConfigService:
             profile = normalize_news_strategy_profile(raw_profile)
             try:
                 max_age = max(1, int(current_map.get("NEWS_MAX_AGE_DAYS", "3") or "3"))
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 max_age = 3
             effective_days = resolve_news_window_days(
                 news_max_age_days=max_age,
@@ -613,7 +620,7 @@ class SystemConfigService:
         if "MAX_WORKERS" in submitted_keys:
             try:
                 max_workers = max(1, int(current_map.get("MAX_WORKERS", "3") or "3"))
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 max_workers = 3
             if reload_now:
                 warnings.append(
@@ -747,7 +754,9 @@ class SystemConfigService:
 
         return updates
 
-    def _collect_issues(self, items: Sequence[Dict[str, str]], mask_token: str) -> List[Dict[str, Any]]:
+    def _collect_issues(
+        self, items: Sequence[Dict[str, str]], mask_token: str
+    ) -> List[Dict[str, Any]]:
         """Collect field-level and cross-field validation issues."""
         saved_config_map = self._manager.read_config_map()
         display_config_map = self._build_display_config_map(saved_config_map)
@@ -763,12 +772,14 @@ class SystemConfigService:
             key = item["key"].upper()
             value = item["value"]
             if is_retired_notification_key(key):
-                issues.append({
-                    "key": key,
-                    "code": "unsupported_notification_setting",
-                    "message": "Only email notifications are supported. Remove this retired channel setting.",
-                    "severity": "error",
-                })
+                issues.append(
+                    {
+                        "key": key,
+                        "code": "unsupported_notification_setting",
+                        "message": "Only email notifications are supported. Remove this retired channel setting.",
+                        "severity": "error",
+                    }
+                )
                 continue
             field_schema = get_field_definition(key, value)
             is_sensitive = bool(field_schema.get("is_sensitive", False))
@@ -777,19 +788,25 @@ class SystemConfigService:
                 continue
 
             if key in self._LEGACY_LLM_MULTI_KEYS and "," in value:
-                issues.append({
-                    "key": key,
-                    "code": "multiple_api_keys",
-                    "message": "Only one AI API key is supported",
-                    "severity": "error",
-                })
+                issues.append(
+                    {
+                        "key": key,
+                        "code": "multiple_api_keys",
+                        "message": "Only one AI API key is supported",
+                        "severity": "error",
+                    }
+                )
                 continue
 
             updated_map[key] = value
             effective_map[key] = value
             issues.extend(self._validate_value(key=key, value=value, field_schema=field_schema))
 
-        issues.extend(self._validate_cross_field(effective_map=effective_map, updated_keys=set(updated_map.keys())))
+        issues.extend(
+            self._validate_cross_field(
+                effective_map=effective_map, updated_keys=set(updated_map.keys())
+            )
+        )
         return issues
 
     @staticmethod
@@ -920,7 +937,10 @@ class SystemConfigService:
             else:
                 if key == "AGENT_EVENT_ALERT_RULES_JSON":
                     try:
-                        from ai_stock.agent.events import parse_event_alert_rules, validate_event_alert_rule
+                        from ai_stock.agent.events import (
+                            parse_event_alert_rules,
+                            validate_event_alert_rule,
+                        )
 
                         rule_index = 0
                         for rule_index, rule in enumerate(parse_event_alert_rules(parsed), start=1):
@@ -1016,11 +1036,17 @@ class SystemConfigService:
 
         if validation.get("item_type") == "url":
             delimiter = validation.get("delimiter", ",")
-            values = [item.strip() for item in value.split(delimiter)] if validation.get("multi_value") else [value.strip()]
+            values = (
+                [item.strip() for item in value.split(delimiter)]
+                if validation.get("multi_value")
+                else [value.strip()]
+            )
             allowed_schemes = tuple(validation.get("allowed_schemes", ["http", "https"]))
             invalid_values = [
-                item for item in values
-                if item and not SystemConfigService._is_valid_url(item, allowed_schemes=allowed_schemes)
+                item
+                for item in values
+                if item
+                and not SystemConfigService._is_valid_url(item, allowed_schemes=allowed_schemes)
             ]
             if invalid_values:
                 issues.append(
@@ -1053,7 +1079,9 @@ class SystemConfigService:
         return json.dumps(parsed, ensure_ascii=False, separators=(",", ":"))
 
     @staticmethod
-    def _validate_numeric_range(key: str, numeric_value: float, validation: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def _validate_numeric_range(
+        key: str, numeric_value: float, validation: Dict[str, Any]
+    ) -> List[Dict[str, Any]]:
         issues: List[Dict[str, Any]] = []
         min_value = validation.get("min")
         max_value = validation.get("max")
@@ -1102,7 +1130,9 @@ class SystemConfigService:
         allowed_keys = set(self._NOTIFICATION_TEST_KEY_MAP)
         effective = {
             key: value
-            for key, value in self._build_display_config_map(self._manager.read_config_map()).items()
+            for key, value in self._build_display_config_map(
+                self._manager.read_config_map()
+            ).items()
             if key in allowed_keys
         }
 
@@ -1277,7 +1307,9 @@ class SystemConfigService:
             sanitized = re.sub(pattern, replacement, sanitized)
         sanitized = " ".join(sanitized.split())[:300]
         sanitized = re.sub(r"(?i)(bearer\s+)[a-z0-9._\-:]+", r"\1[REDACTED]", sanitized)
-        sanitized = re.sub(r"(?i)(token|secret|password|sendkey)([=:]\s*)[^\s,;&]+", r"\1\2[REDACTED]", sanitized)
+        sanitized = re.sub(
+            r"(?i)(token|secret|password|sendkey)([=:]\s*)[^\s,;&]+", r"\1\2[REDACTED]", sanitized
+        )
         sanitized = re.sub(
             r"https?://[^\s]+",
             lambda match: cls._mask_notification_target(match.group(0)),
@@ -1317,13 +1349,13 @@ class SystemConfigService:
             lower = segment.lower()
             looks_secret = (
                 (source_key_upper == "NTFY_URL" and index == last_non_empty_index)
-                or
-                len(segment) >= 16
+                or len(segment) >= 16
                 or lower.startswith("bot")
                 or "token" in lower
                 or "sendkey" in lower
                 or "secret" in lower
-                or re.search(r"[a-zA-Z].*\d|\d.*[a-zA-Z]", segment) is not None and len(segment) >= 10
+                or re.search(r"[a-zA-Z].*\d|\d.*[a-zA-Z]", segment) is not None
+                and len(segment) >= 10
             )
             if looks_secret:
                 safe_segments.append("***")
@@ -1337,7 +1369,11 @@ class SystemConfigService:
                 for part in parsed.query.split("&")
                 if part
             )
-        return urlunparse(parsed._replace(netloc=safe_netloc, path="/".join(safe_segments), query=query, fragment=""))
+        return urlunparse(
+            parsed._replace(
+                netloc=safe_netloc, path="/".join(safe_segments), query=query, fragment=""
+            )
+        )
 
     @staticmethod
     def _classify_notification_exception(exc: Exception) -> Tuple[str, bool]:
@@ -1422,21 +1458,21 @@ class SystemConfigService:
         if normalized == "gemini" or normalized == "vertex_ai":
             return cls._has_any_config_value(effective_map, ("GEMINI_API_KEYS", "GEMINI_API_KEY"))
         if normalized == "deepseek":
-            return cls._has_any_config_value(effective_map, ("DEEPSEEK_API_KEYS", "DEEPSEEK_API_KEY"))
+            return cls._has_any_config_value(
+                effective_map, ("DEEPSEEK_API_KEYS", "DEEPSEEK_API_KEY")
+            )
         if normalized == "openai":
             selected = (effective_map.get("LLM_ACTIVE_PROVIDER") or "").strip().lower()
             if selected == "anspire":
-                return (
-                    cls._anspire_legacy_llm_enabled(effective_map)
-                    and cls._has_any_config_value(effective_map, ("ANSPIRE_API_KEYS",))
+                return cls._anspire_legacy_llm_enabled(effective_map) and cls._has_any_config_value(
+                    effective_map, ("ANSPIRE_API_KEYS",)
                 )
             if cls._has_any_config_value(effective_map, ("OPENAI_API_KEYS", "OPENAI_API_KEY")):
                 return True
             if selected == "openai":
                 return False
-            return (
-                cls._anspire_legacy_llm_enabled(effective_map)
-                and cls._has_any_config_value(effective_map, ("ANSPIRE_API_KEYS",))
+            return cls._anspire_legacy_llm_enabled(effective_map) and cls._has_any_config_value(
+                effective_map, ("ANSPIRE_API_KEYS",)
             )
 
         env_prefix = normalized.upper().replace("-", "_")
@@ -1453,7 +1489,6 @@ class SystemConfigService:
         provider = _get_litellm_provider(normalized_model)
         return cls._provider_has_setup_credentials(provider, effective_map)
 
-
     @classmethod
     def _infer_setup_legacy_primary_model(cls, effective_map: Dict[str, str]) -> str:
         if cls._has_any_config_value(effective_map, ("GEMINI_API_KEYS", "GEMINI_API_KEY")):
@@ -1464,9 +1499,8 @@ class SystemConfigService:
         if cls._has_any_config_value(effective_map, ("OPENAI_API_KEYS", "OPENAI_API_KEY")):
             model = (effective_map.get("OPENAI_MODEL") or "gpt-5.5").strip()
             return model if "/" in model else f"openai/{model}"
-        if (
-            cls._anspire_legacy_llm_enabled(effective_map)
-            and cls._has_any_config_value(effective_map, ("ANSPIRE_API_KEYS",))
+        if cls._anspire_legacy_llm_enabled(effective_map) and cls._has_any_config_value(
+            effective_map, ("ANSPIRE_API_KEYS",)
         ):
             model = (
                 effective_map.get("ANSPIRE_LLM_MODEL")
@@ -1482,7 +1516,9 @@ class SystemConfigService:
         if explicit_model:
             if _uses_direct_env_provider(explicit_model):
                 return explicit_model, "explicit"
-            has_direct_source = self._has_setup_runtime_source_for_model(explicit_model, effective_map)
+            has_direct_source = self._has_setup_runtime_source_for_model(
+                explicit_model, effective_map
+            )
             if has_direct_source:
                 return explicit_model, "explicit"
             return "", "主模型缺少匹配的 API Key"
@@ -1563,9 +1599,9 @@ class SystemConfigService:
         )
 
     def _build_setup_notification_check(self, effective_map: Dict[str, str]) -> Dict[str, Any]:
-        configured = self._has_any_config_value(effective_map, ("EMAIL_SENDER",)) and self._has_any_config_value(
-            effective_map, ("EMAIL_PASSWORD",)
-        )
+        configured = self._has_any_config_value(
+            effective_map, ("EMAIL_SENDER",)
+        ) and self._has_any_config_value(effective_map, ("EMAIL_PASSWORD",))
         if configured:
             return self._setup_check(
                 "notification",
@@ -1592,27 +1628,43 @@ class SystemConfigService:
             try:
                 url = make_url(database_url)
                 if url.drivername != "mysql+mysqlconnector" or not url.host or not url.database:
-                    raise ValueError("DATABASE_URL requires mysql+mysqlconnector, a host and database")
+                    raise ValueError(
+                        "DATABASE_URL requires mysql+mysqlconnector, a host and database"
+                    )
                 engine = create_engine(
-                    url, poolclass=NullPool, hide_parameters=True,
+                    url,
+                    poolclass=NullPool,
+                    hide_parameters=True,
                     connect_args={"connection_timeout": 5},
                 )
                 with engine.connect() as connection:
                     connection.execute(text("SELECT 1"))
                 return self._setup_check(
-                    "storage", "数据库 / 本地存储", "system", True, "configured",
+                    "storage",
+                    "数据库 / 本地存储",
+                    "system",
+                    True,
+                    "configured",
                     f"MySQL connection available: {url.host}/{url.database}",
                 )
-            except (ArgumentError, SQLAlchemyError, ValueError):
+            except ArgumentError, SQLAlchemyError, ValueError:
                 return self._setup_check(
-                    "storage", "数据库 / 本地存储", "system", True, "needs_action",
+                    "storage",
+                    "数据库 / 本地存储",
+                    "system",
+                    True,
+                    "needs_action",
                     "MySQL connection unavailable.",
                     "Check DATABASE_URL, database access and MySQL availability.",
                 )
             finally:
                 if engine is not None:
                     engine.dispose()
-        db_path = Path((effective_map.get("DATABASE_PATH") or "./ai_stock/stock_data/stock_analysis.db").strip()).expanduser()
+        db_path = Path(
+            (
+                effective_map.get("DATABASE_PATH") or "./ai_stock/stock_data/stock_analysis.db"
+            ).strip()
+        ).expanduser()
         parent = db_path.parent if db_path.parent != Path("") else Path("")
         probe = parent
         while not probe.exists() and probe != probe.parent:
@@ -1652,9 +1704,10 @@ class SystemConfigService:
             "请调整 DATABASE_PATH 或目录权限。",
         )
 
-
     @staticmethod
-    def _validate_cross_field(effective_map: Dict[str, str], updated_keys: Set[str]) -> List[Dict[str, Any]]:
+    def _validate_cross_field(
+        effective_map: Dict[str, str], updated_keys: Set[str]
+    ) -> List[Dict[str, Any]]:
         """Validate dependencies across multiple keys."""
         issues: List[Dict[str, Any]] = []
 

@@ -10,8 +10,9 @@ NewsItem = Dict[str, Any]
 class NewsFetcher(Protocol):
     """Protocol for concrete news fetchers."""
 
-    def fetch_company_news(self, symbol: str, market: str = "cn", limit: int = 20) -> List[NewsItem]:
-        ...
+    def fetch_company_news(
+        self, symbol: str, market: str = "cn", limit: int = 20
+    ) -> List[NewsItem]: ...
 
 
 @dataclass
@@ -26,7 +27,7 @@ def utc_iso_from_epoch(value: Any) -> Optional[str]:
         return None
     try:
         return datetime.fromtimestamp(float(value), tz=timezone.utc).isoformat()
-    except (TypeError, ValueError, OSError):
+    except TypeError, ValueError, OSError:
         return None
 
 

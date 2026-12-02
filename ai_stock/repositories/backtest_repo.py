@@ -79,14 +79,22 @@ class BacktestRepository:
             session.add(result)
             session.commit()
 
-    def save_results_batch(self, results: List[BacktestResult], *, replace_existing: bool = False) -> int:
+    def save_results_batch(
+        self, results: List[BacktestResult], *, replace_existing: bool = False
+    ) -> int:
         if not results:
             return 0
 
         with self.db.get_session() as session:
             try:
                 if replace_existing:
-                    analysis_ids = sorted({r.analysis_history_id for r in results if r.analysis_history_id is not None})
+                    analysis_ids = sorted(
+                        {
+                            r.analysis_history_id
+                            for r in results
+                            if r.analysis_history_id is not None
+                        }
+                    )
                     key_pairs = sorted({(r.eval_window_days, r.engine_version) for r in results})
 
                     if analysis_ids and key_pairs:
@@ -133,12 +141,15 @@ class BacktestRepository:
 
             where_clause = and_(*conditions) if conditions else True
 
-            total = session.execute(
-                select(func.count(BacktestResult.id))
-                .select_from(BacktestResult)
-                .join(AnalysisHistory, AnalysisHistory.id == BacktestResult.analysis_history_id)
-                .where(where_clause)
-            ).scalar() or 0
+            total = (
+                session.execute(
+                    select(func.count(BacktestResult.id))
+                    .select_from(BacktestResult)
+                    .join(AnalysisHistory, AnalysisHistory.id == BacktestResult.analysis_history_id)
+                    .where(where_clause)
+                ).scalar()
+                or 0
+            )
             rows = session.execute(
                 select(
                     BacktestResult,
@@ -250,11 +261,14 @@ class BacktestRepository:
                 days=days,
             )
             where_clause = and_(*conditions) if conditions else True
-            count = session.execute(
-                select(func.count(BacktestResult.id))
-                .select_from(BacktestResult)
-                .where(where_clause)
-            ).scalar() or 0
+            count = (
+                session.execute(
+                    select(func.count(BacktestResult.id))
+                    .select_from(BacktestResult)
+                    .where(where_clause)
+                ).scalar()
+                or 0
+            )
             return int(count)
 
     def list_results(
@@ -404,12 +418,16 @@ class BacktestRepository:
                 days=None,
             )
             where_clause = and_(*conditions) if conditions else True
-            rows = session.execute(
-                select(BacktestResult.eval_window_days)
-                .where(where_clause)
-                .distinct()
-                .order_by(BacktestResult.eval_window_days)
-            ).scalars().all()
+            rows = (
+                session.execute(
+                    select(BacktestResult.eval_window_days)
+                    .where(where_clause)
+                    .distinct()
+                    .order_by(BacktestResult.eval_window_days)
+                )
+                .scalars()
+                .all()
+            )
             return [int(w) for w in rows if w is not None]
 
     @staticmethod

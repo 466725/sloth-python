@@ -111,7 +111,7 @@ class AgentOrchestrator:
         raw_value = getattr(self.config, "agent_orchestrator_timeout_s", 0)
         try:
             return max(0, int(raw_value or 0))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return 0
 
     def _build_timeout_result(
@@ -200,7 +200,6 @@ class AgentOrchestrator:
             model=", ".join(stats.models_used),
         )
 
-
     def _prepare_agent(self, agent: Any) -> Any:
         """Apply orchestrator-level runtime settings to a child agent.
 
@@ -231,14 +230,13 @@ class AgentOrchestrator:
             return None
         try:
             signature = inspect.signature(func)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return None
 
         if "timeout_seconds" in signature.parameters:
             return True
         return any(
-            param.kind is inspect.Parameter.VAR_KEYWORD
-            for param in signature.parameters.values()
+            param.kind is inspect.Parameter.VAR_KEYWORD for param in signature.parameters.values()
         )
 
     def _agent_run_accepts_timeout(self, run_callable: Any) -> bool:
@@ -342,14 +340,18 @@ class AgentOrchestrator:
         if orch_result.success:
             if metadata and metadata.model:
                 conversation_manager.add_message(
-                    session_id, "assistant", orch_result.content,
-                    ai_model=metadata.model, temperature=metadata.temperature,
+                    session_id,
+                    "assistant",
+                    orch_result.content,
+                    ai_model=metadata.model,
+                    temperature=metadata.temperature,
                 )
             else:
                 conversation_manager.add_message(session_id, "assistant", orch_result.content)
         else:
             conversation_manager.add_message(
-                session_id, "assistant",
+                session_id,
+                "assistant",
                 f"[分析失败] {orch_result.error or '未知错误'}",
             )
 
@@ -399,14 +401,8 @@ class AgentOrchestrator:
             agent = agents[index]
             elapsed_s = time.time() - t0
             remaining_budget = timeout_s - elapsed_s if timeout_s else None
-            stage_min_budget_s = (
-                _MIN_STAGE_BUDGET_S
-            )
-            timeout_exhausted = (
-                timeout_s
-                and remaining_budget is not None
-                and remaining_budget <= 0
-            )
+            stage_min_budget_s = _MIN_STAGE_BUDGET_S
+            timeout_exhausted = timeout_s and remaining_budget is not None and remaining_budget <= 0
             budget_guard_triggered = (
                 timeout_s
                 and remaining_budget is not None
@@ -414,14 +410,18 @@ class AgentOrchestrator:
                 and remaining_budget < stage_min_budget_s
             )
             if timeout_exhausted:
-                logger.error("[Orchestrator] pipeline timed out before stage '%s'", agent.agent_name)
+                logger.error(
+                    "[Orchestrator] pipeline timed out before stage '%s'", agent.agent_name
+                )
                 if progress_callback:
-                    progress_callback({
-                        "type": "pipeline_timeout",
-                        "stage": agent.agent_name,
-                        "elapsed": round(elapsed_s, 2),
-                        "timeout": timeout_s,
-                    })
+                    progress_callback(
+                        {
+                            "type": "pipeline_timeout",
+                            "stage": agent.agent_name,
+                            "elapsed": round(elapsed_s, 2),
+                            "timeout": timeout_s,
+                        }
+                    )
                 return self._build_timeout_result(
                     stats,
                     all_tool_calls,
@@ -440,12 +440,14 @@ class AgentOrchestrator:
                     stage_min_budget_s,
                 )
                 if progress_callback:
-                    progress_callback({
-                        "type": "pipeline_timeout",
-                        "stage": agent.agent_name,
-                        "elapsed": round(elapsed_s, 2),
-                        "timeout": timeout_s,
-                    })
+                    progress_callback(
+                        {
+                            "type": "pipeline_timeout",
+                            "stage": agent.agent_name,
+                            "elapsed": round(elapsed_s, 2),
+                            "timeout": timeout_s,
+                        }
+                    )
                 return self._build_budget_skip_result(
                     stats,
                     all_tool_calls,
@@ -476,17 +478,15 @@ class AgentOrchestrator:
                 self._aggregate_skill_opinions(ctx)
 
             if progress_callback:
-                progress_callback({
-                    "type": "stage_start",
-                    "stage": agent.agent_name,
-                    "message": f"Starting {agent.agent_name} analysis...",
-                })
+                progress_callback(
+                    {
+                        "type": "stage_start",
+                        "stage": agent.agent_name,
+                        "message": f"Starting {agent.agent_name} analysis...",
+                    }
+                )
 
-            remaining_timeout_s = (
-                max(0.0, timeout_s - elapsed_s)
-                if timeout_s
-                else None
-            )
+            remaining_timeout_s = max(0.0, timeout_s - elapsed_s) if timeout_s else None
             result: StageResult = self._run_stage_agent(
                 agent,
                 ctx,
@@ -494,21 +494,21 @@ class AgentOrchestrator:
                 timeout_seconds=remaining_timeout_s,
             )
             stats.record_stage(result)
-            all_tool_calls.extend(
-                tc for tc in (result.meta.get("tool_calls_log") or [])
-            )
+            all_tool_calls.extend(tc for tc in (result.meta.get("tool_calls_log") or []))
             models_used.extend(result.meta.get("models_used", []))
 
             elapsed_s = time.time() - t0
             if timeout_s and elapsed_s >= timeout_s:
                 logger.error("[Orchestrator] pipeline timed out after stage '%s'", agent.agent_name)
                 if progress_callback:
-                    progress_callback({
-                        "type": "pipeline_timeout",
-                        "stage": agent.agent_name,
-                        "elapsed": round(elapsed_s, 2),
-                        "timeout": timeout_s,
-                    })
+                    progress_callback(
+                        {
+                            "type": "pipeline_timeout",
+                            "stage": agent.agent_name,
+                            "elapsed": round(elapsed_s, 2),
+                            "timeout": timeout_s,
+                        }
+                    )
                 return self._build_timeout_result(
                     stats,
                     all_tool_calls,
@@ -520,12 +520,14 @@ class AgentOrchestrator:
                 )
 
             if progress_callback:
-                progress_callback({
-                    "type": "stage_done",
-                    "stage": agent.agent_name,
-                    "status": result.status.value,
-                    "duration": result.duration_s,
-                })
+                progress_callback(
+                    {
+                        "type": "stage_done",
+                        "stage": agent.agent_name,
+                        "status": result.status.value,
+                        "duration": result.duration_s,
+                    }
+                )
 
             if ctx.meta.get("response_mode") == "chat" and agent.agent_name == "decision":
                 final_text = result.meta.get("raw_text")
@@ -540,12 +542,15 @@ class AgentOrchestrator:
             #   - intel / risk (standard support stages)
             #   - skill agents (specialist evaluation, optional)
             if result.status == StageStatus.FAILED:
-                non_critical = (
-                    agent.agent_name in ("intel", "risk")
-                    or agent.agent_name in getattr(self, "_skill_agent_names", set())
+                non_critical = agent.agent_name in ("intel", "risk") or agent.agent_name in getattr(
+                    self, "_skill_agent_names", set()
                 )
                 if not non_critical:
-                    logger.error("[Orchestrator] critical stage '%s' failed: %s", agent.agent_name, result.error)
+                    logger.error(
+                        "[Orchestrator] critical stage '%s' failed: %s",
+                        agent.agent_name,
+                        result.error,
+                    )
                     return OrchestratorResult(
                         success=False,
                         error=f"Stage '{agent.agent_name}' failed: {result.error}",
@@ -554,7 +559,11 @@ class AgentOrchestrator:
                         tool_calls_log=all_tool_calls,
                     )
                 else:
-                    logger.warning("[Orchestrator] stage '%s' failed (non-critical, degrading): %s", agent.agent_name, result.error)
+                    logger.warning(
+                        "[Orchestrator] stage '%s' failed (non-critical, degrading): %s",
+                        agent.agent_name,
+                        result.error,
+                    )
 
             index += 1
 
@@ -640,6 +649,7 @@ class AgentOrchestrator:
         """
         try:
             from ai_stock.agent.skills.router import SkillRouter
+
             common_kwargs = dict(
                 tool_registry=self.tool_registry,
                 llm_adapter=self.llm_adapter,
@@ -652,12 +662,15 @@ class AgentOrchestrator:
                 return []
 
             from ai_stock.agent.skills.skill_agent import SkillAgent
+
             agents = []
             for skill_id in selected[:3]:  # cap at 3 concurrent skills
-                agent = self._prepare_agent(SkillAgent(
-                    skill_id=skill_id,
-                    **common_kwargs,
-                ))
+                agent = self._prepare_agent(
+                    SkillAgent(
+                        skill_id=skill_id,
+                        **common_kwargs,
+                    )
+                )
                 agents.append(agent)
             return agents
         except Exception as exc:
@@ -684,18 +697,23 @@ class AgentOrchestrator:
         """
         try:
             from ai_stock.agent.skills.aggregator import SkillAggregator
+
             aggregator = SkillAggregator()
             consensus = aggregator.aggregate(ctx)
             if consensus:
                 ctx.opinions.append(consensus)
-                ctx.set_data("skill_consensus", {
-                    "signal": consensus.signal,
-                    "confidence": consensus.confidence,
-                    "reasoning": consensus.reasoning,
-                })
+                ctx.set_data(
+                    "skill_consensus",
+                    {
+                        "signal": consensus.signal,
+                        "confidence": consensus.confidence,
+                        "reasoning": consensus.reasoning,
+                    },
+                )
                 logger.info(
                     "[Orchestrator] skill consensus: signal=%s confidence=%.2f",
-                    consensus.signal, consensus.confidence,
+                    consensus.signal,
+                    consensus.confidence,
                 )
             else:
                 logger.info("[Orchestrator] no skill opinions to aggregate")
@@ -722,7 +740,9 @@ class AgentOrchestrator:
                 requested_skills = context.get("strategies", [])
             ctx.meta["skills_requested"] = requested_skills or []
             ctx.meta["strategies_requested"] = requested_skills or []
-            ctx.meta["report_language"] = normalize_report_language(context.get("report_language", "zh"))
+            ctx.meta["report_language"] = normalize_report_language(
+                context.get("report_language", "zh")
+            )
             if context.get("market_phase_context"):
                 ctx.meta["market_phase_context"] = context["market_phase_context"]
             daily_market_context = context.get("daily_market_context")
@@ -733,8 +753,13 @@ class AgentOrchestrator:
                 ctx.meta["analysis_context_pack_summary"] = analysis_context_pack_summary
 
             # Pre-populate data fields that the caller already has
-            for data_key in ("realtime_quote", "daily_history", "chip_distribution",
-                             "trend_result", "news_context"):
+            for data_key in (
+                "realtime_quote",
+                "daily_history",
+                "chip_distribution",
+                "trend_result",
+                "news_context",
+            ):
                 if context.get(data_key):
                     ctx.set_data(data_key, context[data_key])
 
@@ -860,7 +885,7 @@ class AgentOrchestrator:
         sentiment_score = payload.get("sentiment_score")
         try:
             sentiment_score = int(sentiment_score)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             sentiment_score = _estimate_sentiment_score(decision_type, confidence)
 
         dashboard_block = payload.get("dashboard")
@@ -893,17 +918,22 @@ class AgentOrchestrator:
             getattr(base_opinion, "reasoning", ""),
         )
         if not analysis_summary:
-            analysis_summary = f"多 Agent 未生成完整仪表盘，当前按{_signal_to_operation(decision_type)}处理。"
+            analysis_summary = (
+                f"多 Agent 未生成完整仪表盘，当前按{_signal_to_operation(decision_type)}处理。"
+            )
         analysis_summary = _truncate_text(analysis_summary, 220)
 
         trend_prediction = _first_non_empty_text(
             payload.get("trend_prediction"),
             (getattr(base_opinion, "raw_data", {}) or {}).get("trend_summary")
-            if base_opinion is not None else "",
+            if base_opinion is not None
+            else "",
         )
         if not trend_prediction:
             technical = self._latest_opinion(ctx, {"technical"})
-            tech_raw = technical.raw_data if technical and isinstance(technical.raw_data, dict) else {}
+            tech_raw = (
+                technical.raw_data if technical and isinstance(technical.raw_data, dict) else {}
+            )
             ma_alignment = tech_raw.get("ma_alignment")
             trend_score = tech_raw.get("trend_score")
             if ma_alignment or trend_score is not None:
@@ -961,9 +991,7 @@ class AgentOrchestrator:
         sniper["secondary_buy"] = secondary_buy if secondary_buy is not None else "N/A"
         sniper.setdefault(
             "stop_loss",
-            key_levels.get("stop_loss")
-            or key_levels.get("strong_support_stop_loss")
-            or "待补充",
+            key_levels.get("stop_loss") or key_levels.get("strong_support_stop_loss") or "待补充",
         )
         sniper.setdefault(
             "take_profit",
@@ -1034,7 +1062,9 @@ class AgentOrchestrator:
         if not risk_warning:
             risk_warning = "暂无额外风险提示"
 
-        payload["stock_name"] = _first_non_empty_text(payload.get("stock_name"), ctx.stock_name, ctx.stock_code)
+        payload["stock_name"] = _first_non_empty_text(
+            payload.get("stock_name"), ctx.stock_name, ctx.stock_code
+        )
         payload["sentiment_score"] = sentiment_score
         payload["trend_prediction"] = trend_prediction
         payload["operation_advice"] = operation_advice
@@ -1126,14 +1156,20 @@ class AgentOrchestrator:
                 "ma10": _r(_pick(trend_dict, "ma10", tech_raw, "ma10")),
                 "ma20": _r(_pick(trend_dict, "ma20", tech_raw, "ma20")),
                 "bias_ma5": _r(_pick(trend_dict, "bias_ma5", tech_raw, "bias_ma5")),
-                "bias_status": _bias_label(trend_dict.get("bias_ma5")) or tech_raw.get("bias_status", "N/A"),
-                "support_level": key_levels.get("support") or key_levels.get("immediate_support") or "N/A",
-                "resistance_level": key_levels.get("resistance") or key_levels.get("current_resistance") or "N/A",
+                "bias_status": _bias_label(trend_dict.get("bias_ma5"))
+                or tech_raw.get("bias_status", "N/A"),
+                "support_level": key_levels.get("support")
+                or key_levels.get("immediate_support")
+                or "N/A",
+                "resistance_level": key_levels.get("resistance")
+                or key_levels.get("current_resistance")
+                or "N/A",
             }
             data_perspective["volume_analysis"] = {
                 "volume_ratio": (realtime or {}).get("volume_ratio", "N/A"),
                 "turnover_rate": (realtime or {}).get("turnover_rate", "N/A"),
-                "volume_status": trend_dict.get("volume_status") or tech_raw.get("volume_status", "N/A"),
+                "volume_status": trend_dict.get("volume_status")
+                or tech_raw.get("volume_status", "N/A"),
                 "volume_meaning": tech_raw.get("reasoning", "") if tech_raw else "",
             }
 
@@ -1249,7 +1285,9 @@ class AgentOrchestrator:
             core = nested.get("core_conclusion")
             if isinstance(core, dict):
                 core = dict(core)
-                one_sentence = _first_non_empty_text(core.get("one_sentence"), tagged.get("analysis_summary"))
+                one_sentence = _first_non_empty_text(
+                    core.get("one_sentence"), tagged.get("analysis_summary")
+                )
                 if one_sentence and not str(one_sentence).startswith(prefix):
                     core["one_sentence"] = prefix + str(one_sentence)
                 nested["core_conclusion"] = core
@@ -1272,10 +1310,16 @@ class AgentOrchestrator:
             return
 
         risk_opinion = next((op for op in reversed(ctx.opinions) if op.agent_name == "risk"), None)
-        risk_raw = risk_opinion.raw_data if risk_opinion and isinstance(risk_opinion.raw_data, dict) else {}
+        risk_raw = (
+            risk_opinion.raw_data
+            if risk_opinion and isinstance(risk_opinion.raw_data, dict)
+            else {}
+        )
 
         adjustment = str(risk_raw.get("signal_adjustment") or "").lower()
-        has_high_flag = any(str(flag.get("severity", "")).lower() == "high" for flag in ctx.risk_flags)
+        has_high_flag = any(
+            str(flag.get("severity", "")).lower() == "high" for flag in ctx.risk_flags
+        )
         veto_buy = bool(risk_raw.get("veto_buy")) or adjustment == "veto" or has_high_flag
 
         current_signal = normalize_decision_signal(dashboard.get("decision_type", "hold"))
@@ -1301,7 +1345,7 @@ class AgentOrchestrator:
         sentiment_score = dashboard.get("sentiment_score")
         try:
             score = int(sentiment_score)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             score = 50
         dashboard["sentiment_score"] = _adjust_sentiment_score(score, new_signal)
 
@@ -1311,7 +1355,9 @@ class AgentOrchestrator:
 
         summary = dashboard.get("analysis_summary")
         if isinstance(summary, str) and summary:
-            dashboard["analysis_summary"] = f"[风控下调: {current_signal} -> {new_signal}] {summary}"
+            dashboard["analysis_summary"] = (
+                f"[风控下调: {current_signal} -> {new_signal}] {summary}"
+            )
 
         dashboard_block = dashboard.get("dashboard")
         if isinstance(dashboard_block, dict):
@@ -1336,11 +1382,14 @@ class AgentOrchestrator:
                         position["has_position"] = "优先控制回撤，建议减仓或退出高风险仓位。"
 
         ctx.set_data("final_dashboard", dashboard)
-        ctx.set_data("risk_override_applied", {
-            "from": current_signal,
-            "to": new_signal,
-            "adjustment": adjustment or ("veto" if veto_buy else "none"),
-        })
+        ctx.set_data(
+            "risk_override_applied",
+            {
+                "from": current_signal,
+                "to": new_signal,
+                "adjustment": adjustment or ("veto" if veto_buy else "none"),
+            },
+        )
 
         for opinion in reversed(ctx.opinions):
             if opinion.agent_name == "decision":
@@ -1386,35 +1435,177 @@ class AgentOrchestrator:
 # be kept at module level to avoid re-creating it on every call.
 _COMMON_WORDS: set[str] = {
     # Pronouns / articles / prepositions / conjunctions
-    "AM", "AS", "AT", "BE", "BY", "DO", "GO", "HE", "IF", "IN",
-    "IS", "IT", "ME", "MY", "NO", "OF", "ON", "OR", "SO", "TO",
-    "UP", "US", "WE",
-    "THE", "AND", "FOR", "ARE", "BUT", "NOT", "YOU", "ALL",
-    "CAN", "HAD", "HER", "WAS", "ONE", "OUR", "OUT", "HAS",
-    "HIS", "HOW", "ITS", "LET", "MAY", "NEW", "NOW", "OLD",
-    "SEE", "WAY", "WHO", "DID", "GET", "HIM", "USE", "SAY",
-    "SHE", "TOO", "ANY", "WITH", "FROM", "THAT", "THAN",
-    "THIS", "WHAT", "WHEN", "WILL", "JUST", "ALSO",
-    "BEEN", "EACH", "HAVE", "MUCH", "ONLY", "OVER",
-    "SOME", "SUCH", "THEM", "THEN", "THEY", "VERY",
-    "WERE", "YOUR", "ABOUT", "AFTER", "COULD", "EVERY",
-    "OTHER", "THEIR", "THERE", "THESE", "THOSE", "WHICH",
-    "WOULD", "BEING", "STILL", "WHERE",
+    "AM",
+    "AS",
+    "AT",
+    "BE",
+    "BY",
+    "DO",
+    "GO",
+    "HE",
+    "IF",
+    "IN",
+    "IS",
+    "IT",
+    "ME",
+    "MY",
+    "NO",
+    "OF",
+    "ON",
+    "OR",
+    "SO",
+    "TO",
+    "UP",
+    "US",
+    "WE",
+    "THE",
+    "AND",
+    "FOR",
+    "ARE",
+    "BUT",
+    "NOT",
+    "YOU",
+    "ALL",
+    "CAN",
+    "HAD",
+    "HER",
+    "WAS",
+    "ONE",
+    "OUR",
+    "OUT",
+    "HAS",
+    "HIS",
+    "HOW",
+    "ITS",
+    "LET",
+    "MAY",
+    "NEW",
+    "NOW",
+    "OLD",
+    "SEE",
+    "WAY",
+    "WHO",
+    "DID",
+    "GET",
+    "HIM",
+    "USE",
+    "SAY",
+    "SHE",
+    "TOO",
+    "ANY",
+    "WITH",
+    "FROM",
+    "THAT",
+    "THAN",
+    "THIS",
+    "WHAT",
+    "WHEN",
+    "WILL",
+    "JUST",
+    "ALSO",
+    "BEEN",
+    "EACH",
+    "HAVE",
+    "MUCH",
+    "ONLY",
+    "OVER",
+    "SOME",
+    "SUCH",
+    "THEM",
+    "THEN",
+    "THEY",
+    "VERY",
+    "WERE",
+    "YOUR",
+    "ABOUT",
+    "AFTER",
+    "COULD",
+    "EVERY",
+    "OTHER",
+    "THEIR",
+    "THERE",
+    "THESE",
+    "THOSE",
+    "WHICH",
+    "WOULD",
+    "BEING",
+    "STILL",
+    "WHERE",
     # Finance/analysis jargon that looks like tickers
-    "BUY", "SELL", "HOLD", "LONG", "PUT", "CALL",
-    "ETF", "IPO", "RSI", "EPS", "PEG", "ROE", "ROA",
-    "USA", "USD", "CNY", "HK", "EUR", "GBP",
-    "STOCK", "TRADE", "PRICE", "INDEX", "FUND",
-    "HIGH", "LOW", "OPEN", "CLOSE", "STOP", "LOSS",
-    "TREND", "BULL", "BEAR", "RISK", "CASH", "BOND",
-    "MACD", "VWAP", "BOLL", "KDJ",
-    "TTM", "LTM", "NTM", "FWD", "YOY", "QOQ", "YTD",
-    "EBIT", "EBITDA", "DCF", "CAGR", "FCF", "NAV", "AUM",
-    "PE", "PB",
+    "BUY",
+    "SELL",
+    "HOLD",
+    "LONG",
+    "PUT",
+    "CALL",
+    "ETF",
+    "IPO",
+    "RSI",
+    "EPS",
+    "PEG",
+    "ROE",
+    "ROA",
+    "USA",
+    "USD",
+    "CNY",
+    "HK",
+    "EUR",
+    "GBP",
+    "STOCK",
+    "TRADE",
+    "PRICE",
+    "INDEX",
+    "FUND",
+    "HIGH",
+    "LOW",
+    "OPEN",
+    "CLOSE",
+    "STOP",
+    "LOSS",
+    "TREND",
+    "BULL",
+    "BEAR",
+    "RISK",
+    "CASH",
+    "BOND",
+    "MACD",
+    "VWAP",
+    "BOLL",
+    "KDJ",
+    "TTM",
+    "LTM",
+    "NTM",
+    "FWD",
+    "YOY",
+    "QOQ",
+    "YTD",
+    "EBIT",
+    "EBITDA",
+    "DCF",
+    "CAGR",
+    "FCF",
+    "NAV",
+    "AUM",
+    "PE",
+    "PB",
     # Greetings / filler words that often appear in chat messages
-    "HELLO", "PLEASE", "THANKS", "CHECK", "LOOK", "THINK",
-    "MAYBE", "GUESS", "TELL", "SHOW", "WHAT", "WHATS",
-    "WHY", "WHEN", "HOWDY", "HEY", "HI",
+    "HELLO",
+    "PLEASE",
+    "THANKS",
+    "CHECK",
+    "LOOK",
+    "THINK",
+    "MAYBE",
+    "GUESS",
+    "TELL",
+    "SHOW",
+    "WHAT",
+    "WHATS",
+    "WHY",
+    "WHEN",
+    "HOWDY",
+    "HEY",
+    "HI",
 }
 
 _LOWERCASE_TICKER_HINTS = re.compile(
@@ -1431,17 +1622,17 @@ def _extract_stock_code(text: str) -> str:
     """Best-effort stock code extraction from free text."""
     # A-share 6-digit — use lookarounds instead of \b because Python's \b
     # does not fire at Chinese-character / digit boundaries.
-    m = re.search(r'(?<!\d)((?:[03648]\d{5}|92\d{4}))(?!\d)', text)
+    m = re.search(r"(?<!\d)((?:[03648]\d{5}|92\d{4}))(?!\d)", text)
     if m:
         return m.group(1)
     # US ticker — require 2+ uppercase letters bounded by non-alpha chars.
-    for match in re.finditer(r'(?<![a-zA-Z])([A-Z]{2,5}(?:\.[A-Z]{1,2})?)(?![a-zA-Z])', text):
+    for match in re.finditer(r"(?<![a-zA-Z])([A-Z]{2,5}(?:\.[A-Z]{1,2})?)(?![a-zA-Z])", text):
         candidate = match.group(1)
         if not _is_denied_ticker_candidate(candidate):
             return candidate
 
     stripped = (text or "").strip()
-    bare_match = re.fullmatch(r'([A-Za-z]{2,5}(?:\.[A-Za-z]{1,2})?)', stripped)
+    bare_match = re.fullmatch(r"([A-Za-z]{2,5}(?:\.[A-Za-z]{1,2})?)", stripped)
     if bare_match:
         candidate = bare_match.group(1).upper()
         if not _is_denied_ticker_candidate(candidate):
@@ -1450,7 +1641,7 @@ def _extract_stock_code(text: str) -> str:
     if not _LOWERCASE_TICKER_HINTS.search(stripped):
         return ""
 
-    for match in re.finditer(r'(?<![a-zA-Z])([A-Za-z]{2,5}(?:\.[A-Za-z]{1,2})?)(?![a-zA-Z])', text):
+    for match in re.finditer(r"(?<![a-zA-Z])([A-Za-z]{2,5}(?:\.[A-Za-z]{1,2})?)(?![a-zA-Z])", text):
         raw_candidate = match.group(1)
         candidate = raw_candidate.upper()
         if _is_denied_ticker_candidate(candidate):

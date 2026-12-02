@@ -71,7 +71,9 @@ class _RecordingFetcher(BaseFetcher):
 
 class TestFetcherLogging(unittest.TestCase):
     @patch("ai_stock.stock_data.efinance_fetcher.get_config")
-    def test_efinance_rejects_unsupported_daily_code_without_calling_eastmoney(self, mock_get_config):
+    def test_efinance_rejects_unsupported_daily_code_without_calling_eastmoney(
+        self, mock_get_config
+    ):
         mock_get_config.return_value = types.SimpleNamespace(enable_eastmoney_patch=False)
         fetcher = EfinanceFetcher(sleep_min=0, sleep_max=0)
 
@@ -87,18 +89,23 @@ class TestFetcherLogging(unittest.TestCase):
         fake_efinance = types.SimpleNamespace(
             stock=types.SimpleNamespace(
                 get_quote_history=lambda **kwargs: (_ for _ in ()).throw(
-                    requests.exceptions.ConnectionError("Remote end closed connection without response")
+                    requests.exceptions.ConnectionError(
+                        "Remote end closed connection without response"
+                    )
                 )
             )
         )
 
         with patch.dict(sys.modules, {"efinance": fake_efinance}):
-            with patch.object(fetcher, "_set_random_user_agent", return_value=None), patch.object(
-                fetcher, "_enforce_rate_limit", return_value=None
+            with (
+                patch.object(fetcher, "_set_random_user_agent", return_value=None),
+                patch.object(fetcher, "_enforce_rate_limit", return_value=None),
             ):
                 with self.assertLogs(level="INFO") as captured:
                     with self.assertRaises(DataFetchError):
-                        fetcher.get_daily_data("601006", start_date="2026-01-07", end_date="2026-03-08")
+                        fetcher.get_daily_data(
+                            "601006", start_date="2026-01-07", end_date="2026-03-08"
+                        )
 
         log_text = "\n".join(captured.output)
         self.assertIn("Eastmoney 历史K线接口失败:", log_text)

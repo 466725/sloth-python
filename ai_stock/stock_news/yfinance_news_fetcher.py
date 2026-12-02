@@ -13,7 +13,9 @@ class YFinanceNewsFetcher(NewsFetcher):
 
     source = "yfinance"
 
-    def fetch_company_news(self, symbol: str, market: str = "cn", limit: int = 20) -> List[Dict[str, Any]]:
+    def fetch_company_news(
+        self, symbol: str, market: str = "cn", limit: int = 20
+    ) -> List[Dict[str, Any]]:
         ticker_symbol = normalize_text(symbol).upper()
         if not ticker_symbol:
             return []

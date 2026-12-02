@@ -47,7 +47,10 @@ def _run_with_chip_diagnostics(manager: DataFetcherManager):
         event_sink=flow_events.append,
     )
     try:
-        with patch("ai_stock.config.get_config", return_value=SimpleNamespace(enable_chip_distribution=True)):
+        with patch(
+            "ai_stock.config.get_config",
+            return_value=SimpleNamespace(enable_chip_distribution=True),
+        ):
             chip = manager.get_chip_distribution("600519")
         diagnostics = current_diagnostic_snapshot()
     finally:
@@ -133,7 +136,9 @@ def test_manager_records_failed_chip_attempt_and_falls_back_to_next_fetcher():
         avg_cost=12.3,
         concentration_90=0.13,
     )
-    failing_fetcher = _FailingChipFetcher("FailingFetcher", 0, RuntimeError("temporary chip failure"))
+    failing_fetcher = _FailingChipFetcher(
+        "FailingFetcher", 0, RuntimeError("temporary chip failure")
+    )
     fallback_fetcher = _ChipFetcher("FallbackFetcher", 1, valid_chip)
     manager = DataFetcherManager(fetchers=[failing_fetcher, fallback_fetcher])
 

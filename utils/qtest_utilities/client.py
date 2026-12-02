@@ -34,10 +34,7 @@ class QTestClient:
     def submit_test_log(self, test_run_id: int, status: str, note: str = "") -> None:
         """Submit a qTest result for an existing test run."""
 
-        url = (
-            f"{self.base_url}/api/v3/projects/{self.project_id}/test-runs/"
-            f"{test_run_id}/test-logs"
-        )
+        url = f"{self.base_url}/api/v3/projects/{self.project_id}/test-runs/{test_run_id}/test-logs"
         response = requests.post(
             url,
             json={"status": status, "note": note},

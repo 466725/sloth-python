@@ -17,18 +17,19 @@ class ReportType(str, Enum):
     用于 API 触发分析时选择推送的报告格式。
     继承 str 使其可以直接与字符串比较和序列化。
     """
+
     SIMPLE = "simple"  # 精简报告：使用 generate_single_stock_report
-    FULL = "full"      # 完整报告：使用 generate_dashboard_report
-    BRIEF = "brief"    # 简洁模式：3-5 句话概括，适合移动端/推送
+    FULL = "full"  # 完整报告：使用 generate_dashboard_report
+    BRIEF = "brief"  # 简洁模式：3-5 句话概括，适合移动端/推送
 
     @classmethod
     def from_str(cls, value: str) -> "ReportType":
         """
         从字符串安全地转换为枚举值
-        
+
         Args:
             value: 字符串值
-            
+
         Returns:
             对应的枚举值，无效输入返回默认值 SIMPLE
         """
@@ -37,9 +38,9 @@ class ReportType(str, Enum):
             if normalized == "detailed":
                 normalized = cls.FULL.value
             return cls(normalized)
-        except (ValueError, AttributeError):
+        except ValueError, AttributeError:
             return cls.SIMPLE
-    
+
     @property
     def display_name(self) -> str:
         """获取用于显示的名称"""

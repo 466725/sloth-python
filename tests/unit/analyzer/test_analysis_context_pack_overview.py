@@ -106,7 +106,7 @@ def _pack() -> AnalysisContextPack:
                 "chip": 100,
             },
             limitations=["quote: fallback", "technical: partial"],
-            warnings=["intraday_realtime_overlay", "intraday_realtime_overlay"]
+            warnings=["intraday_realtime_overlay", "intraday_realtime_overlay"],
         ),
         metadata={
             "trigger_source": "api",
@@ -223,9 +223,9 @@ def test_labels_follow_report_language_and_prompt_block_order() -> None:
 
     assert overview_zh is not None
     assert overview_en is not None
-    assert [block["key"] for block in overview_zh["blocks"]] == iter_analysis_context_pack_block_keys(
-        pack.model_dump(mode="json")["blocks"]
-    )
+    assert [
+        block["key"] for block in overview_zh["blocks"]
+    ] == iter_analysis_context_pack_block_keys(pack.model_dump(mode="json")["blocks"])
     assert [block["label"] for block in overview_zh["blocks"][:3]] == [
         "行情",
         "技术",
@@ -406,19 +406,25 @@ def test_extract_accepts_legacy_overview_without_data_quality() -> None:
 
 
 def test_extract_returns_none_for_malformed_persisted_overview() -> None:
-    assert extract_analysis_context_pack_overview(
-        {
-            "analysis_context_pack_overview": {
-                "subject": {"code": "600519"},
-                "blocks": [{"key": "quote", "label": "行情", "status": "bad_status"}],
+    assert (
+        extract_analysis_context_pack_overview(
+            {
+                "analysis_context_pack_overview": {
+                    "subject": {"code": "600519"},
+                    "blocks": [{"key": "quote", "label": "行情", "status": "bad_status"}],
+                }
             }
-        }
-    ) is None
-    assert extract_analysis_context_pack_overview(
-        {
-            "analysis_context_pack_overview": {
-                "subject": {"code": "600519"},
-                "blocks": "not-a-list",
+        )
+        is None
+    )
+    assert (
+        extract_analysis_context_pack_overview(
+            {
+                "analysis_context_pack_overview": {
+                    "subject": {"code": "600519"},
+                    "blocks": "not-a-list",
+                }
             }
-        }
-    ) is None
+        )
+        is None
+    )

@@ -25,12 +25,12 @@ from ai_stock.services.run_diagnostics import (
 
 
 def _result(
-        title: str,
-        published_date: str | None,
-        *,
-        snippet: str = "snippet",
-        url: str | None = None,
-        source: str = "example.com",
+    title: str,
+    published_date: str | None,
+    *,
+    snippet: str = "snippet",
+    url: str | None = None,
+    source: str = "example.com",
 ) -> SearchResult:
     return SearchResult(
         title=title,
@@ -54,11 +54,11 @@ class SearchNewsFreshnessTestCase(unittest.TestCase):
     """Tests for strategy window and strict published_date filtering."""
 
     def _create_service_with_mock_provider(
-            self,
-            *,
-            news_max_age_days: int = 3,
-            news_strategy_profile: str = "short",
-            response: SearchResponse | None = None,
+        self,
+        *,
+        news_max_age_days: int = 3,
+        news_strategy_profile: str = "short",
+        response: SearchResponse | None = None,
     ):
         service = SearchService(
             bocha_keys=["dummy_key"],
@@ -68,7 +68,7 @@ class SearchNewsFreshnessTestCase(unittest.TestCase):
         )
         mock_search = MagicMock(
             return_value=response
-                         or _response([_result("default", datetime.now().date().isoformat())])
+            or _response([_result("default", datetime.now().date().isoformat())])
         )
         service._providers[0].search = mock_search
         return service, mock_search
@@ -202,13 +202,17 @@ class SearchNewsFreshnessTestCase(unittest.TestCase):
 
         self.assertEqual([item.title for item in response.results], ["贵州茅台 600519 最新公告"])
         provider_runs = diagnostics["provider_runs"]
-        self.assertEqual([run["data_type"] for run in provider_runs], ["news_search", "news_search"])
+        self.assertEqual(
+            [run["data_type"] for run in provider_runs], ["news_search", "news_search"]
+        )
         self.assertEqual([run["provider"] for run in provider_runs], ["Tavily", "SearXNG"])
         self.assertFalse(provider_runs[0]["success"])
         self.assertTrue(provider_runs[1]["success"])
         self.assertEqual(provider_runs[1]["record_count"], 1)
 
-    def test_search_stock_news_tries_next_provider_when_chinese_context_is_english_only(self) -> None:
+    def test_search_stock_news_tries_next_provider_when_chinese_context_is_english_only(
+        self,
+    ) -> None:
         """Chinese-preferred queries should not stop on English-only provider results."""
         fresh = datetime.now().date().isoformat()
         service = SearchService(
@@ -885,7 +889,9 @@ class SearchNewsFreshnessTestCase(unittest.TestCase):
                 "PDD app installs fell after campaign pullback",
             ],
         )
-        self.assertTrue(all(item.relevance_category == "direct_company_news" for item in resp.results))
+        self.assertTrue(
+            all(item.relevance_category == "direct_company_news" for item in resp.results)
+        )
 
     def test_url_backed_app_rating_listing_is_filtered(self) -> None:
         """App-store URL plus version/rating metrics should be treated as listing noise."""
@@ -1852,8 +1858,8 @@ class SearchNewsFreshnessTestCase(unittest.TestCase):
         fresh_iso = fresh_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
         for stock_code, stock_name, expected_lang, expected_country, title, description in (
-                ("600519", "贵州茅台", "zh-hans", "CN", "中文资讯", "中文摘要"),
-                ("AAPL", "Apple", "en", "US", "Apple earnings beat", "English summary"),
+            ("600519", "贵州茅台", "zh-hans", "CN", "中文资讯", "中文摘要"),
+            ("AAPL", "Apple", "en", "US", "Apple earnings beat", "English summary"),
         ):
             with self.subTest(stock_code=stock_code):
                 fake_response = MagicMock()
@@ -1871,7 +1877,9 @@ class SearchNewsFreshnessTestCase(unittest.TestCase):
                     }
                 }
 
-                with patch("ai_stock.search_service.requests.get", return_value=fake_response) as mock_get:
+                with patch(
+                    "ai_stock.search_service.requests.get", return_value=fake_response
+                ) as mock_get:
                     service = SearchService(
                         brave_keys=["dummy_key"],
                         searxng_public_instances_enabled=False,
@@ -1900,7 +1908,9 @@ class SearchNewsFreshnessTestCase(unittest.TestCase):
         )
         mock_search.side_effect = [
             _response([_result("old", old), _result("fresh", fresh)]),
-            _response([_result("analysis_unknown", None), _result("analysis_dated", analysis_text)]),
+            _response(
+                [_result("analysis_unknown", None), _result("analysis_dated", analysis_text)]
+            ),
         ]
         with patch("ai_stock.search_service.time.sleep"):
             intel = service.search_comprehensive_intel(
@@ -1960,7 +1970,9 @@ class SearchNewsFreshnessTestCase(unittest.TestCase):
             ],
         )
 
-    def test_search_comprehensive_intel_analytical_keeps_unknown_dates_and_crops_by_window(self) -> None:
+    def test_search_comprehensive_intel_analytical_keeps_unknown_dates_and_crops_by_window(
+        self,
+    ) -> None:
         """Analytical dimensions keep unknown-date results while clipping known results to 180 days."""
         today = datetime.now().date()
         very_old = (today - timedelta(days=220)).isoformat()
@@ -1974,18 +1986,22 @@ class SearchNewsFreshnessTestCase(unittest.TestCase):
         )
         mock_search.side_effect = [
             _response([_result("latest_news", fresh_text)]),
-            _response([
-                _result("market_analysis_too_old", very_old),
-                _result("market_analysis_unknown", None),
-                _result("market_analysis_in_window", in_window),
-            ]),
+            _response(
+                [
+                    _result("market_analysis_too_old", very_old),
+                    _result("market_analysis_unknown", None),
+                    _result("market_analysis_in_window", in_window),
+                ]
+            ),
             _response([_result("risk_check", fresh_text)]),
             _response([_result("announcement_item", fresh_text)]),
-            _response([
-                _result("earnings_too_old", very_old),
-                _result("earnings_unknown", None),
-                _result("earnings_in_window", in_window),
-            ]),
+            _response(
+                [
+                    _result("earnings_too_old", very_old),
+                    _result("earnings_unknown", None),
+                    _result("earnings_in_window", in_window),
+                ]
+            ),
         ]
 
         with patch("ai_stock.search_service.time.sleep"):
@@ -2032,7 +2048,9 @@ class SearchNewsFreshnessTestCase(unittest.TestCase):
             )
 
         self.assertEqual(intel["latest_news"].results[0].published_date, expected_fresh_date)
-        self.assertEqual([item.title for item in intel["market_analysis"].results], ["market_analysis_unknown"])
+        self.assertEqual(
+            [item.title for item in intel["market_analysis"].results], ["market_analysis_unknown"]
+        )
         self.assertIsNone(intel["market_analysis"].results[0].published_date)
         self.assertEqual([item.title for item in intel["risk_check"].results], ["risk_unknown"])
         self.assertIsNone(intel["risk_check"].results[0].published_date)
@@ -2061,7 +2079,9 @@ class SearchNewsFreshnessTestCase(unittest.TestCase):
             )
 
         self.assertEqual(intel["latest_news"].results[0].published_date, expected_fresh_date)
-        self.assertEqual([item.title for item in intel["market_analysis"].results], ["market_analysis_unknown"])
+        self.assertEqual(
+            [item.title for item in intel["market_analysis"].results], ["market_analysis_unknown"]
+        )
         self.assertIsNone(intel["market_analysis"].results[0].published_date)
         self.assertEqual(intel["risk_check"].results, [])
 
@@ -2108,7 +2128,9 @@ class SearchNewsFreshnessTestCase(unittest.TestCase):
             _response([_result("latest_news", fresh_text)]),
             _response([_result("market_analysis", None)]),
             _response([_result("risk_check", fresh_text)]),
-            _response([_result("old_announcement", old), _result("fresh_announcement", fresh_text)]),
+            _response(
+                [_result("old_announcement", old), _result("fresh_announcement", fresh_text)]
+            ),
         ]
 
         with patch("ai_stock.search_service.time.sleep"):

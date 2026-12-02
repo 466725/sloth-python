@@ -26,7 +26,9 @@ def _response(query: str, *, success: bool = True) -> SearchResponse:
                 source="example.com",
                 published_date="2026-04-24",
             )
-        ] if success else [],
+        ]
+        if success
+        else [],
     )
 
 
@@ -39,8 +41,10 @@ class SearchToolsPersistenceTest(unittest.TestCase):
         )
         db = SimpleNamespace(save_news_intel=MagicMock(return_value=1))
 
-        with patch("ai_stock.agent.tools.search_tools._get_search_service", return_value=service), \
-                patch("ai_stock.agent.tools.search_tools._get_db", return_value=db):
+        with (
+            patch("ai_stock.agent.tools.search_tools._get_search_service", return_value=service),
+            patch("ai_stock.agent.tools.search_tools._get_db", return_value=db),
+        ):
             result = _handle_search_stock_news("600519", "贵州茅台")
 
         self.assertTrue(result["success"])
@@ -65,8 +69,10 @@ class SearchToolsPersistenceTest(unittest.TestCase):
         )
         db = SimpleNamespace(save_news_intel=MagicMock(return_value=1))
 
-        with patch("ai_stock.agent.tools.search_tools._get_search_service", return_value=service), \
-                patch("ai_stock.agent.tools.search_tools._get_db", return_value=db):
+        with (
+            patch("ai_stock.agent.tools.search_tools._get_search_service", return_value=service),
+            patch("ai_stock.agent.tools.search_tools._get_db", return_value=db),
+        ):
             result = _handle_search_comprehensive_intel("600519", "贵州茅台")
 
         self.assertEqual(result["report"], "report")
@@ -88,8 +94,10 @@ class SearchToolsPersistenceTest(unittest.TestCase):
         )
         db = SimpleNamespace(save_news_intel=MagicMock(side_effect=RuntimeError("db locked")))
 
-        with patch("ai_stock.agent.tools.search_tools._get_search_service", return_value=service), \
-                patch("ai_stock.agent.tools.search_tools._get_db", return_value=db):
+        with (
+            patch("ai_stock.agent.tools.search_tools._get_search_service", return_value=service),
+            patch("ai_stock.agent.tools.search_tools._get_db", return_value=db),
+        ):
             result = _handle_search_stock_news("600519", "贵州茅台")
 
         self.assertTrue(result["success"])
@@ -98,8 +106,12 @@ class SearchToolsPersistenceTest(unittest.TestCase):
     def test_unavailable_or_failed_search_does_not_persist(self) -> None:
         unavailable = SimpleNamespace(is_available=False)
         db = SimpleNamespace(save_news_intel=MagicMock())
-        with patch("ai_stock.agent.tools.search_tools._get_search_service", return_value=unavailable), \
-                patch("ai_stock.agent.tools.search_tools._get_db", return_value=db):
+        with (
+            patch(
+                "ai_stock.agent.tools.search_tools._get_search_service", return_value=unavailable
+            ),
+            patch("ai_stock.agent.tools.search_tools._get_db", return_value=db),
+        ):
             result = _handle_search_stock_news("600519", "贵州茅台")
 
         self.assertIn("error", result)
@@ -109,8 +121,10 @@ class SearchToolsPersistenceTest(unittest.TestCase):
             is_available=True,
             search_stock_news=MagicMock(return_value=_response("latest", success=False)),
         )
-        with patch("ai_stock.agent.tools.search_tools._get_search_service", return_value=failed), \
-                patch("ai_stock.agent.tools.search_tools._get_db", return_value=db):
+        with (
+            patch("ai_stock.agent.tools.search_tools._get_search_service", return_value=failed),
+            patch("ai_stock.agent.tools.search_tools._get_db", return_value=db),
+        ):
             result = _handle_search_stock_news("600519", "贵州茅台")
 
         self.assertFalse(result["success"])

@@ -39,21 +39,25 @@ def _pipeline_config(*, daily_market_context_enabled: bool) -> SimpleNamespace:
 
 
 def _build_initialized_pipeline(
-        config: SimpleNamespace,
-        **kwargs,
+    config: SimpleNamespace,
+    **kwargs,
 ) -> StockAnalysisPipeline:
     search_service = MagicMock()
     search_service.is_available = False
     social_sentiment_service = MagicMock()
     social_sentiment_service.is_available = False
 
-    with patch("ai_stock.core.pipeline.get_db", return_value=MagicMock()), \
-            patch("ai_stock.core.pipeline.DataFetcherManager", return_value=MagicMock()), \
-            patch("ai_stock.core.pipeline.StockTrendAnalyzer", return_value=MagicMock()), \
-            patch("ai_stock.core.pipeline.GeminiAnalyzer", return_value=MagicMock()), \
-            patch("ai_stock.core.pipeline.NotificationService", return_value=MagicMock()), \
-            patch("ai_stock.core.pipeline.SearchService", return_value=search_service), \
-            patch("ai_stock.core.pipeline.SocialSentimentService", return_value=social_sentiment_service):
+    with (
+        patch("ai_stock.core.pipeline.get_db", return_value=MagicMock()),
+        patch("ai_stock.core.pipeline.DataFetcherManager", return_value=MagicMock()),
+        patch("ai_stock.core.pipeline.StockTrendAnalyzer", return_value=MagicMock()),
+        patch("ai_stock.core.pipeline.GeminiAnalyzer", return_value=MagicMock()),
+        patch("ai_stock.core.pipeline.NotificationService", return_value=MagicMock()),
+        patch("ai_stock.core.pipeline.SearchService", return_value=search_service),
+        patch(
+            "ai_stock.core.pipeline.SocialSentimentService", return_value=social_sentiment_service
+        ),
+    ):
         return StockAnalysisPipeline(config=config, **kwargs)
 
 
@@ -68,17 +72,13 @@ def _market_context() -> DailyMarketContext:
 
 
 def test_pipeline_constructor_defaults_daily_context_flag_from_config() -> None:
-    pipeline = _build_initialized_pipeline(
-        _pipeline_config(daily_market_context_enabled=True)
-    )
+    pipeline = _build_initialized_pipeline(_pipeline_config(daily_market_context_enabled=True))
 
     assert pipeline.daily_market_context_enabled is True
 
 
 def test_pipeline_constructor_keeps_config_disabled_by_default() -> None:
-    pipeline = _build_initialized_pipeline(
-        _pipeline_config(daily_market_context_enabled=False)
-    )
+    pipeline = _build_initialized_pipeline(_pipeline_config(daily_market_context_enabled=False))
 
     assert pipeline.daily_market_context_enabled is False
 
@@ -227,7 +227,9 @@ def test_pipeline_initializes_daily_market_context_service_once_across_threads()
         release_constructor.wait(timeout=2)
         return service
 
-    with patch("ai_stock.core.pipeline.DailyMarketContextService", side_effect=_create_service) as service_cls:
+    with patch(
+        "ai_stock.core.pipeline.DailyMarketContextService", side_effect=_create_service
+    ) as service_cls:
         with ThreadPoolExecutor(max_workers=worker_count) as executor:
             futures = [executor.submit(_load) for _ in range(worker_count)]
             assert constructor_entered.wait(timeout=2)

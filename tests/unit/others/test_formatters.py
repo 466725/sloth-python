@@ -2,6 +2,7 @@
 """
 Unit tests for formatters.
 """
+
 import os
 import sys
 import unittest
@@ -60,7 +61,7 @@ class TestChunkContentByMaxWords(unittest.TestCase):
         self.assertGreater(len(result), 1)
         # First chunks should end with the truncation suffix
         self.assertIn(TRUNCATION_SUFFIX, result[0])
-        
+
     def test_content_with_dash_separator_with_long_sections(self):
         part_a = "A" * 80
         part_b = "B" * 80
@@ -72,7 +73,7 @@ class TestChunkContentByMaxWords(unittest.TestCase):
             self.assertTrue(TRUNCATION_SUFFIX in r or "\n---\n" in r)
             self.assertLessEqual(len(r), 40)
         self.assertEqual(content + result[-1], text)
-        
+
     def test_chunk_with_emoji(self):
         text = "A" * 79 + "🎯"
         result = chunk_content_by_max_words(text, 80, special_char_len=2)
@@ -87,7 +88,7 @@ class TestChunkContentByMaxWords(unittest.TestCase):
         result = _chunk_by_max_words("🎯ab", MIN_MAX_WORDS, special_char_len=2)
         self.assertGreaterEqual(len(result), 1)
         self.assertEqual("".join(r.replace(TRUNCATION_SUFFIX, "") for r in result), "🎯ab")
-        
+
     def test_chunk_raises_when_max_words_below_min_in_recursion(self):
         # Safe guard测试，避免无限循环，抛出错误
         with self.assertRaises(ValueError) as ctx:
@@ -195,9 +196,7 @@ class TestChunkMarkdownPreservingBlocks(unittest.TestCase):
     def test_preserves_fenced_code_boundaries_when_split_inside_block(self):
         text = (
             "## Report\n\n"
-            "```python\n"
-            + "\n".join(f"print({i})" for i in range(20))
-            + "\n```\n\n"
+            "```python\n" + "\n".join(f"print({i})" for i in range(20)) + "\n```\n\n"
             "Done"
         )
 
@@ -214,9 +213,7 @@ class TestChunkMarkdownPreservingBlocks(unittest.TestCase):
     def test_preserves_indentation_when_carrying_fenced_code(self):
         text = (
             "## Report\n\n"
-            "```python\n"
-            + "\n".join(f"    print({i})" for i in range(20))
-            + "\n```\n\n"
+            "```python\n" + "\n".join(f"    print({i})" for i in range(20)) + "\n```\n\n"
             "Done"
         )
 
@@ -228,12 +225,8 @@ class TestChunkMarkdownPreservingBlocks(unittest.TestCase):
             if self._strip_chunk_suffix(chunk).startswith("```python\n")
         ]
         self.assertTrue(carried_bodies)
-        self.assertTrue(
-            any(body.startswith("```python\n    print(") for body in carried_bodies)
-        )
-        self.assertFalse(
-            any(body.startswith("```python\nprint(") for body in carried_bodies)
-        )
+        self.assertTrue(any(body.startswith("```python\n    print(") for body in carried_bodies))
+        self.assertFalse(any(body.startswith("```python\nprint(") for body in carried_bodies))
 
     def test_preserves_space_delimiter_inside_fenced_code(self):
         text = "```python\n" + "value =" + (" item" * 30) + "\n```"
@@ -251,8 +244,7 @@ class TestChunkMarkdownPreservingBlocks(unittest.TestCase):
     def test_preserves_nested_list_indentation_after_split(self):
         text = (
             "- parent with enough words here\n"
-            "  - nested child keeps indentation after chunking "
-            + ("word " * 20)
+            "  - nested child keeps indentation after chunking " + ("word " * 20)
         )
 
         chunks = chunk_markdown_preserving_blocks(text, 70)
@@ -262,7 +254,12 @@ class TestChunkMarkdownPreservingBlocks(unittest.TestCase):
         self.assertFalse(any(body.startswith("- nested child") for body in bodies[1:]))
 
     def test_avoids_splitting_inside_inline_code(self):
-        text = "Intro " + ("word " * 8) + "`inline code with spaces and (parens)` tail " + ("more " * 20)
+        text = (
+            "Intro "
+            + ("word " * 8)
+            + "`inline code with spaces and (parens)` tail "
+            + ("more " * 20)
+        )
 
         chunks = chunk_markdown_preserving_blocks(text, 70)
 
@@ -273,20 +270,16 @@ class TestChunkMarkdownPreservingBlocks(unittest.TestCase):
 
     def test_avoids_splitting_inside_markdown_links(self):
         link = "[full report](https://example.com/reports/2026/05/30/daily-stock-analysis?channel=feishu)"
-        text = (
-            "Intro "
-            + ("word " * 8)
-            + link
-            + " tail "
-            + ("more " * 20)
-        )
+        text = "Intro " + ("word " * 8) + link + " tail " + ("more " * 20)
 
         chunks = chunk_markdown_preserving_blocks(text, 130)
 
         self.assertGreater(len(chunks), 1)
         bodies = [self._strip_chunk_suffix(chunk) for chunk in chunks]
         self.assertTrue(any(link in body for body in bodies))
-        self.assertEqual([body for body in bodies if "[full report" in body and link not in body], [])
+        self.assertEqual(
+            [body for body in bodies if "[full report" in body and link not in body], []
+        )
 
     def test_supports_utf16_length_function(self):
         text = "😀" * 20

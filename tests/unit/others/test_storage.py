@@ -14,14 +14,18 @@ from sqlalchemy import and_, select
 from sqlalchemy.sql import func
 
 # Ensure src module can be imported
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 from ai_stock.config import Config
-from ai_stock.storage import CURRENT_SCHEMA_VERSION, DatabaseManager, DatabaseSchemaMigration, StockDaily
+from ai_stock.storage import (
+    CURRENT_SCHEMA_VERSION,
+    DatabaseManager,
+    DatabaseSchemaMigration,
+    StockDaily,
+)
 
 
 class TestStorage(unittest.TestCase):
-
     @staticmethod
     def _list_sqlite_unique_indexes(db_path: str, table_name: str) -> dict[str, list[str]]:
         with sqlite3.connect(db_path) as conn:
@@ -182,7 +186,9 @@ class TestStorage(unittest.TestCase):
         self.assertEqual(DatabaseManager._parse_sniper_value("102.10-103.00（MA5附近）"), 103.0)
         self.assertEqual(DatabaseManager._parse_sniper_value("97.62-98.50（MA10附近）"), 98.5)
         self.assertEqual(DatabaseManager._parse_sniper_value("93.40下方（MA20支撑）"), 93.4)
-        self.assertEqual(DatabaseManager._parse_sniper_value("108.00-110.00（前期高点阻力）"), 110.0)
+        self.assertEqual(
+            DatabaseManager._parse_sniper_value("108.00-110.00（前期高点阻力）"), 110.0
+        )
 
         # 6. 无效输入
         self.assertIsNone(DatabaseManager._parse_sniper_value(None))
@@ -195,7 +201,9 @@ class TestStorage(unittest.TestCase):
         self.assertNotEqual(DatabaseManager._parse_sniper_value("1.55-1.56(MA5/M20支撑)"), 20.0)
         self.assertNotEqual(DatabaseManager._parse_sniper_value("1.49-1.50(MA60附近企稳)"), 60.0)
         # 验证正确值在区间内
-        self.assertIn(DatabaseManager._parse_sniper_value("1.52-1.53 (回踩MA5/10附近)"), [1.52, 1.53])
+        self.assertIn(
+            DatabaseManager._parse_sniper_value("1.52-1.53 (回踩MA5/10附近)"), [1.52, 1.53]
+        )
         self.assertIn(DatabaseManager._parse_sniper_value("1.55-1.56(MA5/M20支撑)"), [1.55, 1.56])
         self.assertIn(DatabaseManager._parse_sniper_value("1.49-1.50(MA60附近企稳)"), [1.49, 1.50])
 
@@ -225,7 +233,9 @@ class TestStorage(unittest.TestCase):
             extra_session_ids=["feishu_u1"],
         )
 
-        self.assertEqual({item["session_id"] for item in sessions}, {"feishu_u1", "feishu_u1:ask_600519"})
+        self.assertEqual(
+            {item["session_id"] for item in sessions}, {"feishu_u1", "feishu_u1:ask_600519"}
+        )
 
         DatabaseManager.reset_instance()
 
@@ -292,7 +302,7 @@ class TestStorage(unittest.TestCase):
                     }
                 ],
             },
-            {"role": "tool", "tool_call_id": "call_1", "content": "{\"ok\": true}"},
+            {"role": "tool", "tool_call_id": "call_1", "content": '{"ok": true}'},
         ]
 
         turn_id = db.save_agent_provider_turn(
@@ -334,8 +344,13 @@ class TestStorage(unittest.TestCase):
                 model="deepseek/deepseek-chat",
                 anchor_user_message_id=user_id,
                 anchor_assistant_message_id=assistant_id,
-                messages=[{"role": "assistant", "reasoning_content": f"r{idx}",
-                           "tool_calls": [{"id": f"c{idx}", "name": "echo", "arguments": {}}]}],
+                messages=[
+                    {
+                        "role": "assistant",
+                        "reasoning_content": f"r{idx}",
+                        "tool_calls": [{"id": f"c{idx}", "name": "echo", "arguments": {}}],
+                    }
+                ],
                 contains_reasoning=True,
                 contains_tool_calls=True,
                 contains_thinking_blocks=False,
@@ -351,8 +366,13 @@ class TestStorage(unittest.TestCase):
             model="anthropic/claude-test",
             anchor_user_message_id=user_id,
             anchor_assistant_message_id=assistant_id,
-            messages=[{"role": "assistant", "provider_blocks": [{"type": "thinking"}],
-                       "tool_calls": [{"id": "c-other", "name": "echo", "arguments": {}}]}],
+            messages=[
+                {
+                    "role": "assistant",
+                    "provider_blocks": [{"type": "thinking"}],
+                    "tool_calls": [{"id": "c-other", "name": "echo", "arguments": {}}],
+                }
+            ],
             contains_reasoning=False,
             contains_tool_calls=True,
             contains_thinking_blocks=True,
@@ -570,7 +590,9 @@ class TestStorage(unittest.TestCase):
 
         try:
             with patch.object(db, "get_session", return_value=session):
-                with patch.object(connection, "exec_driver_sql", wraps=connection.exec_driver_sql) as mock_exec:
+                with patch.object(
+                    connection, "exec_driver_sql", wraps=connection.exec_driver_sql
+                ) as mock_exec:
                     result = db._run_write_transaction("unit-test", lambda current_session: 7)
 
             self.assertEqual(result, 7)
@@ -581,5 +603,5 @@ class TestStorage(unittest.TestCase):
             DatabaseManager.reset_instance()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

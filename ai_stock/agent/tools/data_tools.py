@@ -32,6 +32,7 @@ def _get_fetcher_manager():
     consecutive tool calls within the same agent run.
     """
     from ai_stock.stock_data import DataFetcherManager
+
     global _fetcher_manager_singleton
     if _fetcher_manager_singleton is None:
         with _fetcher_manager_lock:
@@ -50,6 +51,7 @@ def reset_fetcher_manager() -> None:
 def _get_db():
     """Lazy import for DatabaseManager."""
     from ai_stock.storage import get_db
+
     return get_db()
 
 
@@ -61,11 +63,10 @@ def _normalize_history_days(days: Any) -> Tuple[int, Dict[str, Any]]:
         if isinstance(days, bool):
             raise ValueError("bool is not a valid days value")
         effective_days = int(days)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         effective_days = _DAILY_HISTORY_DEFAULT_DAYS
         warning = (
-            f"Invalid days value {requested_days!r}; "
-            f"using default {_DAILY_HISTORY_DEFAULT_DAYS}."
+            f"Invalid days value {requested_days!r}; using default {_DAILY_HISTORY_DEFAULT_DAYS}."
         )
 
     if effective_days < 1:
@@ -140,6 +141,7 @@ def _compact_fundamental_context(fundamental_context: dict) -> dict:
 # get_realtime_quote
 # ============================================================
 
+
 def _handle_get_realtime_quote(stock_code: str) -> dict:
     """Get real-time stock quote."""
     manager = _get_fetcher_manager()
@@ -171,14 +173,14 @@ def _handle_get_realtime_quote(stock_code: str) -> dict:
         "total_mv": quote.total_mv,
         "circ_mv": quote.circ_mv,
         "change_60d": quote.change_60d,
-        "source": quote.source.value if hasattr(quote.source, 'value') else str(quote.source),
+        "source": quote.source.value if hasattr(quote.source, "value") else str(quote.source),
     }
 
 
 get_realtime_quote_tool = ToolDefinition(
     name="get_realtime_quote",
     description="Get real-time stock quote including price, change%, volume ratio, "
-                "turnover rate, PE, PB, market cap. Returns live market data.",
+    "turnover rate, PE, PB, market cap. Returns live market data.",
     parameters=[
         ToolParameter(
             name="stock_code",
@@ -195,11 +197,13 @@ get_realtime_quote_tool = ToolDefinition(
 # get_daily_history
 # ============================================================
 
+
 def _handle_get_daily_history(stock_code: str, days: int = 60) -> dict:
     """Get daily OHLCV history data."""
     effective_days, metadata = _normalize_history_days(days)
 
     from ai_stock.services.history_loader import load_history_df
+
     df, source = load_history_df(stock_code, days=effective_days)
 
     if df is None or df.empty:
@@ -236,23 +240,26 @@ def _handle_get_daily_history(stock_code: str, days: int = 60) -> dict:
     if source == "db_cache" and records:
         response_code = records[-1].get("code") or response_code
 
-    return _append_history_metadata({
-        "code": response_code,
-        "source": source,
-        "cache_hit": source == "db_cache",
-        "requested_days": effective_days,
-        "effective_days": effective_days,
-        "actual_records": len(records),
-        "partial_cache": source == "db_cache" and len(records) < effective_days,
-        "total_records": len(records),
-        "data": records,
-    }, metadata)
+    return _append_history_metadata(
+        {
+            "code": response_code,
+            "source": source,
+            "cache_hit": source == "db_cache",
+            "requested_days": effective_days,
+            "effective_days": effective_days,
+            "actual_records": len(records),
+            "partial_cache": source == "db_cache" and len(records) < effective_days,
+            "total_records": len(records),
+            "data": records,
+        },
+        metadata,
+    )
 
 
 get_daily_history_tool = ToolDefinition(
     name="get_daily_history",
     description="Get daily OHLCV (open, high, low, close, volume) historical data "
-                "with MA5/MA10/MA20 indicators. Returns the last N trading days.",
+    "with MA5/MA10/MA20 indicators. Returns the last N trading days.",
     parameters=[
         ToolParameter(
             name="stock_code",
@@ -275,6 +282,7 @@ get_daily_history_tool = ToolDefinition(
 # ============================================================
 # get_chip_distribution
 # ============================================================
+
 
 def _handle_get_chip_distribution(stock_code: str) -> dict:
     """Get chip distribution data."""
@@ -302,8 +310,8 @@ def _handle_get_chip_distribution(stock_code: str) -> dict:
 get_chip_distribution_tool = ToolDefinition(
     name="get_chip_distribution",
     description="Get chip distribution analysis for a stock. Returns profit ratio, "
-                "average cost, chip concentration at 90% and 70% levels. "
-                "Useful for judging support/resistance and holding structure.",
+    "average cost, chip concentration at 90% and 70% levels. "
+    "Useful for judging support/resistance and holding structure.",
     parameters=[
         ToolParameter(
             name="stock_code",
@@ -319,6 +327,7 @@ get_chip_distribution_tool = ToolDefinition(
 # ============================================================
 # get_analysis_context
 # ============================================================
+
 
 def _handle_get_analysis_context(stock_code: str) -> dict:
     """Get stored analysis context from database."""
@@ -343,8 +352,8 @@ def _handle_get_analysis_context(stock_code: str) -> dict:
 get_analysis_context_tool = ToolDefinition(
     name="get_analysis_context",
     description="Get historical analysis context from the database for a stock. "
-                "Returns today's and yesterday's OHLCV data, MA alignment status, "
-                "volume and price changes. Provides the technical data foundation.",
+    "Returns today's and yesterday's OHLCV data, MA alignment status, "
+    "volume and price changes. Provides the technical data foundation.",
     parameters=[
         ToolParameter(
             name="stock_code",
@@ -360,6 +369,7 @@ get_analysis_context_tool = ToolDefinition(
 # ============================================================
 # get_stock_info
 # ============================================================
+
 
 def _handle_get_stock_info(stock_code: str) -> dict:
     """Get stock fundamental information through unified fundamental context."""
@@ -400,8 +410,8 @@ def _handle_get_stock_info(stock_code: str) -> dict:
 get_stock_info_tool = ToolDefinition(
     name="get_stock_info",
     description="Get stock fundamental information: valuation, growth, earnings, institution flow, "
-                "stock sector membership (belong_boards; boards is compatibility alias) and "
-                "sector rankings. Returns a compact fundamental_context to reduce token usage.",
+    "stock sector membership (belong_boards; boards is compatibility alias) and "
+    "sector rankings. Returns a compact fundamental_context to reduce token usage.",
     parameters=[
         ToolParameter(
             name="stock_code",
@@ -430,6 +440,7 @@ ALL_DATA_TOOLS = [
 # ============================================================
 # get_capital_flow
 # ============================================================
+
 
 def _handle_get_capital_flow(stock_code: str) -> dict:
     """Get main-force capital flow data for a stock."""

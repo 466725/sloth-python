@@ -71,14 +71,17 @@ class SkillAggregator:
             weights.append(weight)
 
         total_weight = sum(weights) or 1.0
-        weighted_score = sum(
-            _SIGNAL_SCORES.get(op.signal, 3.0) * weight
-            for op, weight in zip(skill_opinions, weights)
-        ) / total_weight
-        weighted_confidence = sum(
-            op.confidence * weight
-            for op, weight in zip(skill_opinions, weights)
-        ) / total_weight
+        weighted_score = (
+            sum(
+                _SIGNAL_SCORES.get(op.signal, 3.0) * weight
+                for op, weight in zip(skill_opinions, weights)
+            )
+            / total_weight
+        )
+        weighted_confidence = (
+            sum(op.confidence * weight for op, weight in zip(skill_opinions, weights))
+            / total_weight
+        )
         total_adjustment = sum(
             op.raw_data.get("score_adjustment", 0)
             for op in skill_opinions
@@ -98,7 +101,9 @@ class SkillAggregator:
         ]
         for op, weight in zip(skill_opinions, weights):
             name = extract_skill_id(op.agent_name) or op.agent_name
-            reasoning_parts.append(f"  - {name}: {op.signal} ({op.confidence:.0%}) weight={weight:.2f}")
+            reasoning_parts.append(
+                f"  - {name}: {op.signal} ({op.confidence:.0%}) weight={weight:.2f}"
+            )
 
         return AgentOpinion(
             agent_name=SKILL_CONSENSUS_AGENT_NAME,
@@ -153,7 +158,9 @@ class SkillAggregator:
             config = get_config()
             return getattr(config, "agent_skill_autoweight", True)
         except Exception:
-            logger.debug("Failed to get backtest autoweight config, defaulting to True", exc_info=True)
+            logger.debug(
+                "Failed to get backtest autoweight config, defaulting to True", exc_info=True
+            )
             return True
 
 

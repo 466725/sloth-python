@@ -78,11 +78,15 @@ def test_create_if_absent_deduplicates_report_and_trace_keys(isolated_db) -> Non
     assert row2.id == row1.id
     assert row2.reason == "趋势增强"
 
-    different_horizon, horizon_created = repo.create_if_absent(_fields(horizon="10d", target_price=1900))
+    different_horizon, horizon_created = repo.create_if_absent(
+        _fields(horizon="10d", target_price=1900)
+    )
     assert horizon_created is True
     assert different_horizon.id != row1.id
 
-    different_phase, phase_created = repo.create_if_absent(_fields(market_phase="premarket", target_price=1800))
+    different_phase, phase_created = repo.create_if_absent(
+        _fields(market_phase="premarket", target_price=1800)
+    )
     assert phase_created is True
     assert different_phase.id != row1.id
 
@@ -497,8 +501,7 @@ def test_create_all_is_idempotent_and_indexes_exist(isolated_db) -> None:
     Base.metadata.create_all(isolated_db._engine)
 
     index_names = {
-        item["name"]
-        for item in inspect(isolated_db._engine).get_indexes("decision_signals")
+        item["name"] for item in inspect(isolated_db._engine).get_indexes("decision_signals")
     }
     assert "ix_decision_signal_stock_status_time" in index_names
     assert "ix_decision_signal_market_status_time" in index_names

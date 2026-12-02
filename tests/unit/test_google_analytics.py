@@ -32,9 +32,7 @@ def test_tracker_can_attach_during_construction():
 @pytest.mark.unit
 def test_tracker_captures_get_event_and_finds_it():
     tracker = GoogleAnalyticsTracker()
-    request = FakeRequest(
-        "https://www.google-analytics.com/g/collect?en=purchase&ep.value=42"
-    )
+    request = FakeRequest("https://www.google-analytics.com/g/collect?en=purchase&ep.value=42")
 
     tracker.capture_request(request)
 

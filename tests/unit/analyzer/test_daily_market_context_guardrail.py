@@ -85,7 +85,13 @@ def test_conservative_market_context_softens_aggressive_buy() -> None:
 def test_position_cap_only_market_context_softens_aggressive_buy() -> None:
     cases = [
         ("zh", "市场震荡，仓位不超过30%。", "立即买入并积极加仓", "高", "观望"),
-        ("en", "Major indices are mixed. Position limit 30%.", "Buy now and add aggressively.", "High", "Watch"),
+        (
+            "en",
+            "Major indices are mixed. Position limit 30%.",
+            "Buy now and add aggressively.",
+            "High",
+            "Watch",
+        ),
     ]
     for language, summary, advice, confidence, expected_advice in cases:
         result = _result()
@@ -163,7 +169,7 @@ def test_conservative_market_context_does_not_soften_no_action_in_english() -> N
         daily_market_context={
             "region": "us",
             "trade_date": "2026-06-06",
-            "summary": "Market cooling and elevated risk. Cautious on new positions."
+            "summary": "Market cooling and elevated risk. Cautious on new positions.",
         },
         report_language="en",
     )
@@ -260,7 +266,9 @@ def test_conservative_market_context_softens_when_negated_chase_then_recommend_b
     assert result.operation_advice == "观望"
 
 
-def test_conservative_market_context_does_not_soften_buy_when_negated_explicitly_in_english() -> None:
+def test_conservative_market_context_does_not_soften_buy_when_negated_explicitly_in_english() -> (
+    None
+):
     result = _result()
     result.decision_type = "buy"
     result.operation_advice = "No buy now; avoid adding."

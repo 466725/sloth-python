@@ -45,13 +45,15 @@ OUTCOME_VALUES = frozenset({"hit", "miss", "neutral"})
 EVAL_STATUSES = frozenset({"completed", "unable"})
 FEEDBACK_VALUES = frozenset({"useful", "not_useful"})
 FEEDBACK_SOURCES = frozenset({"web", "api"})
-RETRYABLE_UNABLE_REASONS = frozenset({
-    "missing_anchor_price",
-    "invalid_anchor_price",
-    "insufficient_forward_bars",
-    "missing_end_close",
-    "invalid_end_close",
-})
+RETRYABLE_UNABLE_REASONS = frozenset(
+    {
+        "missing_anchor_price",
+        "invalid_anchor_price",
+        "insufficient_forward_bars",
+        "missing_end_close",
+        "invalid_end_close",
+    }
+)
 BATCH_CANDIDATE_SCAN_PAGE_SIZE = 500
 
 
@@ -131,7 +133,11 @@ class DecisionSignalOutcomeService:
                     horizon=horizon,
                     engine_version=DECISION_SIGNAL_OUTCOME_ENGINE_VERSION,
                 )
-                if existing is not None and not force and not self._should_recompute_outcome(existing):
+                if (
+                    existing is not None
+                    and not force
+                    and not self._should_recompute_outcome(existing)
+                ):
                     skipped_count += 1
                     items.append(self._serialize_outcome(existing))
                     continue
@@ -188,8 +194,7 @@ class DecisionSignalOutcomeService:
                 engine_version=DECISION_SIGNAL_OUTCOME_ENGINE_VERSION,
             )
             outcomes_by_key: Dict[Tuple[int, str], DecisionSignalOutcomeRecord] = {
-                (int(row.signal_id), row.horizon): row
-                for row in outcomes
+                (int(row.signal_id), row.horizon): row for row in outcomes
             }
 
             for signal in page:
@@ -324,10 +329,7 @@ class DecisionSignalOutcomeService:
             "plan_quality",
             "data_quality_level",
         )
-        breakdowns = {
-            dimension: self._breakdown(rows, dimension)
-            for dimension in dimensions
-        }
+        breakdowns = {dimension: self._breakdown(rows, dimension) for dimension in dimensions}
         return {
             **self._aggregate(rows),
             "engine_version": engine_version_norm,
@@ -363,7 +365,9 @@ class DecisionSignalOutcomeService:
         signal = self._require_existing_signal(signal_id)
         fields = {
             "signal_id": signal.id,
-            "feedback_value": self._normalize_enum(feedback_value, FEEDBACK_VALUES, "feedback_value"),
+            "feedback_value": self._normalize_enum(
+                feedback_value, FEEDBACK_VALUES, "feedback_value"
+            ),
             "reason_code": self._optional_public_text(reason_code, "reason_code", max_length=64),
             "note": self._optional_public_text(note, "note", max_length=1000),
             "source": self._normalize_enum(source or "api", FEEDBACK_SOURCES, "source"),
@@ -371,7 +375,9 @@ class DecisionSignalOutcomeService:
         row = self.repo.upsert_feedback(fields)
         return self._serialize_feedback(row)
 
-    def _evaluate_signal_horizon(self, signal: DecisionSignalRecord, horizon: str) -> Dict[str, Any]:
+    def _evaluate_signal_horizon(
+        self, signal: DecisionSignalRecord, horizon: str
+    ) -> Dict[str, Any]:
         base = self._snapshot_fields(signal, horizon)
         direction = self._direction_for_action(signal.action)
         if direction is None:
@@ -379,13 +385,19 @@ class DecisionSignalOutcomeService:
 
         eval_days = SUPPORTED_OUTCOME_HORIZONS.get(horizon)
         if eval_days is None:
-            return self._unable_fields(base, reason="unsupported_horizon", direction_expected=direction)
+            return self._unable_fields(
+                base, reason="unsupported_horizon", direction_expected=direction
+            )
 
         anchor_date = self._anchor_date(signal)
         if anchor_date is None:
-            return self._unable_fields(base, reason="missing_anchor_date", direction_expected=direction)
+            return self._unable_fields(
+                base, reason="missing_anchor_date", direction_expected=direction
+            )
 
-        start_bar = self.stock_repo.get_daily_on_date(code=signal.stock_code, target_date=anchor_date)
+        start_bar = self.stock_repo.get_daily_on_date(
+            code=signal.stock_code, target_date=anchor_date
+        )
         start_price = getattr(start_bar, "close", None)
         if start_price is None:
             return self._unable_fields(
@@ -549,11 +561,13 @@ class DecisionSignalOutcomeService:
     def _is_positive_finite(value: Any) -> bool:
         try:
             number = float(value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return False
         return math.isfinite(number) and number > 0
 
-    def _horizons_for_signal(self, signal: DecisionSignalRecord, requested: Optional[List[str]]) -> List[str]:
+    def _horizons_for_signal(
+        self, signal: DecisionSignalRecord, requested: Optional[List[str]]
+    ) -> List[str]:
         if requested:
             return requested
         horizon = str(signal.horizon or "").strip()
@@ -590,7 +604,9 @@ class DecisionSignalOutcomeService:
         return text
 
     @classmethod
-    def _normalize_optional_enum(cls, value: Any, allowed: Iterable[str], field_name: str) -> Optional[str]:
+    def _normalize_optional_enum(
+        cls, value: Any, allowed: Iterable[str], field_name: str
+    ) -> Optional[str]:
         if value in (None, ""):
             return None
         return cls._normalize_enum(value, allowed, field_name)
@@ -658,7 +674,9 @@ class DecisionSignalOutcomeService:
             "updated_at": row.updated_at.isoformat() if row.updated_at else None,
         }
 
-    def _breakdown(self, rows: List[DecisionSignalOutcomeRecord], dimension: str) -> List[Dict[str, Any]]:
+    def _breakdown(
+        self, rows: List[DecisionSignalOutcomeRecord], dimension: str
+    ) -> List[Dict[str, Any]]:
         grouped: Dict[str, List[DecisionSignalOutcomeRecord]] = defaultdict(list)
         for row in rows:
             value = getattr(row, dimension, None)
@@ -684,9 +702,7 @@ class DecisionSignalOutcomeService:
         neutral = sum(1 for row in completed if row.outcome == "neutral")
         denominator = hit + miss
         returns = [
-            float(row.stock_return_pct)
-            for row in completed
-            if row.stock_return_pct is not None
+            float(row.stock_return_pct) for row in completed if row.stock_return_pct is not None
         ]
         unable_reasons = Counter(row.unable_reason or "unknown" for row in unable)
         return {

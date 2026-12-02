@@ -33,6 +33,7 @@ class TestDataFetcherManagerAShareCodes(unittest.TestCase):
         self.assertEqual(source, "RecordingDailyFetcher")
         self.assertEqual(fetcher.calls, ["601888"])
 
+
 class TestNormalizeStockCode(unittest.TestCase):
     def test_normalize_prefixed_dot_code(self) -> None:
         self.assertEqual(normalize_stock_code("SH.600519"), "600519")

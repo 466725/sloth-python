@@ -160,7 +160,9 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            row = (
+                session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -187,7 +189,7 @@ class AnalysisHistoryTestCase(unittest.TestCase):
             report_type="simple",
             news_content="新闻摘要",
             context_snapshot=context_snapshot,
-            save_snapshot=True
+            save_snapshot=True,
         )
 
         self.assertGreater(saved, 0)
@@ -251,11 +253,13 @@ class AnalysisHistoryTestCase(unittest.TestCase):
                 news_content=None,
             )
 
-        with patch("ai_stock.analyzer.get_api_keys_for_model", return_value=[]), \
-                patch("ai_stock.analyzer.extra_litellm_params", return_value={}), \
-                patch.object(analyzer, "_dispatch_litellm_completion", return_value=object()), \
-                patch.object(analyzer, "_consume_litellm_stream", return_value=("ok", {})), \
-                patch("ai_stock.analyzer.attach_message_hmacs", return_value={}):
+        with (
+            patch("ai_stock.analyzer.get_api_keys_for_model", return_value=[]),
+            patch("ai_stock.analyzer.extra_litellm_params", return_value={}),
+            patch.object(analyzer, "_dispatch_litellm_completion", return_value=object()),
+            patch.object(analyzer, "_consume_litellm_stream", return_value=("ok", {})),
+            patch("ai_stock.analyzer.attach_message_hmacs", return_value={}),
+        ):
             saved = analyze_and_save()
 
         row = self.db.get_analysis_history_by_id(saved)
@@ -293,7 +297,9 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved, 0)
 
         service = HistoryService(self.db)
-        with patch("ai_stock.services.history_service.resolve_index_stock_code", return_value="005930.KS"):
+        with patch(
+            "ai_stock.services.history_service.resolve_index_stock_code", return_value="005930.KS"
+        ):
             listing = service.get_history_list(page=1, limit=5)
             detail = service.resolve_and_get_detail("query_kr_bare")
 
@@ -333,7 +339,9 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved, 0)
 
         service = HistoryService(self.db)
-        with patch("ai_stock.services.history_service.resolve_index_stock_code", return_value="005930.KS"):
+        with patch(
+            "ai_stock.services.history_service.resolve_index_stock_code", return_value="005930.KS"
+        ):
             items = service.get_history_list(page=1, limit=5)["items"]
 
         self.assertEqual(items[0]["stock_code"], "005930.KS")
@@ -375,8 +383,15 @@ class AnalysisHistoryTestCase(unittest.TestCase):
             0,
         )
 
-        with patch("ai_stock.services.history_service.resolve_index_stock_code", side_effect=lambda code: "005930.KS" if str(code).split(".", 1)[0] == "005930" else None):
-            listing = HistoryService(self.db).get_history_list(stock_code="005930.KS", page=1, limit=10)
+        with patch(
+            "ai_stock.services.history_service.resolve_index_stock_code",
+            side_effect=lambda code: (
+                "005930.KS" if str(code).split(".", 1)[0] == "005930" else None
+            ),
+        ):
+            listing = HistoryService(self.db).get_history_list(
+                stock_code="005930.KS", page=1, limit=10
+            )
             stock_bar = get_stock_bar(
                 start_date=None,
                 end_date=None,
@@ -385,7 +400,9 @@ class AnalysisHistoryTestCase(unittest.TestCase):
             )
 
         self.assertEqual(listing["total"], 2)
-        self.assertEqual({item["query_id"] for item in listing["items"]}, {"query_kr_legacy", "query_kr_current"})
+        self.assertEqual(
+            {item["query_id"] for item in listing["items"]}, {"query_kr_legacy", "query_kr_current"}
+        )
         self.assertEqual(len(stock_bar.items), 1)
         self.assertEqual(stock_bar.items[0].stock_code, "005930.KS")
         self.assertEqual(stock_bar.items[0].analysis_count, 2)
@@ -415,9 +432,11 @@ class AnalysisHistoryTestCase(unittest.TestCase):
 
         self.assertGreater(saved, 0)
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(
-                AnalysisHistory.query_id == "query_shared_sniper_parser"
-            ).first()
+            row = (
+                session.query(AnalysisHistory)
+                .filter(AnalysisHistory.query_id == "query_shared_sniper_parser")
+                .first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -469,7 +488,7 @@ class AnalysisHistoryTestCase(unittest.TestCase):
             report_type="simple",
             news_content="新闻摘要",
             context_snapshot={"foo": "bar"},
-            save_snapshot=False
+            save_snapshot=False,
         )
 
         self.assertGreater(saved, 0)
@@ -492,12 +511,16 @@ class AnalysisHistoryTestCase(unittest.TestCase):
             report_type="simple",
             news_content="新闻摘要",
             context_snapshot=None,
-            save_snapshot=False
+            save_snapshot=False,
         )
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(AnalysisHistory.query_id == "query_003").first()
+            row = (
+                session.query(AnalysisHistory)
+                .filter(AnalysisHistory.query_id == "query_003")
+                .first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -538,9 +561,11 @@ class AnalysisHistoryTestCase(unittest.TestCase):
 
         self.assertEqual(updated, 1)
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(
-                AnalysisHistory.query_id == "query_diag_patch"
-            ).first()
+            row = (
+                session.query(AnalysisHistory)
+                .filter(AnalysisHistory.query_id == "query_diag_patch")
+                .first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -561,12 +586,16 @@ class AnalysisHistoryTestCase(unittest.TestCase):
             report_type="simple",
             news_content="新闻摘要",
             context_snapshot=None,
-            save_snapshot=False
+            save_snapshot=False,
         )
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(AnalysisHistory.query_id == "query_004").first()
+            row = (
+                session.query(AnalysisHistory)
+                .filter(AnalysisHistory.query_id == "query_004")
+                .first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -657,9 +686,11 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertLessEqual(len(payload["items"][0]["operation_advice"]), 20)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(
-                AnalysisHistory.query_id == "query_softened_operation_advice"
-            ).first()
+            row = (
+                session.query(AnalysisHistory)
+                .filter(AnalysisHistory.query_id == "query_softened_operation_advice")
+                .first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -985,7 +1016,9 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            row = (
+                session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1023,7 +1056,9 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            row = (
+                session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1056,7 +1091,9 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            row = (
+                session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1083,12 +1120,16 @@ class AnalysisHistoryTestCase(unittest.TestCase):
             report_type="simple",
             news_content="新闻摘要",
             context_snapshot=None,
-            save_snapshot=False
+            save_snapshot=False,
         )
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(AnalysisHistory.query_id == "query_005").first()
+            row = (
+                session.query(AnalysisHistory)
+                .filter(AnalysisHistory.query_id == "query_005")
+                .first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1121,12 +1162,16 @@ class AnalysisHistoryTestCase(unittest.TestCase):
             report_type="simple",
             news_content="新闻摘要",
             context_snapshot=None,
-            save_snapshot=False
+            save_snapshot=False,
         )
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(AnalysisHistory.query_id == "query_006").first()
+            row = (
+                session.query(AnalysisHistory)
+                .filter(AnalysisHistory.query_id == "query_006")
+                .first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1149,12 +1194,16 @@ class AnalysisHistoryTestCase(unittest.TestCase):
             report_type="simple",
             news_content="新闻摘要",
             context_snapshot=None,
-            save_snapshot=False
+            save_snapshot=False,
         )
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(AnalysisHistory.query_id == "query_007").first()
+            row = (
+                session.query(AnalysisHistory)
+                .filter(AnalysisHistory.query_id == "query_007")
+                .first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             row.ideal_buy = 125.5
@@ -1205,14 +1254,19 @@ class AnalysisHistoryTestCase(unittest.TestCase):
                 "earnings": {
                     "data": {
                         "financial_report": {"report_date": "2025-12-31", "revenue": 1000},
-                        "dividend": {"ttm_dividend_yield_pct": 2.6, "ttm_cash_dividend_per_share": 1.3},
+                        "dividend": {
+                            "ttm_dividend_yield_pct": 2.6,
+                            "ttm_cash_dividend_per_share": 1.3,
+                        },
                     }
-                }
+                },
             },
         )
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            row = (
+                session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1257,13 +1311,17 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         )
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            row = (
+                session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
             record_id = row.id
 
-        with patch("ai_stock.services.history_service.resolve_index_stock_code", return_value="005930.KS"):
+        with patch(
+            "ai_stock.services.history_service.resolve_index_stock_code", return_value="005930.KS"
+        ):
             report = get_history_detail(str(record_id), db_manager=self.db)
 
         self.assertEqual(report.meta.stock_code, "005930.KS")
@@ -1301,7 +1359,9 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved_snapshot, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            row = (
+                session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1328,7 +1388,9 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            row = (
+                session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1364,7 +1426,9 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            row = (
+                session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1406,7 +1470,9 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            row = (
+                session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1444,7 +1510,9 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            row = (
+                session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1462,7 +1530,9 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertIsNotNone(report.meta.market_phase_summary)
         self.assertEqual(report.meta.market_phase_summary.phase, "intraday")
         self.assertEqual(report.meta.market_phase_summary.minutes_to_close, 300)
-        self.assertEqual(report.details.analysis_context_pack_overview.metadata.news_result_count, 2)
+        self.assertEqual(
+            report.details.analysis_context_pack_overview.metadata.news_result_count, 2
+        )
         self.assertNotIn(
             "analysis_context_pack_overview",
             report.details.context_snapshot,
@@ -1492,7 +1562,9 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            row = (
+                session.query(AnalysisHistory).filter(AnalysisHistory.query_id == query_id).first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1546,9 +1618,11 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(
-                AnalysisHistory.query_id == "query_english_markdown_001"
-            ).first()
+            row = (
+                session.query(AnalysisHistory)
+                .filter(AnalysisHistory.query_id == "query_english_markdown_001")
+                .first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1585,9 +1659,11 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(
-                AnalysisHistory.query_id == "market_review_query_001"
-            ).first()
+            row = (
+                session.query(AnalysisHistory)
+                .filter(AnalysisHistory.query_id == "market_review_query_001")
+                .first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1628,9 +1704,11 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(
-                AnalysisHistory.query_id == "query_chip_unavailable_001"
-            ).first()
+            row = (
+                session.query(AnalysisHistory)
+                .filter(AnalysisHistory.query_id == "query_chip_unavailable_001")
+                .first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1669,9 +1747,11 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(
-                AnalysisHistory.query_id == "market_review_query_detail_001"
-            ).first()
+            row = (
+                session.query(AnalysisHistory)
+                .filter(AnalysisHistory.query_id == "market_review_query_detail_001")
+                .first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1711,9 +1791,11 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(
-                AnalysisHistory.query_id == "query_english_detail_001"
-            ).first()
+            row = (
+                session.query(AnalysisHistory)
+                .filter(AnalysisHistory.query_id == "query_english_detail_001")
+                .first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1766,9 +1848,11 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertGreater(saved, 0)
 
         with self.db.get_session() as session:
-            row = session.query(AnalysisHistory).filter(
-                AnalysisHistory.query_id == "query_english_markdown_bias_001"
-            ).first()
+            row = (
+                session.query(AnalysisHistory)
+                .filter(AnalysisHistory.query_id == "query_english_markdown_bias_001")
+                .first()
+            )
             if row is None:
                 self.fail("未找到保存的历史记录")
             self.assertEqual(row.id, saved)
@@ -1780,20 +1864,24 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertIn("✅Safe", markdown)
         self.assertNotIn("🚨Safe", markdown)
 
-    def test_delete_analysis_history_records_also_cleans_backtests_and_decision_signals(self) -> None:
+    def test_delete_analysis_history_records_also_cleans_backtests_and_decision_signals(
+        self,
+    ) -> None:
         """删除历史记录时应一并清理关联回测结果和决策信号。"""
         record_id = self._save_history("query_delete_001")
         linked_signal_id = None
 
         with self.db.session_scope() as session:
-            session.add(BacktestResult(
-                analysis_history_id=record_id,
-                code="600519",
-                analysis_date=None,
-                eval_window_days=10,
-                engine_version="v1",
-                eval_status="pending",
-            ))
+            session.add(
+                BacktestResult(
+                    analysis_history_id=record_id,
+                    code="600519",
+                    analysis_date=None,
+                    eval_window_days=10,
+                    engine_version="v1",
+                    eval_status="pending",
+                )
+            )
             linked_signal = DecisionSignalRecord(
                 stock_code="600519",
                 stock_name="贵州茅台",
@@ -1812,65 +1900,79 @@ class AnalysisHistoryTestCase(unittest.TestCase):
             session.add(linked_signal)
             session.flush()
             linked_signal_id = linked_signal.id
-            session.add(DecisionSignalOutcomeRecord(
-                signal_id=linked_signal_id,
-                horizon="3d",
-                engine_version="decision-signal-v1",
-                eval_status="completed",
-                outcome="hit",
-                action="buy",
-                market="cn",
-                source_type="analysis",
-                plan_quality="minimal",
-            ))
-            session.add(DecisionSignalFeedbackRecord(
-                signal_id=linked_signal_id,
-                feedback_value="useful",
-                source="api",
-            ))
-            session.add(DecisionSignalRecord(
-                stock_code="000001",
-                stock_name="平安银行",
-                market="cn",
-                source_type="analysis",
-                source_report_id=record_id + 999,
-                trace_id="trace-delete-unrelated",
-                market_phase="intraday",
-                trigger_source="api",
-                action="watch",
-                action_label="观望",
-                reason="unrelated",
-                plan_quality="minimal",
-                status="active",
-            ))
+            session.add(
+                DecisionSignalOutcomeRecord(
+                    signal_id=linked_signal_id,
+                    horizon="3d",
+                    engine_version="decision-signal-v1",
+                    eval_status="completed",
+                    outcome="hit",
+                    action="buy",
+                    market="cn",
+                    source_type="analysis",
+                    plan_quality="minimal",
+                )
+            )
+            session.add(
+                DecisionSignalFeedbackRecord(
+                    signal_id=linked_signal_id,
+                    feedback_value="useful",
+                    source="api",
+                )
+            )
+            session.add(
+                DecisionSignalRecord(
+                    stock_code="000001",
+                    stock_name="平安银行",
+                    market="cn",
+                    source_type="analysis",
+                    source_report_id=record_id + 999,
+                    trace_id="trace-delete-unrelated",
+                    market_phase="intraday",
+                    trigger_source="api",
+                    action="watch",
+                    action_label="观望",
+                    reason="unrelated",
+                    plan_quality="minimal",
+                    status="active",
+                )
+            )
 
         deleted = self.db.delete_analysis_history_records([record_id])
         self.assertEqual(deleted, 1)
 
         with self.db.get_session() as session:
-            self.assertIsNone(session.query(AnalysisHistory).filter(AnalysisHistory.id == record_id).first())
+            self.assertIsNone(
+                session.query(AnalysisHistory).filter(AnalysisHistory.id == record_id).first()
+            )
             self.assertEqual(
-                session.query(BacktestResult).filter(BacktestResult.analysis_history_id == record_id).count(),
+                session.query(BacktestResult)
+                .filter(BacktestResult.analysis_history_id == record_id)
+                .count(),
                 0,
             )
             self.assertEqual(
-                session.query(DecisionSignalRecord).filter(DecisionSignalRecord.source_report_id == record_id).count(),
+                session.query(DecisionSignalRecord)
+                .filter(DecisionSignalRecord.source_report_id == record_id)
+                .count(),
                 0,
             )
             self.assertEqual(
-                session.query(DecisionSignalOutcomeRecord).filter(
-                    DecisionSignalOutcomeRecord.signal_id == linked_signal_id
-                ).count(),
+                session.query(DecisionSignalOutcomeRecord)
+                .filter(DecisionSignalOutcomeRecord.signal_id == linked_signal_id)
+                .count(),
                 0,
             )
             self.assertEqual(
-                session.query(DecisionSignalFeedbackRecord).filter(
-                    DecisionSignalFeedbackRecord.signal_id == linked_signal_id
-                ).count(),
+                session.query(DecisionSignalFeedbackRecord)
+                .filter(DecisionSignalFeedbackRecord.signal_id == linked_signal_id)
+                .count(),
                 0,
             )
             self.assertEqual(
-                session.query(DecisionSignalRecord).filter(DecisionSignalRecord.trace_id == "trace-delete-unrelated").count(),
+                session.query(DecisionSignalRecord)
+                .filter(DecisionSignalRecord.trace_id == "trace-delete-unrelated")
+                .count(),
                 1,
             )
 
@@ -1879,30 +1981,32 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         missing_id = 987654321
 
         with self.db.session_scope() as session:
-            session.add(DecisionSignalRecord(
-                stock_code="600519",
-                stock_name="贵州茅台",
-                market="cn",
-                source_type="manual",
-                source_report_id=missing_id,
-                trace_id="trace-delete-missing-history",
-                market_phase="intraday",
-                trigger_source="api",
-                action="watch",
-                action_label="观望",
-                reason="manual signal with unverified report id",
-                plan_quality="minimal",
-                status="active",
-            ))
+            session.add(
+                DecisionSignalRecord(
+                    stock_code="600519",
+                    stock_name="贵州茅台",
+                    market="cn",
+                    source_type="manual",
+                    source_report_id=missing_id,
+                    trace_id="trace-delete-missing-history",
+                    market_phase="intraday",
+                    trigger_source="api",
+                    action="watch",
+                    action_label="观望",
+                    reason="manual signal with unverified report id",
+                    plan_quality="minimal",
+                    status="active",
+                )
+            )
 
         deleted = self.db.delete_analysis_history_records([missing_id])
         self.assertEqual(deleted, 0)
 
         with self.db.get_session() as session:
             self.assertEqual(
-                session.query(DecisionSignalRecord).filter(
-                    DecisionSignalRecord.trace_id == "trace-delete-missing-history"
-                ).count(),
+                session.query(DecisionSignalRecord)
+                .filter(DecisionSignalRecord.trace_id == "trace-delete-missing-history")
+                .count(),
                 1,
             )
 
@@ -1911,51 +2015,55 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         record_id = self._save_history("query_delete_manual_collision")
 
         with self.db.session_scope() as session:
-            session.add(DecisionSignalRecord(
-                stock_code="600519",
-                stock_name="贵州茅台",
-                market="cn",
-                source_type="analysis",
-                source_report_id=record_id,
-                trace_id="trace-delete-analysis-bound",
-                market_phase="intraday",
-                trigger_source="api",
-                action="buy",
-                action_label="买入",
-                reason="history-bound signal",
-                plan_quality="minimal",
-                status="active",
-            ))
-            session.add(DecisionSignalRecord(
-                stock_code="600519",
-                stock_name="贵州茅台",
-                market="cn",
-                source_type="manual",
-                source_report_id=record_id,
-                trace_id="trace-delete-manual-weak-ref",
-                market_phase="intraday",
-                trigger_source="api",
-                action="watch",
-                action_label="观望",
-                reason="manual signal with caller-supplied report id",
-                plan_quality="minimal",
-                status="active",
-            ))
+            session.add(
+                DecisionSignalRecord(
+                    stock_code="600519",
+                    stock_name="贵州茅台",
+                    market="cn",
+                    source_type="analysis",
+                    source_report_id=record_id,
+                    trace_id="trace-delete-analysis-bound",
+                    market_phase="intraday",
+                    trigger_source="api",
+                    action="buy",
+                    action_label="买入",
+                    reason="history-bound signal",
+                    plan_quality="minimal",
+                    status="active",
+                )
+            )
+            session.add(
+                DecisionSignalRecord(
+                    stock_code="600519",
+                    stock_name="贵州茅台",
+                    market="cn",
+                    source_type="manual",
+                    source_report_id=record_id,
+                    trace_id="trace-delete-manual-weak-ref",
+                    market_phase="intraday",
+                    trigger_source="api",
+                    action="watch",
+                    action_label="观望",
+                    reason="manual signal with caller-supplied report id",
+                    plan_quality="minimal",
+                    status="active",
+                )
+            )
 
         deleted = self.db.delete_analysis_history_records([record_id])
         self.assertEqual(deleted, 1)
 
         with self.db.get_session() as session:
             self.assertEqual(
-                session.query(DecisionSignalRecord).filter(
-                    DecisionSignalRecord.trace_id == "trace-delete-analysis-bound"
-                ).count(),
+                session.query(DecisionSignalRecord)
+                .filter(DecisionSignalRecord.trace_id == "trace-delete-analysis-bound")
+                .count(),
                 0,
             )
             self.assertEqual(
-                session.query(DecisionSignalRecord).filter(
-                    DecisionSignalRecord.trace_id == "trace-delete-manual-weak-ref"
-                ).count(),
+                session.query(DecisionSignalRecord)
+                .filter(DecisionSignalRecord.trace_id == "trace-delete-manual-weak-ref")
+                .count(),
                 1,
             )
 
@@ -1965,64 +2073,74 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         missing_id = record_id + 987654
 
         with self.db.session_scope() as session:
-            session.add(BacktestResult(
-                analysis_history_id=record_id,
-                code="600519",
-                analysis_date=None,
-                eval_window_days=10,
-                engine_version="v1",
-                eval_status="pending",
-            ))
-            session.add(DecisionSignalRecord(
-                stock_code="600519",
-                stock_name="贵州茅台",
-                market="cn",
-                source_type="analysis",
-                source_report_id=record_id,
-                trace_id="trace-delete-mixed-linked",
-                market_phase="intraday",
-                trigger_source="api",
-                action="buy",
-                action_label="买入",
-                reason="linked",
-                plan_quality="minimal",
-                status="active",
-            ))
-            session.add(DecisionSignalRecord(
-                stock_code="000001",
-                stock_name="平安银行",
-                market="cn",
-                source_type="manual",
-                source_report_id=missing_id,
-                trace_id="trace-delete-mixed-missing",
-                market_phase="intraday",
-                trigger_source="api",
-                action="watch",
-                action_label="观望",
-                reason="weak report id collision",
-                plan_quality="minimal",
-                status="active",
-            ))
+            session.add(
+                BacktestResult(
+                    analysis_history_id=record_id,
+                    code="600519",
+                    analysis_date=None,
+                    eval_window_days=10,
+                    engine_version="v1",
+                    eval_status="pending",
+                )
+            )
+            session.add(
+                DecisionSignalRecord(
+                    stock_code="600519",
+                    stock_name="贵州茅台",
+                    market="cn",
+                    source_type="analysis",
+                    source_report_id=record_id,
+                    trace_id="trace-delete-mixed-linked",
+                    market_phase="intraday",
+                    trigger_source="api",
+                    action="buy",
+                    action_label="买入",
+                    reason="linked",
+                    plan_quality="minimal",
+                    status="active",
+                )
+            )
+            session.add(
+                DecisionSignalRecord(
+                    stock_code="000001",
+                    stock_name="平安银行",
+                    market="cn",
+                    source_type="manual",
+                    source_report_id=missing_id,
+                    trace_id="trace-delete-mixed-missing",
+                    market_phase="intraday",
+                    trigger_source="api",
+                    action="watch",
+                    action_label="观望",
+                    reason="weak report id collision",
+                    plan_quality="minimal",
+                    status="active",
+                )
+            )
 
         deleted = self.db.delete_analysis_history_records([record_id, missing_id])
         self.assertEqual(deleted, 1)
 
         with self.db.get_session() as session:
-            self.assertIsNone(session.query(AnalysisHistory).filter(AnalysisHistory.id == record_id).first())
+            self.assertIsNone(
+                session.query(AnalysisHistory).filter(AnalysisHistory.id == record_id).first()
+            )
             self.assertEqual(
-                session.query(BacktestResult).filter(BacktestResult.analysis_history_id == record_id).count(),
+                session.query(BacktestResult)
+                .filter(BacktestResult.analysis_history_id == record_id)
+                .count(),
                 0,
             )
             self.assertEqual(
-                session.query(DecisionSignalRecord).filter(
-                    DecisionSignalRecord.trace_id == "trace-delete-mixed-linked"
-                ).count(),
+                session.query(DecisionSignalRecord)
+                .filter(DecisionSignalRecord.trace_id == "trace-delete-mixed-linked")
+                .count(),
                 0,
             )
             self.assertEqual(
-                session.query(DecisionSignalRecord).filter(
-                    DecisionSignalRecord.trace_id == "trace-delete-mixed-missing"
-                ).count(),
+                session.query(DecisionSignalRecord)
+                .filter(DecisionSignalRecord.trace_id == "trace-delete-mixed-missing")
+                .count(),
                 1,
             )
 
@@ -2048,8 +2166,12 @@ class AnalysisHistoryTestCase(unittest.TestCase):
         self.assertEqual(response.json().get("deleted"), 1)
 
         with self.db.get_session() as session:
-            self.assertIsNone(session.query(AnalysisHistory).filter(AnalysisHistory.id == record_id_1).first())
-            self.assertIsNotNone(session.query(AnalysisHistory).filter(AnalysisHistory.id == record_id_2).first())
+            self.assertIsNone(
+                session.query(AnalysisHistory).filter(AnalysisHistory.id == record_id_1).first()
+            )
+            self.assertIsNotNone(
+                session.query(AnalysisHistory).filter(AnalysisHistory.id == record_id_2).first()
+            )
 
 
 class HistoryItemSchemaNegativeSentimentTest(unittest.TestCase):

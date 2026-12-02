@@ -7,25 +7,25 @@ from playwright.sync_api import expect, sync_playwright
 
 @pytest.fixture
 def page():
-	"""Create a fresh Playwright page for each test."""
-	with sync_playwright() as p:
-		try:
-			browser = p.chromium.launch(headless=True)
-		except PlaywrightError as exc:
-			pytest.skip(f"Playwright browser is not installed: {exc}")
-		context = browser.new_context()
-		page = context.new_page()
-		yield page
-		context.close()
-		browser.close()
+    """Create a fresh Playwright page for each test."""
+    with sync_playwright() as p:
+        try:
+            browser = p.chromium.launch(headless=True)
+        except PlaywrightError as exc:
+            pytest.skip(f"Playwright browser is not installed: {exc}")
+        context = browser.new_context()
+        page = context.new_page()
+        yield page
+        context.close()
+        browser.close()
 
 
 @pytest.mark.ui
 @pytest.mark.playwright
 def test_keyboard_actions(page) -> None:
-	"""Simple keyboard actions: type, select all, replace, then press Enter."""
-	page.set_content(
-		"""
+    """Simple keyboard actions: type, select all, replace, then press Enter."""
+    page.set_content(
+        """
 		<input id="name" placeholder="Type here" />
 		<p id="result"></p>
 		<script>
@@ -38,24 +38,24 @@ def test_keyboard_actions(page) -> None:
 			});
 		</script>
 		"""
-	)
+    )
 
-	name_input = page.locator("#name")
-	name_input.click()
-	name_input.type("hello")
-	name_input.press("Control+A")
-	name_input.type("Playwright")
-	name_input.press("Enter")
+    name_input = page.locator("#name")
+    name_input.click()
+    name_input.type("hello")
+    name_input.press("Control+A")
+    name_input.type("Playwright")
+    name_input.press("Enter")
 
-	expect(page.locator("#result")).to_have_text("Playwright")
+    expect(page.locator("#result")).to_have_text("Playwright")
 
 
 @pytest.mark.ui
 @pytest.mark.playwright
 def test_mouse_actions(page) -> None:
-	"""Simple mouse actions: click, double-click, hover, and drag-and-drop."""
-	page.set_content(
-		"""
+    """Simple mouse actions: click, double-click, hover, and drag-and-drop."""
+    page.set_content(
+        """
 		<button id="action-btn">Click me</button>
 		<p id="click-status">0</p>
 		<p id="dbl-status">no</p>
@@ -108,17 +108,17 @@ def test_mouse_actions(page) -> None:
 			});
 		</script>
 		"""
-	)
+    )
 
-	action_btn = page.locator("#action-btn")
-	action_btn.click()
-	expect(page.locator("#click-status")).to_have_text("1")
+    action_btn = page.locator("#action-btn")
+    action_btn.click()
+    expect(page.locator("#click-status")).to_have_text("1")
 
-	action_btn.dblclick()
-	expect(page.locator("#dbl-status")).to_have_text("yes")
+    action_btn.dblclick()
+    expect(page.locator("#dbl-status")).to_have_text("yes")
 
-	page.locator("#hover-box").hover()
-	expect(page.locator("#hover-status")).to_have_text("yes")
+    page.locator("#hover-box").hover()
+    expect(page.locator("#hover-status")).to_have_text("yes")
 
-	page.drag_and_drop("#drag-item", "#drop-zone")
-	expect(page.locator("#drop-zone")).to_have_text("Dropped!")
+    page.drag_and_drop("#drag-item", "#drop-zone")
+    expect(page.locator("#drop-zone")).to_have_text("Dropped!")

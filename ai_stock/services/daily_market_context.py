@@ -46,7 +46,10 @@ _RISK_PATTERNS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
     ("high_risk", ("高风险", "风险偏高", "风险较高", "high risk", "elevated risk")),
     ("market_cooling", ("退潮", "降温", "risk-off", "risk off", "cooling")),
     ("conservative", ("观望", "谨慎", "保守", "等待确认", "watch", "cautious", "conservative")),
-    ("low_position_cap", ("仓位上限", "轻仓", "低仓位", "小仓", "position cap", "low position", "small position")),
+    (
+        "low_position_cap",
+        ("仓位上限", "轻仓", "低仓位", "小仓", "position cap", "low position", "small position"),
+    ),
 )
 
 
@@ -453,10 +456,7 @@ class DailyMarketContextService:
                 trigger_source="daily_market_context",
             )
 
-            if (
-                hasattr(result, "market_review_payload")
-                and hasattr(result, "report")
-            ):
+            if hasattr(result, "market_review_payload") and hasattr(result, "report"):
                 payload = result.market_review_payload or {}
                 fallback_summary = result.report
             elif isinstance(result, str):
@@ -604,7 +604,9 @@ class DailyMarketContextService:
         summary = _extract_summary(scoped_payload, fallback_summary)
         if not summary:
             return None
-        risk_signal_text = _join_text_parts(summary, _extract_market_light_signal_text(scoped_payload))
+        risk_signal_text = _join_text_parts(
+            summary, _extract_market_light_signal_text(scoped_payload)
+        )
         risk_tags = _extract_risk_tags(risk_signal_text)
         position_cap = _extract_position_cap(risk_signal_text)
         full_report = _extract_full_market_report(
@@ -644,11 +646,11 @@ def format_daily_market_context_prompt_section(
     language = normalize_report_language(report_language)
     region = _normalize_region(str(payload.get("region") or "cn"))
     trade_date = str(payload.get("trade_date") or "").strip()
-    risk_tags = [
-        str(item).strip()
-        for item in payload.get("risk_tags", [])
-        if str(item).strip()
-    ] if isinstance(payload.get("risk_tags"), list) else []
+    risk_tags = (
+        [str(item).strip() for item in payload.get("risk_tags", []) if str(item).strip()]
+        if isinstance(payload.get("risk_tags"), list)
+        else []
+    )
     position_cap = str(payload.get("position_cap") or "").strip()
     source = str(payload.get("source") or "").strip()
 
@@ -668,7 +670,9 @@ def format_daily_market_context_prompt_section(
             lines.append(f"- Risk tags: {', '.join(risk_tags)}")
         if position_cap:
             lines.append(f"- Position cap: {position_cap}")
-        lines.append("- Guardrail: if this context is conservative or high risk, avoid aggressive buy advice and prefer smaller position sizing or confirmation.")
+        lines.append(
+            "- Guardrail: if this context is conservative or high risk, avoid aggressive buy advice and prefer smaller position sizing or confirmation."
+        )
         if source:
             lines.append(f"- Source: {source}")
         return "\n".join(lines) + "\n"
@@ -688,7 +692,9 @@ def format_daily_market_context_prompt_section(
         lines.append(f"- 风险标签：{', '.join(risk_tags)}")
     if position_cap:
         lines.append(f"- 仓位提示：{position_cap}")
-    lines.append("- 约束：若大盘环境偏谨慎、退潮、观望或高风险，避免给出激进买入建议，优先控制仓位并等待确认。")
+    lines.append(
+        "- 约束：若大盘环境偏谨慎、退潮、观望或高风险，避免给出激进买入建议，优先控制仓位并等待确认。"
+    )
     if source:
         lines.append(f"- 来源：{source}")
     return "\n".join(lines) + "\n"
@@ -720,7 +726,11 @@ def _loads_mapping(value: Any) -> Dict[str, Any]:
 
 def _payload_from_raw_record(record: Any) -> Dict[str, Any]:
     raw = _loads_mapping(getattr(record, "raw_result", None))
-    text = raw.get("raw_response") or raw.get("market_review_report") or getattr(record, "news_content", None)
+    text = (
+        raw.get("raw_response")
+        or raw.get("market_review_report")
+        or getattr(record, "news_content", None)
+    )
     if isinstance(text, str) and text.strip():
         return {"markdown_report": text}
     return {}
@@ -796,10 +806,7 @@ def _record_matches_query_id(record: Any, current_query_id: Optional[str]) -> bo
     if not isinstance(current_query_id, str) or not current_query_id.strip():
         return False
     record_query_id = getattr(record, "query_id", None)
-    return (
-        isinstance(record_query_id, str)
-        and record_query_id.strip() == current_query_id.strip()
-    )
+    return isinstance(record_query_id, str) and record_query_id.strip() == current_query_id.strip()
 
 
 def _record_matches_target_date(
@@ -818,8 +825,7 @@ def _record_matches_target_date(
         if require_query_id_match:
             return _record_matches_query_id(record, current_query_id) and language_matches
         return language_matches and (
-            payload_date == target_date
-            or _record_matches_query_id(record, current_query_id)
+            payload_date == target_date or _record_matches_query_id(record, current_query_id)
         )
 
     created_date = _coerce_date(getattr(record, "created_at", None))
@@ -935,10 +941,16 @@ def _extract_risk_tags(text: str) -> List[str]:
 def _extract_position_cap(text: str) -> Optional[str]:
     if not text:
         return None
-    cap_match = re.search(r"(?:仓位上限|仓位不超过|position cap|position limit)[^0-9%]{0,12}(\d{1,3}\s*%)", text, re.IGNORECASE)
+    cap_match = re.search(
+        r"(?:仓位上限|仓位不超过|position cap|position limit)[^0-9%]{0,12}(\d{1,3}\s*%)",
+        text,
+        re.IGNORECASE,
+    )
     if cap_match:
         return cap_match.group(1).replace(" ", "")
-    low_position_match = re.search(r"(轻仓|低仓位|小仓|low position|small position)", text, re.IGNORECASE)
+    low_position_match = re.search(
+        r"(轻仓|低仓位|小仓|low position|small position)", text, re.IGNORECASE
+    )
     return low_position_match.group(1) if low_position_match else None
 
 

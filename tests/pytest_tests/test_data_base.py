@@ -84,7 +84,9 @@ def test_database_config_loads_from_environment(monkeypatch: pytest.MonkeyPatch)
 
 
 @pytest.mark.unit
-def test_build_connection_factory_defaults_to_mysql_when_mysql_env_is_configured(monkeypatch: pytest.MonkeyPatch):
+def test_build_connection_factory_defaults_to_mysql_when_mysql_env_is_configured(
+    monkeypatch: pytest.MonkeyPatch,
+):
     monkeypatch.delenv("SLOTH_PYTEST_DB_BACKEND", raising=False)
     monkeypatch.setenv("SLOTH_MYSQL_HOST", "db.example.test")
     monkeypatch.setenv("SLOTH_MYSQL_PORT", "3307")
@@ -127,7 +129,9 @@ def test_local_mysql_can_create_table_and_insert_records_when_configured(mysql_c
         )
 
         assert rowcount == 2
-        assert fetch_all(mysql_connection, f"SELECT name, active FROM `{table_name}` ORDER BY id") == [
+        assert fetch_all(
+            mysql_connection, f"SELECT name, active FROM `{table_name}` ORDER BY id"
+        ) == [
             ("Ada", 1),
             ("Grace", 0),
         ]
@@ -142,11 +146,17 @@ def test_local_mysql_can_create_table_and_insert_records_when_configured(mysql_c
 
 @pytest.mark.unit
 def test_execute_sql_supports_parameters_and_fetch_helpers(sqlite_users_connection):
-    execute_sql(sqlite_users_connection, "INSERT INTO users (name, active) VALUES (?, ?)", ("Ada", 1))
-    execute_sql(sqlite_users_connection, "INSERT INTO users (name, active) VALUES (?, ?)", ("Grace", 0))
+    execute_sql(
+        sqlite_users_connection, "INSERT INTO users (name, active) VALUES (?, ?)", ("Ada", 1)
+    )
+    execute_sql(
+        sqlite_users_connection, "INSERT INTO users (name, active) VALUES (?, ?)", ("Grace", 0)
+    )
 
     assert fetch_value(sqlite_users_connection, "SELECT COUNT(*) FROM users") == 2
-    assert fetch_one(sqlite_users_connection, "SELECT name FROM users WHERE active = ?", (1,)) == ("Ada",)
+    assert fetch_one(sqlite_users_connection, "SELECT name FROM users WHERE active = ?", (1,)) == (
+        "Ada",
+    )
     assert fetch_all(sqlite_users_connection, "SELECT name FROM users ORDER BY name") == [
         ("Ada",),
         ("Grace",),
@@ -163,7 +173,10 @@ def test_execute_sql_supports_many_parameter_sets(sqlite_users_connection):
     )
 
     assert rowcount == 3
-    assert fetch_value(sqlite_users_connection, "SELECT COUNT(*) FROM users WHERE active = ?", (1,)) == 2
+    assert (
+        fetch_value(sqlite_users_connection, "SELECT COUNT(*) FROM users WHERE active = ?", (1,))
+        == 2
+    )
 
 
 @pytest.mark.unit

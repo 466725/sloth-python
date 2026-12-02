@@ -88,7 +88,9 @@ async def _run_sync_via_asyncio_to_thread(
     return future.result()
 
 
-def _wait_for_cross_thread_result(loop: asyncio.AbstractEventLoop, future: concurrent.futures.Future[T]) -> T:
+def _wait_for_cross_thread_result(
+    loop: asyncio.AbstractEventLoop, future: concurrent.futures.Future[T]
+) -> T:
     write_to_self = getattr(loop, "_write_to_self", None)
     while not future.done():
         if callable(write_to_self):
@@ -143,6 +145,7 @@ _asyncio.AsyncIOBackend.run_async_from_thread = classmethod(_run_async_from_thre
 
 class _ThreadlessTestClient:
     """Small TestClient replacement that avoids AnyIO's cross-thread portal."""
+
     __test__ = False
 
     def __init__(
@@ -196,6 +199,7 @@ class _ThreadlessTestClient:
         self._lifespan_enter_count -= 1
         if self._lifespan_enter_count == 0 and self._loop is not None:
             try:
+
                 async def _close() -> None:
                     if self._async_client is not None:
                         await self._async_client.aclose()
@@ -214,7 +218,11 @@ class _ThreadlessTestClient:
         follow_redirects = kwargs.pop("follow_redirects", self.follow_redirects)
         kwargs.pop("allow_redirects", None)
 
-        if self._lifespan_enter_count > 0 and self._loop is not None and self._async_client is not None:
+        if (
+            self._lifespan_enter_count > 0
+            and self._loop is not None
+            and self._async_client is not None
+        ):
             response = self._loop.run_until_complete(
                 self._async_client.request(method, url, follow_redirects=follow_redirects, **kwargs)
             )

@@ -63,7 +63,11 @@ def _history_record(
 def test_query_scoped_cache_can_skip_stale_analysis_history_context() -> None:
     db = MagicMock()
     db.get_analysis_history.side_effect = [
-        [_history_record(created_at=datetime(2026, 6, 6, 9, 30), query_id="old-q", summary="旧复盘")],
+        [
+            _history_record(
+                created_at=datetime(2026, 6, 6, 9, 30), query_id="old-q", summary="旧复盘"
+            )
+        ],
         [
             _history_record(
                 created_at=datetime(2026, 6, 6, 9, 45),
@@ -110,9 +114,7 @@ def test_query_scoped_cache_can_skip_stale_analysis_history_context() -> None:
 
 def test_reuses_same_day_market_review_history_without_running_review() -> None:
     db = MagicMock()
-    db.get_analysis_history.return_value = [
-        _history_record(created_at=datetime(2026, 6, 6, 9, 30))
-    ]
+    db.get_analysis_history.return_value = [_history_record(created_at=datetime(2026, 6, 6, 9, 30))]
     service = DailyMarketContextService(
         db_manager=db,
         today_fn=lambda: date(2026, 6, 6),
@@ -486,12 +488,16 @@ def test_get_context_uses_isolated_market_context_query_id_when_generating() -> 
     )
     lock_token = object()
 
-    with patch(
-        "ai_stock.services.daily_market_context.try_acquire_market_review_lock",
-        return_value=lock_token,
-    ) as acquire_lock, \
-         patch("ai_stock.services.daily_market_context.release_market_review_lock") as release_lock, \
-         patch("ai_stock.services.daily_market_context.run_market_review", return_value=result) as run_review:
+    with (
+        patch(
+            "ai_stock.services.daily_market_context.try_acquire_market_review_lock",
+            return_value=lock_token,
+        ) as acquire_lock,
+        patch("ai_stock.services.daily_market_context.release_market_review_lock") as release_lock,
+        patch(
+            "ai_stock.services.daily_market_context.run_market_review", return_value=result
+        ) as run_review,
+    ):
         context = service.get_context(
             region="cn",
             config=SimpleNamespace(report_language="zh"),
@@ -566,12 +572,16 @@ def test_get_context_acquires_market_review_lock_before_generating() -> None:
         },
     )
 
-    with patch(
-        "ai_stock.services.daily_market_context.try_acquire_market_review_lock",
-        return_value=lock_token,
-    ) as acquire_lock, \
-         patch("ai_stock.services.daily_market_context.release_market_review_lock") as release_lock, \
-        patch("ai_stock.services.daily_market_context.run_market_review", return_value=result) as run_review:
+    with (
+        patch(
+            "ai_stock.services.daily_market_context.try_acquire_market_review_lock",
+            return_value=lock_token,
+        ) as acquire_lock,
+        patch("ai_stock.services.daily_market_context.release_market_review_lock") as release_lock,
+        patch(
+            "ai_stock.services.daily_market_context.run_market_review", return_value=result
+        ) as run_review,
+    ):
         context = service.get_context(
             region="cn",
             config=config,
@@ -598,13 +608,15 @@ def test_get_context_skips_generation_when_market_review_lock_is_held() -> None:
         today_fn=lambda: date(2026, 6, 6),
     )
 
-    with patch(
-        "ai_stock.services.daily_market_context.try_acquire_market_review_lock",
-        return_value=None,
-    ) as acquire_lock, \
-         patch("ai_stock.services.daily_market_context.time.sleep") as sleep_mock, \
-         patch("ai_stock.services.daily_market_context.release_market_review_lock") as release_lock, \
-         patch("ai_stock.services.daily_market_context.run_market_review") as run_review:
+    with (
+        patch(
+            "ai_stock.services.daily_market_context.try_acquire_market_review_lock",
+            return_value=None,
+        ) as acquire_lock,
+        patch("ai_stock.services.daily_market_context.time.sleep") as sleep_mock,
+        patch("ai_stock.services.daily_market_context.release_market_review_lock") as release_lock,
+        patch("ai_stock.services.daily_market_context.run_market_review") as run_review,
+    ):
         context = service.get_context(
             region="cn",
             config=SimpleNamespace(report_language="zh"),
@@ -640,15 +652,17 @@ def test_get_context_waits_for_market_review_generation_when_lock_is_held() -> N
         today_fn=lambda: date(2026, 6, 6),
     )
 
-    with patch(
-        "ai_stock.services.daily_market_context.time.sleep",
-    ) as sleep_mock, \
-         patch(
+    with (
+        patch(
+            "ai_stock.services.daily_market_context.time.sleep",
+        ) as sleep_mock,
+        patch(
             "ai_stock.services.daily_market_context.try_acquire_market_review_lock",
             return_value=None,
-        ) as acquire_lock, \
-         patch("ai_stock.services.daily_market_context.release_market_review_lock") as release_lock, \
-         patch("ai_stock.services.daily_market_context.run_market_review") as run_review:
+        ) as acquire_lock,
+        patch("ai_stock.services.daily_market_context.release_market_review_lock") as release_lock,
+        patch("ai_stock.services.daily_market_context.run_market_review") as run_review,
+    ):
         context = service.get_context(
             region="cn",
             config=SimpleNamespace(report_language="zh"),
@@ -680,18 +694,20 @@ def test_get_context_generates_context_when_lock_is_released_without_matching_hi
     notifier = MagicMock()
     analyzer = MagicMock()
     search_service = MagicMock()
-    with patch(
-        "ai_stock.services.daily_market_context.time.sleep",
-    ) as sleep_mock, \
-         patch(
+    with (
+        patch(
+            "ai_stock.services.daily_market_context.time.sleep",
+        ) as sleep_mock,
+        patch(
             "ai_stock.services.daily_market_context.try_acquire_market_review_lock",
             side_effect=[None, None, released_lock],
-        ) as acquire_lock, \
-         patch("ai_stock.services.daily_market_context.release_market_review_lock") as release_lock, \
-         patch(
+        ) as acquire_lock,
+        patch("ai_stock.services.daily_market_context.release_market_review_lock") as release_lock,
+        patch(
             "ai_stock.services.daily_market_context.run_market_review",
             return_value="市场偏弱，结构性震荡，建议回避",
-         ) as run_review:
+        ) as run_review,
+    ):
         context = service.get_context(
             region="cn",
             config=SimpleNamespace(report_language="zh"),
@@ -717,9 +733,7 @@ def test_get_context_generates_context_when_lock_is_released_without_matching_hi
 
 def test_readonly_mode_can_still_use_cached_history_without_generation() -> None:
     db = MagicMock()
-    db.get_analysis_history.return_value = [
-        _history_record(created_at=datetime(2026, 6, 6, 9, 30))
-    ]
+    db.get_analysis_history.return_value = [_history_record(created_at=datetime(2026, 6, 6, 9, 30))]
     service = DailyMarketContextService(
         db_manager=db,
         today_fn=lambda: date(2026, 6, 6),
@@ -789,9 +803,7 @@ def test_prewarm_generation_does_not_persist_market_review_history() -> None:
 
 def test_force_refresh_runs_market_review_without_notification() -> None:
     db = MagicMock()
-    db.get_analysis_history.return_value = [
-        _history_record(created_at=datetime(2026, 6, 6, 9, 30))
-    ]
+    db.get_analysis_history.return_value = [_history_record(created_at=datetime(2026, 6, 6, 9, 30))]
     service = DailyMarketContextService(
         db_manager=db,
         today_fn=lambda: date(2026, 6, 6),

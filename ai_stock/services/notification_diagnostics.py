@@ -82,33 +82,48 @@ CHANNEL_SPECS: Tuple[NotificationChannelSpec, ...] = (
     ),
 )
 
-KEY_SPECS: Tuple[NotificationKeySpec, ...] = tuple(
-    NotificationKeySpec(key=key, tier="minimal", description="Required to enable the channel.", channel=spec.channel)
-    for spec in CHANNEL_SPECS
-    for key in (
-        spec.minimal_keys
-        + tuple(key for key_group in spec.alternative_minimal_keys for key in key_group)
+KEY_SPECS: Tuple[NotificationKeySpec, ...] = (
+    tuple(
+        NotificationKeySpec(
+            key=key,
+            tier="minimal",
+            description="Required to enable the channel.",
+            channel=spec.channel,
+        )
+        for spec in CHANNEL_SPECS
+        for key in (
+            spec.minimal_keys
+            + tuple(key for key_group in spec.alternative_minimal_keys for key in key_group)
+        )
     )
-) + tuple(
-    NotificationKeySpec(key=key, tier="advanced", description="Optional channel behavior or security setting.", channel=spec.channel)
-    for spec in CHANNEL_SPECS
-    for key in spec.advanced_keys
-) + tuple(
-    NotificationKeySpec(
-        key=route["env_key"],
-        tier="advanced",
-        description=route["description"],
-        channel="routing",
+    + tuple(
+        NotificationKeySpec(
+            key=key,
+            tier="advanced",
+            description="Optional channel behavior or security setting.",
+            channel=spec.channel,
+        )
+        for spec in CHANNEL_SPECS
+        for key in spec.advanced_keys
     )
-    for route in NOTIFICATION_ROUTE_CONFIGS.values()
-) + tuple(
-    NotificationKeySpec(
-        key=key,
-        tier="advanced",
-        description="Optional notification noise-control setting.",
-        channel="noise",
+    + tuple(
+        NotificationKeySpec(
+            key=route["env_key"],
+            tier="advanced",
+            description=route["description"],
+            channel="routing",
+        )
+        for route in NOTIFICATION_ROUTE_CONFIGS.values()
     )
-    for key in P4_NOISE_ENV_KEYS
+    + tuple(
+        NotificationKeySpec(
+            key=key,
+            tier="advanced",
+            description="Optional notification noise-control setting.",
+            channel="noise",
+        )
+        for key in P4_NOISE_ENV_KEYS
+    )
 )
 
 P0_ACTIONS_ENV_KEYS: Tuple[str, ...] = (
@@ -187,7 +202,9 @@ def _require_pair(
 def run_notification_diagnostics(config: Config) -> NotificationDiagnosticResult:
     """Run read-only diagnostics for notification configuration."""
 
-    configured = tuple(channel.value for channel in NotificationService.detect_configured_channels(config))
+    configured = tuple(
+        channel.value for channel in NotificationService.detect_configured_channels(config)
+    )
     errors: List[NotificationDiagnosticIssue] = []
     warnings: List[NotificationDiagnosticIssue] = []
     info: List[NotificationDiagnosticIssue] = [

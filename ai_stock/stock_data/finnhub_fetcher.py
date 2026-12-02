@@ -30,8 +30,9 @@ class FinnhubFetcher(BaseFetcher):
 
     def __init__(self):
         from ai_stock.config import get_config
+
         config = get_config()
-        self._api_key = getattr(config, 'finnhub_api_key', None) or os.getenv('FINNHUB_API_KEY')
+        self._api_key = getattr(config, "finnhub_api_key", None) or os.getenv("FINNHUB_API_KEY")
         if not self._api_key:
             logger.debug("[Finnhub] API key not configured, fetcher disabled")
 
@@ -45,16 +46,16 @@ class FinnhubFetcher(BaseFetcher):
             raise DataFetchError(f"[Finnhub] {stock_code} is not a US stock")
 
         symbol = stock_code.strip().upper()
-        start_ts = int(datetime.strptime(start_date, '%Y-%m-%d').timestamp())
-        end_ts = int(datetime.strptime(end_date, '%Y-%m-%d').timestamp())
+        start_ts = int(datetime.strptime(start_date, "%Y-%m-%d").timestamp())
+        end_ts = int(datetime.strptime(end_date, "%Y-%m-%d").timestamp())
 
         url = f"{_FINNHUB_BASE_URL}/stock/candle"
         params = {
-            'symbol': symbol,
-            'resolution': 'D',
-            'from': start_ts,
-            'to': end_ts,
-            'token': self._api_key,
+            "symbol": symbol,
+            "resolution": "D",
+            "from": start_ts,
+            "to": end_ts,
+            "token": self._api_key,
         }
 
         try:
@@ -65,34 +66,41 @@ class FinnhubFetcher(BaseFetcher):
         except Exception as e:
             raise DataFetchError(f"[Finnhub] HTTP request failed for {symbol}: {e}") from e
 
-        if data.get('s') != 'ok' or not data.get('c'):
+        if data.get("s") != "ok" or not data.get("c"):
             raise DataFetchError(f"[Finnhub] No metadata returned for {symbol}")
 
-        return pd.DataFrame({
-            'c': data['c'],
-            'h': data['h'],
-            'l': data['l'],
-            'o': data['o'],
-            't': data['t'],
-            'v': data['v'],
-        })
+        return pd.DataFrame(
+            {
+                "c": data["c"],
+                "h": data["h"],
+                "l": data["l"],
+                "o": data["o"],
+                "t": data["t"],
+                "v": data["v"],
+            }
+        )
 
     def _normalize_data(self, df: pd.DataFrame, stock_code: str) -> pd.DataFrame:
         if df.empty:
             return df
 
         df = df.copy()
-        df['date'] = pd.to_datetime(df['t'], unit='s').dt.date
-        df = df.rename(columns={
-            'o': 'open', 'h': 'high', 'l': 'low',
-            'c': 'close', 'v': 'volume',
-        })
-        df['pct_chg'] = df['close'].pct_change() * 100
-        df['pct_chg'] = df['pct_chg'].fillna(0).round(2)
-        df['amount'] = df['volume'] * df['close']
-        df['code'] = stock_code
+        df["date"] = pd.to_datetime(df["t"], unit="s").dt.date
+        df = df.rename(
+            columns={
+                "o": "open",
+                "h": "high",
+                "l": "low",
+                "c": "close",
+                "v": "volume",
+            }
+        )
+        df["pct_chg"] = df["close"].pct_change() * 100
+        df["pct_chg"] = df["pct_chg"].fillna(0).round(2)
+        df["amount"] = df["volume"] * df["close"]
+        df["code"] = stock_code
 
-        keep = ['code'] + STANDARD_COLUMNS
+        keep = ["code"] + STANDARD_COLUMNS
         df = df[[col for col in keep if col in df.columns]]
         return df
 
@@ -105,7 +113,7 @@ class FinnhubFetcher(BaseFetcher):
             self.random_sleep(0.3, 0.8)
             resp = requests.get(
                 f"{_FINNHUB_BASE_URL}/quote",
-                params={'symbol': symbol, 'token': self._api_key},
+                params={"symbol": symbol, "token": self._api_key},
                 timeout=15,
             )
             resp.raise_for_status()
@@ -114,16 +122,16 @@ class FinnhubFetcher(BaseFetcher):
             logger.warning(f"[Finnhub] Realtime quote failed for {symbol}: {e}")
             return None
 
-        price = data.get('c')
+        price = data.get("c")
         if not price:
             return None
 
-        prev_close = data.get('pc', 0)
-        change_pct = data.get('dp')
-        change_amount = data.get('d')
-        high = data.get('h')
-        low = data.get('l')
-        open_price = data.get('o')
+        prev_close = data.get("pc", 0)
+        change_pct = data.get("dp")
+        change_amount = data.get("d")
+        high = data.get("h")
+        low = data.get("l")
+        open_price = data.get("o")
 
         amplitude = None
         if high and low and prev_close and prev_close > 0:
@@ -135,7 +143,7 @@ class FinnhubFetcher(BaseFetcher):
             price=price,
             change_pct=round(change_pct, 2) if change_pct is not None else None,
             change_amount=round(change_amount, 4) if change_amount is not None else None,
-            volume=data.get('v'),
+            volume=data.get("v"),
             amount=None,
             volume_ratio=None,
             turnover_rate=None,
@@ -154,7 +162,7 @@ class FinnhubFetcher(BaseFetcher):
         try:
             resp = requests.get(
                 f"{_FINNHUB_BASE_URL}/search",
-                params={'q': symbol, 'token': self._api_key},
+                params={"q": symbol, "token": self._api_key},
                 timeout=10,
             )
             resp.raise_for_status()
@@ -163,7 +171,7 @@ class FinnhubFetcher(BaseFetcher):
             logger.debug(f"[Finnhub] Symbol search failed for {symbol}: {e}")
             return None
 
-        for item in data.get('result', []):
-            if item.get('symbol') == symbol and item.get('description'):
-                return item['description']
+        for item in data.get("result", []):
+            if item.get("symbol") == symbol and item.get("description"):
+                return item["description"]
         return None

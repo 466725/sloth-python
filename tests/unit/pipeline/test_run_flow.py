@@ -169,12 +169,12 @@ def _diagnostics(*, with_fallback: bool = False, unsafe: bool = False) -> dict:
 
 
 def _history_record(
-        *,
-        context_snapshot: dict | None,
-        raw_result: dict | None = None,
-        code: str = "600519",
-        name: str = "贵州茅台",
-        report_type: str = "detailed",
+    *,
+    context_snapshot: dict | None,
+    raw_result: dict | None = None,
+    code: str = "600519",
+    name: str = "贵州茅台",
+    report_type: str = "detailed",
 ) -> SimpleNamespace:
     return SimpleNamespace(
         id=7,
@@ -183,8 +183,12 @@ def _history_record(
         name=name,
         report_type=report_type,
         created_at=datetime(2026, 6, 8, 10, 0, 6),
-        raw_result=json.dumps(raw_result or {"success": True, "model_used": "deepseek-chat"}, ensure_ascii=False),
-        context_snapshot=json.dumps(context_snapshot, ensure_ascii=False) if context_snapshot is not None else None,
+        raw_result=json.dumps(
+            raw_result or {"success": True, "model_used": "deepseek-chat"}, ensure_ascii=False
+        ),
+        context_snapshot=json.dumps(context_snapshot, ensure_ascii=False)
+        if context_snapshot is not None
+        else None,
     )
 
 
@@ -195,8 +199,9 @@ class _FakeHistoryDb:
     def get_analysis_history_by_id(self, record_id: int):
         return self.record if self.record is not None and record_id == self.record.id else None
 
-    def get_latest_analysis_by_query_id(self, query_id: str, *, code: str | None = None,
-                                        report_type: str | None = None):
+    def get_latest_analysis_by_query_id(
+        self, query_id: str, *, code: str | None = None, report_type: str | None = None
+    ):
         if self.record is None or query_id != self.record.query_id:
             return None
         if code is not None and self.record.code != code:
@@ -216,12 +221,15 @@ class _FakeMarketReviewDb:
         self.saved_context_snapshot = kwargs.get("context_snapshot")
         return self.save_result
 
-    def get_latest_analysis_by_query_id(self, query_id: str, *, code: str | None = None,
-                                        report_type: str | None = None):
+    def get_latest_analysis_by_query_id(
+        self, query_id: str, *, code: str | None = None, report_type: str | None = None
+    ):
         _ = (query_id, code, report_type)
         return SimpleNamespace(id=42)
 
-    def update_analysis_history_diagnostics(self, *, query_id: str, code: str, diagnostics: dict) -> None:
+    def update_analysis_history_diagnostics(
+        self, *, query_id: str, code: str, diagnostics: dict
+    ) -> None:
         _ = (query_id, code)
         self.updated_diagnostics = diagnostics
 
@@ -255,7 +263,9 @@ class RunFlowTestCase(unittest.TestCase):
         self.assertNotIn("provider_run", {event.type for event in snapshot.events})
         self.assertNotIn("llm_run", {event.type for event in snapshot.events})
 
-    def test_active_task_snapshot_includes_recent_flow_events_without_faking_missing_diagnostics(self) -> None:
+    def test_active_task_snapshot_includes_recent_flow_events_without_faking_missing_diagnostics(
+        self,
+    ) -> None:
         task = TaskInfo(
             task_id="task-active",
             trace_id="trace-active",
@@ -481,16 +491,14 @@ class RunFlowTestCase(unittest.TestCase):
             )
         )
 
-        provider_nodes = [node for node in snapshot.nodes if node.id == "provider_daily_data_dailyfetcher_1"]
+        provider_nodes = [
+            node for node in snapshot.nodes if node.id == "provider_daily_data_dailyfetcher_1"
+        ]
         llm_nodes = [node for node in snapshot.nodes if node.id == "llm_analysis_1"]
         provider_edges = [
-            edge for edge in snapshot.edges
-            if edge.to_node == "provider_daily_data_dailyfetcher_1"
+            edge for edge in snapshot.edges if edge.to_node == "provider_daily_data_dailyfetcher_1"
         ]
-        llm_edges = [
-            edge for edge in snapshot.edges
-            if edge.to_node == "llm_analysis_1"
-        ]
+        llm_edges = [edge for edge in snapshot.edges if edge.to_node == "llm_analysis_1"]
 
         self.assertEqual(len(provider_nodes), 1)
         self.assertEqual(provider_nodes[0].status, "success")
@@ -655,7 +663,9 @@ class RunFlowTestCase(unittest.TestCase):
         queue.append_task_flow_event("task-flow", {"id": "evt-2", "type": "llm_run"})
         queue.append_task_flow_event("task-flow", {"id": "evt-3", "type": "history_run"})
 
-        self.assertEqual([event["id"] for event in queue.get_task_flow_events("task-flow")], ["evt-2", "evt-3"])
+        self.assertEqual(
+            [event["id"] for event in queue.get_task_flow_events("task-flow")], ["evt-2", "evt-3"]
+        )
         self.assertEqual(events[-1][0], "task_progress")
         self.assertEqual(events[-1][1]["flow_event"]["id"], "evt-3")
 
@@ -692,15 +702,21 @@ class RunFlowTestCase(unittest.TestCase):
             ),
         }
 
-        snapshot = build_history_run_flow_snapshot(_history_record(context_snapshot=context_snapshot))
+        snapshot = build_history_run_flow_snapshot(
+            _history_record(context_snapshot=context_snapshot)
+        )
 
         self.assertEqual(snapshot.status, "success")
         self.assertEqual(snapshot.summary.model, "deepseek-chat")
         self.assertEqual(snapshot.summary.failed_attempts, 0)
         node_ids = {node.id for node in snapshot.nodes}
         self.assertIn("context_pack", node_ids)
-        self.assertTrue(any(node.kind == "model" and node.status == "success" for node in snapshot.nodes))
-        quote_node = next(node for node in snapshot.nodes if node.id == "provider_realtime_quote_quotefetcher_1")
+        self.assertTrue(
+            any(node.kind == "model" and node.status == "success" for node in snapshot.nodes)
+        )
+        quote_node = next(
+            node for node in snapshot.nodes if node.id == "provider_realtime_quote_quotefetcher_1"
+        )
         self.assertEqual(quote_node.started_at, "2026-06-08T10:00:00.880000")
         self.assertEqual(quote_node.ended_at, "2026-06-08T10:00:01")
         self.assertIn("history_run", {event.type for event in snapshot.events})
@@ -723,7 +739,9 @@ class RunFlowTestCase(unittest.TestCase):
             ),
         }
 
-        snapshot = build_history_run_flow_snapshot(_history_record(context_snapshot=context_snapshot))
+        snapshot = build_history_run_flow_snapshot(
+            _history_record(context_snapshot=context_snapshot)
+        )
         edge_payload = [edge.model_dump(by_alias=True) for edge in snapshot.edges]
 
         self.assertEqual(snapshot.status, "degraded")
@@ -731,7 +749,10 @@ class RunFlowTestCase(unittest.TestCase):
         self.assertEqual(snapshot.summary.fallback_count, 1)
         self.assertTrue(any(edge["kind"] == "fallback" for edge in edge_payload))
         self.assertTrue(
-            any(event.type == "provider_run" and event.severity == "warning" for event in snapshot.events)
+            any(
+                event.type == "provider_run" and event.severity == "warning"
+                for event in snapshot.events
+            )
         )
 
     def test_news_search_provider_runs_map_to_run_flow_nodes(self) -> None:
@@ -771,7 +792,9 @@ class RunFlowTestCase(unittest.TestCase):
             }
         }
 
-        snapshot = build_history_run_flow_snapshot(_history_record(context_snapshot=context_snapshot))
+        snapshot = build_history_run_flow_snapshot(
+            _history_record(context_snapshot=context_snapshot)
+        )
         node_labels = {node.label for node in snapshot.nodes}
         edge_payload = [edge.model_dump(by_alias=True) for edge in snapshot.edges]
 
@@ -779,7 +802,11 @@ class RunFlowTestCase(unittest.TestCase):
         self.assertIn("新闻舆情 · SearXNG", node_labels)
         self.assertTrue(any(edge["kind"] == "fallback" for edge in edge_payload))
         self.assertTrue(
-            any(event.type == "provider_run" and event.node_id.endswith("searxng_2") for event in snapshot.events))
+            any(
+                event.type == "provider_run" and event.node_id.endswith("searxng_2")
+                for event in snapshot.events
+            )
+        )
 
     def test_degraded_context_blocks_do_not_increment_fallback_count(self) -> None:
         diagnostics = _diagnostics()
@@ -807,7 +834,9 @@ class RunFlowTestCase(unittest.TestCase):
             ),
         }
 
-        snapshot = build_history_run_flow_snapshot(_history_record(context_snapshot=context_snapshot))
+        snapshot = build_history_run_flow_snapshot(
+            _history_record(context_snapshot=context_snapshot)
+        )
         edge_payload = [edge.model_dump(by_alias=True) for edge in snapshot.edges]
 
         self.assertEqual(snapshot.status, "degraded")
@@ -836,15 +865,17 @@ class RunFlowTestCase(unittest.TestCase):
         record = _history_record(context_snapshot=context_snapshot)
 
         with patch(
-                "ai_stock.services.run_flow._local_timezone",
-                return_value=timezone(timedelta(hours=8)),
+            "ai_stock.services.run_flow._local_timezone",
+            return_value=timezone(timedelta(hours=8)),
         ):
             snapshot = build_history_run_flow_snapshot(record)
 
         self.assertEqual(snapshot.summary.elapsed_ms, 5000)
         self.assertTrue(snapshot.events)
 
-    def test_missing_diagnostics_returns_history_skeleton_without_provider_or_llm_events(self) -> None:
+    def test_missing_diagnostics_returns_history_skeleton_without_provider_or_llm_events(
+        self,
+    ) -> None:
         snapshot = build_history_run_flow_snapshot(_history_record(context_snapshot=None))
 
         self.assertEqual(snapshot.status, "unknown")
@@ -878,16 +909,18 @@ class RunFlowTestCase(unittest.TestCase):
             ),
         }
 
-        snapshot = build_history_run_flow_snapshot(_history_record(context_snapshot=context_snapshot))
+        snapshot = build_history_run_flow_snapshot(
+            _history_record(context_snapshot=context_snapshot)
+        )
         payload = json.dumps(snapshot.model_dump(mode="json", by_alias=True), ensure_ascii=False)
 
         self.assertIn("deepseek-chat", payload)
         self.assertIn("litellm", payload)
         for leaked in (
-                "base_url",
-                "api_key",
-                "llm.example.com",
-                "sk-runtime-secret",
+            "base_url",
+            "api_key",
+            "llm.example.com",
+            "sk-runtime-secret",
         ):
             self.assertNotIn(leaked, payload)
 
@@ -937,7 +970,9 @@ class RunFlowTestCase(unittest.TestCase):
         self.assertEqual(snapshot.stock_code, "MARKET")
         self.assertEqual(snapshot.task_id, "task-market")
         self.assertIn("history_run", {event.type for event in snapshot.events})
-        notification = next(node for node in snapshot.nodes if node.id.startswith("notification_report"))
+        notification = next(
+            node for node in snapshot.nodes if node.id.startswith("notification_report")
+        )
         self.assertEqual(notification.attempts, 0)
         self.assertTrue(snapshot.lanes)
 
@@ -1058,7 +1093,9 @@ class RunFlowTestCase(unittest.TestCase):
             ),
         }
 
-        snapshot = build_history_run_flow_snapshot(_history_record(context_snapshot=context_snapshot))
+        snapshot = build_history_run_flow_snapshot(
+            _history_record(context_snapshot=context_snapshot)
+        )
 
         self.assertEqual(
             [node.label for node in snapshot.nodes if node.label == "保存报告"],
@@ -1071,7 +1108,9 @@ class RunFlowTestCase(unittest.TestCase):
         provider_labels = {node.label for node in snapshot.nodes if node.kind == "data_source"}
         self.assertNotIn("新闻舆情 · MarketNews", provider_labels)
         self.assertIn("新闻舆情 · StockNews", provider_labels)
-        notification = next(node for node in snapshot.nodes if node.id.startswith("notification_report"))
+        notification = next(
+            node for node in snapshot.nodes if node.id.startswith("notification_report")
+        )
         self.assertEqual(notification.attempts, 0)
 
     def test_market_review_persist_records_diagnostics_with_saved_history_id(self) -> None:
@@ -1113,9 +1152,12 @@ class RunFlowTestCase(unittest.TestCase):
         self.assertEqual(history_ctx.exception.status_code, 404)
 
         queue = SimpleNamespace(get_task=lambda task_id: None)
-        with patch("api.v1.endpoints.analysis.get_task_queue", return_value=queue), patch(
+        with (
+            patch("api.v1.endpoints.analysis.get_task_queue", return_value=queue),
+            patch(
                 "api.v1.endpoints.analysis._load_history_run_flow_by_query_id",
                 return_value=None,
+            ),
         ):
             with self.assertRaises(HTTPException) as task_ctx:
                 get_task_run_flow("missing-task")
@@ -1132,10 +1174,13 @@ class RunFlowTestCase(unittest.TestCase):
         )
         queue = SimpleNamespace(get_task=lambda task_id: task)
 
-        with patch("api.v1.endpoints.analysis.get_task_queue", return_value=queue), patch(
+        with (
+            patch("api.v1.endpoints.analysis.get_task_queue", return_value=queue),
+            patch(
                 "api.v1.endpoints.analysis._load_history_run_flow_by_query_id",
                 return_value=None,
-        ) as load_history:
+            ) as load_history,
+        ):
             snapshot = get_task_run_flow("query-flow")
 
         self.assertEqual(snapshot.task_id, "query-flow")
@@ -1157,10 +1202,13 @@ class RunFlowTestCase(unittest.TestCase):
         )
         queue = SimpleNamespace(get_task=lambda task_id: task)
 
-        with patch("api.v1.endpoints.analysis.get_task_queue", return_value=queue), patch(
+        with (
+            patch("api.v1.endpoints.analysis.get_task_queue", return_value=queue),
+            patch(
                 "api.v1.endpoints.analysis._load_history_run_flow_by_query_id",
                 return_value=None,
-        ) as load_history:
+            ) as load_history,
+        ):
             snapshot = get_task_run_flow("market-query-flow")
 
         self.assertEqual(snapshot.task_id, "market-query-flow")
@@ -1188,15 +1236,17 @@ class RunFlowTestCase(unittest.TestCase):
             ),
         }
 
-        snapshot = build_history_run_flow_snapshot(_history_record(context_snapshot=context_snapshot))
+        snapshot = build_history_run_flow_snapshot(
+            _history_record(context_snapshot=context_snapshot)
+        )
         payload = json.dumps(snapshot.model_dump(mode="json", by_alias=True), ensure_ascii=False)
 
         for leaked in (
-                "sk-secret",
-                "secret-token",
-                "hooks.example.com/webhook",
-                "full-user-prompt",
-                "/home/activer",
+            "sk-secret",
+            "secret-token",
+            "hooks.example.com/webhook",
+            "full-user-prompt",
+            "/home/activer",
         ):
             self.assertNotIn(leaked, payload)
         self.assertIn("<redacted>", payload)

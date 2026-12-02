@@ -76,6 +76,7 @@ class Scheduler:
         """
         try:
             import schedule
+
             self.schedule = schedule
         except ImportError:
             logger.error("schedule 库未安装，请执行: pip install schedule")
@@ -297,7 +298,7 @@ class Scheduler:
         jobs = self.schedule.get_jobs()
         if jobs:
             next_run = min(job.next_run for job in jobs)
-            return next_run.strftime('%Y-%m-%d %H:%M:%S')
+            return next_run.strftime("%Y-%m-%d %H:%M:%S")
         return "未设置"
 
     def stop(self):
@@ -344,7 +345,7 @@ if __name__ == "__main__":
     # 测试定时调度
     logging.basicConfig(
         level=logging.INFO,
-        format='%(asctime)s | %(levelname)-8s | %(name)-20s | %(message)s',
+        format="%(asctime)s | %(levelname)-8s | %(name)-20s | %(message)s",
     )
 
     def test_task():

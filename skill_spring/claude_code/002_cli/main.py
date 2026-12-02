@@ -18,9 +18,7 @@ anthropic_api_key = os.getenv("ANTHROPIC_API_KEY", "")
 
 
 assert claude_model, "Error: CLAUDE_MODEL cannot be empty. Update .env"
-assert anthropic_api_key, (
-    "Error: ANTHROPIC_API_KEY cannot be empty. Update .env"
-)
+assert anthropic_api_key, "Error: ANTHROPIC_API_KEY cannot be empty. Update .env"
 
 
 async def main():
@@ -36,9 +34,7 @@ async def main():
     )
 
     async with AsyncExitStack() as stack:
-        doc_client = await stack.enter_async_context(
-            MCPClient(command=command, args=args)
-        )
+        doc_client = await stack.enter_async_context(MCPClient(command=command, args=args))
         clients["doc_client"] = doc_client
 
         for i, server_script in enumerate(server_scripts):

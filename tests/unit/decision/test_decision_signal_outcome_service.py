@@ -11,7 +11,12 @@ import pytest
 
 from ai_stock.config import Config
 from ai_stock.services.decision_signal_outcome_service import DecisionSignalOutcomeService
-from ai_stock.storage import DatabaseManager, DecisionSignalOutcomeRecord, DecisionSignalRecord, StockDaily
+from ai_stock.storage import (
+    DatabaseManager,
+    DecisionSignalOutcomeRecord,
+    DecisionSignalRecord,
+    StockDaily,
+)
 
 
 @pytest.fixture()
@@ -76,7 +81,16 @@ def _seed_bars(
     closes: list[float],
 ) -> None:
     with db.session_scope() as session:
-        session.add(StockDaily(code=code, date=anchor, open=start_close, high=start_close, low=start_close, close=start_close))
+        session.add(
+            StockDaily(
+                code=code,
+                date=anchor,
+                open=start_close,
+                high=start_close,
+                low=start_close,
+                close=start_close,
+            )
+        )
         for index, close in enumerate(closes, start=1):
             session.add(
                 StockDaily(
@@ -160,7 +174,9 @@ def test_stock_code_filter_uses_a_share_aliases_without_widening_market_filter(i
 
     broad = service.run_outcomes(stock_code="600519.SH", horizons=["1d"], limit=10)
     forced = service.run_outcomes(stock_code="600519", horizons=["1d"], force=True, limit=10)
-    cn_only = service.run_outcomes(stock_code="600519", market="cn", horizons=["1d"], force=True, limit=10)
+    cn_only = service.run_outcomes(
+        stock_code="600519", market="cn", horizons=["1d"], force=True, limit=10
+    )
 
     assert {item["signal_id"] for item in broad["items"]} == {cn_id, us_id}
     assert {item["signal_id"] for item in forced["items"]} == {cn_id, us_id}
@@ -184,7 +200,9 @@ def test_not_up_uses_defensive_direction_not_down_direction(isolated_db) -> None
     assert miss["outcome"] == "miss"
 
 
-def test_unable_reasons_are_persisted_for_non_directional_and_unsupported_horizon(isolated_db) -> None:
+def test_unable_reasons_are_persisted_for_non_directional_and_unsupported_horizon(
+    isolated_db,
+) -> None:
     watch_id = _add_signal(isolated_db, action="watch", horizon="3d")
     intraday_buy_id = _add_signal(isolated_db, code="000001", action="buy", horizon="intraday")
     _seed_bars(isolated_db, code="600519", closes=[103, 104, 105])
@@ -209,10 +227,18 @@ def test_unable_reasons_are_persisted_for_non_directional_and_unsupported_horizo
 def test_missing_anchor_price_is_retried_after_data_arrives(isolated_db) -> None:
     signal_id = _add_signal(isolated_db, action="buy", horizon="3d", session_date="2024-01-03")
     with isolated_db.session_scope() as session:
-        session.add(StockDaily(code="600519", date=date(2024, 1, 2), close=100.0, high=101.0, low=99.0))
-        session.add(StockDaily(code="600519", date=date(2024, 1, 4), close=105.0, high=106.0, low=104.0))
-        session.add(StockDaily(code="600519", date=date(2024, 1, 5), close=106.0, high=107.0, low=105.0))
-        session.add(StockDaily(code="600519", date=date(2024, 1, 6), close=107.0, high=108.0, low=106.0))
+        session.add(
+            StockDaily(code="600519", date=date(2024, 1, 2), close=100.0, high=101.0, low=99.0)
+        )
+        session.add(
+            StockDaily(code="600519", date=date(2024, 1, 4), close=105.0, high=106.0, low=104.0)
+        )
+        session.add(
+            StockDaily(code="600519", date=date(2024, 1, 5), close=106.0, high=107.0, low=105.0)
+        )
+        session.add(
+            StockDaily(code="600519", date=date(2024, 1, 6), close=107.0, high=108.0, low=106.0)
+        )
     service = DecisionSignalOutcomeService(db_manager=isolated_db)
 
     item = service.run_outcomes(signal_id=signal_id)["items"][0]
@@ -222,7 +248,9 @@ def test_missing_anchor_price_is_retried_after_data_arrives(isolated_db) -> None
     assert item["anchor_date"] == "2024-01-03"
 
     with isolated_db.session_scope() as session:
-        session.add(StockDaily(code="600519", date=date(2024, 1, 3), close=100.0, high=101.0, low=99.0))
+        session.add(
+            StockDaily(code="600519", date=date(2024, 1, 3), close=100.0, high=101.0, low=99.0)
+        )
     retried = service.run_outcomes(signal_id=signal_id)
 
     assert retried["evaluated"] == 1
@@ -233,10 +261,16 @@ def test_missing_anchor_price_is_retried_after_data_arrives(isolated_db) -> None
 
 
 def test_insufficient_forward_bars_and_force_idempotency(isolated_db) -> None:
-    insufficient_id = _add_signal(isolated_db, action="buy", horizon="3d", session_date="2024-01-10")
+    insufficient_id = _add_signal(
+        isolated_db, action="buy", horizon="3d", session_date="2024-01-10"
+    )
     with isolated_db.session_scope() as session:
-        session.add(StockDaily(code="600519", date=date(2024, 1, 10), close=100.0, high=101.0, low=99.0))
-        session.add(StockDaily(code="600519", date=date(2024, 1, 11), close=103.0, high=104.0, low=102.0))
+        session.add(
+            StockDaily(code="600519", date=date(2024, 1, 10), close=100.0, high=101.0, low=99.0)
+        )
+        session.add(
+            StockDaily(code="600519", date=date(2024, 1, 11), close=103.0, high=104.0, low=102.0)
+        )
     service = DecisionSignalOutcomeService(db_manager=isolated_db)
 
     insufficient = service.run_outcomes(signal_id=insufficient_id)["items"][0]
@@ -248,8 +282,12 @@ def test_insufficient_forward_bars_and_force_idempotency(isolated_db) -> None:
     assert retried_still_unable["items"][0]["unable_reason"] == "insufficient_forward_bars"
 
     with isolated_db.session_scope() as session:
-        session.add(StockDaily(code="600519", date=date(2024, 1, 12), close=104.0, high=105.0, low=103.0))
-        session.add(StockDaily(code="600519", date=date(2024, 1, 13), close=105.0, high=106.0, low=104.0))
+        session.add(
+            StockDaily(code="600519", date=date(2024, 1, 12), close=104.0, high=105.0, low=103.0)
+        )
+        session.add(
+            StockDaily(code="600519", date=date(2024, 1, 13), close=105.0, high=106.0, low=104.0)
+        )
     retried_completed = service.run_outcomes(signal_id=insufficient_id)
 
     assert retried_completed["evaluated"] == 1
@@ -257,7 +295,9 @@ def test_insufficient_forward_bars_and_force_idempotency(isolated_db) -> None:
     assert retried_completed["items"][0]["eval_status"] == "completed"
     assert retried_completed["items"][0]["stock_return_pct"] == 5.0
 
-    complete_id = _add_signal(isolated_db, code="000001", action="buy", horizon="3d", session_date="2024-01-02")
+    complete_id = _add_signal(
+        isolated_db, code="000001", action="buy", horizon="3d", session_date="2024-01-02"
+    )
     _seed_bars(isolated_db, code="000001", closes=[103, 104, 105])
     first = service.run_outcomes(signal_id=complete_id)["items"][0]
     repeated = service.run_outcomes(signal_id=complete_id)
@@ -291,10 +331,16 @@ def test_batch_progresses_past_completed_outcomes(isolated_db) -> None:
 
 def test_batch_prioritizes_missing_before_retryable_unable(isolated_db) -> None:
     older_missing_id = _add_signal(isolated_db, code="000020", action="buy", horizon="1d")
-    newer_retryable_id = _add_signal(isolated_db, code="000021", action="buy", horizon="3d", session_date="2024-01-10")
+    newer_retryable_id = _add_signal(
+        isolated_db, code="000021", action="buy", horizon="3d", session_date="2024-01-10"
+    )
     with isolated_db.session_scope() as session:
-        session.add(StockDaily(code="000021", date=date(2024, 1, 10), close=100.0, high=101.0, low=99.0))
-        session.add(StockDaily(code="000021", date=date(2024, 1, 11), close=103.0, high=104.0, low=102.0))
+        session.add(
+            StockDaily(code="000021", date=date(2024, 1, 10), close=100.0, high=101.0, low=99.0)
+        )
+        session.add(
+            StockDaily(code="000021", date=date(2024, 1, 11), close=103.0, high=104.0, low=102.0)
+        )
     service = DecisionSignalOutcomeService(db_manager=isolated_db)
     retryable = service.run_outcomes(signal_id=newer_retryable_id)["items"][0]
     _seed_bars(isolated_db, code="000020", closes=[104.0])
@@ -329,8 +375,12 @@ def test_batch_rotates_retryable_unable_by_oldest_retry_timestamp(isolated_db) -
     )
     for code in ("000030", "000031"):
         with isolated_db.session_scope() as session:
-            session.add(StockDaily(code=code, date=date(2024, 1, 10), close=100.0, high=101.0, low=99.0))
-            session.add(StockDaily(code=code, date=date(2024, 1, 11), close=103.0, high=104.0, low=102.0))
+            session.add(
+                StockDaily(code=code, date=date(2024, 1, 10), close=100.0, high=101.0, low=99.0)
+            )
+            session.add(
+                StockDaily(code=code, date=date(2024, 1, 11), close=103.0, high=104.0, low=102.0)
+            )
     service = DecisionSignalOutcomeService(db_manager=isolated_db)
     service.run_outcomes(signal_id=oldest_retryable_id)
     service.run_outcomes(signal_id=newer_retryable_id)
@@ -373,7 +423,9 @@ def test_batch_uses_oldest_retryable_horizon_timestamp_for_signal_order(isolated
     )
     for code in ("000040", "000041"):
         with isolated_db.session_scope() as session:
-            session.add(StockDaily(code=code, date=date(2024, 1, 10), close=100.0, high=101.0, low=99.0))
+            session.add(
+                StockDaily(code=code, date=date(2024, 1, 10), close=100.0, high=101.0, low=99.0)
+            )
     service = DecisionSignalOutcomeService(db_manager=isolated_db)
     service.run_outcomes(signal_id=multi_horizon_id, horizons=["1d", "3d"])
     service.run_outcomes(signal_id=newer_retryable_id, horizons=["1d", "3d"])

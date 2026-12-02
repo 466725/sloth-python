@@ -34,11 +34,11 @@ def capture_screenshot(output_path: Path) -> None:
 
 
 def upload_via_ftp(
-        local_path: Path,
-        host: str,
-        username: str,
-        password: str,
-        remote_path: str,
+    local_path: Path,
+    host: str,
+    username: str,
+    password: str,
+    remote_path: str,
 ) -> None:
     """Upload a file to an FTP server."""
     with ftplib.FTP(host, timeout=10) as ftp:

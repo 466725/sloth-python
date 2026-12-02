@@ -21,6 +21,7 @@ Trading principles (incorporated into the analysis):
 - Prioritize efficiency: Focus on stocks with concentrated holdings
 - Preferred entry: Buy on a low-volume pullback to MA5/MA10 support
 """
+
 from __future__ import annotations
 
 import multiprocessing
@@ -93,7 +94,11 @@ def _read_active_env_values() -> Optional[Dict[str, str]]:
     try:
         values = dotenv_values(env_path)
     except Exception as exc:  # pragma: no cover - defensive branch
-        logger.warning("Failed to read config file %s; continuing with current environment variables: %s", env_path, exc)
+        logger.warning(
+            "Failed to read config file %s; continuing with current environment variables: %s",
+            env_path,
+            exc,
+        )
         return None
 
     return {
@@ -104,10 +109,7 @@ def _read_active_env_values() -> Optional[Dict[str, str]]:
 
 
 _ACTIVE_ENV_FILE_VALUES = _read_active_env_values() or {}
-_RUNTIME_ENV_FILE_KEYS = {
-    key for key in _ACTIVE_ENV_FILE_VALUES
-    if key not in _INITIAL_PROCESS_ENV
-}
+_RUNTIME_ENV_FILE_KEYS = {key for key in _ACTIVE_ENV_FILE_VALUES if key not in _INITIAL_PROCESS_ENV}
 
 # setup_env() already ran at import time above.
 _env_bootstrapped = True
@@ -153,9 +155,7 @@ def _setup_bootstrap_logging(debug: bool = False) -> None:
     ):
         handler = logging.StreamHandler(sys.stderr)
         handler.setLevel(level)
-        handler.setFormatter(
-            logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s")
-        )
+        handler.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s"))
         root.addHandler(handler)
 
 
@@ -225,10 +225,7 @@ def _reload_env_file_values_preserving_overrides() -> None:
     if latest_values is None:
         return
 
-    managed_keys = {
-        key for key in latest_values
-        if key not in _INITIAL_PROCESS_ENV
-    }
+    managed_keys = {key for key in latest_values if key not in _INITIAL_PROCESS_ENV}
 
     for key in _RUNTIME_ENV_FILE_KEYS - managed_keys:
         os.environ.pop(key, None)
@@ -242,9 +239,9 @@ def _reload_env_file_values_preserving_overrides() -> None:
 def parse_arguments() -> argparse.Namespace:
     """Parse command-line arguments."""
     parser = argparse.ArgumentParser(
-        description='China A-Share Watchlist Analysis System',
+        description="China A-Share Watchlist Analysis System",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog='''
+        epilog="""
 Examples:
   python main.py                    # Normal run
   python main.py --debug            # Debug mode
@@ -255,151 +252,121 @@ Examples:
   python main.py --single-notify    # Notify immediately after analyzing each stock
   python main.py --schedule         # Enable scheduled mode
   python main.py --market-review    # Run market review only
-        '''
+        """,
     )
 
     parser.add_argument(
-        '--debug',
-        action='store_true',
-        help='Enable debug mode and output detailed logs'
+        "--debug", action="store_true", help="Enable debug mode and output detailed logs"
     )
 
-    parser.add_argument(
-        '--dry-run',
-        action='store_true',
-        help='Fetch data only; skip AI analysis'
-    )
+    parser.add_argument("--dry-run", action="store_true", help="Fetch data only; skip AI analysis")
 
     parser.add_argument(
-        '--stocks',
+        "--stocks",
         type=str,
-        help='Comma-separated stock codes to analyze (overrides the config file)'
+        help="Comma-separated stock codes to analyze (overrides the config file)",
+    )
+
+    parser.add_argument("--no-notify", action="store_true", help="Do not send notifications")
+
+    parser.add_argument(
+        "--check-notify",
+        action="store_true",
+        help="Check notification channel settings without sending notifications",
     )
 
     parser.add_argument(
-        '--no-notify',
-        action='store_true',
-        help='Do not send notifications'
+        "--single-notify",
+        action="store_true",
+        help="Enable per-stock notifications: send after each analysis instead of sending a summary",
     )
 
     parser.add_argument(
-        '--check-notify',
-        action='store_true',
-        help='Check notification channel settings without sending notifications'
-    )
-
-    parser.add_argument(
-        '--single-notify',
-        action='store_true',
-        help='Enable per-stock notifications: send after each analysis instead of sending a summary'
-    )
-
-    parser.add_argument(
-        '--workers',
+        "--workers",
         type=int,
         default=None,
-        help='Number of concurrent threads (defaults to the configured value)'
+        help="Number of concurrent threads (defaults to the configured value)",
     )
 
     parser.add_argument(
-        '--schedule',
-        action='store_true',
-        help='Enable scheduled mode and run daily'
+        "--schedule", action="store_true", help="Enable scheduled mode and run daily"
     )
 
     parser.add_argument(
-        '--no-run-immediately',
-        action='store_true',
-        help='Do not run immediately when scheduled mode starts'
+        "--no-run-immediately",
+        action="store_true",
+        help="Do not run immediately when scheduled mode starts",
+    )
+
+    parser.add_argument("--market-review", action="store_true", help="Run market review only")
+
+    parser.add_argument(
+        "--no-market-review", action="store_true", help="Skip market review analysis"
     )
 
     parser.add_argument(
-        '--market-review',
-        action='store_true',
-        help='Run market review only'
+        "--force-run",
+        action="store_true",
+        help="Skip the trading-day check and force a full analysis run (Issue #373)",
+    )
+
+    parser.add_argument("--webui", action="store_true", help="Start the Web management interface")
+
+    parser.add_argument(
+        "--webui-only",
+        action="store_true",
+        help="Start the Web service only; do not run automatic analysis",
     )
 
     parser.add_argument(
-        '--no-market-review',
-        action='store_true',
-        help='Skip market review analysis'
+        "--serve",
+        action="store_true",
+        help="Start the FastAPI backend service and run analysis tasks",
     )
 
     parser.add_argument(
-        '--force-run',
-        action='store_true',
-        help='Skip the trading-day check and force a full analysis run (Issue #373)'
+        "--serve-only",
+        action="store_true",
+        help="Start the FastAPI backend service only; do not run automatic analysis",
     )
 
     parser.add_argument(
-        '--webui',
-        action='store_true',
-        help='Start the Web management interface'
+        "--port", type=int, default=8000, help="FastAPI service port (default: 8000)"
     )
 
     parser.add_argument(
-        '--webui-only',
-        action='store_true',
-        help='Start the Web service only; do not run automatic analysis'
-    )
-
-    parser.add_argument(
-        '--serve',
-        action='store_true',
-        help='Start the FastAPI backend service and run analysis tasks'
-    )
-
-    parser.add_argument(
-        '--serve-only',
-        action='store_true',
-        help='Start the FastAPI backend service only; do not run automatic analysis'
-    )
-
-    parser.add_argument(
-        '--port',
-        type=int,
-        default=8000,
-        help='FastAPI service port (default: 8000)'
-    )
-
-    parser.add_argument(
-        '--host',
+        "--host",
         type=str,
-        default='0.0.0.0',
-        help='FastAPI service bind address (default: 0.0.0.0)'
+        default="0.0.0.0",
+        help="FastAPI service bind address (default: 0.0.0.0)",
     )
 
     parser.add_argument(
-        '--no-context-snapshot',
-        action='store_true',
-        help='Do not save analysis context snapshots'
+        "--no-context-snapshot", action="store_true", help="Do not save analysis context snapshots"
     )
 
     # === Backtest ===
     parser.add_argument(
-        '--backtest',
-        action='store_true',
-        help='Run a backtest to evaluate historical analysis results'
+        "--backtest",
+        action="store_true",
+        help="Run a backtest to evaluate historical analysis results",
     )
 
     parser.add_argument(
-        '--backtest-code',
-        type=str,
-        default=None,
-        help='Backtest only the specified stock code'
+        "--backtest-code", type=str, default=None, help="Backtest only the specified stock code"
     )
 
     parser.add_argument(
-        '--backtest-days',
+        "--backtest-days",
         type=int,
         default=None,
-        help='Backtest evaluation window in trading days (defaults to the configured value)'
+        help="Backtest evaluation window in trading days (defaults to the configured value)",
     )
 
     parser.add_argument(
-        '--backtest-force',
-        action='store_true',
-        help='Force a backtest, recalculating even if results already exist'
+        "--backtest-force",
+        action="store_true",
+        help="Force a backtest, recalculating even if results already exist",
     )
 
     return parser.parse_args()
@@ -419,8 +386,8 @@ def _compute_trading_day_filter(
         - effective_region '' = all relevant markets closed, skip market review
         - should_skip_all: skip entire run when no stocks and no market review to run
     """
-    force_run = getattr(args, 'force_run', False)
-    if force_run or not getattr(config, 'trading_day_check_enabled', True):
+    force_run = getattr(args, "force_run", False)
+    if force_run or not getattr(config, "trading_day_check_enabled", True):
         return (stock_codes, None, False)
 
     from ai_stock.core.trading_calendar import (
@@ -436,14 +403,14 @@ def _compute_trading_day_filter(
         if mkt in open_markets or mkt is None:
             filtered_codes.append(code)
 
-    if config.market_review_enabled and not getattr(args, 'no_market_review', False):
+    if config.market_review_enabled and not getattr(args, "no_market_review", False):
         effective_region = compute_effective_region(
-            getattr(config, 'market_review_region', 'cn') or 'cn', open_markets
+            getattr(config, "market_review_region", "cn") or "cn", open_markets
         )
     else:
         effective_region = None
 
-    should_skip_all = (not filtered_codes) and (effective_region or '') == ''
+    should_skip_all = (not filtered_codes) and (effective_region or "") == ""
     return (filtered_codes, effective_region, should_skip_all)
 
 
@@ -490,11 +457,19 @@ def _refresh_stock_index_cache_for_analysis(config: Config) -> None:
 
         result = refresh_remote_stock_index_cache(settings_from_config(config))
         if result.refreshed:
-            logger.info("[stock-index] Refreshed the stock index cache before analysis: %s", result.cache_path)
+            logger.info(
+                "[stock-index] Refreshed the stock index cache before analysis: %s",
+                result.cache_path,
+            )
         elif result.error:
-            logger.debug("[stock-index] Pre-analysis refresh did not complete; continuing with the local index: %s", result.error)
+            logger.debug(
+                "[stock-index] Pre-analysis refresh did not complete; continuing with the local index: %s",
+                result.error,
+            )
     except Exception as exc:  # noqa: BLE001 - stock index freshness must not block analysis.
-        logger.warning("[stock-index] Failed to refresh the stock index before analysis; continuing: %s", exc)
+        logger.warning(
+            "[stock-index] Failed to refresh the stock index before analysis; continuing: %s", exc
+        )
 
 
 def _prime_daily_market_context(
@@ -607,7 +582,7 @@ def _save_reused_market_review_report(
     if not any(body.startswith(item) for item in ("# 🎯 Market Review", "# 🎯 大盘复盘")):
         body = f"{title}\n\n{body}"
     try:
-        date_str = datetime.now().strftime('%Y%m%d')
+        date_str = datetime.now().strftime("%Y%m%d")
         report_filename = f"market_review_{date_str}.md"
         filepath = notifier.save_report_to_file(body, report_filename)
         logger.info(
@@ -618,13 +593,13 @@ def _save_reused_market_review_report(
             filepath,
         )
     except Exception as exc:
-        logger.warning("Failed to save the market review report using reused market context: %s", exc)
+        logger.warning(
+            "Failed to save the market review report using reused market context: %s", exc
+        )
 
 
 def run_full_analysis(
-    config: Config,
-    args: argparse.Namespace,
-    stock_codes: Optional[List[str]] = None
+    config: Config, args: argparse.Namespace, stock_codes: Optional[List[str]] = None
 ):
     """
     Run the full analysis workflow (individual stocks + market review).
@@ -660,35 +635,34 @@ def run_full_analysis(
         stock_codes = filtered_codes
 
         # The --single-notify command-line argument overrides the configuration (#55)
-        if getattr(args, 'single_notify', False):
+        if getattr(args, "single_notify", False):
             config.single_stock_notify = True
 
         # Issue #190: Combine individual stock and market review notifications
         merge_notification = (
-            getattr(config, 'merge_email_notification', False)
+            getattr(config, "merge_email_notification", False)
             and config.market_review_enabled
-            and not getattr(args, 'no_market_review', False)
+            and not getattr(args, "no_market_review", False)
             and not config.single_stock_notify
         )
 
         # Create the scheduler
         save_context_snapshot = None
-        if getattr(args, 'no_context_snapshot', False):
+        if getattr(args, "no_context_snapshot", False):
             save_context_snapshot = False
         query_id = uuid.uuid4().hex
         market_review_region = (
             effective_region
             if effective_region is not None
-            else (getattr(config, 'market_review_region', 'cn') or 'cn')
+            else (getattr(config, "market_review_region", "cn") or "cn")
         )
         should_run_market_review = (
             config.market_review_enabled
             and not args.no_market_review
-            and (market_review_region or '') != ''
+            and (market_review_region or "") != ""
         )
-        should_use_daily_market_context = (
-            should_run_market_review
-            and getattr(config, 'daily_market_context_enabled', True)
+        should_use_daily_market_context = should_run_market_review and getattr(
+            config, "daily_market_context_enabled", True
         )
         analysis_reference_time = datetime.now(timezone.utc)
         daily_market_context_target_date = None
@@ -762,13 +736,12 @@ def run_full_analysis(
             market_context_generated_during_stock = bool(market_context_summary)
 
         # Issue #128: Add a delay between individual stock analysis and market review
-        analysis_delay = getattr(config, 'analysis_delay', 0)
+        analysis_delay = getattr(config, "analysis_delay", 0)
 
         # 2. Run market review (if enabled and not in individual-stock-only mode)
         if should_run_market_review:
             schedule_mode = bool(
-                getattr(args, 'schedule', False)
-                or getattr(config, 'schedule_enabled', False)
+                getattr(args, "schedule", False) or getattr(config, "schedule_enabled", False)
             )
             review_trigger_source = "schedule" if schedule_mode else "cli"
             can_reuse_market_context = (
@@ -808,14 +781,20 @@ def run_full_analysis(
                         email_send_to_all=True,
                         route_type="report",
                     ):
-                        logger.info("Successfully sent the market review using this run's market context.")
+                        logger.info(
+                            "Successfully sent the market review using this run's market context."
+                        )
                     else:
-                        logger.warning("Failed to send the market review using this run's market context.")
+                        logger.warning(
+                            "Failed to send the market review using this run's market context."
+                        )
 
             review_result = None
             if not can_skip_market_review:
                 if analysis_delay > 0:
-                    logger.info(f"Waiting {analysis_delay} seconds before market review to avoid API rate limits...")
+                    logger.info(
+                        f"Waiting {analysis_delay} seconds before market review to avoid API rate limits..."
+                    )
                     time.sleep(analysis_delay)
 
                 review_result = _run_market_review_with_shared_lock(
@@ -866,14 +845,18 @@ def run_full_analysis(
             if results:
                 dashboard_content = pipeline.notifier.generate_aggregate_report(
                     results,
-                    getattr(config, 'report_type', 'simple'),
+                    getattr(config, "report_type", "simple"),
                 )
                 parts.append(f"# 🚀 Stock Decision Dashboard\n\n{dashboard_content}")
             if parts:
                 combined_content = "\n\n---\n\n".join(parts)
                 if pipeline.notifier.is_available():
-                    if pipeline.notifier.send(combined_content, email_send_to_all=True, route_type="report"):
-                        logger.info("Combined notification sent (individual stocks + market review).")
+                    if pipeline.notifier.send(
+                        combined_content, email_send_to_all=True, route_type="report"
+                    ):
+                        logger.info(
+                            "Combined notification sent (individual stocks + market review)."
+                        )
                     else:
                         logger.warning("Failed to send the combined notification.")
 
@@ -891,15 +874,15 @@ def run_full_analysis(
 
         # === Auto backtest ===
         try:
-            if getattr(config, 'backtest_enabled', False):
+            if getattr(config, "backtest_enabled", False):
                 from ai_stock.services.backtest_service import BacktestService
 
                 logger.info("Starting automatic backtest...")
                 service = BacktestService()
                 stats = service.run_backtest(
                     force=False,
-                    eval_window_days=getattr(config, 'backtest_eval_window_days', 10),
-                    min_age_days=getattr(config, 'backtest_min_age_days', 14),
+                    eval_window_days=getattr(config, "backtest_eval_window_days", 10),
+                    min_age_days=getattr(config, "backtest_min_age_days", 14),
                     limit=200,
                 )
                 logger.info(
@@ -953,8 +936,6 @@ def _is_truthy_env(var_name: str, default: str = "true") -> bool:
     """Parse common truthy / falsy environment values."""
     value = os.getenv(var_name, default).strip().lower()
     return value not in {"0", "false", "no", "off"}
-
-
 
 
 def _resolve_scheduled_stock_codes(stock_codes: Optional[List[str]]) -> Optional[List[str]]:
@@ -1061,7 +1042,7 @@ def main() -> int:
     if args.stocks:
         stock_codes = [
             resolve_index_stock_code_for_analysis(c)
-            for c in args.stocks.split(',')
+            for c in args.stocks.split(",")
             if (c or "").strip()
         ]
         logger.info(f"Using stock list specified on the command line: {stock_codes}")
@@ -1081,15 +1062,17 @@ def main() -> int:
 
     # Support legacy WEBUI_HOST/WEBUI_PORT variables when --host/--port are not specified.
     if start_serve:
-        if args.host == '0.0.0.0' and os.getenv('WEBUI_HOST'):
-            args.host = os.getenv('WEBUI_HOST')
-        if args.port == 8000 and os.getenv('WEBUI_PORT'):
-            args.port = int(os.getenv('WEBUI_PORT'))
+        if args.host == "0.0.0.0" and os.getenv("WEBUI_HOST"):
+            args.host = os.getenv("WEBUI_HOST")
+        if args.port == 8000 and os.getenv("WEBUI_PORT"):
+            args.port = int(os.getenv("WEBUI_PORT"))
         _warn_if_public_webui(args.host)
 
     if start_serve:
         if not prepare_webui_frontend_assets():
-            logger.warning("Frontend static assets are not ready; starting the FastAPI service anyway (the Web page may be unavailable).")
+            logger.warning(
+                "Frontend static assets are not ready; starting the FastAPI service anyway (the Web page may be unavailable)."
+            )
         try:
             start_api_server(host=args.host, port=args.port, config=config)
         except Exception as e:
@@ -1114,15 +1097,15 @@ def main() -> int:
 
     try:
         # Mode 0: Backtest
-        if getattr(args, 'backtest', False):
+        if getattr(args, "backtest", False):
             logger.info("Mode: Backtest")
             from ai_stock.services.backtest_service import BacktestService
 
             service = BacktestService()
             stats = service.run_backtest(
-                code=getattr(args, 'backtest_code', None),
-                force=getattr(args, 'backtest_force', False),
-                eval_window_days=getattr(args, 'backtest_days', None),
+                code=getattr(args, "backtest_code", None),
+                force=getattr(args, "backtest_force", False),
+                eval_window_days=getattr(args, "backtest_days", None),
             )
             logger.info(
                 f"Backtest completed: processed={stats.get('processed')} saved={stats.get('saved')} "
@@ -1140,14 +1123,22 @@ def main() -> int:
             # config.market_review_enabled, which would wrongly block an
             # explicit --market-review invocation when the flag is disabled.
             effective_region = None
-            if not getattr(args, 'force_run', False) and getattr(config, 'trading_day_check_enabled', True):
-                from ai_stock.core.trading_calendar import get_open_markets_today, compute_effective_region as _compute_region
+            if not getattr(args, "force_run", False) and getattr(
+                config, "trading_day_check_enabled", True
+            ):
+                from ai_stock.core.trading_calendar import (
+                    get_open_markets_today,
+                    compute_effective_region as _compute_region,
+                )
+
                 open_markets = get_open_markets_today()
                 effective_region = _compute_region(
-                    getattr(config, 'market_review_region', 'cn') or 'cn', open_markets
+                    getattr(config, "market_review_region", "cn") or "cn", open_markets
                 )
-                if effective_region == '':
-                    logger.info("All markets relevant to today's market review are closed; skipping. Use --force-run to force execution.")
+                if effective_region == "":
+                    logger.info(
+                        "All markets relevant to today's market review are closed; skipping. Use --force-run to force execution."
+                    )
                     return 0
 
             logger.info("Mode: Market review only")
@@ -1174,12 +1165,13 @@ def main() -> int:
             # Command line arg --no-run-immediately overrides config if present.
             # Otherwise use config (defaults to True).
             should_run_immediately = config.schedule_run_immediately
-            if getattr(args, 'no_run_immediately', False):
+            if getattr(args, "no_run_immediately", False):
                 should_run_immediately = False
 
             logger.info(f"Run immediately on startup: {should_run_immediately}")
 
             from ai_stock.scheduler import run_with_schedule
+
             scheduled_stock_codes = _resolve_scheduled_stock_codes(stock_codes)
             schedule_time_provider = _build_schedule_time_provider(config.schedule_time)
 
@@ -1188,10 +1180,12 @@ def main() -> int:
                 run_full_analysis(runtime_config, args, scheduled_stock_codes)
 
             background_tasks = []
-            if getattr(config, 'agent_event_monitor_enabled', False):
+            if getattr(config, "agent_event_monitor_enabled", False):
                 from ai_stock.services.alert_worker import AlertWorker
 
-                interval_minutes = max(1, getattr(config, 'agent_event_monitor_interval_minutes', 5))
+                interval_minutes = max(
+                    1, getattr(config, "agent_event_monitor_interval_minutes", 5)
+                )
                 alert_worker = AlertWorker(config_provider=_reload_runtime_config)
 
                 def event_monitor_task():
@@ -1200,12 +1194,14 @@ def main() -> int:
                     if triggered_count:
                         logger.info("[EventMonitor] Triggered %d alerts this run", triggered_count)
 
-                background_tasks.append({
-                    "task": event_monitor_task,
-                    "interval_seconds": interval_minutes * 60,
-                    "run_immediately": True,
-                    "name": "agent_event_monitor",
-                })
+                background_tasks.append(
+                    {
+                        "task": event_monitor_task,
+                        "interval_seconds": interval_minutes * 60,
+                        "run_immediately": True,
+                        "name": "agent_event_monitor",
+                    }
+                )
 
             run_with_schedule(
                 task=scheduled_task,

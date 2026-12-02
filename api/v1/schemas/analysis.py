@@ -19,6 +19,7 @@ from ai_stock.utils.analysis_metadata import SELECTION_SOURCE_PATTERN
 
 class TaskStatusEnum(str, Enum):
     """任务状态枚举"""
+
     PENDING = "pending"
     PROCESSING = "processing"
     COMPLETED = "completed"
@@ -32,14 +33,14 @@ AnalysisPhase = Literal["auto", "premarket", "intraday", "postmarket"]
 
 class AnalyzeRequest(BaseModel):
     """Analysis request parameters"""
-    
+
     stock_code: Optional[str] = Field(
-        None, 
-        description="单只股票代码", 
+        None,
+        description="单只股票代码",
         json_schema_extra={"example": "600519"},
     )
     stock_codes: Optional[List[str]] = Field(
-        None, 
+        None,
         description="多只股票代码（与 stock_code 二选一）",
         json_schema_extra={"example": ["600519", "000858"]},
     )
@@ -48,14 +49,8 @@ class AnalyzeRequest(BaseModel):
         description="报告类型：simple(精简) / detailed(完整) / full(完整) / brief(简洁)",
         pattern="^(simple|detailed|full|brief)$",
     )
-    force_refresh: bool = Field(
-        False,
-        description="是否强制刷新（忽略缓存）"
-    )
-    async_mode: bool = Field(
-        False,
-        description="是否使用异步模式"
-    )
+    force_refresh: bool = Field(False, description="是否强制刷新（忽略缓存）")
+    async_mode: bool = Field(False, description="是否使用异步模式")
     analysis_phase: AnalysisPhase = Field(
         "auto",
         description="分析阶段覆盖：auto(自动推断) / premarket(盘前) / intraday(盘中) / postmarket(盘后)",
@@ -76,10 +71,7 @@ class AnalyzeRequest(BaseModel):
         pattern=SELECTION_SOURCE_PATTERN,
         json_schema_extra={"example": "autocomplete"},
     )
-    notify: bool = Field(
-        True,
-        description="是否发送推送通知（Telegram/企业微信等）"
-    )
+    notify: bool = Field(True, description="是否发送推送通知（Telegram/企业微信等）")
     report_language: Optional[Literal["zh", "en"]] = Field(
         None,
         validation_alias=AliasChoices("report_language", "reportLanguage"),
@@ -92,21 +84,23 @@ class AnalyzeRequest(BaseModel):
         json_schema_extra={"example": ["bull_trend", "growth_quality"]},
     )
 
-    model_config = ConfigDict(json_schema_extra={
-        "example": {
-            "stock_code": "600519",
-            "report_type": "detailed",
-            "force_refresh": False,
-            "async_mode": False,
-            "analysis_phase": "auto",
-            "stock_name": "贵州茅台",
-            "original_query": "茅台",
-            "selection_source": "autocomplete",
-            "notify": True,
-            "report_language": "zh",
-            "skills": ["bull_trend"]
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "stock_code": "600519",
+                "report_type": "detailed",
+                "force_refresh": False,
+                "async_mode": False,
+                "analysis_phase": "auto",
+                "stock_name": "贵州茅台",
+                "original_query": "茅台",
+                "selection_source": "autocomplete",
+                "notify": True,
+                "report_language": "zh",
+                "skills": ["bull_trend"],
+            }
         }
-    })
+    )
 
 
 class MarketReviewRequest(BaseModel):
@@ -141,7 +135,7 @@ class MarketReviewAccepted(BaseModel):
 
 class AnalysisResultResponse(BaseModel):
     """分析结果响应模型"""
-    
+
     query_id: str = Field(..., description="分析记录唯一标识")
     trace_id: Optional[str] = Field(None, description="诊断 trace ID")
     stock_code: str = Field(..., description="股票代码")
@@ -149,44 +143,39 @@ class AnalysisResultResponse(BaseModel):
     report: Optional[Any] = Field(None, description="分析报告")
     diagnostic_summary: Optional[Any] = Field(None, description="运行诊断摘要")
     created_at: str = Field(..., description="创建时间")
-    
-    model_config = ConfigDict(json_schema_extra={
-        "example": {
-            "query_id": "abc123def456",
-            "stock_code": "600519",
-            "stock_name": "贵州茅台",
-            "report": {
-                "summary": {
-                    "sentiment_score": 75,
-                    "operation_advice": "持有"
-                }
-            },
-            "created_at": "2024-01-01T12:00:00"
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "query_id": "abc123def456",
+                "stock_code": "600519",
+                "stock_name": "贵州茅台",
+                "report": {"summary": {"sentiment_score": 75, "operation_advice": "持有"}},
+                "created_at": "2024-01-01T12:00:00",
+            }
         }
-    })
+    )
 
 
 class TaskAccepted(BaseModel):
     """异步任务接受响应"""
-    
+
     task_id: str = Field(..., description="任务 ID，用于查询状态")
     trace_id: Optional[str] = Field(None, description="诊断 trace ID")
-    status: str = Field(
-        ..., 
-        description="任务状态",
-        pattern="^(pending|processing)$"
-    )
+    status: str = Field(..., description="任务状态", pattern="^(pending|processing)$")
     message: Optional[str] = Field(None, description="提示信息")
     analysis_phase: AnalysisPhase = Field("auto", description="请求的分析阶段")
-    
-    model_config = ConfigDict(json_schema_extra={
-        "example": {
-            "task_id": "task_abc123",
-            "status": "pending",
-            "message": "Analysis task accepted",
-            "analysis_phase": "auto"
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "task_id": "task_abc123",
+                "status": "pending",
+                "message": "Analysis task accepted",
+                "analysis_phase": "auto",
+            }
         }
-    })
+    )
 
 
 class BatchTaskAcceptedItem(BaseModel):
@@ -195,23 +184,21 @@ class BatchTaskAcceptedItem(BaseModel):
     task_id: str = Field(..., description="任务 ID，用于查询状态")
     trace_id: Optional[str] = Field(None, description="诊断 trace ID")
     stock_code: str = Field(..., description="股票代码")
-    status: str = Field(
-        ...,
-        description="任务状态",
-        pattern="^(pending|processing)$"
-    )
+    status: str = Field(..., description="任务状态", pattern="^(pending|processing)$")
     message: Optional[str] = Field(None, description="提示信息")
     analysis_phase: AnalysisPhase = Field("auto", description="请求的分析阶段")
 
-    model_config = ConfigDict(json_schema_extra={
-        "example": {
-            "task_id": "task_abc123",
-            "stock_code": "600519",
-            "status": "pending",
-            "message": "分析任务已加入队列: 600519",
-            "analysis_phase": "auto"
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "task_id": "task_abc123",
+                "stock_code": "600519",
+                "status": "pending",
+                "message": "分析任务已加入队列: 600519",
+                "analysis_phase": "auto",
+            }
         }
-    })
+    )
 
 
 class BatchDuplicateTaskItem(BaseModel):
@@ -221,63 +208,65 @@ class BatchDuplicateTaskItem(BaseModel):
     existing_task_id: str = Field(..., description="已存在的任务 ID")
     message: str = Field(..., description="错误信息")
 
-    model_config = ConfigDict(json_schema_extra={
-        "example": {
-            "stock_code": "600519",
-            "existing_task_id": "task_existing_123",
-            "message": "股票 600519 正在分析中 (task_id: task_existing_123)"
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "stock_code": "600519",
+                "existing_task_id": "task_existing_123",
+                "message": "股票 600519 正在分析中 (task_id: task_existing_123)",
+            }
         }
-    })
+    )
 
 
 class BatchTaskAcceptedResponse(BaseModel):
     """批量异步任务接受响应。"""
 
-    accepted: List[BatchTaskAcceptedItem] = Field(default_factory=list, description="成功提交的任务列表")
-    duplicates: List[BatchDuplicateTaskItem] = Field(default_factory=list, description="重复而跳过的任务列表")
+    accepted: List[BatchTaskAcceptedItem] = Field(
+        default_factory=list, description="成功提交的任务列表"
+    )
+    duplicates: List[BatchDuplicateTaskItem] = Field(
+        default_factory=list, description="重复而跳过的任务列表"
+    )
     message: str = Field(..., description="汇总信息")
 
-    model_config = ConfigDict(json_schema_extra={
-        "example": {
-            "accepted": [
-                {
-                    "task_id": "task_abc123",
-                    "stock_code": "600519",
-                    "status": "pending",
-                    "message": "分析任务已加入队列: 600519",
-                    "analysis_phase": "auto"
-                }
-            ],
-            "duplicates": [
-                {
-                    "stock_code": "000858",
-                    "existing_task_id": "task_existing_456",
-                    "message": "股票 000858 正在分析中 (task_id: task_existing_456)"
-                }
-            ],
-            "message": "已提交 1 个任务，1 个重复跳过"
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "accepted": [
+                    {
+                        "task_id": "task_abc123",
+                        "stock_code": "600519",
+                        "status": "pending",
+                        "message": "分析任务已加入队列: 600519",
+                        "analysis_phase": "auto",
+                    }
+                ],
+                "duplicates": [
+                    {
+                        "stock_code": "000858",
+                        "existing_task_id": "task_existing_456",
+                        "message": "股票 000858 正在分析中 (task_id: task_existing_456)",
+                    }
+                ],
+                "message": "已提交 1 个任务，1 个重复跳过",
+            }
         }
-    })
+    )
 
 
 class TaskStatus(BaseModel):
     """Task status model"""
-    
+
     task_id: str = Field(..., description="任务 ID")
     trace_id: Optional[str] = Field(None, description="诊断 trace ID")
     status: TaskStatusEnum = Field(
-        ..., 
+        ...,
         description="任务状态",
     )
-    progress: Optional[int] = Field(
-        None, 
-        description="进度百分比 (0-100)",
-        ge=0,
-        le=100
-    )
+    progress: Optional[int] = Field(None, description="进度百分比 (0-100)", ge=0, le=100)
     result: Optional[AnalysisResultResponse] = Field(
-        None, 
-        description="分析结果（仅在 completed 时存在）"
+        None, description="分析结果（仅在 completed 时存在）"
     )
     market_review_report: Optional[str] = Field(
         None,
@@ -287,10 +276,7 @@ class TaskStatus(BaseModel):
         None,
         description="Structured market-review payload for API/Web consumers.",
     )
-    error: Optional[str] = Field(
-        None, 
-        description="错误信息（仅在 failed 时存在）"
-    )
+    error: Optional[str] = Field(None, description="错误信息（仅在 failed 时存在）")
     stock_name: Optional[str] = Field(None, description="股票名称")
     original_query: Optional[str] = Field(None, description="用户原始输入")
     selection_source: Optional[str] = Field(
@@ -303,22 +289,24 @@ class TaskStatus(BaseModel):
         description="请求的分析阶段；无持久化字段的历史 DB fallback 可能为空",
     )
     skills: Optional[List[str]] = Field(None, description="本次任务使用的策略 skill ID 列表")
-    
-    model_config = ConfigDict(json_schema_extra={
-        "example": {
-            "task_id": "task_abc123",
-            "status": "completed",
-            "progress": 100,
-            "result": None,
-            "market_review_report": None,
-            "error": None,
-            "stock_name": "贵州茅台",
-            "original_query": "茅台",
-            "selection_source": "autocomplete",
-            "analysis_phase": "auto",
-            "skills": ["bull_trend"]
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "task_id": "task_abc123",
+                "status": "completed",
+                "progress": 100,
+                "result": None,
+                "market_review_report": None,
+                "error": None,
+                "stock_name": "贵州茅台",
+                "original_query": "茅台",
+                "selection_source": "autocomplete",
+                "analysis_phase": "auto",
+                "skills": ["bull_trend"],
+            }
         }
-    })
+    )
 
 
 class TaskInfo(BaseModel):
@@ -327,7 +315,7 @@ class TaskInfo(BaseModel):
 
     Used for task list and SSE event delivery
     """
-    
+
     task_id: str = Field(..., description="任务 ID")
     trace_id: Optional[str] = Field(None, description="诊断 trace ID")
     stock_code: str = Field(..., description="股票代码")
@@ -348,59 +336,58 @@ class TaskInfo(BaseModel):
     )
     analysis_phase: AnalysisPhase = Field("auto", description="请求的分析阶段")
     skills: Optional[List[str]] = Field(None, description="本次任务使用的策略 skill ID 列表")
-    
-    model_config = ConfigDict(json_schema_extra={
-        "example": {
-            "task_id": "abc123def456",
-            "stock_code": "600519",
-            "stock_name": "贵州茅台",
-            "status": "processing",
-            "progress": 50,
-            "message": "正在分析中...",
-            "report_type": "detailed",
-            "created_at": "2026-02-05T10:30:00",
-            "started_at": "2026-02-05T10:30:01",
-            "completed_at": None,
-            "error": None,
-            "original_query": "茅台",
-            "selection_source": "autocomplete",
-            "analysis_phase": "auto",
-            "skills": ["bull_trend"]
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "task_id": "abc123def456",
+                "stock_code": "600519",
+                "stock_name": "贵州茅台",
+                "status": "processing",
+                "progress": 50,
+                "message": "正在分析中...",
+                "report_type": "detailed",
+                "created_at": "2026-02-05T10:30:00",
+                "started_at": "2026-02-05T10:30:01",
+                "completed_at": None,
+                "error": None,
+                "original_query": "茅台",
+                "selection_source": "autocomplete",
+                "analysis_phase": "auto",
+                "skills": ["bull_trend"],
+            }
         }
-    })
+    )
 
 
 class TaskListResponse(BaseModel):
     """任务列表响应模型"""
-    
+
     total: int = Field(..., description="任务总数")
     pending: int = Field(..., description="等待中的任务数")
     processing: int = Field(..., description="处理中的任务数")
     tasks: List[TaskInfo] = Field(..., description="任务列表")
-    
-    model_config = ConfigDict(json_schema_extra={
-        "example": {
-            "total": 3,
-            "pending": 1,
-            "processing": 2,
-            "tasks": []
-        }
-    })
+
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"total": 3, "pending": 1, "processing": 2, "tasks": []}}
+    )
 
 
 class DuplicateTaskErrorResponse(BaseModel):
     """重复任务错误响应模型"""
-    
+
     error: str = Field("duplicate_task", description="错误类型")
     message: str = Field(..., description="错误信息")
     stock_code: str = Field(..., description="股票代码")
     existing_task_id: str = Field(..., description="已存在的任务 ID")
-    
-    model_config = ConfigDict(json_schema_extra={
-        "example": {
-            "error": "duplicate_task",
-            "message": "股票 600519 正在分析中",
-            "stock_code": "600519",
-            "existing_task_id": "abc123def456"
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "error": "duplicate_task",
+                "message": "股票 600519 正在分析中",
+                "stock_code": "600519",
+                "existing_task_id": "abc123def456",
+            }
         }
-    })
+    )

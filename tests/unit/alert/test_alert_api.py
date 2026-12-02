@@ -90,63 +90,122 @@ class AlertApiTestCase(unittest.TestCase):
     def test_only_price_change_is_accepted_by_create_update_and_filters(self) -> None:
         rule = self._create_rule()
         for retired in (
-            "price_cross", "volume_spike", "ma_price_cross", "rsi_threshold",
-            "macd_cross", "kdj_cross", "cci_threshold", "market_light_status",
-            "market_light_score_drop", "sentiment_shift", "risk_flag", "custom",
+            "price_cross",
+            "volume_spike",
+            "ma_price_cross",
+            "rsi_threshold",
+            "macd_cross",
+            "kdj_cross",
+            "cci_threshold",
+            "market_light_status",
+            "market_light_score_drop",
+            "sentiment_shift",
+            "risk_flag",
+            "custom",
         ):
             with self.subTest(alert_type=retired):
                 body = {
-                    "target": "600519", "alert_type": retired,
+                    "target": "600519",
+                    "alert_type": retired,
                     "parameters": {"direction": "up", "change_pct": 3},
                 }
-                self.assertEqual(self.client.post("/api/v1/alerts/rules", json=body).status_code, 422)
-                self.assertEqual(self.client.patch(
-                    f"/api/v1/alerts/rules/{rule['id']}", json={"alert_type": retired},
-                ).status_code, 422)
-                self.assertEqual(self.client.get(
-                    "/api/v1/alerts/rules", params={"alert_type": retired},
-                ).status_code, 422)
+                self.assertEqual(
+                    self.client.post("/api/v1/alerts/rules", json=body).status_code, 422
+                )
+                self.assertEqual(
+                    self.client.patch(
+                        f"/api/v1/alerts/rules/{rule['id']}",
+                        json={"alert_type": retired},
+                    ).status_code,
+                    422,
+                )
+                self.assertEqual(
+                    self.client.get(
+                        "/api/v1/alerts/rules",
+                        params={"alert_type": retired},
+                    ).status_code,
+                    422,
+                )
         for request in (
             ("post", "/api/v1/alerts/rules", {"target_scope": "watchlist"}),
             ("patch", f"/api/v1/alerts/rules/{rule['id']}", {"target_scope": "watchlist"}),
         ):
             method, endpoint, payload = request
             with self.subTest(method=method):
-                self.assertEqual(getattr(self.client, method)(endpoint, json=payload).status_code, 422)
+                self.assertEqual(
+                    getattr(self.client, method)(endpoint, json=payload).status_code, 422
+                )
         self.assertEqual(self.client.get("/api/v1/alerts/rules").json()["total"], 1)
-        self.assertEqual(self.client.post("/api/v1/alerts/rules", json={
-            "target_scope": "market", "target": "cn", "alert_type": "price_change_percent",
-            "parameters": {"direction": "up", "change_pct": 3},
-        }).status_code, 422)
+        self.assertEqual(
+            self.client.post(
+                "/api/v1/alerts/rules",
+                json={
+                    "target_scope": "market",
+                    "target": "cn",
+                    "alert_type": "price_change_percent",
+                    "parameters": {"direction": "up", "change_pct": 3},
+                },
+            ).status_code,
+            422,
+        )
 
     def test_retired_rule_cleanup_is_idempotent_and_preserves_price_change_history(self) -> None:
         retained = self._create_rule()
         repo = AlertRepository(self.db)
         retired_types = (
-            "price_cross", "volume_spike", "ma_price_cross", "rsi_threshold",
-            "macd_cross", "kdj_cross", "cci_threshold", "market_light_status",
+            "price_cross",
+            "volume_spike",
+            "ma_price_cross",
+            "rsi_threshold",
+            "macd_cross",
+            "kdj_cross",
+            "cci_threshold",
+            "market_light_status",
             "market_light_score_drop",
         )
         retired_ids = []
         for alert_type in retired_types:
-            row = repo.create_rule({
-                "name": "Retired rule", "target_scope": "single_symbol", "target": "600519",
-                "alert_type": alert_type, "parameters": "{}", "enabled": False,
-            })
+            row = repo.create_rule(
+                {
+                    "name": "Retired rule",
+                    "target_scope": "single_symbol",
+                    "target": "600519",
+                    "alert_type": alert_type,
+                    "parameters": "{}",
+                    "enabled": False,
+                }
+            )
             retired_ids.append(row.id)
-        retired_scope = repo.create_rule({
-            "name": "Watchlist rule", "target_scope": "watchlist", "target": "default",
-            "alert_type": "price_change_percent", "parameters": "{}", "enabled": False,
-        })
+        retired_scope = repo.create_rule(
+            {
+                "name": "Watchlist rule",
+                "target_scope": "watchlist",
+                "target": "default",
+                "alert_type": "price_change_percent",
+                "parameters": "{}",
+                "enabled": False,
+            }
+        )
         for rule_id in [retained["id"], *retired_ids, retired_scope.id]:
-            trigger = repo.create_trigger({
-                "rule_id": rule_id, "target": "600519", "status": "triggered",
-            })
-            repo.record_notification_attempt({
-                "trigger_id": trigger.id, "channel": "email", "success": True,
-            })
+            trigger = repo.create_trigger(
+                {
+                    "rule_id": rule_id,
+                    "target": "600519",
+                    "status": "triggered",
+                }
+            )
+            repo.record_notification_attempt(
+                {
+                    "trigger_id": trigger.id,
+                    "channel": "email",
+                    "success": True,
+                }
+            )
             repo.upsert_cooldown(
-                rule_id=rule_id, rule_key=str(rule_id), target="600519", severity="warning",
+                rule_id=rule_id,
+                rule_key=str(rule_id),
+                target="600519",
+                severity="warning",
                 last_triggered_at=datetime.now(),
                 cooldown_until=datetime.now() + timedelta(hours=1),
                 reason="test",
@@ -156,7 +215,9 @@ class AlertApiTestCase(unittest.TestCase):
             cleaned_repo = AlertRepository(self.db)
         self.assertEqual(cleaned_repo.delete_retired_rules(), 0)
         with self.db.get_session() as session:
-            self.assertEqual([row.id for row in session.query(AlertRuleRecord).all()], [retained["id"]])
+            self.assertEqual(
+                [row.id for row in session.query(AlertRuleRecord).all()], [retained["id"]]
+            )
             triggers = {row.rule_id: row for row in session.query(AlertTriggerRecord).all()}
             self.assertEqual(set(triggers), {retained["id"], retired_scope.id})
             self.assertEqual(
@@ -183,10 +244,13 @@ class AlertApiTestCase(unittest.TestCase):
         service = AlertService(self.db)
         for value in (0, -3, "nan", "inf", "-inf", None):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "change_pct"):
-                service.create_rule({
-                    "target": "600519", "alert_type": "price_change_percent",
-                    "parameters": {"direction": "up", "change_pct": value},
-                })
+                service.create_rule(
+                    {
+                        "target": "600519",
+                        "alert_type": "price_change_percent",
+                        "parameters": {"direction": "up", "change_pct": value},
+                    }
+                )
 
     def test_rule_name_is_generated_and_not_client_editable(self) -> None:
         rule = self._create_rule({"name": "Custom rule name"})
@@ -223,20 +287,37 @@ class AlertApiTestCase(unittest.TestCase):
 
     def test_retired_cleanup_rolls_back_all_deletions_on_error(self) -> None:
         repo = AlertRepository(self.db)
-        retired = repo.create_rule({
-            "name": "Retired", "target": "600519", "alert_type": "price_cross",
-            "parameters": "{}", "enabled": True,
-        })
-        trigger = repo.create_trigger({
-            "rule_id": retired.id, "target": "600519", "status": "triggered",
-        })
-        repo.record_notification_attempt({
-            "trigger_id": trigger.id, "channel": "email", "success": True,
-        })
+        retired = repo.create_rule(
+            {
+                "name": "Retired",
+                "target": "600519",
+                "alert_type": "price_cross",
+                "parameters": "{}",
+                "enabled": True,
+            }
+        )
+        trigger = repo.create_trigger(
+            {
+                "rule_id": retired.id,
+                "target": "600519",
+                "status": "triggered",
+            }
+        )
+        repo.record_notification_attempt(
+            {
+                "trigger_id": trigger.id,
+                "channel": "email",
+                "success": True,
+            }
+        )
         repo.upsert_cooldown(
-            rule_id=retired.id, rule_key="retired", target="600519", severity="warning",
+            rule_id=retired.id,
+            rule_key="retired",
+            target="600519",
+            severity="warning",
             last_triggered_at=datetime.now(),
-            cooldown_until=datetime.now() + timedelta(hours=1), reason="test",
+            cooldown_until=datetime.now() + timedelta(hours=1),
+            reason="test",
         )
         original_execute = Session.execute
         calls = 0
@@ -252,13 +333,22 @@ class AlertApiTestCase(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "cleanup interrupted"):
                 repo.delete_retired_rules()
         with self.db.get_session() as session:
-            for model in (AlertRuleRecord, AlertTriggerRecord, AlertNotificationRecord, AlertCooldownRecord):
+            for model in (
+                AlertRuleRecord,
+                AlertTriggerRecord,
+                AlertNotificationRecord,
+                AlertCooldownRecord,
+            ):
                 self.assertEqual(session.query(model).count(), 1)
 
     def test_price_change_up_and_down_threshold_boundaries(self) -> None:
         for direction, observed, triggered in (
-            ("up", 3.0, True), ("up", 2.99, False), ("up", -3.0, False),
-            ("down", -3.0, True), ("down", -2.99, False), ("down", 3.0, False),
+            ("up", 3.0, True),
+            ("up", 2.99, False),
+            ("up", -3.0, False),
+            ("down", -3.0, True),
+            ("down", -2.99, False),
+            ("down", 3.0, False),
         ):
             with self.subTest(direction=direction, observed=observed):
                 rule = self._create_rule({"parameters": {"direction": direction, "change_pct": 3}})
@@ -301,7 +391,9 @@ class AlertApiTestCase(unittest.TestCase):
         )
         self.assertEqual(patch_resp.status_code, 200, patch_resp.text)
         self.assertFalse(patch_resp.json()["enabled"])
-        self.assertEqual(patch_resp.json()["parameters"], {"direction": "down", "change_pct": 1600.0})
+        self.assertEqual(
+            patch_resp.json()["parameters"], {"direction": "down", "change_pct": 1600.0}
+        )
 
         enable_resp = self.client.post(f"/api/v1/alerts/rules/{rule_id}/enable")
         self.assertEqual(enable_resp.status_code, 200)
@@ -416,9 +508,6 @@ class AlertApiTestCase(unittest.TestCase):
         self.assertEqual(payload["items"][0]["target"], "300750")
         self.assertEqual(payload["items"][0]["parameters"]["change_pct"], 3.5)
 
-
-
-
     def test_retired_portfolio_alert_scopes_are_rejected(self) -> None:
         for target_scope in ("portfolio_holdings", "portfolio_account"):
             resp = self.client.post(
@@ -458,13 +547,17 @@ class AlertApiTestCase(unittest.TestCase):
 
         missing_target = self.client.post(
             "/api/v1/alerts/rules",
-            json={"target_scope": "single_symbol", "alert_type": "price_change_percent", "parameters": {"change_pct": 10}},
+            json={
+                "target_scope": "single_symbol",
+                "alert_type": "price_change_percent",
+                "parameters": {"change_pct": 10},
+            },
         )
         self.assertEqual(missing_target.status_code, 422)
 
-
-
-    def test_dry_run_price_change_percent_uses_mocked_quote_and_does_not_write_history(self) -> None:
+    def test_dry_run_price_change_percent_uses_mocked_quote_and_does_not_write_history(
+        self,
+    ) -> None:
         rule = self._create_rule()
 
         with patch(
@@ -504,7 +597,9 @@ class AlertApiTestCase(unittest.TestCase):
         async def _raise_quote_error(_stock_code):
             raise RuntimeError("token=secret-token failed at https://example.com/webhook")
 
-        with patch("ai_stock.agent.events.EventMonitor._get_realtime_quote", new=_raise_quote_error):
+        with patch(
+            "ai_stock.agent.events.EventMonitor._get_realtime_quote", new=_raise_quote_error
+        ):
             resp = self.client.post(f"/api/v1/alerts/rules/{rule['id']}/test")
 
         self.assertEqual(resp.status_code, 200, resp.text)
@@ -584,7 +679,9 @@ class AlertApiTestCase(unittest.TestCase):
             session.add(notification)
             session.commit()
 
-        trigger_resp = self.client.get("/api/v1/alerts/triggers", params={"page": 1, "page_size": 10})
+        trigger_resp = self.client.get(
+            "/api/v1/alerts/triggers", params={"page": 1, "page_size": 10}
+        )
         self.assertEqual(trigger_resp.status_code, 200)
         trigger_payload = trigger_resp.json()
         self.assertEqual(trigger_payload["total"], 1)
@@ -594,7 +691,9 @@ class AlertApiTestCase(unittest.TestCase):
         self.assertIsNone(trigger_payload["items"][0]["analysis_context_pack_overview"])
         self.assertEqual(trigger_payload["items"][0]["analysis_visibility_source"], "legacy_text")
 
-        notification_resp = self.client.get("/api/v1/alerts/notifications", params={"channel": "wechat"})
+        notification_resp = self.client.get(
+            "/api/v1/alerts/notifications", params={"channel": "wechat"}
+        )
         self.assertEqual(notification_resp.status_code, 200)
         notification_payload = notification_resp.json()
         self.assertEqual(notification_payload["total"], 1)
@@ -654,7 +753,9 @@ class AlertApiTestCase(unittest.TestCase):
         self.assertEqual(item["analysis_context_pack_overview"]["data_quality"]["level"], "good")
 
     def test_alert_cooldowns_table_create_all_is_idempotent(self) -> None:
-        constraint_names = {constraint.name for constraint in AlertCooldownRecord.__table__.constraints}
+        constraint_names = {
+            constraint.name for constraint in AlertCooldownRecord.__table__.constraints
+        }
         self.assertIn("uix_alert_cooldown_rule_target_severity", constraint_names)
 
         Base.metadata.create_all(self.db._engine)

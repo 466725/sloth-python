@@ -142,7 +142,9 @@ class MarketLightServiceTestCase(unittest.TestCase):
         self.assertEqual(previous["trade_date"], "2026-03-09")
         self.assertEqual(previous["score"], 66)
 
-    def test_load_previous_snapshot_degrades_when_target_trade_date_has_no_valid_snapshot(self) -> None:
+    def test_load_previous_snapshot_degrades_when_target_trade_date_has_no_valid_snapshot(
+        self,
+    ) -> None:
         self._add_history(
             created_at=datetime(2026, 3, 8, 18, 0),
             context_snapshot={"market_light_snapshots": {"cn": _snapshot("cn", "2026-03-08", 80)}},

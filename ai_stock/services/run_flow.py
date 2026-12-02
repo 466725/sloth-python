@@ -74,6 +74,7 @@ _CONTEXT_STATUS_TO_FLOW = {
     "fetch_failed": "failed",
 }
 
+
 def build_task_run_flow_snapshot(
     task: Any,
     *,
@@ -123,7 +124,9 @@ def build_task_run_flow_snapshot(
         status=flow_status,
         started_at=created_at,
         ended_at=completed_at,
-        duration_ms=_elapsed_ms(getattr(task, "created_at", None), getattr(task, "completed_at", None)),
+        duration_ms=_elapsed_ms(
+            getattr(task, "created_at", None), getattr(task, "completed_at", None)
+        ),
         message=getattr(task, "message", None) or _task_status_message(flow_status),
         metadata={
             "progress": getattr(task, "progress", None),
@@ -161,7 +164,9 @@ def build_task_run_flow_snapshot(
         nodes,
         edges,
         events,
-        elapsed_ms=_elapsed_ms(getattr(task, "created_at", None), getattr(task, "completed_at", None)),
+        elapsed_ms=_elapsed_ms(
+            getattr(task, "created_at", None), getattr(task, "completed_at", None)
+        ),
     )
     return RunFlowSnapshot.model_validate(
         {
@@ -188,14 +193,24 @@ def build_history_run_flow_snapshot(
     generated_at: Optional[datetime] = None,
 ) -> RunFlowSnapshot:
     """Build a run-flow snapshot from a persisted history record."""
-    snapshot = _as_mapping(context_snapshot if context_snapshot is not None else getattr(record, "context_snapshot", None))
+    snapshot = _as_mapping(
+        context_snapshot
+        if context_snapshot is not None
+        else getattr(record, "context_snapshot", None)
+    )
     raw = _as_mapping(raw_result if raw_result is not None else getattr(record, "raw_result", None))
     diagnostics = _as_mapping(snapshot.get("diagnostics")) if snapshot else {}
     diagnostics = _normalize_history_diagnostics_for_record(record, snapshot, diagnostics)
     overview = extract_analysis_context_pack_overview(snapshot) if snapshot else None
-    overview_metadata = overview.get("metadata") if isinstance((overview or {}).get("metadata"), Mapping) else {}
+    overview_metadata = (
+        overview.get("metadata") if isinstance((overview or {}).get("metadata"), Mapping) else {}
+    )
 
-    query_id = _safe_text(getattr(record, "query_id", None), max_length=96) or diagnostics.get("query_id") or "unknown"
+    query_id = (
+        _safe_text(getattr(record, "query_id", None), max_length=96)
+        or diagnostics.get("query_id")
+        or "unknown"
+    )
     task_id = _safe_text(diagnostics.get("task_id"), max_length=96) or query_id
     trace_id = (
         _safe_text(diagnostics.get("trace_id"), max_length=96)
@@ -209,7 +224,9 @@ def build_history_run_flow_snapshot(
         or _safe_text(raw.get("stock_code") or raw.get("code"), max_length=32)
         or "unknown"
     )
-    stock_name = _safe_text(getattr(record, "name", None), max_length=80) or _safe_text(raw.get("name"), max_length=80)
+    stock_name = _safe_text(getattr(record, "name", None), max_length=80) or _safe_text(
+        raw.get("name"), max_length=80
+    )
     created_at = _datetime_to_iso(getattr(record, "created_at", None))
     now_iso = _datetime_to_iso(generated_at or datetime.now()) or datetime.now().isoformat()
 
@@ -229,7 +246,8 @@ def build_history_run_flow_snapshot(
         message="历史分析记录",
         metadata={
             "query_id": query_id,
-            "trigger_source": diagnostics.get("trigger_source") or overview_metadata.get("trigger_source"),
+            "trigger_source": diagnostics.get("trigger_source")
+            or overview_metadata.get("trigger_source"),
             "report_type": getattr(record, "report_type", None),
         },
     )
@@ -349,7 +367,9 @@ def build_history_run_flow_snapshot(
     summary = _build_summary(nodes, edges, events)
     status = _history_snapshot_status(nodes, diagnostics, overview)
     if summary.get("model") is None:
-        summary["model"] = _safe_text(normalize_model_used(raw.get("model_used")) if raw else None, max_length=120)
+        summary["model"] = _safe_text(
+            normalize_model_used(raw.get("model_used")) if raw else None, max_length=120
+        )
 
     return RunFlowSnapshot.model_validate(
         {
@@ -393,7 +413,10 @@ def _append_provider_runs(
         label = _DATA_TYPE_LABELS.get(data_type, data_type)
         node_id = f"provider_{_safe_key(data_type)}_{_safe_key(provider)}_{attempt_index}"
         success = run.get("success") is True
-        had_previous_failure = data_type in previous_node_by_type and previous_node_by_type[data_type][1].get("success") is False
+        had_previous_failure = (
+            data_type in previous_node_by_type
+            and previous_node_by_type[data_type][1].get("success") is False
+        )
         status = _provider_run_status(run, had_previous_failure=had_previous_failure)
         duration_ms = _safe_int(run.get("latency_ms"))
         timestamp = _datetime_to_iso(run.get("created_at"))
@@ -439,7 +462,9 @@ def _append_provider_runs(
                 edge_kind,
                 status,
                 label="降级" if edge_kind == "fallback" else "重试",
-                message=_safe_text(run.get("fallback_from") or run.get("fallback_to"), max_length=120),
+                message=_safe_text(
+                    run.get("fallback_from") or run.get("fallback_to"), max_length=120
+                ),
             )
         else:
             _append_edge(edges, "task_queue", node_id, "control", status, label="调用")
@@ -447,7 +472,11 @@ def _append_provider_runs(
         if success:
             provider_success_by_block[block_key] = node_id
 
-        severity = "success" if success else ("warning" if success_by_data_type.get(data_type) else "danger")
+        severity = (
+            "success"
+            if success
+            else ("warning" if success_by_data_type.get(data_type) else "danger")
+        )
         _append_event(
             events,
             "provider_run",
@@ -547,7 +576,9 @@ def _append_llm_runs(
         if not run:
             continue
         call_type = _safe_key(run.get("call_type") or "analysis")
-        model = normalize_model_used(run.get("model")) or normalize_model_used(raw_result.get("model_used"))
+        model = normalize_model_used(run.get("model")) or normalize_model_used(
+            raw_result.get("model_used")
+        )
         provider = _safe_text(run.get("provider"), max_length=80)
         node_id = f"llm_{call_type}_{index}"
         success = run.get("success") is True
@@ -627,7 +658,11 @@ def _append_history_runs(
         status = "success" if success else "failed"
         node_id = "history_save" if index == 1 else f"history_save_{index}"
         timestamp = _datetime_to_iso(run.get("created_at")) or fallback_created_at
-        message = "报告历史已保存" if success else f"报告历史保存失败：{_safe_text(run.get('error_message_sanitized'), max_length=160) or '未知错误'}"
+        message = (
+            "报告历史已保存"
+            if success
+            else f"报告历史保存失败：{_safe_text(run.get('error_message_sanitized'), max_length=160) or '未知错误'}"
+        )
         _put_node(
             nodes,
             node_id,
@@ -698,7 +733,9 @@ def _append_notification_runs(
             status=status,
             provider=channel,
             ended_at=timestamp,
-            attempts=_safe_int(run.get("attempts")) if _safe_int(run.get("attempts")) is not None else 1,
+            attempts=_safe_int(run.get("attempts"))
+            if _safe_int(run.get("attempts")) is not None
+            else 1,
             message=message,
             metadata={
                 "channel": channel,
@@ -713,8 +750,12 @@ def _append_notification_runs(
             "notification_run",
             node_id=node_id,
             timestamp=timestamp,
-            severity="success" if status == "success" else ("warning" if status == "skipped" else "danger"),
-            title="通知发送成功" if status == "success" else ("通知跳过" if status == "skipped" else "通知失败"),
+            severity="success"
+            if status == "success"
+            else ("warning" if status == "skipped" else "danger"),
+            title="通知发送成功"
+            if status == "success"
+            else ("通知跳过" if status == "skipped" else "通知失败"),
             message=message,
             metadata={
                 "channel": channel,
@@ -750,13 +791,18 @@ def _normalize_history_diagnostics_for_record(
     code = _safe_text(getattr(record, "code", None), max_length=32)
     report_kind = _safe_key(snapshot.get("report_kind")) if snapshot else ""
 
-    if report_type == "market_review" or report_kind == "market_review" or (code or "").upper() == "MARKET":
+    if (
+        report_type == "market_review"
+        or report_kind == "market_review"
+        or (code or "").upper() == "MARKET"
+    ):
         normalized["stock_code"] = "MARKET"
         normalized.setdefault("scope", "market_review")
         normalized["provider_runs"] = [
             run
             for run in _as_list(normalized.get("provider_runs"))
-            if _safe_key(_as_mapping(run).get("data_type")) not in _STOCK_CONTEXT_PROVIDER_DATA_TYPES
+            if _safe_key(_as_mapping(run).get("data_type"))
+            not in _STOCK_CONTEXT_PROVIDER_DATA_TYPES
         ]
         return normalized
 
@@ -988,7 +1034,8 @@ def _append_active_flow_events(
             provider_data_type = _safe_key(metadata.get("data_type") or "provider")
             provider_run = {
                 "provider": metadata.get("provider") or nodes[node_id].get("provider"),
-                "success": event.get("severity") == "success" or nodes[node_id].get("status") in {"success", "fallback"},
+                "success": event.get("severity") == "success"
+                or nodes[node_id].get("status") in {"success", "fallback"},
                 "fallback_from": metadata.get("fallback_from"),
                 "fallback_to": metadata.get("fallback_to"),
             }
@@ -1014,22 +1061,58 @@ def _append_active_flow_events(
                         node_id,
                         edge_kind,
                         nodes[node_id].get("status", "unknown"),
-                        label="降级" if edge_kind == "fallback" else ("重试" if edge_kind == "retry" else "调用"),
+                        label="降级"
+                        if edge_kind == "fallback"
+                        else ("重试" if edge_kind == "retry" else "调用"),
                     )
                 else:
-                    _append_edge(edges, "task_queue", node_id, "control", nodes[node_id].get("status", "unknown"), label="调用")
+                    _append_edge(
+                        edges,
+                        "task_queue",
+                        node_id,
+                        "control",
+                        nodes[node_id].get("status", "unknown"),
+                        label="调用",
+                    )
                 last_provider_node_by_type[provider_data_type] = (node_id, provider_run)
             elif event_type in {"llm_run", "llm_run_started"}:
                 anchor = "analysis_pipeline" if "analysis_pipeline" in nodes else "task_queue"
-                _append_edge(edges, anchor, node_id, "data", nodes[node_id].get("status", "unknown"), label="生成")
+                _append_edge(
+                    edges,
+                    anchor,
+                    node_id,
+                    "data",
+                    nodes[node_id].get("status", "unknown"),
+                    label="生成",
+                )
                 last_llm_node = node_id
             elif event_type == "history_run":
-                anchor = last_llm_node or ("analysis_pipeline" if "analysis_pipeline" in nodes else "task_queue")
-                _append_edge(edges, anchor, node_id, "data", nodes[node_id].get("status", "unknown"), label="保存")
+                anchor = last_llm_node or (
+                    "analysis_pipeline" if "analysis_pipeline" in nodes else "task_queue"
+                )
+                _append_edge(
+                    edges,
+                    anchor,
+                    node_id,
+                    "data",
+                    nodes[node_id].get("status", "unknown"),
+                    label="保存",
+                )
                 last_history_node = node_id
             elif event_type == "notification_run":
-                anchor = last_history_node or last_llm_node or ("analysis_pipeline" if "analysis_pipeline" in nodes else "task_queue")
-                _append_edge(edges, anchor, node_id, "control", nodes[node_id].get("status", "unknown"), label="通知")
+                anchor = (
+                    last_history_node
+                    or last_llm_node
+                    or ("analysis_pipeline" if "analysis_pipeline" in nodes else "task_queue")
+                )
+                _append_edge(
+                    edges,
+                    anchor,
+                    node_id,
+                    "control",
+                    nodes[node_id].get("status", "unknown"),
+                    label="通知",
+                )
             known_node_ids.add(node_id)
 
         _append_external_event(events, event)
@@ -1046,7 +1129,9 @@ def _append_external_event(events: List[Dict[str, Any]], event: Dict[str, Any]) 
         {
             "id": event_id,
             "timestamp": _datetime_to_iso(event.get("timestamp")),
-            "severity": event.get("severity") if event.get("severity") in {"info", "success", "warning", "danger"} else "info",
+            "severity": event.get("severity")
+            if event.get("severity") in {"info", "success", "warning", "danger"}
+            else "info",
             "type": _safe_key(event.get("type")) or "event",
             "node_id": _safe_text(event.get("node_id"), max_length=120),
             "title": _safe_text(event.get("title"), max_length=100) or "运行事件",
@@ -1099,8 +1184,7 @@ def _history_snapshot_status(
     if not has_diagnostics and not has_overview:
         return "unknown"
     if any(
-        node.get("kind") in {"model", "artifact"}
-        and node.get("status") in {"failed", "timeout"}
+        node.get("kind") in {"model", "artifact"} and node.get("status") in {"failed", "timeout"}
         for node in nodes.values()
     ):
         return "failed"
@@ -1206,10 +1290,7 @@ def _build_summary(
     if elapsed_ms is None:
         elapsed_ms = _events_elapsed_ms(events)
     if elapsed_ms is None and max_duration >= 0:
-        elapsed_ms = sum(
-            _safe_int(node.get("duration_ms")) or 0
-            for node in nodes.values()
-        ) or None
+        elapsed_ms = sum(_safe_int(node.get("duration_ms")) or 0 for node in nodes.values()) or None
 
     failed_attempts = sum(
         1
@@ -1217,11 +1298,7 @@ def _build_summary(
         if node.get("status") in {"failed", "timeout"}
         and node.get("kind") in {"data_source", "model", "artifact", "notification"}
     )
-    fallback_count = sum(
-        1
-        for edge in edges
-        if edge.get("kind") in {"fallback", "retry"}
-    )
+    fallback_count = sum(1 for edge in edges if edge.get("kind") in {"fallback", "retry"})
     data_source_count = sum(1 for node in nodes.values() if node.get("kind") == "data_source")
     model = next(
         (
@@ -1346,7 +1423,9 @@ def _append_event(
         {
             "id": event_id,
             "timestamp": _datetime_to_iso(timestamp),
-            "severity": severity if severity in {"info", "success", "warning", "danger"} else "info",
+            "severity": severity
+            if severity in {"info", "success", "warning", "danger"}
+            else "info",
             "type": _safe_key(event_type) or "event",
             "node_id": node_id,
             "title": _safe_text(title, max_length=100) or event_type,
@@ -1409,7 +1488,7 @@ def _safe_int(value: Any) -> Optional[int]:
         return None
     try:
         parsed = int(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
     return parsed if parsed >= 0 else None
 
@@ -1425,7 +1504,7 @@ def _as_mapping(value: Any) -> Dict[str, Any]:
     if isinstance(parsed, str) and parsed.strip():
         try:
             loaded = json.loads(parsed)
-        except (TypeError, ValueError, json.JSONDecodeError):
+        except TypeError, ValueError, json.JSONDecodeError:
             return {}
         return dict(loaded) if isinstance(loaded, Mapping) else {}
     return {}

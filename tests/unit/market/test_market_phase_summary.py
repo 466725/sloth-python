@@ -108,9 +108,12 @@ def test_extract_market_phase_summary_returns_none_for_missing_or_malformed_snap
     assert extract_market_phase_summary(None) is None
     assert extract_market_phase_summary({"enhanced_context": {"code": "600519"}}) is None
     assert extract_market_phase_summary({MARKET_PHASE_SUMMARY_KEY: "not-a-dict"}) is None
-    assert extract_market_phase_summary(
-        {MARKET_PHASE_SUMMARY_KEY: {**_phase_context(), "phase": "bad_phase"}}
-    ) is None
+    assert (
+        extract_market_phase_summary(
+            {MARKET_PHASE_SUMMARY_KEY: {**_phase_context(), "phase": "bad_phase"}}
+        )
+        is None
+    )
     assert extract_market_phase_summary("not-json") is None
 
 

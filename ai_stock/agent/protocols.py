@@ -19,8 +19,10 @@ from typing import Any, Dict, List, Optional
 # Enums
 # ============================================================
 
+
 class Signal(str, Enum):
     """Standardised trading signal labels."""
+
     STRONG_BUY = "strong_buy"
     BUY = "buy"
     HOLD = "hold"
@@ -47,6 +49,7 @@ def normalize_decision_signal(signal: Any, default: str = "hold") -> str:
 
 class StageStatus(str, Enum):
     """Lifecycle status of a pipeline stage."""
+
     PENDING = "pending"
     RUNNING = "running"
     COMPLETED = "completed"
@@ -57,6 +60,7 @@ class StageStatus(str, Enum):
 # ============================================================
 # AgentContext — shared state bag for a single analysis run
 # ============================================================
+
 
 @dataclass
 class AgentContext:
@@ -102,12 +106,14 @@ class AgentContext:
         self.opinions.append(opinion)
 
     def add_risk_flag(self, category: str, description: str, severity: str = "medium") -> None:
-        self.risk_flags.append({
-            "category": category,
-            "description": description,
-            "severity": severity,
-            "timestamp": time.time(),
-        })
+        self.risk_flags.append(
+            {
+                "category": category,
+                "description": description,
+                "severity": severity,
+                "timestamp": time.time(),
+            }
+        )
 
     def get_data(self, key: str, default: Any = None) -> Any:
         return self.data.get(key, default)
@@ -123,6 +129,7 @@ class AgentContext:
 # ============================================================
 # AgentOpinion — structured output from any single agent
 # ============================================================
+
 
 @dataclass
 class AgentOpinion:
@@ -159,6 +166,7 @@ class AgentOpinion:
 # StageResult — return type from a single pipeline stage
 # ============================================================
 
+
 @dataclass
 class StageResult:
     """Outcome of one pipeline stage (agent execution).
@@ -184,6 +192,7 @@ class StageResult:
 # ============================================================
 # AgentRunStats — aggregate statistics for an entire run
 # ============================================================
+
 
 @dataclass
 class AgentRunStats:

@@ -29,11 +29,13 @@ def _make_config() -> SimpleNamespace:
 
 
 def _build_pipeline(config: SimpleNamespace) -> StockAnalysisPipeline:
-    with patch("ai_stock.core.pipeline.get_db", return_value=MagicMock()), \
-            patch("ai_stock.core.pipeline.DataFetcherManager", return_value=MagicMock()), \
-            patch("ai_stock.core.pipeline.StockTrendAnalyzer", return_value=MagicMock()), \
-            patch("ai_stock.core.pipeline.GeminiAnalyzer", return_value=MagicMock()), \
-            patch("ai_stock.core.pipeline.NotificationService", return_value=MagicMock()):
+    with (
+        patch("ai_stock.core.pipeline.get_db", return_value=MagicMock()),
+        patch("ai_stock.core.pipeline.DataFetcherManager", return_value=MagicMock()),
+        patch("ai_stock.core.pipeline.StockTrendAnalyzer", return_value=MagicMock()),
+        patch("ai_stock.core.pipeline.GeminiAnalyzer", return_value=MagicMock()),
+        patch("ai_stock.core.pipeline.NotificationService", return_value=MagicMock()),
+    ):
         return StockAnalysisPipeline(config=config)
 
 
@@ -42,15 +44,19 @@ def test_search_service_init_failure_logs_traceback_and_failure_state(caplog):
     social_service = MagicMock()
     social_service.is_available = False
 
-    with patch("ai_stock.core.pipeline.SearchService", side_effect=RuntimeError("search init boom")), \
-            patch("ai_stock.core.pipeline.SocialSentimentService", return_value=social_service), \
-            caplog.at_level(logging.WARNING, logger="ai_stock.core.pipeline"):
+    with (
+        patch("ai_stock.core.pipeline.SearchService", side_effect=RuntimeError("search init boom")),
+        patch("ai_stock.core.pipeline.SocialSentimentService", return_value=social_service),
+        caplog.at_level(logging.WARNING, logger="ai_stock.core.pipeline"),
+    ):
         pipeline = _build_pipeline(config)
 
     assert pipeline.search_service is None
 
     init_failure_records = [
-        record for record in caplog.records if "搜索服务初始化失败，将以无搜索模式运行" in record.message
+        record
+        for record in caplog.records
+        if "搜索服务初始化失败，将以无搜索模式运行" in record.message
     ]
     assert len(init_failure_records) == 1
     assert init_failure_records[0].exc_info is not None
@@ -63,15 +69,22 @@ def test_social_sentiment_init_failure_logs_traceback(caplog):
     search_service = MagicMock()
     search_service.is_available = False
 
-    with patch("ai_stock.core.pipeline.SearchService", return_value=search_service), \
-            patch("ai_stock.core.pipeline.SocialSentimentService", side_effect=RuntimeError("social init boom")), \
-            caplog.at_level(logging.WARNING, logger="ai_stock.core.pipeline"):
+    with (
+        patch("ai_stock.core.pipeline.SearchService", return_value=search_service),
+        patch(
+            "ai_stock.core.pipeline.SocialSentimentService",
+            side_effect=RuntimeError("social init boom"),
+        ),
+        caplog.at_level(logging.WARNING, logger="ai_stock.core.pipeline"),
+    ):
         pipeline = _build_pipeline(config)
 
     assert pipeline.social_sentiment_service is None
 
     init_failure_records = [
-        record for record in caplog.records if "社交舆情服务初始化失败，将跳过舆情分析" in record.message
+        record
+        for record in caplog.records
+        if "社交舆情服务初始化失败，将跳过舆情分析" in record.message
     ]
     assert len(init_failure_records) == 1
     assert init_failure_records[0].exc_info is not None

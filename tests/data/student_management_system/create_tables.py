@@ -1,5 +1,6 @@
-from utils.data_base.sql_queries import STUDENT_MANAGEMENT_SCHEMA 
-# Run this script to create tables and populate them with initial data, here is the command: 
+from utils.data_base.sql_queries import STUDENT_MANAGEMENT_SCHEMA
+
+# Run this script to create tables and populate them with initial data, here is the command:
 """
 python -c "from utils.data_base import connect_mysql; from data.student_management_system.create_tables import create_tables; connection=connect_mysql(); cursor=connection.cursor(); create_tables(cursor); connection.commit(); cursor.close(); connection.close()"
 """
@@ -172,9 +173,7 @@ def _id_by_value(cursor, table_name, column_name, value):
 
 
 def seed_data(cursor):
-    cursor.executemany(
-        "INSERT IGNORE INTO departments (code, name) VALUES (%s, %s)", DEPARTMENTS
-    )
+    cursor.executemany("INSERT IGNORE INTO departments (code, name) VALUES (%s, %s)", DEPARTMENTS)
     department_ids = {
         code: _id_by_value(cursor, "departments", "code", code) for code, _ in DEPARTMENTS
     }
@@ -218,7 +217,15 @@ def seed_data(cursor):
         VALUES (%s, %s, %s, %s, %s, %s, %s)
         """,
         [
-            (student_number, first_name, last_name, email, date_of_birth, department_ids[department_code], status)
+            (
+                student_number,
+                first_name,
+                last_name,
+                email,
+                date_of_birth,
+                department_ids[department_code],
+                status,
+            )
             for student_number, first_name, last_name, email, date_of_birth, department_code, status in STUDENTS
         ],
     )
@@ -234,7 +241,13 @@ def seed_data(cursor):
         VALUES (%s, %s, %s, %s, %s)
         """,
         [
-            (course_code, title, credits, department_ids[department_code], instructor_ids[employee_number])
+            (
+                course_code,
+                title,
+                credits,
+                department_ids[department_code],
+                instructor_ids[employee_number],
+            )
             for course_code, title, credits, department_code, employee_number in COURSES
         ],
     )
@@ -254,7 +267,14 @@ def seed_data(cursor):
         VALUES (%s, %s, %s, %s, %s, %s)
         """,
         [
-            (student_ids[student_number], course_ids[course_code], academic_year, term, status, grade)
+            (
+                student_ids[student_number],
+                course_ids[course_code],
+                academic_year,
+                term,
+                status,
+                grade,
+            )
             for student_number, course_code, academic_year, term, status, grade in ENROLLMENTS
         ],
     )
@@ -265,4 +285,3 @@ def create_tables(cursor, *, seed=True):
         cursor.execute(query)
     if seed:
         seed_data(cursor)
-

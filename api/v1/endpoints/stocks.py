@@ -31,6 +31,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
+
 def _read_watchlist_codes(service: SystemConfigService) -> list:
     """Read STOCK_LIST codes as-is (no normalization)."""
     config_data = service.get_config(include_schema=False)
@@ -56,10 +57,10 @@ def _write_watchlist_codes(service: SystemConfigService, codes: list) -> None:
 
 # Stock code validation patterns (aligned with frontend validateStockCode)
 _STOCK_CODE_RE = re.compile(
-    r"^(?:\d{6}"                              # A-share 6-digit
-    r"|(?:SH|SZ|BJ)\d{6}"                     # exchange-prefixed A-share
-    r"|\d{6}\.(?:SH|SZ|SS|BJ)"                # exchange-suffixed A-share
-    r"|[A-Z]{1,5}(?:\.(?:US|[A-Z]))?"         # US ticker
+    r"^(?:\d{6}"  # A-share 6-digit
+    r"|(?:SH|SZ|BJ)\d{6}"  # exchange-prefixed A-share
+    r"|\d{6}\.(?:SH|SZ|SS|BJ)"  # exchange-suffixed A-share
+    r"|[A-Z]{1,5}(?:\.(?:US|[A-Z]))?"  # US ticker
     r")$",
     re.IGNORECASE,
 )
@@ -193,38 +194,35 @@ def remove_from_watchlist(
         500: {"description": "服务器错误", "model": ErrorResponse},
     },
     summary="获取股票实时行情",
-    description="获取指定股票的最新行情数据"
+    description="获取指定股票的最新行情数据",
 )
 def get_stock_quote(stock_code: str) -> StockQuote:
     """
     获取股票实时行情
-    
+
     获取指定股票的最新行情数据
-    
+
     Args:
         stock_code: 股票代码（如 600519、00700、AAPL）
-        
+
     Returns:
         StockQuote: 实时行情数据
-        
+
     Raises:
         HTTPException: 404 - 股票不存在
     """
     try:
         service = StockService()
-        
+
         # 使用 def 而非 async def，FastAPI 自动在线程池中执行
         result = service.get_realtime_quote(stock_code)
-        
+
         if result is None:
             raise HTTPException(
                 status_code=404,
-                detail={
-                    "error": "not_found",
-                    "message": f"未找到股票 {stock_code} 的行情数据"
-                }
+                detail={"error": "not_found", "message": f"未找到股票 {stock_code} 的行情数据"},
             )
-        
+
         return StockQuote(
             stock_code=result.get("stock_code", stock_code),
             stock_name=result.get("stock_name"),
@@ -237,19 +235,16 @@ def get_stock_quote(stock_code: str) -> StockQuote:
             prev_close=result.get("prev_close"),
             volume=result.get("volume"),
             amount=result.get("amount"),
-            update_time=result.get("update_time")
+            update_time=result.get("update_time"),
         )
-        
+
     except HTTPException:
         raise
     except Exception as e:
         logger.error(f"获取实时行情失败: {e}", exc_info=True)
         raise HTTPException(
             status_code=500,
-            detail={
-                "error": "internal_error",
-                "message": f"获取实时行情失败: {str(e)}"
-            }
+            detail={"error": "internal_error", "message": f"获取实时行情失败: {str(e)}"},
         )
 
 
@@ -262,36 +257,32 @@ def get_stock_quote(stock_code: str) -> StockQuote:
         500: {"description": "服务器错误", "model": ErrorResponse},
     },
     summary="获取股票历史行情",
-    description="获取指定股票的历史 K 线数据"
+    description="获取指定股票的历史 K 线数据",
 )
 def get_stock_history(
     stock_code: str,
     period: str = Query("daily", description="K 线周期", pattern="^(daily|weekly|monthly)$"),
-    days: int = Query(30, ge=1, le=365, description="获取天数")
+    days: int = Query(30, ge=1, le=365, description="获取天数"),
 ) -> StockHistoryResponse:
     """
     获取股票历史行情
-    
+
     获取指定股票的历史 K 线数据
-    
+
     Args:
         stock_code: 股票代码
         period: K 线周期 (daily/weekly/monthly)
         days: 获取天数
-        
+
     Returns:
         StockHistoryResponse: 历史行情数据
     """
     try:
         service = StockService()
-        
+
         # 使用 def 而非 async def，FastAPI 自动在线程池中执行
-        result = service.get_history_data(
-            stock_code=stock_code,
-            period=period,
-            days=days
-        )
-        
+        result = service.get_history_data(stock_code=stock_code, period=period, days=days)
+
         # 转换为响应模型
         data = [
             KLineData(
@@ -302,33 +293,23 @@ def get_stock_history(
                 close=item.get("close"),
                 volume=item.get("volume"),
                 amount=item.get("amount"),
-                change_percent=item.get("change_percent")
+                change_percent=item.get("change_percent"),
             )
             for item in result.get("data", [])
         ]
-        
+
         return StockHistoryResponse(
-            stock_code=stock_code,
-            stock_name=result.get("stock_name"),
-            period=period,
-            data=data
+            stock_code=stock_code, stock_name=result.get("stock_name"), period=period, data=data
         )
-    
+
     except ValueError as e:
         # period 参数不支持的错误（如 weekly/monthly）
         raise HTTPException(
-            status_code=422,
-            detail={
-                "error": "unsupported_period",
-                "message": str(e)
-            }
+            status_code=422, detail={"error": "unsupported_period", "message": str(e)}
         )
     except Exception as e:
         logger.error(f"获取历史行情失败: {e}", exc_info=True)
         raise HTTPException(
             status_code=500,
-            detail={
-                "error": "internal_error",
-                "message": f"获取历史行情失败: {str(e)}"
-            }
+            detail={"error": "internal_error", "message": f"获取历史行情失败: {str(e)}"},
         )

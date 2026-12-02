@@ -44,11 +44,7 @@ def analyze_stock(
         config = get_config()
 
     # 创建分析流水线
-    pipeline = StockAnalysisPipeline(
-        config=config,
-        query_id=uuid.uuid4().hex,
-        query_source="cli"
-    )
+    pipeline = StockAnalysisPipeline(config=config, query_id=uuid.uuid4().hex, query_source="cli")
 
     # 使用通知服务（如果提供）
     if notifier:

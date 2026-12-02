@@ -5,7 +5,7 @@ import sys
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 from ai_stock.agent.chat_context import (  # noqa: E402
     SUMMARY_USER_PREFIX,
@@ -131,7 +131,12 @@ def test_bundle_splices_provider_trace_before_visible_final_assistant() -> None:
 
     bundle = build_agent_chat_context_bundle(session_id, MagicMock(), _config(enabled=False))
 
-    assert [msg["role"] for msg in bundle.context_messages] == ["user", "assistant", "tool", "assistant"]
+    assert [msg["role"] for msg in bundle.context_messages] == [
+        "user",
+        "assistant",
+        "tool",
+        "assistant",
+    ]
     assert bundle.context_messages[0]["content"] == "u1"
     assert bundle.context_messages[1]["reasoning_content"] == "r1"
     assert bundle.context_messages[2]["tool_call_id"] == "call_1"
@@ -152,7 +157,13 @@ def test_bundle_drops_trace_on_model_mismatch_budget_and_summarized_anchor() -> 
         model="deepseek/deepseek-chat",
         anchor_user_message_id=user_id,
         anchor_assistant_message_id=assistant_id,
-        messages=[{"role": "assistant", "reasoning_content": "r", "tool_calls": [{"id": "c", "name": "echo", "arguments": {}}]}],
+        messages=[
+            {
+                "role": "assistant",
+                "reasoning_content": "r",
+                "tool_calls": [{"id": "c", "name": "echo", "arguments": {}}],
+            }
+        ],
         contains_reasoning=True,
         contains_tool_calls=True,
         contains_thinking_blocks=False,
@@ -160,7 +171,9 @@ def test_bundle_drops_trace_on_model_mismatch_budget_and_summarized_anchor() -> 
         estimated_tokens=10,
     )
 
-    mismatch = build_agent_chat_context_bundle(mismatch_session, MagicMock(), _config(enabled=False))
+    mismatch = build_agent_chat_context_bundle(
+        mismatch_session, MagicMock(), _config(enabled=False)
+    )
 
     assert mismatch.diagnostics["model_mismatch"] == 1
     assert mismatch.diagnostics["trace_injected"] is False
@@ -176,7 +189,13 @@ def test_bundle_drops_trace_on_model_mismatch_budget_and_summarized_anchor() -> 
         model="openai/test-model",
         anchor_user_message_id=user_id,
         anchor_assistant_message_id=assistant_id,
-        messages=[{"role": "assistant", "reasoning_content": "r", "tool_calls": [{"id": "c", "name": "echo", "arguments": {}}]}],
+        messages=[
+            {
+                "role": "assistant",
+                "reasoning_content": "r",
+                "tool_calls": [{"id": "c", "name": "echo", "arguments": {}}],
+            }
+        ],
         contains_reasoning=True,
         contains_tool_calls=True,
         contains_thinking_blocks=False,
@@ -202,7 +221,13 @@ def test_bundle_drops_trace_on_model_mismatch_budget_and_summarized_anchor() -> 
         model="openai/test-model",
         anchor_user_message_id=user_id,
         anchor_assistant_message_id=assistant_id,
-        messages=[{"role": "assistant", "reasoning_content": "r", "tool_calls": [{"id": "c", "name": "echo", "arguments": {}}]}],
+        messages=[
+            {
+                "role": "assistant",
+                "reasoning_content": "r",
+                "tool_calls": [{"id": "c", "name": "echo", "arguments": {}}],
+            }
+        ],
         contains_reasoning=True,
         contains_tool_calls=True,
         contains_thinking_blocks=False,
@@ -210,7 +235,9 @@ def test_bundle_drops_trace_on_model_mismatch_budget_and_summarized_anchor() -> 
         estimated_tokens=10,
     )
 
-    summarized = build_agent_chat_context_bundle(summarized_session, MagicMock(), _config(trigger=999999))
+    summarized = build_agent_chat_context_bundle(
+        summarized_session, MagicMock(), _config(trigger=999999)
+    )
 
     assert summarized.diagnostics["anchor_summarized"] == 1
     assert summarized.diagnostics["trace_injected"] is False
@@ -296,7 +323,9 @@ def test_bundle_drops_trace_for_unselected_model() -> None:
     adapter._config = config
 
     bundle = build_agent_chat_context_bundle(session_id, MagicMock(), config)
-    primary_messages = adapter._convert_messages(bundle.context_messages, target_model="openai/test-model")
+    primary_messages = adapter._convert_messages(
+        bundle.context_messages, target_model="openai/test-model"
+    )
 
     assert bundle.diagnostics["trace_injected"] is False
     assert bundle.diagnostics["model_mismatch"] == 1
@@ -406,7 +435,9 @@ def test_summary_compression_does_not_persist_agent_usage_without_provider_usage
 
     with patch("ai_stock.agent.chat_context.estimate_messages_tokens", return_value=999999):
         with patch("ai_stock.agent.chat_context.persist_llm_usage") as persist_usage:
-            history = build_visible_chat_history(session_id, adapter, _config(trigger=1, protected=1))
+            history = build_visible_chat_history(
+                session_id, adapter, _config(trigger=1, protected=1)
+            )
 
     assert history[0]["content"].startswith(SUMMARY_USER_PREFIX)
     persist_usage.assert_not_called()
@@ -437,7 +468,9 @@ def test_summary_compression_does_not_persist_metadata_only_provider_usage() -> 
 
     with patch("ai_stock.agent.chat_context.estimate_messages_tokens", return_value=999999):
         with patch("ai_stock.agent.chat_context.persist_llm_usage") as persist_usage:
-            history = build_visible_chat_history(session_id, adapter, _config(trigger=1, protected=1))
+            history = build_visible_chat_history(
+                session_id, adapter, _config(trigger=1, protected=1)
+            )
 
     assert history[0]["content"].startswith(SUMMARY_USER_PREFIX)
     persist_usage.assert_not_called()
@@ -466,7 +499,9 @@ def test_summary_compression_persists_invalid_provider_usage_diagnostics() -> No
 
     with patch("ai_stock.agent.chat_context.estimate_messages_tokens", return_value=999999):
         with patch("ai_stock.agent.chat_context.persist_llm_usage") as persist_usage:
-            history = build_visible_chat_history(session_id, adapter, _config(trigger=1, protected=1))
+            history = build_visible_chat_history(
+                session_id, adapter, _config(trigger=1, protected=1)
+            )
 
     assert history[0]["content"].startswith(SUMMARY_USER_PREFIX)
     assert usage["cache_observation"] == "invalid_provider_usage"
@@ -496,7 +531,9 @@ def test_summary_compression_persists_agent_usage_with_provider_usage() -> None:
 
     with patch("ai_stock.agent.chat_context.estimate_messages_tokens", return_value=999999):
         with patch("ai_stock.agent.chat_context.persist_llm_usage") as persist_usage:
-            history = build_visible_chat_history(session_id, adapter, _config(trigger=1, protected=1))
+            history = build_visible_chat_history(
+                session_id, adapter, _config(trigger=1, protected=1)
+            )
 
     assert history[0]["content"].startswith(SUMMARY_USER_PREFIX)
     persist_usage.assert_called_once_with(usage, "openai/test-model", call_type="agent")
@@ -518,7 +555,9 @@ def test_second_request_only_summarizes_incremental_unprotected_messages() -> No
     )
     db.upsert_conversation_summary(session_id, "old summary", 2, 2, 10)
     adapter = MagicMock()
-    adapter.call_text.return_value = SimpleNamespace(content="new summary", provider="openai", model="m", usage={})
+    adapter.call_text.return_value = SimpleNamespace(
+        content="new summary", provider="openai", model="m", usage={}
+    )
 
     with patch("ai_stock.agent.chat_context.estimate_messages_tokens", return_value=999999):
         build_visible_chat_history(session_id, adapter, _config(trigger=1, protected=1))
@@ -553,7 +592,9 @@ def test_summary_failure_falls_back_to_recent_20_without_old_summary() -> None:
     session_id = "chat-summary-fails"
     _add_messages(db, session_id, [("user", f"msg-{idx}") for idx in range(25)])
     adapter = MagicMock()
-    adapter.call_text.return_value = SimpleNamespace(content="", provider="error", model="", usage={})
+    adapter.call_text.return_value = SimpleNamespace(
+        content="", provider="error", model="", usage={}
+    )
 
     with patch("ai_stock.agent.chat_context.estimate_messages_tokens", return_value=999999):
         history = build_visible_chat_history(session_id, adapter, _config(trigger=1, protected=1))
@@ -568,7 +609,9 @@ def test_summary_failure_with_old_summary_returns_candidate() -> None:
     _add_messages(db, session_id, [("user", "u1"), ("assistant", "a1"), ("user", "u2")])
     db.upsert_conversation_summary(session_id, "old summary", 2, 2, 10)
     adapter = MagicMock()
-    adapter.call_text.return_value = SimpleNamespace(content="", provider="error", model="", usage={})
+    adapter.call_text.return_value = SimpleNamespace(
+        content="", provider="error", model="", usage={}
+    )
 
     with patch("ai_stock.agent.chat_context.estimate_messages_tokens", return_value=999999):
         history = build_visible_chat_history(session_id, adapter, _config(trigger=1, protected=1))

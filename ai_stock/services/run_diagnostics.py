@@ -43,7 +43,9 @@ _SECRET_REDACTIONS = (
             r"([A-Z0-9_]*?(?:api[_-]?key|access[_-]?token|token|secret|password|passwd|cookie))"
             r"\1\s*:\s*([\"'])([^\"']+)\3"
         ),
-        lambda match: f"{match.group(1)}{match.group(2)}{match.group(1)}: {match.group(3)}<redacted>{match.group(3)}",
+        lambda match: (
+            f"{match.group(1)}{match.group(2)}{match.group(1)}: {match.group(3)}<redacted>{match.group(3)}"
+        ),
     ),
     (
         re.compile(
@@ -68,7 +70,9 @@ _SENSITIVE_KEY_RE = re.compile(
     r"(?i)(authorization|api[_-]?key|access[_-]?token|(?:^|[_-])(?:auth|refresh|session|bearer)?[_-]?token$|secret|password|passwd|cookie|"
     r"webhook|sendkey|prompt|raw[_-]?prompt|raw[_-]?response|headers?|proxy)"
 )
-_WEBHOOK_URL_RE = re.compile(r"https?://[^\s]+?(?:webhook|token|key|secret|sendkey)[^\s]*", re.IGNORECASE)
+_WEBHOOK_URL_RE = re.compile(
+    r"https?://[^\s]+?(?:webhook|token|key|secret|sendkey)[^\s]*", re.IGNORECASE
+)
 _LOCAL_ABSOLUTE_PATH_RE = re.compile(
     r"(?<![\w:/.-])(?:/(?:home|Users|root|var|tmp|opt|etc)/[^\s,;]+|[A-Za-z]:\\[^\s,;]+)"
 )
@@ -304,10 +308,7 @@ class RunDiagnosticSummary:
             "status": self.status,
             "status_label": self.status_label,
             "reason": self.reason,
-            "components": {
-                key: component.to_dict()
-                for key, component in self.components.items()
-            },
+            "components": {key: component.to_dict() for key, component in self.components.items()},
         }
         payload["copy_text"] = format_copyable_diagnostics(payload)
         return {key: value for key, value in payload.items() if value is not None}
@@ -392,11 +393,15 @@ class RunDiagnosticContext:
                 self.llm_pending_attempt_index_by_key.pop(pending_key, None)
             self._remove_llm_pending_call_type_index(call_type_key, attempt_index)
         else:
-            call_type_pending_indexes = self.llm_pending_attempt_index_by_call_type.get(call_type_key) or []
+            call_type_pending_indexes = (
+                self.llm_pending_attempt_index_by_call_type.get(call_type_key) or []
+            )
             if call_type_pending_indexes:
                 attempt_index = call_type_pending_indexes.pop(0)
                 if call_type_pending_indexes:
-                    self.llm_pending_attempt_index_by_call_type[call_type_key] = call_type_pending_indexes
+                    self.llm_pending_attempt_index_by_call_type[call_type_key] = (
+                        call_type_pending_indexes
+                    )
                 else:
                     self.llm_pending_attempt_index_by_call_type.pop(call_type_key, None)
                 self._remove_llm_pending_exact_index(attempt_index)
@@ -439,7 +444,9 @@ class RunDiagnosticContext:
         pending_indexes = self.llm_pending_attempt_index_by_key.get(pending_key) or []
         pending_indexes.append(attempt_index)
         self.llm_pending_attempt_index_by_key[pending_key] = pending_indexes
-        call_type_pending_indexes = self.llm_pending_attempt_index_by_call_type.get(call_type_key) or []
+        call_type_pending_indexes = (
+            self.llm_pending_attempt_index_by_call_type.get(call_type_key) or []
+        )
         call_type_pending_indexes.append(attempt_index)
         self.llm_pending_attempt_index_by_call_type[call_type_key] = call_type_pending_indexes
         self._emit_flow_event(
@@ -454,7 +461,9 @@ class RunDiagnosticContext:
 
     def record_notification_run(self, notification_run: NotificationRun) -> None:
         self.notification_runs.append(notification_run)
-        self._emit_flow_event(_notification_flow_event(self, notification_run, len(self.notification_runs)))
+        self._emit_flow_event(
+            _notification_flow_event(self, notification_run, len(self.notification_runs))
+        )
 
     def record_history_run(self, history_run: HistoryRun) -> None:
         self.history_runs.append(history_run)
@@ -553,11 +562,7 @@ def _safe_event_key(value: Any) -> str:
 
 
 def _clean_metadata(value: Dict[str, Any]) -> Dict[str, Any]:
-    return {
-        str(key): item
-        for key, item in value.items()
-        if item not in (None, "", [], {})
-    }
+    return {str(key): item for key, item in value.items() if item not in (None, "", [], {})}
 
 
 def _provider_pending_key(data_type: Any, provider: Any, operation: Any) -> str:
@@ -575,7 +580,9 @@ def _llm_pending_key(call_type: Any, provider: Any, model: Any) -> str:
     return _safe_event_key(call_type) or "analysis"
 
 
-def _flow_status_for_success(success: bool, *, fallback: bool = False, skipped: bool = False) -> str:
+def _flow_status_for_success(
+    success: bool, *, fallback: bool = False, skipped: bool = False
+) -> str:
     if skipped:
         return "skipped"
     if success:
@@ -792,7 +799,11 @@ def _history_flow_event(
 ) -> Dict[str, Any]:
     node_id = "history_save" if index == 1 else f"history_save_{index}"
     status = "success" if run.report_saved else "failed"
-    message = "报告历史已保存" if run.report_saved else f"报告历史保存失败：{run.error_message_sanitized or '未知错误'}"
+    message = (
+        "报告历史已保存"
+        if run.report_saved
+        else f"报告历史保存失败：{run.error_message_sanitized or '未知错误'}"
+    )
     return {
         "timestamp": run.created_at,
         "severity": "success" if run.report_saved else "danger",
@@ -839,7 +850,9 @@ def _notification_flow_event(
         message = f"{channel} 通知失败：{run.error_message_sanitized or run.status or '未知错误'}"
     return {
         "timestamp": run.created_at,
-        "severity": "success" if status == "success" else ("warning" if status == "skipped" else "danger"),
+        "severity": "success"
+        if status == "success"
+        else ("warning" if status == "skipped" else "danger"),
         "type": "notification_run",
         "node_id": node_id,
         "title": title,
@@ -1071,11 +1084,7 @@ def _component(
     message: str,
     details: Optional[Dict[str, Any]] = None,
 ) -> RunDiagnosticComponent:
-    clean_details = {
-        key: value
-        for key, value in (details or {}).items()
-        if value is not None
-    }
+    clean_details = {key: value for key, value in (details or {}).items() if value is not None}
     return RunDiagnosticComponent(
         key=key,
         label=label,
@@ -1142,9 +1151,7 @@ def _reconcile_daily_provider_with_analysis_input(
             "analysis_input_block": "daily_bars",
             "analysis_input_status": input_block.get("status"),
             "analysis_input_source": input_block.get("source"),
-            "analysis_input_missing_reasons": _list_text(
-                input_block.get("missing_reasons")
-            ),
+            "analysis_input_missing_reasons": _list_text(input_block.get("missing_reasons")),
             "evidence_scope": "provider_run_vs_analysis_input",
         }
     )
@@ -1166,8 +1173,7 @@ def _provider_component(
     provider_runs: List[Dict[str, Any]],
 ) -> RunDiagnosticComponent:
     runs = [
-        run for run in provider_runs
-        if isinstance(run, dict) and run.get("data_type") == data_type
+        run for run in provider_runs if isinstance(run, dict) and run.get("data_type") == data_type
     ]
     if not runs:
         return _component(key, label, "unknown", f"{label}未记录诊断信息")
@@ -1223,7 +1229,9 @@ def _provider_component(
     )
 
 
-def _news_component(context_snapshot: Dict[str, Any], raw_result: Dict[str, Any]) -> RunDiagnosticComponent:
+def _news_component(
+    context_snapshot: Dict[str, Any], raw_result: Dict[str, Any]
+) -> RunDiagnosticComponent:
     label = "新闻搜索"
     input_block = _analysis_input_block(context_snapshot, "news")
     input_message = _analysis_input_status_message(input_block)
@@ -1265,9 +1273,7 @@ def _news_component(context_snapshot: Dict[str, Any], raw_result: Dict[str, Any]
             {
                 "analysis_input_block": "news",
                 "analysis_input_status": input_block.get("status"),
-                "analysis_input_missing_reasons": _list_text(
-                    input_block.get("missing_reasons")
-                ),
+                "analysis_input_missing_reasons": _list_text(input_block.get("missing_reasons")),
                 "evidence_scope": "analysis_input_only",
             },
         )
@@ -1276,12 +1282,11 @@ def _news_component(context_snapshot: Dict[str, Any], raw_result: Dict[str, Any]
     return _component("news", label, "unknown", "新闻搜索未记录诊断信息")
 
 
-def _llm_component(diagnostics: Dict[str, Any], raw_result: Dict[str, Any]) -> RunDiagnosticComponent:
+def _llm_component(
+    diagnostics: Dict[str, Any], raw_result: Dict[str, Any]
+) -> RunDiagnosticComponent:
     label = "LLM"
-    runs = [
-        run for run in _as_list(diagnostics.get("llm_runs"))
-        if isinstance(run, dict)
-    ]
+    runs = [run for run in _as_list(diagnostics.get("llm_runs")) if isinstance(run, dict)]
     if runs:
         successes = [run for run in runs if run.get("success") is True]
         failures = [run for run in runs if run.get("success") is False]
@@ -1331,10 +1336,7 @@ def _llm_component(diagnostics: Dict[str, Any], raw_result: Dict[str, Any]) -> R
 
 def _notification_component(diagnostics: Dict[str, Any]) -> RunDiagnosticComponent:
     label = "通知"
-    runs = [
-        run for run in _as_list(diagnostics.get("notification_runs"))
-        if isinstance(run, dict)
-    ]
+    runs = [run for run in _as_list(diagnostics.get("notification_runs")) if isinstance(run, dict)]
     if not runs:
         return _component("notification", label, "unknown", "通知结果未记录")
 
@@ -1359,7 +1361,11 @@ def _notification_component(diagnostics: Dict[str, Any]) -> RunDiagnosticCompone
             {"channels": channels},
         )
     if skipped and not failures:
-        status = "not_configured" if any(run.get("status") == "not_configured" for run in skipped) else "skipped"
+        status = (
+            "not_configured"
+            if any(run.get("status") == "not_configured" for run in skipped)
+            else "skipped"
+        )
         return _component(
             "notification",
             label,
@@ -1382,10 +1388,7 @@ def _history_component(
     report_saved: Optional[bool],
 ) -> RunDiagnosticComponent:
     label = "历史保存"
-    runs = [
-        run for run in _as_list(diagnostics.get("history_runs"))
-        if isinstance(run, dict)
-    ]
+    runs = [run for run in _as_list(diagnostics.get("history_runs")) if isinstance(run, dict)]
     if runs:
         last_run = runs[-1]
         if last_run.get("report_saved") is True:
@@ -1422,13 +1425,9 @@ def build_run_diagnostic_summary(
     raw = _as_dict(raw_result)
     diagnostics = _as_dict(snapshot.get("diagnostics"))
     provider_runs = [
-        run for run in _as_list(diagnostics.get("provider_runs"))
-        if isinstance(run, dict)
+        run for run in _as_list(diagnostics.get("provider_runs")) if isinstance(run, dict)
     ]
-    llm_runs = [
-        run for run in _as_list(diagnostics.get("llm_runs"))
-        if isinstance(run, dict)
-    ]
+    llm_runs = [run for run in _as_list(diagnostics.get("llm_runs")) if isinstance(run, dict)]
 
     daily_data_component = _provider_component(
         key="daily_data",
@@ -1488,7 +1487,9 @@ def build_run_diagnostic_summary(
         )
 
     trace_id = diagnostics.get("trace_id") or snapshot.get("trace_id") or raw.get("trace_id")
-    resolved_query_id = query_id or diagnostics.get("query_id") or snapshot.get("query_id") or raw.get("query_id")
+    resolved_query_id = (
+        query_id or diagnostics.get("query_id") or snapshot.get("query_id") or raw.get("query_id")
+    )
     resolved_stock_code = (
         stock_code
         or diagnostics.get("stock_code")

@@ -74,4 +74,3 @@ def test_tangerine_homepage_locator_xpath_test_id_hard_coded(tangerine_homepage)
         """
     )
     _assert_xpath_found_and_visible(page, "//*[@metadata-testid='nav-personal-link']")
-

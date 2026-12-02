@@ -9,7 +9,12 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 from sqlalchemy import and_, delete, desc, func, or_, select
 from sqlalchemy.exc import IntegrityError
 
-from ai_stock.storage import DatabaseManager, IntelligenceItem, IntelligenceSource, INTELLIGENCE_ITEM_NULL_SCOPE_VALUE
+from ai_stock.storage import (
+    DatabaseManager,
+    IntelligenceItem,
+    IntelligenceSource,
+    INTELLIGENCE_ITEM_NULL_SCOPE_VALUE,
+)
 
 
 class IntelligenceRepository:
@@ -61,16 +66,25 @@ class IntelligenceRepository:
         safe_page = max(1, int(page))
         safe_size = max(1, min(int(page_size), 100))
         with self.db.get_session() as session:
-            total = session.execute(
-                select(func.count(IntelligenceSource.id)).select_from(IntelligenceSource).where(where_clause)
-            ).scalar() or 0
-            rows = session.execute(
-                select(IntelligenceSource)
-                .where(where_clause)
-                .order_by(desc(IntelligenceSource.updated_at), desc(IntelligenceSource.id))
-                .offset((safe_page - 1) * safe_size)
-                .limit(safe_size)
-            ).scalars().all()
+            total = (
+                session.execute(
+                    select(func.count(IntelligenceSource.id))
+                    .select_from(IntelligenceSource)
+                    .where(where_clause)
+                ).scalar()
+                or 0
+            )
+            rows = (
+                session.execute(
+                    select(IntelligenceSource)
+                    .where(where_clause)
+                    .order_by(desc(IntelligenceSource.updated_at), desc(IntelligenceSource.id))
+                    .offset((safe_page - 1) * safe_size)
+                    .limit(safe_size)
+                )
+                .scalars()
+                .all()
+            )
             return list(rows), int(total)
 
     def update_source_status(
@@ -114,7 +128,9 @@ class IntelligenceRepository:
                 ]
                 if source_id is None:
                     conditions.append(IntelligenceItem.source_id.is_(None))
-                    conditions.append(IntelligenceItem.source_name == item_fields.get("source_name"))
+                    conditions.append(
+                        IntelligenceItem.source_name == item_fields.get("source_name")
+                    )
                 else:
                     conditions.append(IntelligenceItem.source_id == source_id)
                 conditions.append(IntelligenceItem.scope_value == scope_value)
@@ -154,14 +170,20 @@ class IntelligenceRepository:
         if scope_type:
             conditions.append(IntelligenceItem.scope_type == scope_type)
         if scope_value:
-            conditions.append(IntelligenceItem.scope_value == self._normalize_scope_value(scope_value))
+            conditions.append(
+                IntelligenceItem.scope_value == self._normalize_scope_value(scope_value)
+            )
         if market:
             conditions.append(IntelligenceItem.market == market)
         if query:
             pattern = f"%{query.strip()}%"
-            conditions.append(or_(IntelligenceItem.title.like(pattern), IntelligenceItem.summary.like(pattern)))
+            conditions.append(
+                or_(IntelligenceItem.title.like(pattern), IntelligenceItem.summary.like(pattern))
+            )
         if days is not None:
-            conditions.append(IntelligenceItem.fetched_at >= datetime.now() - timedelta(days=max(1, int(days))))
+            conditions.append(
+                IntelligenceItem.fetched_at >= datetime.now() - timedelta(days=max(1, int(days)))
+            )
         if published_days is not None:
             published_cutoff = datetime.now() - timedelta(days=max(1, int(published_days)))
             conditions.append(IntelligenceItem.published_at >= published_cutoff)
@@ -169,16 +191,32 @@ class IntelligenceRepository:
         safe_page = max(1, int(page))
         safe_size = max(1, min(int(page_size), 100))
         with self.db.get_session() as session:
-            total = session.execute(
-                select(func.count(IntelligenceItem.id)).select_from(IntelligenceItem).where(where_clause)
-            ).scalar() or 0
-            rows = session.execute(
-                select(IntelligenceItem)
-                .where(where_clause)
-                .order_by(desc(func.coalesce(IntelligenceItem.published_at, IntelligenceItem.fetched_at)), desc(IntelligenceItem.id))
-                .offset((safe_page - 1) * safe_size)
-                .limit(safe_size)
-            ).scalars().all()
+            total = (
+                session.execute(
+                    select(func.count(IntelligenceItem.id))
+                    .select_from(IntelligenceItem)
+                    .where(where_clause)
+                ).scalar()
+                or 0
+            )
+            rows = (
+                session.execute(
+                    select(IntelligenceItem)
+                    .where(where_clause)
+                    .order_by(
+                        desc(
+                            func.coalesce(
+                                IntelligenceItem.published_at, IntelligenceItem.fetched_at
+                            )
+                        ),
+                        desc(IntelligenceItem.id),
+                    )
+                    .offset((safe_page - 1) * safe_size)
+                    .limit(safe_size)
+                )
+                .scalars()
+                .all()
+            )
             return list(rows), int(total)
 
     @staticmethod
@@ -189,6 +227,8 @@ class IntelligenceRepository:
     def apply_retention(self, retention_days: int) -> int:
         cutoff = datetime.now() - timedelta(days=max(1, int(retention_days)))
         with self.db.get_session() as session:
-            result = session.execute(delete(IntelligenceItem).where(IntelligenceItem.fetched_at < cutoff))
+            result = session.execute(
+                delete(IntelligenceItem).where(IntelligenceItem.fetched_at < cutoff)
+            )
             session.commit()
             return int(result.rowcount or 0)

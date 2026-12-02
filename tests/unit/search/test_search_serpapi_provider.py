@@ -52,7 +52,8 @@ class TestSerpAPISearchProvider(unittest.TestCase):
         provider = SerpAPISearchProvider(["dummy_key"])
         long_snippet = "这是一段已经足够长的摘要。 " * 12
 
-        with self._patch_serpapi(
+        with (
+            self._patch_serpapi(
                 {
                     "organic_results": [
                         {
@@ -64,7 +65,9 @@ class TestSerpAPISearchProvider(unittest.TestCase):
                         }
                     ]
                 }
-        ), patch("ai_stock.search_service.fetch_url_content") as mock_fetch:
+            ),
+            patch("ai_stock.search_service.fetch_url_content") as mock_fetch,
+        ):
             resp = provider.search("阿里巴巴 财报", max_results=3)
 
         self.assertTrue(resp.success)
@@ -77,7 +80,8 @@ class TestSerpAPISearchProvider(unittest.TestCase):
     def test_provider_uses_rich_snippet_extensions_without_fetching(self) -> None:
         provider = SerpAPISearchProvider(["dummy_key"])
 
-        with self._patch_serpapi(
+        with (
+            self._patch_serpapi(
                 {
                     "organic_results": [
                         {
@@ -100,7 +104,9 @@ class TestSerpAPISearchProvider(unittest.TestCase):
                         }
                     ]
                 }
-        ), patch("ai_stock.search_service.fetch_url_content") as mock_fetch:
+            ),
+            patch("ai_stock.search_service.fetch_url_content") as mock_fetch,
+        ):
             resp = provider.search("阿里巴巴 财报", max_results=3)
 
         self.assertTrue(resp.success)
@@ -112,7 +118,8 @@ class TestSerpAPISearchProvider(unittest.TestCase):
     def test_provider_uses_detected_rich_snippet_fields_without_fetching(self) -> None:
         provider = SerpAPISearchProvider(["dummy_key"])
 
-        with self._patch_serpapi(
+        with (
+            self._patch_serpapi(
                 {
                     "organic_results": [
                         {
@@ -136,7 +143,9 @@ class TestSerpAPISearchProvider(unittest.TestCase):
                         }
                     ]
                 }
-        ), patch("ai_stock.search_service.fetch_url_content") as mock_fetch:
+            ),
+            patch("ai_stock.search_service.fetch_url_content") as mock_fetch,
+        ):
             resp = provider.search("阿里巴巴 财报", max_results=3)
 
         self.assertTrue(resp.success)
@@ -150,7 +159,8 @@ class TestSerpAPISearchProvider(unittest.TestCase):
     def test_provider_preserves_falsy_detected_extensions_without_fetching(self) -> None:
         provider = SerpAPISearchProvider(["dummy_key"])
 
-        with self._patch_serpapi(
+        with (
+            self._patch_serpapi(
                 {
                     "organic_results": [
                         {
@@ -173,7 +183,9 @@ class TestSerpAPISearchProvider(unittest.TestCase):
                         }
                     ]
                 }
-        ), patch("ai_stock.search_service.fetch_url_content") as mock_fetch:
+            ),
+            patch("ai_stock.search_service.fetch_url_content") as mock_fetch,
+        ):
             resp = provider.search("阿里巴巴 财报", max_results=3)
 
         self.assertTrue(resp.success)
@@ -186,7 +198,8 @@ class TestSerpAPISearchProvider(unittest.TestCase):
     def test_provider_ignores_scalar_detected_extensions_and_still_fetches(self) -> None:
         provider = SerpAPISearchProvider(["dummy_key"])
 
-        with self._patch_serpapi(
+        with (
+            self._patch_serpapi(
                 {
                     "organic_results": [
                         {
@@ -202,10 +215,12 @@ class TestSerpAPISearchProvider(unittest.TestCase):
                         }
                     ]
                 }
-        ), patch(
-            "ai_stock.search_service.fetch_url_content",
-            return_value="网页正文补充信息 " * 40,
-        ) as mock_fetch:
+            ),
+            patch(
+                "ai_stock.search_service.fetch_url_content",
+                return_value="网页正文补充信息 " * 40,
+            ) as mock_fetch,
+        ):
             resp = provider.search("阿里巴巴 财报", max_results=3)
 
         self.assertTrue(resp.success)
@@ -221,7 +236,8 @@ class TestSerpAPISearchProvider(unittest.TestCase):
         provider = SerpAPISearchProvider(["dummy_key"])
         long_enough_snippet = "已有摘要，足够避免补抓。 " * 16
 
-        with self._patch_serpapi(
+        with (
+            self._patch_serpapi(
                 {
                     "organic_results": [
                         {
@@ -236,7 +252,9 @@ class TestSerpAPISearchProvider(unittest.TestCase):
                         }
                     ]
                 }
-        ), patch("ai_stock.search_service.fetch_url_content") as mock_fetch:
+            ),
+            patch("ai_stock.search_service.fetch_url_content") as mock_fetch,
+        ):
             resp = provider.search("阿里巴巴 财报", max_results=3)
 
         self.assertTrue(resp.success)
@@ -247,7 +265,8 @@ class TestSerpAPISearchProvider(unittest.TestCase):
     def test_provider_ignores_non_list_rich_snippet_extensions(self) -> None:
         provider = SerpAPISearchProvider(["dummy_key"])
 
-        with self._patch_serpapi(
+        with (
+            self._patch_serpapi(
                 {
                     "organic_results": [
                         {
@@ -268,7 +287,9 @@ class TestSerpAPISearchProvider(unittest.TestCase):
                         }
                     ]
                 }
-        ), patch("ai_stock.search_service.fetch_url_content") as mock_fetch:
+            ),
+            patch("ai_stock.search_service.fetch_url_content") as mock_fetch,
+        ):
             resp = provider.search("阿里巴巴 财报", max_results=3)
 
         self.assertTrue(resp.success)
@@ -306,7 +327,8 @@ class TestSerpAPISearchProvider(unittest.TestCase):
     def test_provider_fetches_only_one_top_short_snippet_candidate(self) -> None:
         provider = SerpAPISearchProvider(["dummy_key"])
 
-        with self._patch_serpapi(
+        with (
+            self._patch_serpapi(
                 {
                     "organic_results": [
                         {
@@ -329,10 +351,12 @@ class TestSerpAPISearchProvider(unittest.TestCase):
                         },
                     ]
                 }
-        ), patch(
-            "ai_stock.search_service.fetch_url_content",
-            return_value="网页正文补充信息 " * 40,
-        ) as mock_fetch:
+            ),
+            patch(
+                "ai_stock.search_service.fetch_url_content",
+                return_value="网页正文补充信息 " * 40,
+            ) as mock_fetch,
+        ):
             resp = provider.search("阿里巴巴 财报", max_results=3)
 
         self.assertTrue(resp.success)
@@ -348,7 +372,8 @@ class TestSerpAPISearchProvider(unittest.TestCase):
     def test_provider_skips_asset_link_and_fetches_next_eligible_result(self) -> None:
         provider = SerpAPISearchProvider(["dummy_key"])
 
-        with self._patch_serpapi(
+        with (
+            self._patch_serpapi(
                 {
                     "organic_results": [
                         {
@@ -371,10 +396,12 @@ class TestSerpAPISearchProvider(unittest.TestCase):
                         },
                     ]
                 }
-        ), patch(
-            "ai_stock.search_service.fetch_url_content",
-            return_value="网页正文补充信息 " * 40,
-        ) as mock_fetch:
+            ),
+            patch(
+                "ai_stock.search_service.fetch_url_content",
+                return_value="网页正文补充信息 " * 40,
+            ) as mock_fetch,
+        ):
             resp = provider.search("阿里巴巴 财报", max_results=3)
 
         self.assertTrue(resp.success)
@@ -390,7 +417,8 @@ class TestSerpAPISearchProvider(unittest.TestCase):
     def test_provider_skips_query_encoded_attachment_and_fetches_next_result(self) -> None:
         provider = SerpAPISearchProvider(["dummy_key"])
 
-        with self._patch_serpapi(
+        with (
+            self._patch_serpapi(
                 {
                     "organic_results": [
                         {
@@ -413,10 +441,12 @@ class TestSerpAPISearchProvider(unittest.TestCase):
                         },
                     ]
                 }
-        ), patch(
-            "ai_stock.search_service.fetch_url_content",
-            return_value="网页正文补充信息 " * 40,
-        ) as mock_fetch:
+            ),
+            patch(
+                "ai_stock.search_service.fetch_url_content",
+                return_value="网页正文补充信息 " * 40,
+            ) as mock_fetch,
+        ):
             resp = provider.search("阿里巴巴 财报", max_results=3)
 
         self.assertTrue(resp.success)
@@ -432,7 +462,8 @@ class TestSerpAPISearchProvider(unittest.TestCase):
     def test_provider_keeps_html_fetch_for_asset_like_query_param(self) -> None:
         provider = SerpAPISearchProvider(["dummy_key"])
 
-        with self._patch_serpapi(
+        with (
+            self._patch_serpapi(
                 {
                     "organic_results": [
                         {
@@ -449,10 +480,12 @@ class TestSerpAPISearchProvider(unittest.TestCase):
                         },
                     ]
                 }
-        ), patch(
-            "ai_stock.search_service.fetch_url_content",
-            return_value="网页正文补充信息 " * 40,
-        ) as mock_fetch:
+            ),
+            patch(
+                "ai_stock.search_service.fetch_url_content",
+                return_value="网页正文补充信息 " * 40,
+            ) as mock_fetch,
+        ):
             resp = provider.search("阿里巴巴 财报", max_results=2)
 
         self.assertTrue(resp.success)
@@ -467,7 +500,8 @@ class TestSerpAPISearchProvider(unittest.TestCase):
     def test_provider_skips_non_string_link_and_keeps_fetch_budget(self) -> None:
         provider = SerpAPISearchProvider(["dummy_key"])
 
-        with self._patch_serpapi(
+        with (
+            self._patch_serpapi(
                 {
                     "organic_results": [
                         {
@@ -484,10 +518,12 @@ class TestSerpAPISearchProvider(unittest.TestCase):
                         },
                     ]
                 }
-        ), patch(
-            "ai_stock.search_service.fetch_url_content",
-            return_value="网页正文补充信息 " * 40,
-        ) as mock_fetch:
+            ),
+            patch(
+                "ai_stock.search_service.fetch_url_content",
+                return_value="网页正文补充信息 " * 40,
+            ) as mock_fetch,
+        ):
             resp = provider.search("阿里巴巴 财报", max_results=2)
 
         self.assertTrue(resp.success)
@@ -502,7 +538,8 @@ class TestSerpAPISearchProvider(unittest.TestCase):
     def test_provider_fetch_failure_stays_fail_open_and_stops_after_budget(self) -> None:
         provider = SerpAPISearchProvider(["dummy_key"])
 
-        with self._patch_serpapi(
+        with (
+            self._patch_serpapi(
                 {
                     "organic_results": [
                         {
@@ -519,10 +556,12 @@ class TestSerpAPISearchProvider(unittest.TestCase):
                         },
                     ]
                 }
-        ), patch(
-            "ai_stock.search_service.fetch_url_content",
-            side_effect=TimeoutError("slow site"),
-        ) as mock_fetch:
+            ),
+            patch(
+                "ai_stock.search_service.fetch_url_content",
+                side_effect=TimeoutError("slow site"),
+            ) as mock_fetch,
+        ):
             resp = provider.search("阿里巴巴 财报", max_results=2)
 
         self.assertTrue(resp.success)

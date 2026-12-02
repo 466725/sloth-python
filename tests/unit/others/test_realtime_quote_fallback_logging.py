@@ -39,10 +39,10 @@ class _DummyFetcher:
 
 
 def _make_quote(
-        code: str = "600519",
-        name: str = "贵州茅台",
-        source: RealtimeSource = RealtimeSource.AKSHARE_EM,
-        **overrides,
+    code: str = "600519",
+    name: str = "贵州茅台",
+    source: RealtimeSource = RealtimeSource.AKSHARE_EM,
+    **overrides,
 ) -> UnifiedRealtimeQuote:
     return UnifiedRealtimeQuote(
         code=code,
@@ -86,7 +86,9 @@ def _make_pipeline(enable_realtime_quote: bool, realtime_quote=None) -> StockAna
     pipeline.trend_analyzer = MagicMock()
     pipeline.analyzer = MagicMock()
     pipeline.analyzer.analyze.return_value = None
-    pipeline._attach_belong_boards_to_fundamental_context = MagicMock(side_effect=lambda code, ctx: ctx)
+    pipeline._attach_belong_boards_to_fundamental_context = MagicMock(
+        side_effect=lambda code, ctx: ctx
+    )
     pipeline._enhance_context = MagicMock(return_value={"realtime": {}})
     pipeline.save_context_snapshot = False
     return pipeline
@@ -195,13 +197,15 @@ def test_pipeline_warns_once_when_all_realtime_sources_fail(caplog):
 
     assert result is None
     pipeline.fetcher_manager.get_stock_name.assert_called_once_with("600519", allow_realtime=False)
-    pipeline.fetcher_manager.get_realtime_quote.assert_called_once_with("600519", log_final_failure=False)
+    pipeline.fetcher_manager.get_realtime_quote.assert_called_once_with(
+        "600519", log_final_failure=False
+    )
     downgrade_logs = [
-        record.message
-        for record in caplog.records
-        if "历史收盘价继续分析" in record.message
+        record.message for record in caplog.records if "历史收盘价继续分析" in record.message
     ]
-    assert downgrade_logs == ["贵州茅台(600519) 所有实时行情数据源均不可用，已降级为历史收盘价继续分析"]
+    assert downgrade_logs == [
+        "贵州茅台(600519) 所有实时行情数据源均不可用，已降级为历史收盘价继续分析"
+    ]
 
 
 def test_pipeline_logs_disabled_realtime_once_without_fetching_quote(caplog):
@@ -214,8 +218,6 @@ def test_pipeline_logs_disabled_realtime_once_without_fetching_quote(caplog):
     pipeline.fetcher_manager.get_stock_name.assert_called_once_with("600519", allow_realtime=False)
     pipeline.fetcher_manager.get_realtime_quote.assert_not_called()
     downgrade_logs = [
-        record.message
-        for record in caplog.records
-        if "历史收盘价继续分析" in record.message
+        record.message for record in caplog.records if "历史收盘价继续分析" in record.message
     ]
     assert downgrade_logs == ["贵州茅台(600519) 实时行情已禁用，使用历史收盘价继续分析"]

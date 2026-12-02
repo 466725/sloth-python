@@ -40,12 +40,14 @@ TERMINAL_STATUSES = frozenset({"expired", "invalidated", "closed", "archived"})
 BULLISH_ACTIONS = frozenset({"buy", "add"})
 DEFENSIVE_ACTIONS = frozenset({"reduce", "sell", "avoid"})
 VALID_MARKETS = {"cn", "us"}
-INTRADAY_PHASES = frozenset({
-    MarketPhase.PREMARKET.value,
-    MarketPhase.INTRADAY.value,
-    MarketPhase.LUNCH_BREAK.value,
-    MarketPhase.CLOSING_AUCTION.value,
-})
+INTRADAY_PHASES = frozenset(
+    {
+        MarketPhase.PREMARKET.value,
+        MarketPhase.INTRADAY.value,
+        MarketPhase.LUNCH_BREAK.value,
+        MarketPhase.CLOSING_AUCTION.value,
+    }
+)
 DEFAULT_INTRADAY_TTL_HOURS = {
     "cn": 4.0,
     "us": 6.5,
@@ -117,7 +119,9 @@ class DecisionSignalService:
         safe_page_size = max(1, min(int(page_size), 100))
         market_norm = self._normalize_optional_market(market)
         action_norm = self._normalize_optional_action(action)
-        market_phase_norm = self._normalize_optional_enum(market_phase, MARKET_PHASES, "market_phase")
+        market_phase_norm = self._normalize_optional_enum(
+            market_phase, MARKET_PHASES, "market_phase"
+        )
         source_type_norm = self._normalize_optional_enum(source_type, SOURCE_TYPES, "source_type")
         source_report_id_norm = self._optional_int(source_report_id, "source_report_id")
         trace_id_norm = self._optional_identity_text(trace_id, "trace_id", max_length=64)
@@ -140,7 +144,9 @@ class DecisionSignalService:
                 identity_market_norm = self._normalize_market(identity_market)
                 if market_norm and identity_market_norm != market_norm:
                     continue
-                identity_code_norm = self._normalize_stock_code(identity_code, market=identity_market_norm)
+                identity_code_norm = self._normalize_stock_code(
+                    identity_code, market=identity_market_norm
+                )
                 if requested_codes and identity_code_norm not in requested_codes:
                     continue
                 normalized_identities.add((identity_market_norm, identity_code_norm))
@@ -217,9 +223,8 @@ class DecisionSignalService:
     ) -> Dict[str, Any]:
         market_norm = self._normalize_optional_market(market)
         rows = self.repo.get_latest_active(
-            stock_codes=self._stock_filter_codes(stock_code, market=market_norm) or [
-                self._normalize_stock_code(stock_code)
-            ],
+            stock_codes=self._stock_filter_codes(stock_code, market=market_norm)
+            or [self._normalize_stock_code(stock_code)],
             market=market_norm,
             limit=limit,
         )
@@ -318,7 +323,9 @@ class DecisionSignalService:
                 return
 
             from ai_stock.analyzer import AnalysisResult
-            from ai_stock.services.decision_signal_extractor import build_decision_signal_payload_from_report
+            from ai_stock.services.decision_signal_extractor import (
+                build_decision_signal_payload_from_report,
+            )
 
             result = AnalysisResult(
                 code=getattr(record, "code", "") or "",
@@ -328,15 +335,21 @@ class DecisionSignalService:
                     getattr(record, "sentiment_score", None),
                     default=50,
                 ),
-                trend_prediction=raw.get("trend_prediction") or getattr(record, "trend_prediction", None) or "",
-                operation_advice=raw.get("operation_advice") or getattr(record, "operation_advice", None) or "",
+                trend_prediction=raw.get("trend_prediction")
+                or getattr(record, "trend_prediction", None)
+                or "",
+                operation_advice=raw.get("operation_advice")
+                or getattr(record, "operation_advice", None)
+                or "",
                 decision_type=raw.get("decision_type") or "",
                 confidence_level=raw.get("confidence_level") or "中",
                 report_language=normalize_report_language(raw.get("report_language")),
                 action=history_action,
                 action_label=history_action_label,
                 dashboard=raw.get("dashboard") if isinstance(raw.get("dashboard"), dict) else None,
-                analysis_summary=raw.get("analysis_summary") or getattr(record, "analysis_summary", None) or "",
+                analysis_summary=raw.get("analysis_summary")
+                or getattr(record, "analysis_summary", None)
+                or "",
                 key_points=raw.get("key_points") or "",
                 risk_warning=raw.get("risk_warning") or "",
                 buy_reason=raw.get("buy_reason") or "",
@@ -388,7 +401,9 @@ class DecisionSignalService:
         record: AnalysisHistory,
     ) -> tuple[Optional[str], Optional[str]]:
         raw_operation_advice = raw.get("operation_advice")
-        normalized_operation_advice = str(raw_operation_advice).strip() if raw_operation_advice is not None else None
+        normalized_operation_advice = (
+            str(raw_operation_advice).strip() if raw_operation_advice is not None else None
+        )
         if not normalized_operation_advice:
             normalized_operation_advice = getattr(record, "operation_advice", None)
         raw_action = raw.get("action")
@@ -449,7 +464,7 @@ class DecisionSignalService:
 
         try:
             return value.replace(tzinfo=local_tz).astimezone(timezone.utc).replace(tzinfo=None)
-        except (OverflowError, OSError):
+        except OverflowError, OSError:
             return to_utc_naive_datetime(value)
 
     def _invalidate_history_backfill_if_superseded(self, signal_id: int) -> None:
@@ -509,7 +524,7 @@ class DecisionSignalService:
                 continue
             try:
                 return int(float(value))
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 continue
         return default
 
@@ -519,7 +534,7 @@ class DecisionSignalService:
             return None
         try:
             parsed = float(value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return None
         return parsed if math.isfinite(parsed) else None
 
@@ -528,7 +543,9 @@ class DecisionSignalService:
         stock_code = self._normalize_stock_code(payload.get("stock_code"), market=market)
         action = self._normalize_action(payload.get("action"))
         report_language = normalize_report_language(payload.get("report_language"))
-        action_label = self._optional_public_text(payload.get("action_label"), "action_label", max_length=32)
+        action_label = self._optional_public_text(
+            payload.get("action_label"), "action_label", max_length=32
+        )
         if not action_label:
             action_label = localize_action_label(action, report_language)
 
@@ -539,7 +556,9 @@ class DecisionSignalService:
         if score is not None and not 0 <= score <= 100:
             raise ValueError("score must be between 0 and 100")
 
-        market_phase = self._normalize_optional_enum(payload.get("market_phase"), MARKET_PHASES, "market_phase")
+        market_phase = self._normalize_optional_enum(
+            payload.get("market_phase"), MARKET_PHASES, "market_phase"
+        )
         horizon_explicit = self._payload_has_value(payload, "horizon")
         horizon = self._normalize_optional_enum(payload.get("horizon"), HORIZONS, "horizon")
         horizon_defaulted = False
@@ -558,12 +577,22 @@ class DecisionSignalService:
 
         fields: Dict[str, Any] = {
             "stock_code": stock_code,
-            "stock_name": self._optional_public_text(payload.get("stock_name"), "stock_name", max_length=64),
+            "stock_name": self._optional_public_text(
+                payload.get("stock_name"), "stock_name", max_length=64
+            ),
             "market": market,
-            "source_type": self._normalize_enum(payload.get("source_type"), SOURCE_TYPES, "source_type"),
-            "source_agent": self._optional_public_text(payload.get("source_agent"), "source_agent", max_length=64),
-            "source_report_id": self._optional_int(payload.get("source_report_id"), "source_report_id"),
-            "trace_id": self._optional_identity_text(payload.get("trace_id"), "trace_id", max_length=64),
+            "source_type": self._normalize_enum(
+                payload.get("source_type"), SOURCE_TYPES, "source_type"
+            ),
+            "source_agent": self._optional_public_text(
+                payload.get("source_agent"), "source_agent", max_length=64
+            ),
+            "source_report_id": self._optional_int(
+                payload.get("source_report_id"), "source_report_id"
+            ),
+            "trace_id": self._optional_identity_text(
+                payload.get("trace_id"), "trace_id", max_length=64
+            ),
             "market_phase": market_phase,
             "trigger_source": self._normalize_trigger_source(payload.get("trigger_source")),
             "action": action,
@@ -582,7 +611,10 @@ class DecisionSignalService:
             "catalyst_summary": self._optional_signal_text(payload.get("catalyst_summary")),
             "evidence_json": self._json_dumps(payload.get("evidence")),
             "data_quality_summary_json": self._json_dumps(payload.get("data_quality_summary")),
-            "status": self._normalize_optional_enum(payload.get("status"), SIGNAL_STATUSES, "status") or "active",
+            "status": self._normalize_optional_enum(
+                payload.get("status"), SIGNAL_STATUSES, "status"
+            )
+            or "active",
             "expires_at": expires_at,
             "metadata_json": self._json_dumps(payload.get("metadata")),
         }
@@ -668,7 +700,7 @@ class DecisionSignalService:
             return None
         try:
             minutes = int(float(value))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return None
         return minutes if minutes >= 0 else None
 
@@ -737,12 +769,14 @@ class DecisionSignalService:
         invalidated_by: DecisionSignalRecord,
     ) -> Optional[str]:
         metadata = self._metadata_for_invalidation(row)
-        metadata.update({
-            "invalidated_by_signal_id": invalidated_by.id,
-            "invalidated_reason": f"opposite_active_signal:{row.action}->{invalidated_by.action}",
-            "invalidated_at": utc_naive_now().isoformat(),
-            "previous_status": row.status,
-        })
+        metadata.update(
+            {
+                "invalidated_by_signal_id": invalidated_by.id,
+                "invalidated_reason": f"opposite_active_signal:{row.action}->{invalidated_by.action}",
+                "invalidated_at": utc_naive_now().isoformat(),
+                "previous_status": row.status,
+            }
+        )
         return self._json_dumps(metadata)
 
     @staticmethod
@@ -859,7 +893,9 @@ class DecisionSignalService:
 
     @staticmethod
     def _normalize_trigger_source(value: Any) -> str:
-        text = DecisionSignalService._public_text(value, "trigger_source", max_length=64, required=True)
+        text = DecisionSignalService._public_text(
+            value, "trigger_source", max_length=64, required=True
+        )
         if not text:
             raise ValueError("trigger_source is required")
         return text
@@ -882,11 +918,15 @@ class DecisionSignalService:
         return text
 
     @classmethod
-    def _optional_public_text(cls, value: Any, field_name: str, *, max_length: int) -> Optional[str]:
+    def _optional_public_text(
+        cls, value: Any, field_name: str, *, max_length: int
+    ) -> Optional[str]:
         return cls._public_text(value, field_name, max_length=max_length, required=False)
 
     @staticmethod
-    def _public_text(value: Any, field_name: str, *, max_length: int, required: bool) -> Optional[str]:
+    def _public_text(
+        value: Any, field_name: str, *, max_length: int, required: bool
+    ) -> Optional[str]:
         if value is None:
             if required:
                 raise ValueError(f"{field_name} is required")
@@ -901,7 +941,9 @@ class DecisionSignalService:
         return text
 
     @classmethod
-    def _optional_identity_text(cls, value: Any, field_name: str, *, max_length: int) -> Optional[str]:
+    def _optional_identity_text(
+        cls, value: Any, field_name: str, *, max_length: int
+    ) -> Optional[str]:
         text = cls._optional_text(value, field_name, max_length=max_length)
         if text is None:
             return None
@@ -915,7 +957,9 @@ class DecisionSignalService:
         if value is None:
             return None
         if isinstance(value, (dict, list)):
-            return json.dumps(sanitize_decision_signal_payload(value), ensure_ascii=False, sort_keys=True)
+            return json.dumps(
+                sanitize_decision_signal_payload(value), ensure_ascii=False, sort_keys=True
+            )
         text = sanitize_decision_signal_text(value)
         return text or None
 
@@ -1025,7 +1069,9 @@ class DecisionSignalService:
             "reason": row.reason,
             "risk_summary": row.risk_summary,
             "catalyst_summary": row.catalyst_summary,
-            "evidence": self._json_loads(row.evidence_json, signal_id=row.id, field_name="evidence_json"),
+            "evidence": self._json_loads(
+                row.evidence_json, signal_id=row.id, field_name="evidence_json"
+            ),
             "data_quality_summary": self._json_loads(
                 row.data_quality_summary_json,
                 signal_id=row.id,
@@ -1036,5 +1082,7 @@ class DecisionSignalService:
             "expires_at": row.expires_at.isoformat() if row.expires_at else None,
             "created_at": row.created_at.isoformat() if row.created_at else None,
             "updated_at": row.updated_at.isoformat() if row.updated_at else None,
-            "metadata": self._json_loads(row.metadata_json, signal_id=row.id, field_name="metadata_json"),
+            "metadata": self._json_loads(
+                row.metadata_json, signal_id=row.id, field_name="metadata_json"
+            ),
         }

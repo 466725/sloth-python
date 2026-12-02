@@ -13,7 +13,12 @@ Test backend data contract extensions:
 
 from api.v1.schemas.analysis import AnalyzeRequest
 from concurrent.futures import Future
-from ai_stock.services.task_queue import TaskInfo, get_task_queue, DuplicateTaskError, AnalysisTaskQueue
+from ai_stock.services.task_queue import (
+    TaskInfo,
+    get_task_queue,
+    DuplicateTaskError,
+    AnalysisTaskQueue,
+)
 
 
 class TestAnalyzeRequest:
@@ -143,7 +148,9 @@ class TestTaskQueue:
     @staticmethod
     def _build_queue():
         queue = AnalysisTaskQueue(max_workers=1)
-        queue._executor = type("ExecutorStub", (), {"submit": lambda self, *args, **kwargs: Future()})()
+        queue._executor = type(
+            "ExecutorStub", (), {"submit": lambda self, *args, **kwargs: Future()}
+        )()
         return queue
 
     def test_task_queue_accepts_new_fields(self):
@@ -241,7 +248,9 @@ class TestIntegration:
 
         # Submit to task queue
         queue = get_task_queue()
-        queue._executor = type("ExecutorStub", (), {"submit": lambda self, *args, **kwargs: Future()})()
+        queue._executor = type(
+            "ExecutorStub", (), {"submit": lambda self, *args, **kwargs: Future()}
+        )()
         tasks, _duplicates = queue.submit_tasks_batch(
             stock_codes=[request.stock_code],
             stock_name=request.stock_name,
@@ -269,7 +278,9 @@ class TestIntegration:
 
         # Submit to task queue
         queue = get_task_queue()
-        queue._executor = type("ExecutorStub", (), {"submit": lambda self, *args, **kwargs: Future()})()
+        queue._executor = type(
+            "ExecutorStub", (), {"submit": lambda self, *args, **kwargs: Future()}
+        )()
         tasks, _duplicates = queue.submit_tasks_batch(
             stock_codes=[request.stock_code],
             selection_source=request.selection_source,

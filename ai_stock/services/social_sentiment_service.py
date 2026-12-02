@@ -46,8 +46,13 @@ _REQUEST_RETRY_WAIT_CAP = 5  # wait_exponential(..., max=5)
     before_sleep=before_sleep_log(logger, logging.WARNING),
     reraise=True,
 )
-def _get_with_retry(url: str, *, headers: Dict[str, str], params: Optional[Dict[str, Any]] = None,
-                    timeout: int = _REQUEST_TIMEOUT) -> requests.Response:
+def _get_with_retry(
+    url: str,
+    *,
+    headers: Dict[str, str],
+    params: Optional[Dict[str, Any]] = None,
+    timeout: int = _REQUEST_TIMEOUT,
+) -> requests.Response:
     """GET with retry on transient network errors."""
     return requests.get(url, headers=headers, params=params or {}, timeout=timeout)
 
@@ -107,7 +112,9 @@ class SocialSentimentService:
         request_budget = (_REQUEST_TIMEOUT * _REQUEST_RETRY_ATTEMPTS) + _REQUEST_RETRY_WAIT_CAP
         return max(1.0, min(float(cls._TRENDING_CACHE_TTL), float(request_budget), 30.0))
 
-    def _fetch_cached(self, cache_key: str, url: str, params: Optional[Dict[str, Any]] = None) -> Optional[Any]:
+    def _fetch_cached(
+        self, cache_key: str, url: str, params: Optional[Dict[str, Any]] = None
+    ) -> Optional[Any]:
         """Fetch with simple TTL cache (for trending endpoints)."""
         now = time.monotonic()
         with self._cache_lock:
@@ -260,18 +267,27 @@ class SocialSentimentService:
             buzz = SocialSentimentService._coalesce(report.get("buzz_score"), report.get("buzz"))
             if buzz is not None:
                 trend_label = report.get("trend", "")
-                lines.append(f"  Buzz Score: {buzz}/100 ({trend_label})" if trend_label
-                             else f"  Buzz Score: {buzz}/100")
+                lines.append(
+                    f"  Buzz Score: {buzz}/100 ({trend_label})"
+                    if trend_label
+                    else f"  Buzz Score: {buzz}/100"
+                )
 
             # Sentiment (0 is a valid neutral value, must not be dropped)
-            sentiment = SocialSentimentService._coalesce(report.get("sentiment_score"), report.get("sentiment"))
+            sentiment = SocialSentimentService._coalesce(
+                report.get("sentiment_score"), report.get("sentiment")
+            )
             if sentiment is not None:
                 lines.append(f"  Sentiment Score: {sentiment}")
 
             # Mentions
-            mentions = SocialSentimentService._coalesce(report.get("total_mentions"), report.get("mentions"))
+            mentions = SocialSentimentService._coalesce(
+                report.get("total_mentions"), report.get("mentions")
+            )
             if mentions is not None:
-                subs = SocialSentimentService._coalesce(report.get("subreddit_count"), report.get("subreddits"))
+                subs = SocialSentimentService._coalesce(
+                    report.get("subreddit_count"), report.get("subreddits")
+                )
                 sub_str = f" across {subs} subreddits" if subs else ""
                 lines.append(f"  Mentions: {mentions}{sub_str} (7-day)")
 
@@ -282,7 +298,9 @@ class SocialSentimentService:
                 for i, m in enumerate(top_mentions[:5], 1):
                     text = (m.get("text") or m.get("title") or "")[:120]
                     sub = m.get("subreddit", "")
-                    score = SocialSentimentService._coalesce(m.get("sentiment_score"), m.get("sentiment"))
+                    score = SocialSentimentService._coalesce(
+                        m.get("sentiment_score"), m.get("sentiment")
+                    )
                     upvotes = m.get("upvotes", "")
                     meta_parts = []
                     if score is not None:
@@ -292,7 +310,7 @@ class SocialSentimentService:
                     if upvotes:
                         meta_parts.append(f"{upvotes} upvotes")
                     meta = f" ({', '.join(meta_parts)})" if meta_parts else ""
-                    lines.append(f"    {i}. \"{text}\"{meta}")
+                    lines.append(f'    {i}. "{text}"{meta}')
 
             # Daily stats
             daily = report.get("daily_stats", [])
@@ -302,20 +320,31 @@ class SocialSentimentService:
                     day = d.get("date", "")
                     day_mentions = d.get("mentions", "?")
                     day_sentiment = d.get("avg_sentiment", "?")
-                    lines.append(f"    {day}: {day_mentions} mentions, avg sentiment {day_sentiment}")
+                    lines.append(
+                        f"    {day}: {day_mentions} mentions, avg sentiment {day_sentiment}"
+                    )
         else:
             lines.append("\n🔴 Reddit: No data available")
 
         # --- X / Twitter ---
         if x_entry:
             lines.append("\n🐦 X (Twitter) Sentiment:")
-            x_buzz = SocialSentimentService._coalesce(x_entry.get("buzz_score"), x_entry.get("buzz"))
-            x_sentiment = SocialSentimentService._coalesce(x_entry.get("sentiment_score"), x_entry.get("sentiment"))
-            x_mentions = SocialSentimentService._coalesce(x_entry.get("total_mentions"), x_entry.get("mentions"))
+            x_buzz = SocialSentimentService._coalesce(
+                x_entry.get("buzz_score"), x_entry.get("buzz")
+            )
+            x_sentiment = SocialSentimentService._coalesce(
+                x_entry.get("sentiment_score"), x_entry.get("sentiment")
+            )
+            x_mentions = SocialSentimentService._coalesce(
+                x_entry.get("total_mentions"), x_entry.get("mentions")
+            )
             x_trend = x_entry.get("trend", "")
             if x_buzz is not None:
-                lines.append(f"  Buzz Score: {x_buzz}/100 ({x_trend})" if x_trend
-                             else f"  Buzz Score: {x_buzz}/100")
+                lines.append(
+                    f"  Buzz Score: {x_buzz}/100 ({x_trend})"
+                    if x_trend
+                    else f"  Buzz Score: {x_buzz}/100"
+                )
             if x_sentiment is not None:
                 lines.append(f"  Sentiment Score: {x_sentiment}")
             if x_mentions is not None:
@@ -326,9 +355,15 @@ class SocialSentimentService:
         # --- Polymarket ---
         if poly_entry:
             lines.append("\n🔮 Polymarket (Prediction Markets):")
-            poly_buzz = SocialSentimentService._coalesce(poly_entry.get("buzz_score"), poly_entry.get("buzz"))
-            poly_sentiment = SocialSentimentService._coalesce(poly_entry.get("sentiment_score"), poly_entry.get("sentiment"))
-            poly_trades = SocialSentimentService._coalesce(poly_entry.get("trade_count"), poly_entry.get("trades"))
+            poly_buzz = SocialSentimentService._coalesce(
+                poly_entry.get("buzz_score"), poly_entry.get("buzz")
+            )
+            poly_sentiment = SocialSentimentService._coalesce(
+                poly_entry.get("sentiment_score"), poly_entry.get("sentiment")
+            )
+            poly_trades = SocialSentimentService._coalesce(
+                poly_entry.get("trade_count"), poly_entry.get("trades")
+            )
             if poly_buzz is not None:
                 lines.append(f"  Buzz Score: {poly_buzz}/100")
             if poly_sentiment is not None:

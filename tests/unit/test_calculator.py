@@ -69,4 +69,3 @@ def test_sequential_button_presses_keep_state_consistent() -> None:
     calc.push_single_button("+")
     calc.push_single_button("5")
     assert calc.push_single_button("=") == "20"
-

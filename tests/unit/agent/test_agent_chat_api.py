@@ -24,7 +24,9 @@ def teardown_function() -> None:
 @pytest.mark.parametrize("orchestrated", [False, True])
 @pytest.mark.parametrize("temperature", [0.0, None])
 def test_chat_stream_persists_final_request_metadata(
-    tmp_path: Path, orchestrated: bool, temperature: float | None,
+    tmp_path: Path,
+    orchestrated: bool,
+    temperature: float | None,
 ) -> None:
     from ai_stock.agent.executor import AgentExecutor, AgentResult
     from ai_stock.agent.orchestrator import AgentOrchestrator, OrchestratorResult
@@ -44,7 +46,9 @@ def test_chat_stream_persists_final_request_metadata(
         executor.llm_adapter = SimpleNamespace(_config=config)
         executor._build_context = MagicMock(return_value=SimpleNamespace(meta={}, session_id=""))
         executor._execute_pipeline = MagicMock(side_effect=complete)
-        context_patch = patch("ai_stock.agent.orchestrator.build_visible_chat_history", return_value=[])
+        context_patch = patch(
+            "ai_stock.agent.orchestrator.build_visible_chat_history", return_value=[]
+        )
     else:
         executor = AgentExecutor.__new__(AgentExecutor)
         executor.skill_instructions = ""
@@ -59,8 +63,11 @@ def test_chat_stream_persists_final_request_metadata(
             return_value=SimpleNamespace(context_messages=[]),
         )
 
-    with context_patch, patch("api.v1.endpoints.agent.get_config", return_value=config), \
-            patch("api.v1.endpoints.agent._build_executor", return_value=executor):
+    with (
+        context_patch,
+        patch("api.v1.endpoints.agent.get_config", return_value=config),
+        patch("api.v1.endpoints.agent._build_executor", return_value=executor),
+    ):
         client = TestClient(create_app(static_dir=tmp_path / "static"))
         response = client.post(
             "/api/v1/agent/chat/stream",
@@ -68,7 +75,9 @@ def test_chat_stream_persists_final_request_metadata(
         )
         history = client.get("/api/v1/agent/chat/sessions/metadata-session").json()["messages"]
 
-    done = json.loads(next(line[6:] for line in response.text.splitlines() if line.startswith("data: ")))
+    done = json.loads(
+        next(line[6:] for line in response.text.splitlines() if line.startswith("data: "))
+    )
     assert done["ai_model"] == "openai/history-model"
     assert done["temperature"] == temperature
     assert history[-1]["ai_model"] == "openai/history-model"

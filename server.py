@@ -12,7 +12,7 @@ Responsibilities:
 
 How to start:
     uvicorn server:app --reload --host 0.0.0.0 --port 8000
-    
+
     Or use main.py:
     python main.py --serve-only      # Start the API service only
     python main.py --serve           # API service + run analysis
@@ -36,11 +36,11 @@ level = getattr(logging, level_name, logging.INFO)
 setup_logging(
     log_prefix="api_server",
     console_level=level,
-    extra_quiet_loggers=['uvicorn', 'fastapi'],
+    extra_quiet_loggers=["uvicorn", "fastapi"],
 )
 
 # Export app for use by uvicorn
-__all__ = ['app']
+__all__ = ["app"]
 
 if __name__ == "__main__":
     import uvicorn

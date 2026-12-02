@@ -73,7 +73,9 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.service = SystemConfigService(manager=self.manager)
 
     def test_get_config_keeps_regular_secret_value_unmasked(self) -> None:
-        payload = system_config.get_system_config(include_schema=True, service=self.service).model_dump(by_alias=True)
+        payload = system_config.get_system_config(
+            include_schema=True, service=self.service
+        ).model_dump(by_alias=True)
         item_map = {item["key"]: item for item in payload["items"]}
         self.assertEqual(item_map["GEMINI_API_KEY"]["value"], "secret-key-value")
         self.assertFalse(item_map["GEMINI_API_KEY"]["is_masked"])
@@ -87,7 +89,11 @@ class SystemConfigApiTestCase(unittest.TestCase):
             ({}, "", ""),
         ]
         for env, expected, provider in cases:
-            with self.subTest(env=env), patch.dict(os.environ, env, clear=True), patch("ai_stock.config.setup_env"):
+            with (
+                self.subTest(env=env),
+                patch.dict(os.environ, env, clear=True),
+                patch("ai_stock.config.setup_env"),
+            ):
                 Config.reset_instance()
                 payload = system_config.get_system_config(include_schema=True, service=self.service)
                 self.assertEqual(payload.effective_primary_model, expected)
@@ -97,7 +103,9 @@ class SystemConfigApiTestCase(unittest.TestCase):
                 self.assertNotIn("LITELLM_MODEL", self.manager.read_config_map())
 
     def test_provider_selection_is_validated_and_persisted(self) -> None:
-        self.assertFalse(self.service.validate([{"key": "LLM_ACTIVE_PROVIDER", "value": "other"}])["valid"])
+        self.assertFalse(
+            self.service.validate([{"key": "LLM_ACTIVE_PROVIDER", "value": "other"}])["valid"]
+        )
         payload = self.service.get_config(include_schema=True)
         self.service.update(
             config_version=payload["config_version"],
@@ -129,7 +137,10 @@ class SystemConfigApiTestCase(unittest.TestCase):
             ("deepseek", "deepseek/model", "deepseek-key"),
             ("anspire", "openai/doubao", "anspire-key"),
         ]
-        with patch.dict(os.environ, env, clear=True), patch.object(SystemConfigService, "_reload_runtime_singletons"):
+        with (
+            patch.dict(os.environ, env, clear=True),
+            patch.object(SystemConfigService, "_reload_runtime_singletons"),
+        ):
             for provider, model, key in cases:
                 with self.subTest(provider=provider):
                     payload = self.service.get_config(include_schema=True)
@@ -138,7 +149,11 @@ class SystemConfigApiTestCase(unittest.TestCase):
                         items=[
                             {"key": "LLM_ACTIVE_PROVIDER", "value": provider},
                             {"key": "LITELLM_MODEL", "value": model},
-                            *([{"key": "ANSPIRE_LLM_ENABLED", "value": "true"}] if provider == "anspire" else []),
+                            *(
+                                [{"key": "ANSPIRE_LLM_ENABLED", "value": "true"}]
+                                if provider == "anspire"
+                                else []
+                            ),
                         ],
                         reload_now=True,
                     )
@@ -156,18 +171,29 @@ class SystemConfigApiTestCase(unittest.TestCase):
 
     def test_config_reports_active_model_even_when_saved_override_differs(self) -> None:
         self._rewrite_env("LITELLM_MODEL=gemini/new-model")
-        with patch.object(Config, "get_instance", return_value=Config(litellm_model="openai/active-model")):
+        with patch.object(
+            Config, "get_instance", return_value=Config(litellm_model="openai/active-model")
+        ):
             payload = self.service.get_config()
         self.assertEqual(payload["effective_primary_model"], "openai/active-model")
-        self.assertEqual(next(item["value"] for item in payload["items"] if item["key"] == "LITELLM_MODEL"), "gemini/new-model")
+        self.assertEqual(
+            next(item["value"] for item in payload["items"] if item["key"] == "LITELLM_MODEL"),
+            "gemini/new-model",
+        )
 
     def test_provider_endpoint_display_reflects_environment_and_alias(self) -> None:
         self._rewrite_env("OPENAI_API_BASE=https://openai.example/v1")
-        with patch.dict(os.environ, {
-            "GEMINI_API_BASE": "https://gemini.example",
-            "DEEPSEEK_API_BASE": "https://deepseek.example",
-        }, clear=True):
-            items = {item["key"]: item for item in self.service.get_config(include_schema=True)["items"]}
+        with patch.dict(
+            os.environ,
+            {
+                "GEMINI_API_BASE": "https://gemini.example",
+                "DEEPSEEK_API_BASE": "https://deepseek.example",
+            },
+            clear=True,
+        ):
+            items = {
+                item["key"]: item for item in self.service.get_config(include_schema=True)["items"]
+            }
         self.assertEqual(items["GEMINI_API_BASE"]["value"], "https://gemini.example")
         self.assertFalse(items["GEMINI_API_BASE"]["schema"]["is_editable"])
         self.assertEqual(items["DEEPSEEK_API_BASE"]["value"], "https://deepseek.example")
@@ -175,7 +201,9 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual(items["OPENAI_BASE_URL"]["value"], "https://openai.example/v1")
 
     def test_existing_multi_key_is_displayed_and_replaced_by_single_key(self) -> None:
-        self._rewrite_env("OPENAI_API_KEYS=first-test-key,second-test-key", "OPENAI_API_KEY=older-test-key")
+        self._rewrite_env(
+            "OPENAI_API_KEYS=first-test-key,second-test-key", "OPENAI_API_KEY=older-test-key"
+        )
         with patch.dict(os.environ, {}, clear=True):
             payload = self.service.get_config(include_schema=True)
             items = {item["key"]: item for item in payload["items"]}
@@ -201,41 +229,62 @@ class SystemConfigApiTestCase(unittest.TestCase):
             "LITELLM_FALLBACK_MODELS=openai/backup",
         )
         for include_schema in (True, False):
-            items = {item["key"] for item in self.service.get_config(include_schema=include_schema)["items"]}
+            items = {
+                item["key"]
+                for item in self.service.get_config(include_schema=include_schema)["items"]
+            }
             self.assertNotIn("GEMINI_MODEL_FALLBACK", items)
             self.assertNotIn("LITELLM_FALLBACK_MODELS", items)
-        self.assertIn("GEMINI_MODEL_FALLBACK=gemini-backup", self.env_path.read_text(encoding="utf-8"))
+        self.assertIn(
+            "GEMINI_MODEL_FALLBACK=gemini-backup", self.env_path.read_text(encoding="utf-8")
+        )
 
     def test_removed_routing_config_is_hidden_without_rewriting_env(self) -> None:
         self._rewrite_env("LITELLM_CONFIG=old-routing.yaml")
         for include_schema in (True, False):
-            items = {item["key"] for item in self.service.get_config(include_schema=include_schema)["items"]}
+            items = {
+                item["key"]
+                for item in self.service.get_config(include_schema=include_schema)["items"]
+            }
             self.assertNotIn("LITELLM_CONFIG", items)
         self.assertIn("LITELLM_CONFIG=old-routing.yaml", self.env_path.read_text(encoding="utf-8"))
 
     def test_removed_openai_vision_model_is_hidden_without_rewriting_env(self) -> None:
         self._rewrite_env("OPENAI_VISION_MODEL=old-model")
         for include_schema in (True, False):
-            items = {item["key"] for item in self.service.get_config(include_schema=include_schema)["items"]}
+            items = {
+                item["key"]
+                for item in self.service.get_config(include_schema=include_schema)["items"]
+            }
             self.assertNotIn("OPENAI_VISION_MODEL", items)
         self.assertIn("OPENAI_VISION_MODEL=old-model", self.env_path.read_text(encoding="utf-8"))
 
     def test_removed_agent_model_is_hidden_without_rewriting_env(self) -> None:
         self._rewrite_env("AGENT_LITELLM_MODEL=openai/old-model")
         schema_keys = {
-            field["key"] for category in self.service.get_schema()["categories"] for field in category["fields"]
+            field["key"]
+            for category in self.service.get_schema()["categories"]
+            for field in category["fields"]
         }
         self.assertNotIn("AGENT_LITELLM_MODEL", schema_keys)
         self.assertIn("LITELLM_MODEL", schema_keys)
         for include_schema in (True, False):
-            items = {item["key"] for item in self.service.get_config(include_schema=include_schema)["items"]}
+            items = {
+                item["key"]
+                for item in self.service.get_config(include_schema=include_schema)["items"]
+            }
             self.assertNotIn("AGENT_LITELLM_MODEL", items)
-        self.assertIn("AGENT_LITELLM_MODEL=openai/old-model", self.env_path.read_text(encoding="utf-8"))
+        self.assertIn(
+            "AGENT_LITELLM_MODEL=openai/old-model", self.env_path.read_text(encoding="utf-8")
+        )
 
     def test_removed_llm_channels_are_hidden_without_rewriting_env(self) -> None:
         self._rewrite_env("LLM_CHANNELS=primary", "LLM_PRIMARY_API_KEY=old-key")
         for include_schema in (True, False):
-            items = {item["key"] for item in self.service.get_config(include_schema=include_schema)["items"]}
+            items = {
+                item["key"]
+                for item in self.service.get_config(include_schema=include_schema)["items"]
+            }
             self.assertNotIn("LLM_CHANNELS", items)
             self.assertNotIn("LLM_PRIMARY_API_KEY", items)
         self.assertIn("LLM_CHANNELS=primary", self.env_path.read_text(encoding="utf-8"))
@@ -256,17 +305,21 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self._rewrite_env("GEMINI_TEMPERATURE=0.2", "OPENAI_TEMPERATURE=1.5")
         removed = {"GEMINI_TEMPERATURE", "OPENAI_TEMPERATURE"}
         schema_keys = {
-            field["key"] for category in self.service.get_schema()["categories"] for field in category["fields"]
+            field["key"]
+            for category in self.service.get_schema()["categories"]
+            for field in category["fields"]
         }
         self.assertTrue(removed.isdisjoint(schema_keys))
         self.assertIn("LLM_TEMPERATURE", schema_keys)
         for include_schema in (True, False):
-            items = {item["key"] for item in self.service.get_config(include_schema=include_schema)["items"]}
+            items = {
+                item["key"]
+                for item in self.service.get_config(include_schema=include_schema)["items"]
+            }
             self.assertTrue(removed.isdisjoint(items))
         saved = self.env_path.read_text(encoding="utf-8")
         self.assertIn("GEMINI_TEMPERATURE=0.2", saved)
         self.assertIn("OPENAI_TEMPERATURE=1.5", saved)
-
 
     def test_get_config_masks_llm_usage_hmac_secret(self) -> None:
         self._rewrite_env(
@@ -276,7 +329,9 @@ class SystemConfigApiTestCase(unittest.TestCase):
             "LLM_USAGE_HMAC_KEY_VERSION=test-v1",
         )
 
-        payload = system_config.get_system_config(include_schema=True, service=self.service).model_dump(by_alias=True)
+        payload = system_config.get_system_config(
+            include_schema=True, service=self.service
+        ).model_dump(by_alias=True)
         item_map = {item["key"]: item for item in payload["items"]}
 
         self.assertEqual(item_map["LLM_USAGE_HMAC_SECRET"]["value"], payload["mask_token"])
@@ -298,7 +353,10 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertNotIn("synthetic-password", str(payload))
 
     def test_mysql_setup_check_reports_connection_failure_without_credentials(self) -> None:
-        with patch("ai_stock.services.system_config_service.create_engine", side_effect=ValueError("synthetic-password")):
+        with patch(
+            "ai_stock.services.system_config_service.create_engine",
+            side_effect=ValueError("synthetic-password"),
+        ):
             result = self.service._build_setup_storage_check(
                 {"DATABASE_URL": "mysql+mysqlconnector://test:synthetic-password@localhost/test"}
             )
@@ -306,11 +364,15 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertNotIn("synthetic-password", str(result))
 
     def test_get_config_schema_uses_env_for_stock_list(self) -> None:
-        payload = system_config.get_system_config(include_schema=True, service=self.service).model_dump(by_alias=True)
+        payload = system_config.get_system_config(
+            include_schema=True, service=self.service
+        ).model_dump(by_alias=True)
         item_map = {item["key"]: item for item in payload["items"]}
 
         self.assertNotIn("STOCK_LIST", item_map)
-        self.assertNotIn("base", {category["category"] for category in self.service.get_schema()["categories"]})
+        self.assertNotIn(
+            "base", {category["category"] for category in self.service.get_schema()["categories"]}
+        )
         self.assertIn("STOCK_LIST=600519,000001", self.env_path.read_text(encoding="utf-8"))
 
     def test_runtime_stock_list_is_available_without_schema_but_hidden_from_editor(self) -> None:
@@ -340,12 +402,20 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertIn("ANTHROPIC_API_KEY=old-key-value", self.env_path.read_text(encoding="utf-8"))
 
     def test_get_config_schema_includes_notification_noise_fields(self) -> None:
-        payload = system_config.get_system_config(include_schema=True, service=self.service).model_dump(by_alias=True)
+        payload = system_config.get_system_config(
+            include_schema=True, service=self.service
+        ).model_dump(by_alias=True)
         item_map = {item["key"]: item for item in payload["items"]}
 
-        self.assertEqual(item_map["NOTIFICATION_DEDUP_TTL_SECONDS"]["schema"]["data_type"], "integer")
-        self.assertEqual(item_map["NOTIFICATION_COOLDOWN_SECONDS"]["schema"]["data_type"], "integer")
-        self.assertEqual(item_map["NOTIFICATION_DAILY_DIGEST_ENABLED"]["schema"]["data_type"], "boolean")
+        self.assertEqual(
+            item_map["NOTIFICATION_DEDUP_TTL_SECONDS"]["schema"]["data_type"], "integer"
+        )
+        self.assertEqual(
+            item_map["NOTIFICATION_COOLDOWN_SECONDS"]["schema"]["data_type"], "integer"
+        )
+        self.assertEqual(
+            item_map["NOTIFICATION_DAILY_DIGEST_ENABLED"]["schema"]["data_type"], "boolean"
+        )
         min_severity_schema = item_map["NOTIFICATION_MIN_SEVERITY"]["schema"]
         self.assertEqual(min_severity_schema["options"][0]["value"], "")
         self.assertIn("", min_severity_schema["validation"]["enum"])
@@ -354,14 +424,18 @@ class SystemConfigApiTestCase(unittest.TestCase):
     def test_removed_quiet_hours_are_hidden_without_rewriting_env(self) -> None:
         self._rewrite_env("NOTIFICATION_QUIET_HOURS=23:00-07:00")
         schema_keys = {
-            field["key"] for category in self.service.get_schema()["categories"] for field in category["fields"]
+            field["key"]
+            for category in self.service.get_schema()["categories"]
+            for field in category["fields"]
         }
         self.assertNotIn("NOTIFICATION_QUIET_HOURS", schema_keys)
         self.assertIn("NOTIFICATION_TIMEZONE", schema_keys)
         for include_schema in (True, False):
             payload = self.service.get_config(include_schema=include_schema)
             self.assertNotIn("NOTIFICATION_QUIET_HOURS", {item["key"] for item in payload["items"]})
-        self.assertIn("NOTIFICATION_QUIET_HOURS=23:00-07:00", self.env_path.read_text(encoding="utf-8"))
+        self.assertIn(
+            "NOTIFICATION_QUIET_HOURS=23:00-07:00", self.env_path.read_text(encoding="utf-8")
+        )
 
     def test_get_setup_status_returns_readiness_payload(self) -> None:
         self.env_path.write_text(
@@ -388,7 +462,9 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual(check_map["llm_agent"]["status"], "inherited")
 
     def test_put_config_updates_secret_and_plain_field(self) -> None:
-        current = system_config.get_system_config(include_schema=False, service=self.service).model_dump()
+        current = system_config.get_system_config(
+            include_schema=False, service=self.service
+        ).model_dump()
         payload = system_config.update_system_config(
             request=UpdateSystemConfigRequest(
                 config_version=current["config_version"],
@@ -437,7 +513,9 @@ class SystemConfigApiTestCase(unittest.TestCase):
             encoding="utf-8",
         )
 
-        current = system_config.get_system_config(include_schema=False, service=self.service).model_dump()
+        current = system_config.get_system_config(
+            include_schema=False, service=self.service
+        ).model_dump()
         payload = system_config.update_system_config(
             request=UpdateSystemConfigRequest(
                 config_version=current["config_version"],
@@ -455,7 +533,9 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertIn("LOG_LEVEL=DEBUG\n", env_content)
 
     def test_put_config_returns_startup_only_schedule_warning(self) -> None:
-        current = system_config.get_system_config(include_schema=False, service=self.service).model_dump()
+        current = system_config.get_system_config(
+            include_schema=False, service=self.service
+        ).model_dump()
         payload = system_config.update_system_config(
             request=UpdateSystemConfigRequest(
                 config_version=current["config_version"],
@@ -470,14 +550,10 @@ class SystemConfigApiTestCase(unittest.TestCase):
 
         self.assertTrue(payload["success"])
         run_warning = next(
-            warning
-            for warning in payload["warnings"]
-            if "RUN_IMMEDIATELY 已写入 .env" in warning
+            warning for warning in payload["warnings"] if "RUN_IMMEDIATELY 已写入 .env" in warning
         )
         schedule_warning = next(
-            warning
-            for warning in payload["warnings"]
-            if "SCHEDULE_RUN_IMMEDIATELY" in warning
+            warning for warning in payload["warnings"] if "SCHEDULE_RUN_IMMEDIATELY" in warning
         )
 
         self.assertIn("非 schedule 模式", run_warning)
@@ -487,7 +563,9 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertNotIn("它属于启动期单次运行配置", schedule_warning)
 
     def test_put_config_returns_schedule_time_runtime_rebind_warning(self) -> None:
-        current = system_config.get_system_config(include_schema=False, service=self.service).model_dump()
+        current = system_config.get_system_config(
+            include_schema=False, service=self.service
+        ).model_dump()
         payload = system_config.update_system_config(
             request=UpdateSystemConfigRequest(
                 config_version=current["config_version"],
@@ -531,7 +609,9 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual(payload["config_version"], self.manager.get_config_version())
 
     def test_import_system_config_merges_updates(self) -> None:
-        current = system_config.get_system_config(include_schema=False, service=self.service).model_dump()
+        current = system_config.get_system_config(
+            include_schema=False, service=self.service
+        ).model_dump()
 
         payload = system_config.import_system_config(
             request=ImportSystemConfigRequest(
@@ -563,7 +643,9 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual(context.exception.detail["error"], "config_version_conflict")
 
     def test_import_system_config_returns_bad_request_for_invalid_content(self) -> None:
-        current = system_config.get_system_config(include_schema=False, service=self.service).model_dump()
+        current = system_config.get_system_config(
+            include_schema=False, service=self.service
+        ).model_dump()
 
         with self.assertRaises(HTTPException) as context:
             system_config.import_system_config(
@@ -579,7 +661,9 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual(context.exception.detail["error"], "invalid_import_file")
 
     def test_import_system_config_returns_bad_request_for_empty_content(self) -> None:
-        current = system_config.get_system_config(include_schema=False, service=self.service).model_dump()
+        current = system_config.get_system_config(
+            include_schema=False, service=self.service
+        ).model_dump()
 
         with self.assertRaises(HTTPException) as context:
             system_config.import_system_config(
@@ -596,9 +680,9 @@ class SystemConfigApiTestCase(unittest.TestCase):
 
     def test_config_env_endpoints_reject_without_backup_access(self) -> None:
         with patch.dict(
-                os.environ,
-                {"DSA_DESKTOP_MODE": "false"},
-                clear=False,
+            os.environ,
+            {"DSA_DESKTOP_MODE": "false"},
+            clear=False,
         ):
             self.env_path.write_text(
                 "\n".join(
@@ -616,7 +700,9 @@ class SystemConfigApiTestCase(unittest.TestCase):
             self.service = SystemConfigService(manager=self.manager)
             Config.reset_instance()
 
-            current = system_config.get_system_config(include_schema=False, service=self.service).model_dump()
+            current = system_config.get_system_config(
+                include_schema=False, service=self.service
+            ).model_dump()
 
             with self.assertRaises(HTTPException) as export_ctx:
                 system_config.export_system_config(
@@ -639,9 +725,9 @@ class SystemConfigApiTestCase(unittest.TestCase):
 
     def test_config_env_endpoints_require_explicit_true_for_desktop_bypass(self) -> None:
         with patch.dict(
-                os.environ,
-                {"DSA_DESKTOP_MODE": "desktop"},
-                clear=False,
+            os.environ,
+            {"DSA_DESKTOP_MODE": "desktop"},
+            clear=False,
         ):
             self.env_path.write_text(
                 "\n".join(
@@ -668,7 +754,9 @@ class SystemConfigApiTestCase(unittest.TestCase):
             self.assertEqual(export_ctx.exception.detail["error"], "env_backup_access_denied")
 
     def test_config_env_endpoints_return_server_error_for_storage_permission_error(self) -> None:
-        current = system_config.get_system_config(include_schema=False, service=self.service).model_dump()
+        current = system_config.get_system_config(
+            include_schema=False, service=self.service
+        ).model_dump()
 
         with patch.object(self.service, "export_env", side_effect=PermissionError("read denied")):
             with self.assertRaises(HTTPException) as export_ctx:
@@ -693,32 +781,31 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual(import_ctx.exception.status_code, 500)
         self.assertEqual(import_ctx.exception.detail["error"], "internal_error")
 
-
     def test_test_notification_channel_endpoint_returns_service_payload(self) -> None:
         with patch.object(
-                self.service,
-                "test_notification_channel",
-                return_value={
-                    "success": True,
-                    "message": "notification ok",
-                    "error_code": None,
-                    "stage": "notification_send",
-                    "retryable": False,
-                    "latency_ms": 42,
-                    "attempts": [
-                        {
-                            "channel": "email",
-                            "success": True,
-                            "message": "sent",
-                            "target": "r***@example.com",
-                            "error_code": None,
-                            "stage": "notification_send",
-                            "retryable": False,
-                            "latency_ms": 42,
-                            "http_status": 200,
-                        }
-                    ],
-                },
+            self.service,
+            "test_notification_channel",
+            return_value={
+                "success": True,
+                "message": "notification ok",
+                "error_code": None,
+                "stage": "notification_send",
+                "retryable": False,
+                "latency_ms": 42,
+                "attempts": [
+                    {
+                        "channel": "email",
+                        "success": True,
+                        "message": "sent",
+                        "target": "r***@example.com",
+                        "error_code": None,
+                        "stage": "notification_send",
+                        "retryable": False,
+                        "latency_ms": 42,
+                        "http_status": 200,
+                    }
+                ],
+            },
         ) as mock_test:
             payload = system_config.test_notification_channel(
                 request=TestNotificationChannelRequest(
@@ -740,8 +827,18 @@ class SystemConfigApiTestCase(unittest.TestCase):
 
     def test_test_notification_channel_schema_rejects_removed_channels(self) -> None:
         for channel in (
-            "wechat", "feishu", "telegram", "pushover", "ntfy", "gotify",
-            "pushplus", "serverchan3", "custom", "discord", "slack", "astrbot",
+            "wechat",
+            "feishu",
+            "telegram",
+            "pushover",
+            "ntfy",
+            "gotify",
+            "pushplus",
+            "serverchan3",
+            "custom",
+            "discord",
+            "slack",
+            "astrbot",
         ):
             with self.subTest(channel=channel), self.assertRaises(ValidationError):
                 TestNotificationChannelRequest(channel=channel, items=[])

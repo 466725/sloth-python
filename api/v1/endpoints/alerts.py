@@ -81,8 +81,12 @@ def create_rule(request: AlertRuleCreateRequest) -> AlertRuleItem:
 )
 def list_rules(
     enabled: Optional[bool] = Query(None, description="Optional enabled filter"),
-    alert_type: Annotated[Optional[AlertTypeValue], Query(description="Optional alert type filter")] = None,
-    target_scope: Annotated[Optional[TargetScopeValue], Query(description="Optional target scope filter")] = None,
+    alert_type: Annotated[
+        Optional[AlertTypeValue], Query(description="Optional alert type filter")
+    ] = None,
+    target_scope: Annotated[
+        Optional[TargetScopeValue], Query(description="Optional target scope filter")
+    ] = None,
     target: Optional[str] = Query(None, description="Optional target filter"),
     source: Optional[str] = Query(None, description="Optional source filter"),
     page: int = Query(1, ge=1),
@@ -124,7 +128,11 @@ def get_rule(rule_id: int) -> AlertRuleItem:
 @router.patch(
     "/rules/{rule_id}",
     response_model=AlertRuleItem,
-    responses={400: {"model": ErrorResponse}, 404: {"model": ErrorResponse}, 500: {"model": ErrorResponse}},
+    responses={
+        400: {"model": ErrorResponse},
+        404: {"model": ErrorResponse},
+        500: {"model": ErrorResponse},
+    },
     summary="Update alert rule",
 )
 def update_rule(rule_id: int, request: AlertRuleUpdateRequest) -> AlertRuleItem:

@@ -13,11 +13,15 @@ class CompositeNewsProvider:
     """Collect news from multiple fetchers with fallback and deduplication."""
 
     def __init__(self, fetchers: Optional[Iterable[NewsFetcher]] = None) -> None:
-        self.fetchers = list(fetchers) if fetchers is not None else [
-            FinnhubNewsFetcher(),
-            AlphaVantageNewsFetcher(),
-            YFinanceNewsFetcher(),
-        ]
+        self.fetchers = (
+            list(fetchers)
+            if fetchers is not None
+            else [
+                FinnhubNewsFetcher(),
+                AlphaVantageNewsFetcher(),
+                YFinanceNewsFetcher(),
+            ]
+        )
 
     def __call__(self, symbol: str, market: str = "cn", limit: int = 20) -> List[Dict[str, Any]]:
         merged: List[Dict[str, Any]] = []

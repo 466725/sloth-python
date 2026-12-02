@@ -102,7 +102,7 @@ def _load_builtin_skill_catalog() -> tuple[object, ...]:
 def _coerce_priority(value: object, default: int = 100) -> int:
     try:
         return int(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return default
 
 
@@ -251,9 +251,7 @@ def get_regime_skill_ids(
         for skill in candidates:
             market_regimes = getattr(skill, "market_regimes", None) or []
             normalized_regimes = {
-                str(item).strip().lower()
-                for item in market_regimes
-                if str(item).strip()
+                str(item).strip().lower() for item in market_regimes if str(item).strip()
             }
             if regime_name in normalized_regimes:
                 matched.append(str(getattr(skill, "name", "")).strip())
@@ -271,7 +269,9 @@ def get_primary_default_skill_id(
     skills: Optional[Iterable[object]] = None,
     available_skill_ids: Optional[Iterable[str]] = None,
 ) -> str:
-    defaults = get_default_active_skill_ids(skills, max_count=1, available_skill_ids=available_skill_ids)
+    defaults = get_default_active_skill_ids(
+        skills, max_count=1, available_skill_ids=available_skill_ids
+    )
     return defaults[0] if defaults else ""
 
 
@@ -304,7 +304,7 @@ def extract_skill_id(agent_name: Optional[str]) -> Optional[str]:
         return None
     for prefix in (SKILL_AGENT_PREFIX, LEGACY_STRATEGY_AGENT_PREFIX):
         if agent_name.startswith(prefix):
-            return agent_name[len(prefix):]
+            return agent_name[len(prefix) :]
     return None
 
 

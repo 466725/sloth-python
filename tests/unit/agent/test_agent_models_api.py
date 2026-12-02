@@ -25,7 +25,6 @@ def _build_config(**overrides):
 
 
 class AgentModelsApiTestCase(unittest.TestCase):
-
     def test_models_endpoint_uses_primary_model_and_ignores_removed_override(self) -> None:
         config = _build_config(
             litellm_model="gemini/gemini-2.5-flash",
@@ -48,9 +47,18 @@ class AgentModelsApiTestCase(unittest.TestCase):
     def test_models_endpoint_resolves_legacy_placeholders_to_real_models(self) -> None:
         config = _build_config(
             llm_model_list=[
-                {"model_name": "__legacy_gemini__", "litellm_params": {"model": "__legacy_gemini__", "api_key": "g-1"}},
-                {"model_name": "__legacy_gemini__", "litellm_params": {"model": "__legacy_gemini__", "api_key": "g-2"}},
-                {"model_name": "__legacy_openai__", "litellm_params": {"model": "__legacy_openai__", "api_key": "o-1"}},
+                {
+                    "model_name": "__legacy_gemini__",
+                    "litellm_params": {"model": "__legacy_gemini__", "api_key": "g-1"},
+                },
+                {
+                    "model_name": "__legacy_gemini__",
+                    "litellm_params": {"model": "__legacy_gemini__", "api_key": "g-2"},
+                },
+                {
+                    "model_name": "__legacy_openai__",
+                    "litellm_params": {"model": "__legacy_openai__", "api_key": "o-1"},
+                },
             ],
             openai_base_url="https://openai.example.com/v1",
         )
@@ -61,14 +69,19 @@ class AgentModelsApiTestCase(unittest.TestCase):
         self.assertEqual(deployments[0]["model"], "gemini/gemini-2.5-flash")
         self.assertEqual(deployments[1]["model"], "gemini/gemini-2.5-flash")
         self.assertTrue(all(item["source"] == "legacy_env" for item in deployments))
-        self.assertTrue(all(not item["deployment_name"].startswith("__legacy_") for item in deployments))
+        self.assertTrue(
+            all(not item["deployment_name"].startswith("__legacy_") for item in deployments)
+        )
 
     def test_models_endpoint_resolves_unprefixed_legacy_openai_model_names(self) -> None:
         config = _build_config(
             litellm_model="gpt-4o-mini",
             litellm_fallback_models=[],
             llm_model_list=[
-                {"model_name": "__legacy_openai__", "litellm_params": {"model": "__legacy_openai__", "api_key": "o-1"}},
+                {
+                    "model_name": "__legacy_openai__",
+                    "litellm_params": {"model": "__legacy_openai__", "api_key": "o-1"},
+                },
             ],
             openai_base_url="https://openai.example.com/v1",
         )
@@ -84,10 +97,22 @@ class AgentModelsApiTestCase(unittest.TestCase):
     def test_models_endpoint_only_reports_selected_legacy_model(self) -> None:
         config = _build_config(
             llm_model_list=[
-                {"model_name": "__legacy_gemini__", "litellm_params": {"model": "__legacy_gemini__", "api_key": "g-12345678"}},
-                {"model_name": "__legacy_gemini__", "litellm_params": {"model": "__legacy_gemini__", "api_key": "g-87654321"}},
-                {"model_name": "__legacy_openai__", "litellm_params": {"model": "__legacy_openai__", "api_key": "o-12345678"}},
-                {"model_name": "__legacy_openai__", "litellm_params": {"model": "__legacy_openai__", "api_key": "o-87654321"}},
+                {
+                    "model_name": "__legacy_gemini__",
+                    "litellm_params": {"model": "__legacy_gemini__", "api_key": "g-12345678"},
+                },
+                {
+                    "model_name": "__legacy_gemini__",
+                    "litellm_params": {"model": "__legacy_gemini__", "api_key": "g-87654321"},
+                },
+                {
+                    "model_name": "__legacy_openai__",
+                    "litellm_params": {"model": "__legacy_openai__", "api_key": "o-12345678"},
+                },
+                {
+                    "model_name": "__legacy_openai__",
+                    "litellm_params": {"model": "__legacy_openai__", "api_key": "o-87654321"},
+                },
             ],
         )
 
@@ -120,8 +145,14 @@ class AgentModelsApiTestCase(unittest.TestCase):
         config = _build_config(
             litellm_fallback_models=["cohere/command-r-plus"],
             llm_model_list=[
-                {"model_name": "__legacy_gemini__", "litellm_params": {"model": "__legacy_gemini__", "api_key": "g-12345678"}},
-                {"model_name": "__legacy_gemini__", "litellm_params": {"model": "__legacy_gemini__", "api_key": "g-87654321"}},
+                {
+                    "model_name": "__legacy_gemini__",
+                    "litellm_params": {"model": "__legacy_gemini__", "api_key": "g-12345678"},
+                },
+                {
+                    "model_name": "__legacy_gemini__",
+                    "litellm_params": {"model": "__legacy_gemini__", "api_key": "g-87654321"},
+                },
             ],
         )
 
@@ -215,14 +246,19 @@ class AgentSkillsEndpointTestCase(unittest.TestCase):
             ]
         )
 
-        with patch("api.v1.endpoints.agent.get_config", return_value=config), patch(
-            "ai_stock.agent.factory.get_skill_manager",
-            return_value=skill_manager,
+        with (
+            patch("api.v1.endpoints.agent.get_config", return_value=config),
+            patch(
+                "ai_stock.agent.factory.get_skill_manager",
+                return_value=skill_manager,
+            ),
         ):
             payload = asyncio.run(agent.get_skills()).model_dump()
 
         self.assertEqual(payload["default_skill_id"], "bull_trend")
-        self.assertEqual([item["id"] for item in payload["skills"]], ["bull_trend", "volume_breakout"])
+        self.assertEqual(
+            [item["id"] for item in payload["skills"]], ["bull_trend", "volume_breakout"]
+        )
 
     def test_legacy_strategies_endpoint_preserves_legacy_field_names(self) -> None:
         config = _build_config()
@@ -239,9 +275,12 @@ class AgentSkillsEndpointTestCase(unittest.TestCase):
             ]
         )
 
-        with patch("api.v1.endpoints.agent.get_config", return_value=config), patch(
-            "ai_stock.agent.factory.get_skill_manager",
-            return_value=skill_manager,
+        with (
+            patch("api.v1.endpoints.agent.get_config", return_value=config),
+            patch(
+                "ai_stock.agent.factory.get_skill_manager",
+                return_value=skill_manager,
+            ),
         ):
             payload = asyncio.run(agent.get_strategies()).model_dump()
 
@@ -274,12 +313,16 @@ class AgentSkillsEndpointTestCase(unittest.TestCase):
                 future.set_result(func())
                 return future
 
-        with patch("api.v1.endpoints.agent.get_config", return_value=config), patch(
-            "api.v1.endpoints.agent._build_executor",
-            return_value=executor,
-        ) as mock_build_executor, patch(
-            "api.v1.endpoints.agent.asyncio.get_running_loop",
-            side_effect=lambda: _ImmediateLoop(real_get_running_loop()),
+        with (
+            patch("api.v1.endpoints.agent.get_config", return_value=config),
+            patch(
+                "api.v1.endpoints.agent._build_executor",
+                return_value=executor,
+            ) as mock_build_executor,
+            patch(
+                "api.v1.endpoints.agent.asyncio.get_running_loop",
+                side_effect=lambda: _ImmediateLoop(real_get_running_loop()),
+            ),
         ):
             payload = asyncio.run(agent.agent_chat(request)).model_dump()
 
@@ -287,8 +330,9 @@ class AgentSkillsEndpointTestCase(unittest.TestCase):
         executor.chat.assert_called_once()
         self.assertEqual(executor.chat.call_args.kwargs["context"]["skills"], [])
         self.assertEqual(payload["content"], "ok")
-class AgentModelsSourceDetectionTestCase(unittest.TestCase):
 
+
+class AgentModelsSourceDetectionTestCase(unittest.TestCase):
     @patch("ai_stock.config.setup_env")
     def test_load_from_env_ignores_removed_yaml_setting_with_legacy_keys(
         self,

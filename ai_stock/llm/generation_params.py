@@ -131,7 +131,16 @@ def _parse_thinking_enabled(value: Any) -> Optional[bool]:
         normalized = value.strip().lower()
         if normalized in {"enabled", "enable", "true", "1", "on", "thinking"}:
             return True
-        if normalized in {"disabled", "disable", "false", "0", "off", "none", "non-thinking", "non_thinking"}:
+        if normalized in {
+            "disabled",
+            "disable",
+            "false",
+            "0",
+            "off",
+            "none",
+            "non-thinking",
+            "non_thinking",
+        }:
             return False
         return None
     if isinstance(value, dict):
@@ -221,10 +230,7 @@ def _redact_recovery_cache_value(param_name: str, value: Any) -> Any:
 
 
 def _stable_recovery_cache_json(value: Mapping[str, Any]) -> str:
-    redacted = {
-        key: _redact_recovery_cache_value(key, val)
-        for key, val in sorted(value.items())
-    }
+    redacted = {key: _redact_recovery_cache_value(key, val) for key, val in sorted(value.items())}
     return json.dumps(redacted, sort_keys=True, separators=(",", ":"), default=str)
 
 

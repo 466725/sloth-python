@@ -146,20 +146,28 @@ def test_email_send_keeps_recipient_groups():
     assert [attempt.channel for attempt in result.channel_results] == ["email"]
     send.assert_called_once_with("report", receivers=["group@example.com"])
 
+
 @pytest.mark.parametrize("legacy_value", ["23:00-07:00", "invalid"])
 def test_legacy_quiet_hours_do_not_suppress_email(legacy_value):
     with (
         patch("ai_stock.config.setup_env"),
-        patch.dict("os.environ", {
-            "EMAIL_SENDER": "sender@example.com",
-            "EMAIL_PASSWORD": "app-password",
-            "NOTIFICATION_QUIET_HOURS": legacy_value,
-        }, clear=True),
+        patch.dict(
+            "os.environ",
+            {
+                "EMAIL_SENDER": "sender@example.com",
+                "EMAIL_PASSWORD": "app-password",
+                "NOTIFICATION_QUIET_HOURS": legacy_value,
+            },
+            clear=True,
+        ),
     ):
         config = Config._load_from_env()
     with (
         patch("ai_stock.report.notification.get_config", return_value=config),
-        patch("ai_stock.report.notification_noise._resolve_now", return_value=datetime(2026, 1, 1, 23, 30)),
+        patch(
+            "ai_stock.report.notification_noise._resolve_now",
+            return_value=datetime(2026, 1, 1, 23, 30),
+        ),
     ):
         notifier = NotificationService()
         with patch.object(notifier, "send_to_email", return_value=True) as send:
@@ -168,7 +176,9 @@ def test_legacy_quiet_hours_do_not_suppress_email(legacy_value):
     send.assert_called_once()
     assert not hasattr(config, "notification_quiet_hours")
     assert "NOTIFICATION_QUIET_HOURS" not in P4_NOISE_ENV_KEYS
-    assert not any(issue.field == "NOTIFICATION_QUIET_HOURS" for issue in config.validate_structured())
+    assert not any(
+        issue.field == "NOTIFICATION_QUIET_HOURS" for issue in config.validate_structured()
+    )
 
 
 @pytest.mark.parametrize(

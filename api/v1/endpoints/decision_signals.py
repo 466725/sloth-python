@@ -345,7 +345,9 @@ def get_feedback(signal_id: int) -> DecisionSignalFeedbackItem:
     description="按 signal_id upsert 最新 useful/not_useful 反馈。",
     operation_id="putDecisionSignalFeedback",
 )
-def put_feedback(signal_id: int, request: DecisionSignalFeedbackRequest) -> DecisionSignalFeedbackItem:
+def put_feedback(
+    signal_id: int, request: DecisionSignalFeedbackRequest
+) -> DecisionSignalFeedbackItem:
     service = DecisionSignalOutcomeService()
     try:
         return DecisionSignalFeedbackItem(

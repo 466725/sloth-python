@@ -20,7 +20,10 @@ from .sessions import (
     _resolve_session_file_path,
     _validate_uuid,
 )
-from claude_agent_sdk._internal.transcript_mirror_batcher import MAX_PENDING_BYTES, MAX_PENDING_ENTRIES
+from claude_agent_sdk._internal.transcript_mirror_batcher import (
+    MAX_PENDING_BYTES,
+    MAX_PENDING_ENTRIES,
+)
 
 __all__ = ["import_session_to_store"]
 

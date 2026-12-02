@@ -16,7 +16,13 @@ from unittest.mock import patch
 from ai_stock.config import Config
 from ai_stock.core.backtest_engine import OVERALL_SENTINEL_CODE
 from ai_stock.services.backtest_service import BacktestService
-from ai_stock.storage import AnalysisHistory, BacktestResult, BacktestSummary, DatabaseManager, StockDaily
+from ai_stock.storage import (
+    AnalysisHistory,
+    BacktestResult,
+    BacktestSummary,
+    DatabaseManager,
+    StockDaily,
+)
 
 
 class BacktestServiceTestCase(unittest.TestCase):
@@ -75,9 +81,15 @@ class BacktestServiceTestCase(unittest.TestCase):
             # Forward bars (3 days) that hit take-profit on day1
             session.add_all(
                 [
-                    StockDaily(code="600519", date=date(2024, 1, 2), high=111.0, low=100.0, close=105.0),
-                    StockDaily(code="600519", date=date(2024, 1, 3), high=108.0, low=103.0, close=106.0),
-                    StockDaily(code="600519", date=date(2024, 1, 4), high=109.0, low=104.0, close=107.0),
+                    StockDaily(
+                        code="600519", date=date(2024, 1, 2), high=111.0, low=100.0, close=105.0
+                    ),
+                    StockDaily(
+                        code="600519", date=date(2024, 1, 3), high=108.0, low=103.0, close=106.0
+                    ),
+                    StockDaily(
+                        code="600519", date=date(2024, 1, 4), high=109.0, low=104.0, close=107.0
+                    ),
                 ]
             )
             session.commit()
@@ -171,24 +183,32 @@ class BacktestServiceTestCase(unittest.TestCase):
     def test_force_semantics(self) -> None:
         service = BacktestService(self.db)
 
-        stats1 = service.run_backtest(code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10)
+        stats1 = service.run_backtest(
+            code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10
+        )
         self.assertEqual(stats1["saved"], 1)
         self.assertEqual(self._count_results(), 1)
 
         # Non-force should be idempotent
-        stats2 = service.run_backtest(code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10)
+        stats2 = service.run_backtest(
+            code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10
+        )
         self.assertEqual(stats2["saved"], 0)
         self.assertEqual(self._count_results(), 1)
 
         # Force should replace existing result without unique constraint errors
-        stats3 = service.run_backtest(code="600519", force=True, eval_window_days=3, min_age_days=0, limit=10)
+        stats3 = service.run_backtest(
+            code="600519", force=True, eval_window_days=3, min_age_days=0, limit=10
+        )
         self.assertEqual(stats3["saved"], 1)
         self.assertEqual(self._count_results(), 1)
 
     def _run_and_get_result(self) -> BacktestResult:
         """Helper: run backtest and return the single BacktestResult row."""
         service = BacktestService(self.db)
-        service.run_backtest(code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10)
+        service.run_backtest(
+            code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10
+        )
         with self.db.get_session() as session:
             return session.query(BacktestResult).one()
 
@@ -228,14 +248,20 @@ class BacktestServiceTestCase(unittest.TestCase):
     def test_summaries_created_after_run(self) -> None:
         """Verify both overall and per-stock BacktestSummary rows are created."""
         service = BacktestService(self.db)
-        service.run_backtest(code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10)
+        service.run_backtest(
+            code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10
+        )
 
         with self.db.get_session() as session:
             # Overall summary uses sentinel code
-            overall = session.query(BacktestSummary).filter(
-                BacktestSummary.scope == "overall",
-                BacktestSummary.code == OVERALL_SENTINEL_CODE,
-            ).first()
+            overall = (
+                session.query(BacktestSummary)
+                .filter(
+                    BacktestSummary.scope == "overall",
+                    BacktestSummary.code == OVERALL_SENTINEL_CODE,
+                )
+                .first()
+            )
             self.assertIsNotNone(overall)
             self.assertEqual(overall.total_evaluations, 1)
             self.assertEqual(overall.completed_count, 1)
@@ -244,10 +270,14 @@ class BacktestServiceTestCase(unittest.TestCase):
             self.assertAlmostEqual(overall.win_rate_pct, 100.0)
 
             # Stock-level summary
-            stock = session.query(BacktestSummary).filter(
-                BacktestSummary.scope == "stock",
-                BacktestSummary.code == "600519",
-            ).first()
+            stock = (
+                session.query(BacktestSummary)
+                .filter(
+                    BacktestSummary.scope == "stock",
+                    BacktestSummary.code == "600519",
+                )
+                .first()
+            )
             self.assertIsNotNone(stock)
             self.assertEqual(stock.total_evaluations, 1)
             self.assertEqual(stock.completed_count, 1)
@@ -256,7 +286,9 @@ class BacktestServiceTestCase(unittest.TestCase):
     def test_get_summary_overall_returns_sentinel_as_none(self) -> None:
         """Verify get_summary translates __overall__ sentinel back to None."""
         service = BacktestService(self.db)
-        service.run_backtest(code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10)
+        service.run_backtest(
+            code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10
+        )
 
         summary = service.get_summary(scope="overall", code=None)
         self.assertIsNotNone(summary)
@@ -264,9 +296,13 @@ class BacktestServiceTestCase(unittest.TestCase):
         self.assertEqual(summary["scope"], "overall")
         self.assertEqual(summary["win_count"], 1)
 
-    def test_agent_learning_summary_helpers_keep_skill_rollups_neutral_until_supported(self) -> None:
+    def test_agent_learning_summary_helpers_keep_skill_rollups_neutral_until_supported(
+        self,
+    ) -> None:
         service = BacktestService(self.db)
-        service.run_backtest(code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10)
+        service.run_backtest(
+            code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10
+        )
 
         global_summary = service.get_global_summary(eval_window_days=3)
         stock_summary = service.get_stock_summary("600519", eval_window_days=3)
@@ -289,7 +325,9 @@ class BacktestServiceTestCase(unittest.TestCase):
     def test_get_recent_evaluations(self) -> None:
         """Verify get_recent_evaluations returns correct paginated results."""
         service = BacktestService(self.db)
-        service.run_backtest(code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10)
+        service.run_backtest(
+            code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10
+        )
 
         data = service.get_recent_evaluations(code="600519", limit=10, page=1)
         self.assertEqual(data["total"], 1)
@@ -341,7 +379,9 @@ class BacktestServiceTestCase(unittest.TestCase):
         self.assertEqual(item["action_label"], "观望")
         self.assertEqual(item["position_recommendation"], "long")
 
-    def test_get_recent_evaluations_supports_tracking_fields_and_analysis_date_filters(self) -> None:
+    def test_get_recent_evaluations_supports_tracking_fields_and_analysis_date_filters(
+        self,
+    ) -> None:
         self._seed_analysis(
             query_id="q2",
             analysis_date=date(2024, 1, 10),
@@ -355,7 +395,9 @@ class BacktestServiceTestCase(unittest.TestCase):
         )
 
         service = BacktestService(self.db)
-        service.run_backtest(code="600519", force=False, eval_window_days=1, min_age_days=0, limit=20)
+        service.run_backtest(
+            code="600519", force=False, eval_window_days=1, min_age_days=0, limit=20
+        )
 
         data = service.get_recent_evaluations(
             code="600519",
@@ -387,7 +429,9 @@ class BacktestServiceTestCase(unittest.TestCase):
         )
 
         service = BacktestService(self.db)
-        service.run_backtest(code="600519", force=False, eval_window_days=1, min_age_days=0, limit=20)
+        service.run_backtest(
+            code="600519", force=False, eval_window_days=1, min_age_days=0, limit=20
+        )
 
         summary = service.get_summary(
             scope="stock",
@@ -406,52 +450,60 @@ class BacktestServiceTestCase(unittest.TestCase):
 
     def test_get_summary_date_range_filters_to_single_window_and_engine(self) -> None:
         service = BacktestService(self.db)
-        service.run_backtest(code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10)
+        service.run_backtest(
+            code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10
+        )
 
         with self.db.get_session() as session:
-            base_result = session.query(BacktestResult).filter(
-                BacktestResult.code == "600519",
-                BacktestResult.eval_window_days == 3,
-                BacktestResult.engine_version == "v1",
-            ).one()
-            session.add_all([
-                BacktestResult(
-                    analysis_history_id=base_result.analysis_history_id,
-                    code=base_result.code,
-                    analysis_date=base_result.analysis_date,
-                    eval_window_days=1,
-                    engine_version="v1",
-                    eval_status="completed",
-                    evaluated_at=datetime(2024, 1, 5, 0, 0, 0),
-                    operation_advice="买入",
-                    position_recommendation="long",
-                    start_price=100.0,
-                    end_close=96.0,
-                    stock_return_pct=-4.0,
-                    direction_expected="up",
-                    direction_correct=False,
-                    outcome="loss",
-                    simulated_return_pct=-4.0,
-                ),
-                BacktestResult(
-                    analysis_history_id=base_result.analysis_history_id,
-                    code=base_result.code,
-                    analysis_date=base_result.analysis_date,
-                    eval_window_days=3,
-                    engine_version="v2",
-                    eval_status="completed",
-                    evaluated_at=datetime(2024, 1, 6, 0, 0, 0),
-                    operation_advice="买入",
-                    position_recommendation="long",
-                    start_price=100.0,
-                    end_close=96.0,
-                    stock_return_pct=-4.0,
-                    direction_expected="up",
-                    direction_correct=False,
-                    outcome="loss",
-                    simulated_return_pct=-4.0,
-                ),
-            ])
+            base_result = (
+                session.query(BacktestResult)
+                .filter(
+                    BacktestResult.code == "600519",
+                    BacktestResult.eval_window_days == 3,
+                    BacktestResult.engine_version == "v1",
+                )
+                .one()
+            )
+            session.add_all(
+                [
+                    BacktestResult(
+                        analysis_history_id=base_result.analysis_history_id,
+                        code=base_result.code,
+                        analysis_date=base_result.analysis_date,
+                        eval_window_days=1,
+                        engine_version="v1",
+                        eval_status="completed",
+                        evaluated_at=datetime(2024, 1, 5, 0, 0, 0),
+                        operation_advice="买入",
+                        position_recommendation="long",
+                        start_price=100.0,
+                        end_close=96.0,
+                        stock_return_pct=-4.0,
+                        direction_expected="up",
+                        direction_correct=False,
+                        outcome="loss",
+                        simulated_return_pct=-4.0,
+                    ),
+                    BacktestResult(
+                        analysis_history_id=base_result.analysis_history_id,
+                        code=base_result.code,
+                        analysis_date=base_result.analysis_date,
+                        eval_window_days=3,
+                        engine_version="v2",
+                        eval_status="completed",
+                        evaluated_at=datetime(2024, 1, 6, 0, 0, 0),
+                        operation_advice="买入",
+                        position_recommendation="long",
+                        start_price=100.0,
+                        end_close=96.0,
+                        stock_return_pct=-4.0,
+                        direction_expected="up",
+                        direction_correct=False,
+                        outcome="loss",
+                        simulated_return_pct=-4.0,
+                    ),
+                ]
+            )
             session.commit()
 
         rows = service.repo.list_results(
@@ -518,7 +570,9 @@ class BacktestServiceTestCase(unittest.TestCase):
 
     def test_get_summary_date_range_rejects_excessive_row_counts(self) -> None:
         service = BacktestService(self.db)
-        service.run_backtest(code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10)
+        service.run_backtest(
+            code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10
+        )
 
         with patch.object(BacktestService, "MAX_DYNAMIC_SUMMARY_ROWS", 0):
             with self.assertRaisesRegex(ValueError, "Date-filtered summary matches too many rows"):
@@ -531,10 +585,14 @@ class BacktestServiceTestCase(unittest.TestCase):
 
     def test_get_summary_phase_filter_cap_uses_phase_candidate_message(self) -> None:
         service = BacktestService(self.db)
-        service.run_backtest(code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10)
+        service.run_backtest(
+            code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10
+        )
 
         with patch.object(BacktestService, "MAX_DYNAMIC_SUMMARY_ROWS", 0):
-            with self.assertRaisesRegex(ValueError, "Phase-filtered summary candidate set matches too many rows"):
+            with self.assertRaisesRegex(
+                ValueError, "Phase-filtered summary candidate set matches too many rows"
+            ):
                 service.get_summary(
                     scope="stock",
                     code="600519",
@@ -550,7 +608,9 @@ class BacktestServiceTestCase(unittest.TestCase):
         )
         rows = [
             (
-                self._make_backtest_result(analysis_history_id=idx + 1, analysis_date=date(2024, 1, idx + 1)),
+                self._make_backtest_result(
+                    analysis_history_id=idx + 1, analysis_date=date(2024, 1, idx + 1)
+                ),
                 "贵州茅台",
                 "看多",
                 datetime(2024, 1, idx + 1, 0, 0, 0),
@@ -565,7 +625,7 @@ class BacktestServiceTestCase(unittest.TestCase):
             def get_results_with_context_batch(self, **kwargs):
                 offset = int(kwargs["offset"])
                 limit = int(kwargs["limit"])
-                return rows[offset: offset + limit]
+                return rows[offset : offset + limit]
 
         service.repo = RepoStub()
 
@@ -585,14 +645,20 @@ class BacktestServiceTestCase(unittest.TestCase):
 
     def test_phase_filter_without_window_matches_summary_window(self) -> None:
         service = BacktestService(self.db)
-        service.run_backtest(code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10)
+        service.run_backtest(
+            code="600519", force=False, eval_window_days=3, min_age_days=0, limit=10
+        )
 
         with self.db.get_session() as session:
-            base_result = session.query(BacktestResult).filter(
-                BacktestResult.code == "600519",
-                BacktestResult.eval_window_days == 3,
-                BacktestResult.engine_version == "v1",
-            ).one()
+            base_result = (
+                session.query(BacktestResult)
+                .filter(
+                    BacktestResult.code == "600519",
+                    BacktestResult.eval_window_days == 3,
+                    BacktestResult.engine_version == "v1",
+                )
+                .one()
+            )
             session.add(
                 BacktestResult(
                     analysis_history_id=base_result.analysis_history_id,
@@ -649,7 +715,9 @@ class BacktestServiceTestCase(unittest.TestCase):
         )
 
         service = BacktestService(self.db)
-        service.run_backtest(code="600519", force=False, eval_window_days=1, min_age_days=0, limit=20)
+        service.run_backtest(
+            code="600519", force=False, eval_window_days=1, min_age_days=0, limit=20
+        )
 
         intraday = service.get_recent_evaluations(
             code="600519",
@@ -726,7 +794,9 @@ class BacktestServiceTestCase(unittest.TestCase):
         )
 
         service = BacktestService(self.db)
-        service.run_backtest(code="600519", force=False, eval_window_days=1, min_age_days=0, limit=20)
+        service.run_backtest(
+            code="600519", force=False, eval_window_days=1, min_age_days=0, limit=20
+        )
 
         intraday = service.get_recent_evaluations(
             code="600519",
@@ -785,38 +855,52 @@ class BacktestServiceTestCase(unittest.TestCase):
                 )
             )
             session.add(
-                StockDaily(code="000001", date=date(2024, 1, 1), open=10.0, high=10.2, low=9.8, close=10.0)
+                StockDaily(
+                    code="000001", date=date(2024, 1, 1), open=10.0, high=10.2, low=9.8, close=10.0
+                )
             )
-            session.add_all([
-                StockDaily(code="000001", date=date(2024, 1, 2), high=10.0, low=9.5, close=9.6),
-                StockDaily(code="000001", date=date(2024, 1, 3), high=9.7, low=9.3, close=9.4),
-                StockDaily(code="000001", date=date(2024, 1, 4), high=9.5, low=9.0, close=9.1),
-            ])
+            session.add_all(
+                [
+                    StockDaily(code="000001", date=date(2024, 1, 2), high=10.0, low=9.5, close=9.6),
+                    StockDaily(code="000001", date=date(2024, 1, 3), high=9.7, low=9.3, close=9.4),
+                    StockDaily(code="000001", date=date(2024, 1, 4), high=9.5, low=9.0, close=9.1),
+                ]
+            )
             session.commit()
 
         service = BacktestService(self.db)
-        stats = service.run_backtest(code=None, force=False, eval_window_days=3, min_age_days=0, limit=10)
+        stats = service.run_backtest(
+            code=None, force=False, eval_window_days=3, min_age_days=0, limit=10
+        )
         self.assertEqual(stats["saved"], 2)
         self.assertEqual(stats["completed"], 2)
 
         with self.db.get_session() as session:
             # Each stock has its own summary
-            s1 = session.query(BacktestSummary).filter(
-                BacktestSummary.scope == "stock", BacktestSummary.code == "600519"
-            ).first()
-            s2 = session.query(BacktestSummary).filter(
-                BacktestSummary.scope == "stock", BacktestSummary.code == "000001"
-            ).first()
+            s1 = (
+                session.query(BacktestSummary)
+                .filter(BacktestSummary.scope == "stock", BacktestSummary.code == "600519")
+                .first()
+            )
+            s2 = (
+                session.query(BacktestSummary)
+                .filter(BacktestSummary.scope == "stock", BacktestSummary.code == "000001")
+                .first()
+            )
             self.assertIsNotNone(s1)
             self.assertIsNotNone(s2)
             self.assertEqual(s1.win_count, 1)
             self.assertEqual(s2.win_count, 1)
 
             # Overall aggregates both
-            overall = session.query(BacktestSummary).filter(
-                BacktestSummary.scope == "overall",
-                BacktestSummary.code == OVERALL_SENTINEL_CODE,
-            ).first()
+            overall = (
+                session.query(BacktestSummary)
+                .filter(
+                    BacktestSummary.scope == "overall",
+                    BacktestSummary.code == OVERALL_SENTINEL_CODE,
+                )
+                .first()
+            )
             self.assertIsNotNone(overall)
             self.assertEqual(overall.total_evaluations, 2)
             self.assertEqual(overall.completed_count, 2)
@@ -843,7 +927,9 @@ class BacktestServiceTestCase(unittest.TestCase):
             session.commit()
 
         service = BacktestService(self.db)
-        stats = service.run_backtest(code=None, force=False, eval_window_days=3, min_age_days=0, limit=10)
+        stats = service.run_backtest(
+            code=None, force=False, eval_window_days=3, min_age_days=0, limit=10
+        )
 
         self.assertEqual(stats["processed"], 1)
         self.assertEqual(stats["saved"], 1)
@@ -874,15 +960,38 @@ class BacktestServiceTestCase(unittest.TestCase):
             )
             session.add_all(
                 [
-                    StockDaily(code="000858", date=date(2024, 1, 3), open=12.0, high=12.8, low=11.5, close=12.2),
-                    StockDaily(code="000858", date=date(2024, 1, 4), open=12.2, high=13.0, low=12.0, close=12.6),
-                    StockDaily(code="000858", date=date(2024, 1, 5), open=12.6, high=12.9, low=11.9, close=12.4),
+                    StockDaily(
+                        code="000858",
+                        date=date(2024, 1, 3),
+                        open=12.0,
+                        high=12.8,
+                        low=11.5,
+                        close=12.2,
+                    ),
+                    StockDaily(
+                        code="000858",
+                        date=date(2024, 1, 4),
+                        open=12.2,
+                        high=13.0,
+                        low=12.0,
+                        close=12.6,
+                    ),
+                    StockDaily(
+                        code="000858",
+                        date=date(2024, 1, 5),
+                        open=12.6,
+                        high=12.9,
+                        low=11.9,
+                        close=12.4,
+                    ),
                 ]
             )
             session.commit()
 
         service = BacktestService(self.db)
-        stats = service.run_backtest(code=None, force=False, eval_window_days=3, min_age_days=0, limit=10)
+        stats = service.run_backtest(
+            code=None, force=False, eval_window_days=3, min_age_days=0, limit=10
+        )
         self.assertGreaterEqual(stats["processed"], 2)
         self.assertGreaterEqual(stats["saved"], 2)
         with self.db.get_session() as session:

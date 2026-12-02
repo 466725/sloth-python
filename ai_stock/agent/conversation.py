@@ -15,9 +15,11 @@ from ai_stock.storage import get_db
 
 logger = logging.getLogger(__name__)
 
+
 @dataclass
 class ConversationSession:
     """A single multi-turn conversation session."""
+
     session_id: str
     context: Dict[str, Any] = field(default_factory=dict)
     created_at: datetime = field(default_factory=datetime.now)
@@ -25,15 +27,23 @@ class ConversationSession:
     turn_lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def add_message(
-        self, role: str, content: str, *,
-        ai_model: Optional[str] = None, temperature: Optional[float] = None,
+        self,
+        role: str,
+        content: str,
+        *,
+        ai_model: Optional[str] = None,
+        temperature: Optional[float] = None,
     ) -> int:
         """Add a message to the session history."""
         if ai_model is None:
             message_id = get_db().save_conversation_message(self.session_id, role, content)
         else:
             message_id = get_db().save_conversation_message(
-                self.session_id, role, content, ai_model=ai_model, temperature=temperature,
+                self.session_id,
+                role,
+                content,
+                ai_model=ai_model,
+                temperature=temperature,
             )
         self.last_active = datetime.now()
         return message_id
@@ -48,9 +58,10 @@ class ConversationSession:
         messages = get_db().get_conversation_history(self.session_id)
         return messages
 
+
 class ConversationManager:
     """Manages multiple conversation sessions with TTL."""
-    
+
     def __init__(self, ttl_minutes: int = 30):
         self._sessions: Dict[str, ConversationSession] = {}
         self.ttl = timedelta(minutes=ttl_minutes)
@@ -71,8 +82,13 @@ class ConversationManager:
             return self._sessions[session_id]
 
     def add_message(
-        self, session_id: str, role: str, content: str, *,
-        ai_model: Optional[str] = None, temperature: Optional[float] = None,
+        self,
+        session_id: str,
+        role: str,
+        content: str,
+        *,
+        ai_model: Optional[str] = None,
+        temperature: Optional[float] = None,
     ) -> int:
         """Add a message to a session."""
         session = self.get_or_create(session_id)
@@ -99,12 +115,14 @@ class ConversationManager:
         with self._lock:
             now = datetime.now()
             expired = [
-                sid for sid, session in self._sessions.items()
+                sid
+                for sid, session in self._sessions.items()
                 if now - session.last_active > self.ttl
             ]
             for sid in expired:
                 del self._sessions[sid]
                 logger.info(f"Cleaned up expired conversation session: {sid}")
+
 
 # Global instance
 conversation_manager = ConversationManager()

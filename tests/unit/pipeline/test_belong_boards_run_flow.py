@@ -88,7 +88,10 @@ def test_get_belong_boards_records_empty_attempt_and_fallback():
     assert boards
     assert diagnostics is not None
     provider_runs = diagnostics["provider_runs"]
-    assert [run["provider"] for run in provider_runs] == ["EmptyBoardFetcher", "FallbackBoardFetcher"]
+    assert [run["provider"] for run in provider_runs] == [
+        "EmptyBoardFetcher",
+        "FallbackBoardFetcher",
+    ]
     assert [run["success"] for run in provider_runs] == [False, True]
     assert provider_runs[0]["error_type"] == "empty"
     assert provider_runs[0]["fallback_to"] == "FallbackBoardFetcher"
@@ -108,7 +111,10 @@ def test_get_belong_boards_records_exception_attempt_and_fallback():
     assert boards
     assert diagnostics is not None
     provider_runs = diagnostics["provider_runs"]
-    assert [run["provider"] for run in provider_runs] == ["FailingBoardFetcher", "FallbackBoardFetcher"]
+    assert [run["provider"] for run in provider_runs] == [
+        "FailingBoardFetcher",
+        "FallbackBoardFetcher",
+    ]
     assert provider_runs[0]["success"] is False
     assert provider_runs[0]["error_type"] == "RuntimeError"
     assert provider_runs[0]["fallback_to"] == "FallbackBoardFetcher"

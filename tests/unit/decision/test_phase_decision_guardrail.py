@@ -268,7 +268,9 @@ def test_intraday_postmarket_recap_wording_is_adjusted_in_zh_and_en() -> None:
     )
 
     assert "postmarket_recap_wording_adjusted" in en_adjustments
-    assert "after today's close" not in en_result.dashboard["core_conclusion"]["one_sentence"].lower()
+    assert (
+        "after today's close" not in en_result.dashboard["core_conclusion"]["one_sentence"].lower()
+    )
     assert "focus tomorrow" not in en_result.analysis_summary.lower()
 
 

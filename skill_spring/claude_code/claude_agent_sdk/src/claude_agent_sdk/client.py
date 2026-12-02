@@ -154,7 +154,9 @@ class ClaudeSDKClient:
             apply_materialized_options,
             build_mirror_batcher,
         )
-        from claude_agent_sdk._internal.transport.subprocess_cli import SubprocessCLITransport
+        from claude_agent_sdk._internal.transport.subprocess_cli import (
+            SubprocessCLITransport,
+        )
 
         # Validate and configure permission settings (matching TypeScript SDK logic)
         if self.options.can_use_tool:

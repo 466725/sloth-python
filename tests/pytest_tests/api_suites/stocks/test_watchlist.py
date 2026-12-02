@@ -62,7 +62,11 @@ class TestGetWatchlist(BaseAPITest):
 
     @pytest.mark.parametrize("saved_value", ["AAPL", ""])
     def test_saved_stock_list_overrides_runtime_value(
-        self, api_client: TestClient, api_env: ApiEnvironment, monkeypatch: pytest.MonkeyPatch, saved_value: str
+        self,
+        api_client: TestClient,
+        api_env: ApiEnvironment,
+        monkeypatch: pytest.MonkeyPatch,
+        saved_value: str,
     ) -> None:
         api_env.env_file.write_text(f"STOCK_LIST={saved_value}\n", encoding="utf-8")
         monkeypatch.setenv("STOCK_LIST", "600519,000858")

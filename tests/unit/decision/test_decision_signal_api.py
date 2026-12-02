@@ -261,7 +261,9 @@ def test_status_update_sanitizes_metadata_before_response_and_persistence(client
     assert "+/def==" not in stored_blob
 
 
-def test_create_sanitizes_public_short_fields_and_filters_by_sanitized_trigger_source(client_and_db) -> None:
+def test_create_sanitizes_public_short_fields_and_filters_by_sanitized_trigger_source(
+    client_and_db,
+) -> None:
     client, db = client_and_db
     raw_trigger_source = "Bearer abc+/def=="
     created_resp = client.post(
@@ -340,6 +342,7 @@ def test_detail_endpoint_lazily_expires_active_signal(client_and_db) -> None:
     )
     assert close_resp.status_code == 200, close_resp.text
     assert close_resp.json()["status"] == "closed"
+
 
 def test_patch_status_rejects_expired_signal_without_expires_at_extension(client_and_db) -> None:
     client, _db = client_and_db
@@ -479,7 +482,9 @@ def test_create_invalidates_opposing_active_signal_and_list_filters_it(client_an
     assert active["items"][0]["id"] == sell["id"]
 
 
-def test_create_does_not_refresh_expired_same_source_without_future_active_expiry(client_and_db) -> None:
+def test_create_does_not_refresh_expired_same_source_without_future_active_expiry(
+    client_and_db,
+) -> None:
     client, _db = client_and_db
     expired_resp = client.post(
         "/api/v1/decision-signals",
@@ -511,7 +516,9 @@ def test_create_does_not_refresh_expired_same_source_without_future_active_expir
 
 
 @pytest.mark.parametrize("terminal_status", ["closed", "invalidated", "archived"])
-def test_create_does_not_reactivate_terminal_same_source_status(client_and_db, terminal_status) -> None:
+def test_create_does_not_reactivate_terminal_same_source_status(
+    client_and_db, terminal_status
+) -> None:
     client, _db = client_and_db
     created_resp = client.post(
         "/api/v1/decision-signals",
@@ -564,6 +571,7 @@ def test_timezone_aware_future_expiry_stays_active_in_non_utc_runtime(client_and
         assert created["status"] == "active"
         for field_name in ("expires_at", "created_at", "updated_at"):
             assert datetime.fromisoformat(created[field_name]).tzinfo is None
+
 
 def test_aware_datetime_range_filters_use_utc_naive_contract(client_and_db) -> None:
     client, _db = client_and_db
@@ -672,7 +680,9 @@ def test_create_schema_and_service_validation_errors(client_and_db) -> None:
 
     range_resp = client.post(
         "/api/v1/decision-signals",
-        json=_payload(source_report_id=3301, trace_id="trace-range", entry_low=1700, entry_high=1600),
+        json=_payload(
+            source_report_id=3301, trace_id="trace-range", entry_low=1700, entry_high=1600
+        ),
     )
     assert range_resp.status_code == 400, range_resp.text
     assert range_resp.json()["error"] == "validation_error"
@@ -713,7 +723,9 @@ def test_dedup_distinguishes_horizon_and_market_phase(client_and_db) -> None:
 
     first_resp = client.post(
         "/api/v1/decision-signals",
-        json=_payload(source_report_id=3401, trace_id="trace-3401", horizon="1d", market_phase="intraday"),
+        json=_payload(
+            source_report_id=3401, trace_id="trace-3401", horizon="1d", market_phase="intraday"
+        ),
     )
     assert first_resp.status_code == 200, first_resp.text
     first = first_resp.json()
@@ -721,7 +733,9 @@ def test_dedup_distinguishes_horizon_and_market_phase(client_and_db) -> None:
 
     duplicate_resp = client.post(
         "/api/v1/decision-signals",
-        json=_payload(source_report_id=3401, trace_id="trace-3401", horizon="1d", market_phase="intraday"),
+        json=_payload(
+            source_report_id=3401, trace_id="trace-3401", horizon="1d", market_phase="intraday"
+        ),
     )
     assert duplicate_resp.status_code == 200, duplicate_resp.text
     duplicate = duplicate_resp.json()
@@ -730,7 +744,9 @@ def test_dedup_distinguishes_horizon_and_market_phase(client_and_db) -> None:
 
     horizon_resp = client.post(
         "/api/v1/decision-signals",
-        json=_payload(source_report_id=3401, trace_id="trace-3401", horizon="10d", market_phase="intraday"),
+        json=_payload(
+            source_report_id=3401, trace_id="trace-3401", horizon="10d", market_phase="intraday"
+        ),
     )
     assert horizon_resp.status_code == 200, horizon_resp.text
     assert horizon_resp.json()["created"] is True
@@ -738,7 +754,9 @@ def test_dedup_distinguishes_horizon_and_market_phase(client_and_db) -> None:
 
     phase_resp = client.post(
         "/api/v1/decision-signals",
-        json=_payload(source_report_id=3401, trace_id="trace-3401", horizon="1d", market_phase="premarket"),
+        json=_payload(
+            source_report_id=3401, trace_id="trace-3401", horizon="1d", market_phase="premarket"
+        ),
     )
     assert phase_resp.status_code == 200, phase_resp.text
     assert phase_resp.json()["created"] is True
@@ -756,6 +774,7 @@ def test_dedup_distinguishes_horizon_and_market_phase(client_and_db) -> None:
     )
     assert list_resp.status_code == 200, list_resp.text
     assert list_resp.json()["total"] == 3
+
 
 def test_dedup_distinguishes_source_type_for_weak_report_ids(client_and_db) -> None:
     client, _db = client_and_db

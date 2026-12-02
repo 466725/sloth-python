@@ -202,7 +202,12 @@ class BaseAgent(ABC):
         cached_data = self._inject_cached_data(ctx)
         if cached_data:
             messages.append({"role": "user", "content": cached_data})
-            messages.append({"role": "assistant", "content": "Understood, I have the pre-fetched data. Proceeding with analysis."})
+            messages.append(
+                {
+                    "role": "assistant",
+                    "content": "Understood, I have the pre-fetched data. Proceeding with analysis.",
+                }
+            )
 
         messages.append({"role": "user", "content": self.build_user_message(ctx)})
         return messages
@@ -214,12 +219,13 @@ class BaseAgent(ABC):
         fetched the data this agent needs.
         """
         import json
+
         parts: List[str] = []
         for key, value in ctx.data.items():
             if value is not None:
                 try:
                     serialised = json.dumps(value, ensure_ascii=False, default=str)
-                except (TypeError, ValueError):
+                except TypeError, ValueError:
                     serialised = str(value)
                 # Cap per-field size to avoid overwhelming the context window
                 if len(serialised) > 8000:
@@ -239,13 +245,16 @@ class BaseAgent(ABC):
             return self.tool_registry
 
         from ai_stock.agent.tools.registry import ToolRegistry as TR
+
         filtered = TR()
         for name in self.tool_names:
             tool_def = self.tool_registry.get(name)
             if tool_def:
                 filtered.register(tool_def)
             else:
-                logger.warning("[%s] requested tool '%s' not found in registry", self.agent_name, name)
+                logger.warning(
+                    "[%s] requested tool '%s' not found in registry", self.agent_name, name
+                )
         return filtered
 
     def _build_memory_context(self, ctx: AgentContext) -> str:
@@ -273,10 +282,14 @@ class BaseAgent(ABC):
             if entry.was_correct is not None:
                 parts.append(f"was_correct={entry.was_correct}")
             lines.append("- " + ", ".join(parts))
-        lines.append("Use this memory as context only; do not copy it verbatim into the final answer.")
+        lines.append(
+            "Use this memory as context only; do not copy it verbatim into the final answer."
+        )
         return "\n".join(lines)
 
-    def _apply_memory_calibration(self, ctx: AgentContext, opinion: AgentOpinion, result: StageResult) -> None:
+    def _apply_memory_calibration(
+        self, ctx: AgentContext, opinion: AgentOpinion, result: StageResult
+    ) -> None:
         """Adjust confidence using historical calibration when enabled."""
         if not self.memory.enabled:
             return

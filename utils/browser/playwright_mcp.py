@@ -33,9 +33,7 @@ class MCPPlaywrightHelper:
     async def analyze_page(self, page: PlaywrightPage) -> dict[str, Any]:
         """Analyze the current page HTML through the MCP server."""
 
-        return await self.call_tool(
-            "analyze_dom", {"html": await self.get_page_html(page)}
-        )
+        return await self.call_tool("analyze_dom", {"html": await self.get_page_html(page)})
 
     async def suggest_locator(self, page: PlaywrightPage, description: str) -> str:
         """Return an MCP-suggested locator for a page element description."""

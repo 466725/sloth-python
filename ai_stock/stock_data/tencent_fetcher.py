@@ -42,9 +42,7 @@ class TencentFetcher(BaseFetcher):
         explicit_start = _format_tencent_date(start_date)
         explicit_end = _format_tencent_date(end_date)
         explicit_window = (
-            f"{explicit_start},{explicit_end}"
-            if explicit_start and explicit_end
-            else ","
+            f"{explicit_start},{explicit_end}" if explicit_start and explicit_end else ","
         )
         response = requests.get(
             self._KLINE_ENDPOINT,
@@ -93,7 +91,9 @@ class TencentFetcher(BaseFetcher):
                 normalized[column] = pd.to_numeric(normalized[column], errors="coerce")
         if "pct_chg" not in normalized.columns:
             normalized["pct_chg"] = normalized["close"].pct_change().fillna(0.0) * 100
-        normalized = normalized[["date", "open", "high", "low", "close", "volume", "amount", "pct_chg"]]
+        normalized = normalized[
+            ["date", "open", "high", "low", "close", "volume", "amount", "pct_chg"]
+        ]
         return normalized
 
 
@@ -175,7 +175,7 @@ def _format_tencent_date(date_text: str) -> Optional[str]:
 def _lots_to_shares(volume: Any) -> Any:
     try:
         return float(volume) * 100
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return volume
 
 

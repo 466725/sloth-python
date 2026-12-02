@@ -1,12 +1,14 @@
 import pytest
 from playwright.sync_api import sync_playwright
 
+
 @pytest.fixture(scope="function")
 def browser():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         yield browser
         browser.close()
+
 
 @pytest.mark.ai
 def test_tangerine_get_our_app_links(browser):

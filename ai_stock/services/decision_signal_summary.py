@@ -69,7 +69,9 @@ def format_decision_signal_excerpt(summary: Any, report_language: str = "zh") ->
     }[language]
 
     parts = []
-    action_label = _public_scalar(summary.get("action_label") or summary.get("action"), max_length=32)
+    action_label = _public_scalar(
+        summary.get("action_label") or summary.get("action"), max_length=32
+    )
     if action_label:
         parts.append(f"{labels['action']}: {action_label}")
     horizon = _public_scalar(summary.get("horizon"), max_length=16)

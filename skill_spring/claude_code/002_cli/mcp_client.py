@@ -28,13 +28,9 @@ class MCPClient:
             args=self._args,
             env=self._env,
         )
-        stdio_transport = await self._exit_stack.enter_async_context(
-            stdio_client(server_params)
-        )
+        stdio_transport = await self._exit_stack.enter_async_context(stdio_client(server_params))
         _stdio, _write = stdio_transport
-        self._session = await self._exit_stack.enter_async_context(
-            ClientSession(_stdio, _write)
-        )
+        self._session = await self._exit_stack.enter_async_context(ClientSession(_stdio, _write))
         await self._session.initialize()
 
     def session(self) -> ClientSession:
@@ -70,9 +66,7 @@ class MCPClient:
         result = await self.session().list_tools()
         return result.tools
 
-    async def call_tool(
-        self, tool_name: str, tool_input
-    ) -> types.CallToolResult | None:
+    async def call_tool(self, tool_name: str, tool_input) -> types.CallToolResult | None:
         return await self.session().call_tool(tool_name, tool_input)
 
     async def list_prompts(self) -> list[types.Prompt]:

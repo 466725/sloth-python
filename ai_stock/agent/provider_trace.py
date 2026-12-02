@@ -126,7 +126,9 @@ def trace_model_matches(
     if trace_model_normalized != current_model_normalized:
         return False
     provider_normalized = normalize_model_name(trace_provider)
-    expected_provider = normalize_model_name(current_provider) or provider_namespace(current_model_normalized)
+    expected_provider = normalize_model_name(current_provider) or provider_namespace(
+        current_model_normalized
+    )
     return provider_normalized == expected_provider
 
 
@@ -171,7 +173,9 @@ def extract_provider_trace_turns(
 
             contains_tool_calls = True
             contains_reasoning = contains_reasoning or raw_msg.get("reasoning_content") is not None
-            contains_thinking_blocks = contains_thinking_blocks or message_contains_thinking_blocks(raw_msg)
+            contains_thinking_blocks = contains_thinking_blocks or message_contains_thinking_blocks(
+                raw_msg
+            )
             contains_provider_specific_fields = (
                 contains_provider_specific_fields
                 or _tool_calls_have_provider_specific_fields(raw_msg.get("tool_calls") or [])

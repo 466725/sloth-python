@@ -6,12 +6,12 @@ This uses an iterative dynamic-programming approach with O(1) extra space:
 ways(step) = ways(step - 1) + ways(step - 2)
 
 Examples:
-	>>> climb_stairs(0)
-	1
-	>>> climb_stairs(2)
-	2
-	>>> climb_stairs(3)
-	3
+        >>> climb_stairs(0)
+        1
+        >>> climb_stairs(2)
+        2
+        >>> climb_stairs(3)
+        3
 """
 
 

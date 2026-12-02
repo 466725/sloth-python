@@ -23,12 +23,16 @@ class BacktestEngineTestCase(unittest.TestCase):
         lows = lows or closes
         bars = []
         for i, c in enumerate(closes):
-            bars.append(Bar(date=start + timedelta(days=i + 1), high=highs[i], low=lows[i], close=c))
+            bars.append(
+                Bar(date=start + timedelta(days=i + 1), high=highs[i], low=lows[i], close=c)
+            )
         return bars
 
     def test_buy_win_when_up(self):
         cfg = EvaluationConfig(eval_window_days=3, neutral_band_pct=2.0)
-        bars = self._bars(date(2024, 1, 1), [102, 104, 105], highs=[103, 105, 106], lows=[101, 103, 104])
+        bars = self._bars(
+            date(2024, 1, 1), [102, 104, 105], highs=[103, 105, 106], lows=[101, 103, 104]
+        )
         res = BacktestEngine.evaluate_single(
             operation_advice="买入",
             analysis_date=date(2024, 1, 1),
@@ -124,7 +128,9 @@ class BacktestEngineTestCase(unittest.TestCase):
 
     def test_hold_win_when_flat(self):
         cfg = EvaluationConfig(eval_window_days=3, neutral_band_pct=2.0)
-        bars = self._bars(date(2024, 1, 1), [100.5, 100.2, 101], highs=[101, 101, 101], lows=[99.8, 99.9, 100])
+        bars = self._bars(
+            date(2024, 1, 1), [100.5, 100.2, 101], highs=[101, 101, 101], lows=[99.8, 99.9, 100]
+        )
         res = BacktestEngine.evaluate_single(
             operation_advice="持有",
             analysis_date=date(2024, 1, 1),
@@ -138,7 +144,9 @@ class BacktestEngineTestCase(unittest.TestCase):
 
     def test_hold_win_when_up(self):
         cfg = EvaluationConfig(eval_window_days=3, neutral_band_pct=2.0)
-        bars = self._bars(date(2024, 1, 1), [102, 103, 104], highs=[103, 104, 105], lows=[101, 102, 103])
+        bars = self._bars(
+            date(2024, 1, 1), [102, 103, 104], highs=[103, 104, 105], lows=[101, 102, 103]
+        )
         res = BacktestEngine.evaluate_single(
             operation_advice="持有",
             analysis_date=date(2024, 1, 1),
@@ -151,7 +159,9 @@ class BacktestEngineTestCase(unittest.TestCase):
         self.assertEqual(res["outcome"], "win")
 
     def test_decision_signal_helper_classifies_structured_up_not_down_and_not_up(self):
-        cfg = EvaluationConfig(eval_window_days=3, neutral_band_pct=2.0, engine_version="decision-signal-v1")
+        cfg = EvaluationConfig(
+            eval_window_days=3, neutral_band_pct=2.0, engine_version="decision-signal-v1"
+        )
 
         up = BacktestEngine.evaluate_decision_signal(
             direction_expected="up",
@@ -188,7 +198,9 @@ class BacktestEngineTestCase(unittest.TestCase):
         self.assertEqual(not_up_miss["outcome"], "miss")
 
     def test_decision_signal_helper_rejects_non_finite_prices(self):
-        cfg = EvaluationConfig(eval_window_days=1, neutral_band_pct=2.0, engine_version="decision-signal-v1")
+        cfg = EvaluationConfig(
+            eval_window_days=1, neutral_band_pct=2.0, engine_version="decision-signal-v1"
+        )
 
         bad_start = BacktestEngine.evaluate_decision_signal(
             direction_expected="up",
@@ -254,7 +266,9 @@ class BacktestEngineTestCase(unittest.TestCase):
 
     def test_take_profit_hit_first(self):
         cfg = EvaluationConfig(eval_window_days=3, neutral_band_pct=2.0)
-        bars = self._bars(date(2024, 1, 1), [105, 106, 107], highs=[111, 107, 108], lows=[103, 105, 106])
+        bars = self._bars(
+            date(2024, 1, 1), [105, 106, 107], highs=[111, 107, 108], lows=[103, 105, 106]
+        )
         res = BacktestEngine.evaluate_single(
             operation_advice="买入",
             analysis_date=date(2024, 1, 1),
@@ -317,7 +331,9 @@ class BacktestEngineTestCase(unittest.TestCase):
 
     def test_sell_loss_when_up(self):
         cfg = EvaluationConfig(eval_window_days=3, neutral_band_pct=2.0)
-        bars = self._bars(date(2024, 1, 1), [102, 104, 106], highs=[103, 105, 107], lows=[101, 103, 105])
+        bars = self._bars(
+            date(2024, 1, 1), [102, 104, 106], highs=[103, 105, 107], lows=[101, 103, 105]
+        )
         res = BacktestEngine.evaluate_single(
             operation_advice="卖出",
             analysis_date=date(2024, 1, 1),
@@ -334,7 +350,9 @@ class BacktestEngineTestCase(unittest.TestCase):
 
     def test_neutral_outcome(self):
         cfg = EvaluationConfig(eval_window_days=3, neutral_band_pct=2.0)
-        bars = self._bars(date(2024, 1, 1), [100.5, 100.2, 100.8], highs=[101, 101, 101], lows=[100, 100, 100])
+        bars = self._bars(
+            date(2024, 1, 1), [100.5, 100.2, 100.8], highs=[101, 101, 101], lows=[100, 100, 100]
+        )
         res = BacktestEngine.evaluate_single(
             operation_advice="买入",
             analysis_date=date(2024, 1, 1),
@@ -380,7 +398,9 @@ class BacktestEngineTestCase(unittest.TestCase):
 
     def test_unrecognized_advice_defaults_to_cash(self):
         cfg = EvaluationConfig(eval_window_days=3, neutral_band_pct=2.0)
-        bars = self._bars(date(2024, 1, 1), [102, 104, 105], highs=[103, 105, 106], lows=[101, 103, 104])
+        bars = self._bars(
+            date(2024, 1, 1), [102, 104, 105], highs=[103, 105, 106], lows=[101, 103, 104]
+        )
         res = BacktestEngine.evaluate_single(
             operation_advice="some gibberish text",
             analysis_date=date(2024, 1, 1),

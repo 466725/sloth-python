@@ -26,7 +26,9 @@ class AlphaVantageNewsFetcher(NewsFetcher):
     def __init__(self) -> None:
         self._api_key = os.getenv("ALPHAVANTAGE_API_KEY")
 
-    def fetch_company_news(self, symbol: str, market: str = "cn", limit: int = 20) -> List[Dict[str, Any]]:
+    def fetch_company_news(
+        self, symbol: str, market: str = "cn", limit: int = 20
+    ) -> List[Dict[str, Any]]:
         if not self._api_key:
             return []
 

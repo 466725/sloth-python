@@ -8,6 +8,7 @@ Covers:
 - Any provider configuration (Gemini / Anthropic / OpenAI)
   does NOT trigger AttributeError (regression guard for the old bypass bug)
 """
+
 import json
 import sys
 from types import SimpleNamespace
@@ -90,6 +91,7 @@ _OPENAI_COMPATIBILITY_PAYLOAD_FIXTURES = [
 # Analyzer.generate_text()
 # ---------------------------------------------------------------------------
 
+
 class TestAnalyzerGenerateText:
     def _make_analyzer(self):
         """Return a minimally configured GeminiAnalyzer with _call_litellm mocked."""
@@ -105,6 +107,7 @@ class TestAnalyzerGenerateText:
             cfg.openai_base_url = None
             mock_cfg.return_value = cfg
             from ai_stock.analyzer import GeminiAnalyzer
+
             analyzer = GeminiAnalyzer.__new__(GeminiAnalyzer)
             return analyzer
 
@@ -211,7 +214,9 @@ class TestAnalyzerGenerateText:
 
         assert text == "abcdef"
         assert model == "gemini/gemini-2.0-flash"
-        _assert_usage_contains(usage, {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3})
+        _assert_usage_contains(
+            usage, {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3}
+        )
         assert progress_updates == [3, 6]
 
     def test_call_litellm_stream_reads_private_hidden_usage_best_effort(self):
@@ -244,7 +249,9 @@ class TestAnalyzerGenerateText:
 
         assert text == "abc"
         assert model == "openai/gpt-4o-mini"
-        _assert_usage_contains(usage, {"prompt_tokens": 11, "completion_tokens": 2, "total_tokens": 13})
+        _assert_usage_contains(
+            usage, {"prompt_tokens": 11, "completion_tokens": 2, "total_tokens": 13}
+        )
 
     def test_call_litellm_stream_records_legacy_message_audit_for_actual_messages(self):
         analyzer = self._make_analyzer()
@@ -281,7 +288,9 @@ class TestAnalyzerGenerateText:
 
         assert text == "ok"
         assert model == "gemini/gemini-2.0-flash"
-        _assert_usage_contains(usage, {"prompt_tokens": 8, "completion_tokens": 1, "total_tokens": 9})
+        _assert_usage_contains(
+            usage, {"prompt_tokens": 8, "completion_tokens": 1, "total_tokens": 9}
+        )
         assert usage["language"] == "zh"
         assert usage["market_group"] == "cn"
         assert usage["analysis_mode"] == "stock_analysis"
@@ -331,7 +340,10 @@ class TestAnalyzerGenerateText:
                 usage=None,
             )
 
-        with patch("ai_stock.analyzer.call_litellm_with_param_recovery", side_effect=_fake_call_litellm_with_param_recovery):
+        with patch(
+            "ai_stock.analyzer.call_litellm_with_param_recovery",
+            side_effect=_fake_call_litellm_with_param_recovery,
+        ):
             text, _, _ = analyzer._call_litellm("回归用例", {"max_tokens": 128, "temperature": 0.7})
 
         assert text == "ok"
@@ -375,7 +387,9 @@ class TestAnalyzerGenerateText:
 
         assert text == "full response"
         assert model == "gemini/gemini-2.0-flash"
-        _assert_usage_contains(usage, {"prompt_tokens": 4, "completion_tokens": 5, "total_tokens": 9})
+        _assert_usage_contains(
+            usage, {"prompt_tokens": 4, "completion_tokens": 5, "total_tokens": 9}
+        )
         assert len(dispatch_calls) == 2
         assert dispatch_calls[0]["stream"] is True
         assert "stream" not in dispatch_calls[1]
@@ -385,7 +399,9 @@ class TestAnalyzerGenerateText:
         _OPENAI_COMPATIBILITY_PAYLOAD_FIXTURES,
         ids=["issue1279-message-content-null", "issue1279-message-content-list"],
     )
-    def test_call_litellm_extracts_external_provider_text_shapes(self, provider_model, response_payload, expected_text):
+    def test_call_litellm_extracts_external_provider_text_shapes(
+        self, provider_model, response_payload, expected_text
+    ):
         analyzer = self._make_analyzer()
         analyzer._config_override = SimpleNamespace(
             litellm_model=provider_model,
@@ -472,7 +488,9 @@ class TestAnalyzerGenerateText:
 
         assert text == "ok"
         assert model_used == "openai/gpt-4o-mini"
-        _assert_usage_contains(usage, {"prompt_tokens": 10, "completion_tokens": 1, "total_tokens": 11})
+        _assert_usage_contains(
+            usage, {"prompt_tokens": 10, "completion_tokens": 1, "total_tokens": 11}
+        )
         assert usage["provider"] == "openai"
         assert usage["message_count"] == 2
         markers = {
@@ -699,7 +717,9 @@ class TestAnalyzerGenerateText:
             usage=SimpleNamespace(prompt_tokens=1, completion_tokens=1, total_tokens=2),
         )
 
-        with patch.object(analyzer, "_dispatch_litellm_completion", return_value=response) as mock_dispatch:
+        with patch.object(
+            analyzer, "_dispatch_litellm_completion", return_value=response
+        ) as mock_dispatch:
             text, model_used, usage = analyzer._call_litellm(
                 "prompt",
                 {"max_tokens": 128, "temperature": 0.2},
@@ -707,7 +727,9 @@ class TestAnalyzerGenerateText:
 
         assert text == "ok"
         assert model_used == "openai/gpt5.5-ferr"
-        _assert_usage_contains(usage, {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2})
+        _assert_usage_contains(
+            usage, {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}
+        )
         call_kwargs = mock_dispatch.call_args.args[1]
         assert "temperature" not in call_kwargs
 
@@ -743,7 +765,9 @@ class TestAnalyzerGenerateText:
 
         assert text == "ok"
         assert model_used == "openai/custom-default-temp"
-        _assert_usage_contains(usage, {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2})
+        _assert_usage_contains(
+            usage, {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}
+        )
         assert calls[0]["temperature"] == 0.2
         assert calls[1]["temperature"] == 1.0
 
@@ -771,7 +795,9 @@ class TestAnalyzerGenerateText:
             raise RuntimeError("non-stream model broken")
 
         with patch.object(analyzer, "_dispatch_litellm_completion", side_effect=fake_dispatch):
-            with pytest.raises(RuntimeError, match="provider/bad-model failed: non-stream model broken"):
+            with pytest.raises(
+                RuntimeError, match="provider/bad-model failed: non-stream model broken"
+            ):
                 analyzer._call_litellm(
                     "prompt",
                     {"max_tokens": 128, "temperature": 0.2},
@@ -814,29 +840,41 @@ class TestAnalyzerGenerateText:
             analysis_summary="补全后结果",
         )
 
-        with patch.object(analyzer, "is_available", return_value=True), \
-             patch.object(analyzer, "_get_analysis_system_prompt", return_value="system"), \
-             patch.object(analyzer, "_format_prompt", return_value="prompt"), \
-             patch.object(
-                 analyzer,
-                 "_call_litellm",
-                 side_effect=[
-                     ("first response", "model-a", {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3}),
-                     ("second response", "model-a", {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3}),
-                 ],
-             ), \
-             patch.object(analyzer, "_parse_response", side_effect=[first_result, second_result]), \
-             patch.object(analyzer, "_build_market_snapshot", return_value={}), \
-             patch.object(
-                 analyzer,
-                 "_check_content_integrity",
-                 side_effect=[(False, ["analysis_summary"]), (True, [])],
-             ), \
-             patch.object(analyzer, "_build_integrity_retry_prompt", return_value="retry prompt"), \
-             patch("ai_stock.analyzer.persist_llm_usage"):
+        with (
+            patch.object(analyzer, "is_available", return_value=True),
+            patch.object(analyzer, "_get_analysis_system_prompt", return_value="system"),
+            patch.object(analyzer, "_format_prompt", return_value="prompt"),
+            patch.object(
+                analyzer,
+                "_call_litellm",
+                side_effect=[
+                    (
+                        "first response",
+                        "model-a",
+                        {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3},
+                    ),
+                    (
+                        "second response",
+                        "model-a",
+                        {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3},
+                    ),
+                ],
+            ),
+            patch.object(analyzer, "_parse_response", side_effect=[first_result, second_result]),
+            patch.object(analyzer, "_build_market_snapshot", return_value={}),
+            patch.object(
+                analyzer,
+                "_check_content_integrity",
+                side_effect=[(False, ["analysis_summary"]), (True, [])],
+            ),
+            patch.object(analyzer, "_build_integrity_retry_prompt", return_value="retry prompt"),
+            patch("ai_stock.analyzer.persist_llm_usage"),
+        ):
             result = analyzer.analyze(
                 {"code": "600519", "stock_name": "贵州茅台"},
-                progress_callback=lambda progress, message: progress_updates.append((progress, message)),
+                progress_callback=lambda progress, message: progress_updates.append(
+                    (progress, message)
+                ),
             )
 
         assert result.analysis_summary == "补全后结果"
@@ -881,22 +919,30 @@ class TestAnalyzerGenerateText:
                 },
             )
 
-        with patch.object(analyzer, "is_available", return_value=True), \
-             patch.object(analyzer, "_get_analysis_system_prompt", return_value="system"), \
-             patch.object(analyzer, "_get_skill_prompt_sections", return_value=("RSI skill raw", "Default skill policy", False)), \
-             patch.object(analyzer, "_format_prompt", return_value="prompt"), \
-             patch.object(analyzer, "_validate_json_response"), \
-             patch.object(analyzer, "_dispatch_litellm_completion", return_value=stream_response()), \
-             patch.object(analyzer, "_parse_response", return_value=parsed_result), \
-             patch.object(analyzer, "_build_market_snapshot", return_value={}), \
-             patch("ai_stock.analyzer.persist_llm_usage") as mock_usage:
+        with (
+            patch.object(analyzer, "is_available", return_value=True),
+            patch.object(analyzer, "_get_analysis_system_prompt", return_value="system"),
+            patch.object(
+                analyzer,
+                "_get_skill_prompt_sections",
+                return_value=("RSI skill raw", "Default skill policy", False),
+            ),
+            patch.object(analyzer, "_format_prompt", return_value="prompt"),
+            patch.object(analyzer, "_validate_json_response"),
+            patch.object(analyzer, "_dispatch_litellm_completion", return_value=stream_response()),
+            patch.object(analyzer, "_parse_response", return_value=parsed_result),
+            patch.object(analyzer, "_build_market_snapshot", return_value={}),
+            patch("ai_stock.analyzer.persist_llm_usage") as mock_usage,
+        ):
             result = analyzer.analyze({"code": "600519", "stock_name": "贵州茅台"})
 
         assert result.analysis_summary == "分析结果"
         mock_usage.assert_called_once()
         usage_arg, model_arg = mock_usage.call_args[0]
         assert model_arg == "openai/gpt-4o-mini"
-        _assert_usage_contains(usage_arg, {"prompt_tokens": 11, "completion_tokens": 2, "total_tokens": 13})
+        _assert_usage_contains(
+            usage_arg, {"prompt_tokens": 11, "completion_tokens": 2, "total_tokens": 13}
+        )
         assert usage_arg["language"] == "zh"
         assert usage_arg["market_group"] == "cn"
         assert usage_arg["analysis_mode"] == "stock_analysis"
@@ -964,14 +1010,20 @@ class TestAnalyzerGenerateText:
             },
         }
 
-        with patch.object(analyzer, "is_available", return_value=True), \
-             patch.object(analyzer, "_get_analysis_system_prompt", return_value="system"), \
-             patch.object(analyzer, "_get_skill_prompt_sections", return_value=("RSI skill raw", "Default skill policy", False)), \
-             patch.object(analyzer, "_validate_json_response"), \
-             patch.object(analyzer, "_dispatch_litellm_completion", return_value=stream_response()), \
-             patch.object(analyzer, "_parse_response", return_value=parsed_result), \
-             patch.object(analyzer, "_build_market_snapshot", return_value={}), \
-             patch("ai_stock.analyzer.persist_llm_usage") as mock_usage:
+        with (
+            patch.object(analyzer, "is_available", return_value=True),
+            patch.object(analyzer, "_get_analysis_system_prompt", return_value="system"),
+            patch.object(
+                analyzer,
+                "_get_skill_prompt_sections",
+                return_value=("RSI skill raw", "Default skill policy", False),
+            ),
+            patch.object(analyzer, "_validate_json_response"),
+            patch.object(analyzer, "_dispatch_litellm_completion", return_value=stream_response()),
+            patch.object(analyzer, "_parse_response", return_value=parsed_result),
+            patch.object(analyzer, "_build_market_snapshot", return_value={}),
+            patch("ai_stock.analyzer.persist_llm_usage") as mock_usage,
+        ):
             result = analyzer.analyze(
                 context,
                 news_context="2026-06-18 贵州茅台发布经营公告。",
@@ -1012,7 +1064,9 @@ class TestAnalyzerGenerateText:
 
         from ai_stock.analyzer import GeminiAnalyzer
 
-        result = GeminiAnalyzer._parse_response(analyzer, "这是一段纯文本分析，没有 JSON。", "600519", "贵州茅台")
+        result = GeminiAnalyzer._parse_response(
+            analyzer, "这是一段纯文本分析，没有 JSON。", "600519", "贵州茅台"
+        )
         assert result.success is False
         assert result.error_message is not None
         assert result.code == "600519"
@@ -1037,12 +1091,14 @@ class TestAnalyzerGenerateText:
         from ai_stock.analyzer import GeminiAnalyzer
         import json
 
-        valid_response = json.dumps({
-            "sentiment_score": 75,
-            "trend_prediction": "看多",
-            "operation_advice": "持有",
-            "analysis_summary": "测试分析",
-        })
+        valid_response = json.dumps(
+            {
+                "sentiment_score": 75,
+                "trend_prediction": "看多",
+                "operation_advice": "持有",
+                "analysis_summary": "测试分析",
+            }
+        )
         result = GeminiAnalyzer._parse_response(analyzer, valid_response, "600519", "贵州茅台")
         assert result.success is True
         assert result.error_message is None
@@ -1060,7 +1116,9 @@ class TestAnalyzerGenerateText:
         def fake_dispatch(model, call_kwargs, **kwargs):
             dispatch_calls.append(model)
             return SimpleNamespace(
-                choices=[SimpleNamespace(message=SimpleNamespace(content="这不是 JSON 格式的响应"))],
+                choices=[
+                    SimpleNamespace(message=SimpleNamespace(content="这不是 JSON 格式的响应"))
+                ],
                 usage=None,
             )
 
@@ -1087,16 +1145,17 @@ class TestAnalyzerGenerateText:
             report_integrity_retry=1,
         )
 
-        with patch.object(analyzer, "is_available", return_value=True), \
-             patch.object(analyzer, "_get_analysis_system_prompt", return_value="system"), \
-             patch.object(analyzer, "_format_prompt", return_value="prompt"), \
-             patch.object(
-                 analyzer,
-                 "_call_litellm",
-                 side_effect=RuntimeError("LLM model provider/primary-model failed: rate limited"),
-             ) as mock_call, \
-             patch("ai_stock.analyzer.persist_llm_usage") as mock_usage:
-
+        with (
+            patch.object(analyzer, "is_available", return_value=True),
+            patch.object(analyzer, "_get_analysis_system_prompt", return_value="system"),
+            patch.object(analyzer, "_format_prompt", return_value="prompt"),
+            patch.object(
+                analyzer,
+                "_call_litellm",
+                side_effect=RuntimeError("LLM model provider/primary-model failed: rate limited"),
+            ) as mock_call,
+            patch("ai_stock.analyzer.persist_llm_usage") as mock_usage,
+        ):
             result = analyzer.analyze(
                 {"code": "600519", "stock_name": "贵州茅台"},
                 news_context="some news",
@@ -1113,14 +1172,17 @@ class TestAnalyzerGenerateText:
 # market_analyzer uses generate_text(), not private attributes
 # ---------------------------------------------------------------------------
 
+
 class TestMarketAnalyzerBypassFix:
     def _make_market_analyzer_with_mock_generate_text(self, return_value="复盘报告"):
         """Return a MarketAnalyzer whose embedded Analyzer.generate_text is mocked."""
         from ai_stock.core.market_profile import CN_PROFILE
         from ai_stock.core.market_strategy import get_market_strategy_blueprint
 
-        with patch("ai_stock.analyzer.get_config") as mock_cfg, \
-             patch("ai_stock.market_analyzer.get_config") as mock_cfg2:
+        with (
+            patch("ai_stock.analyzer.get_config") as mock_cfg,
+            patch("ai_stock.market_analyzer.get_config") as mock_cfg2,
+        ):
             cfg = MagicMock()
             cfg.litellm_model = "gemini/gemini-2.0-flash"
             cfg.litellm_fallback_models = []
@@ -1247,7 +1309,9 @@ class TestMarketAnalyzerBypassFix:
         assert "### 6. Strategy Framework" in result
         assert "### 一、市场总结" not in result
 
-    def test_generate_template_review_keeps_chinese_shell_for_us_when_report_language_is_default(self):
+    def test_generate_template_review_keeps_chinese_shell_for_us_when_report_language_is_default(
+        self,
+    ):
         from ai_stock.core.market_profile import US_PROFILE
         from ai_stock.core.market_strategy import get_market_strategy_blueprint
         from ai_stock.market_analyzer import MarketOverview, MarketIndex
@@ -1323,7 +1387,10 @@ Sector text.
         assert "- **Market Signal**: 66/100 (constructive, risk-on)" in result
         assert "- **Breadth**: Advancers 3200 / Decliners 1800 / Flat 100;" in result
         assert "Turnover 14567 (CNY 100m)" in result
-        assert "| Index | Last | Change % | Open | High | Low | Amplitude | Turnover (CNY 100m) |" in result
+        assert (
+            "| Index | Last | Change % | Open | High | Low | Amplitude | Turnover (CNY 100m) |"
+            in result
+        )
         assert "#### Leading Sectors" in result
         assert "| 1 | AI算力 | +3.25% |" in result
         assert "#### Lagging Sectors" in result
@@ -1393,7 +1460,10 @@ Sector text.
         assert "盘面温度" not in result
         assert "| 上涨/下跌/平盘 | 3200 / 1800 / 100 |" in result
         assert "| 指数 | 最新 | 涨跌幅 | 开盘 | 最高 | 最低 | 振幅 | 成交额(亿) |" in result
-        assert "| 上证指数 | 3300.00 | 🟢 +0.36% | 3288.00 | 3312.00 | 3276.00 | 1.10% | 1450 |" in result
+        assert (
+            "| 上证指数 | 3300.00 | 🟢 +0.36% | 3288.00 | 3312.00 | 3276.00 | 1.10% | 1450 |"
+            in result
+        )
         assert "#### 领涨板块 Top 5" in result
         assert "| 1 | AI算力 | +3.25% |" in result
         assert "#### 近三日市场线索" not in result
@@ -1428,15 +1498,17 @@ Sector text.
             "综合描述 A 股三大指数今日集体反弹，成交额放大，科技成长方向领涨。"
         )
 
-        result = ma._build_news_block([
-            {
-                "title": "A股收评：科创50指数放量反弹涨5.47% 两市成交额重回3万亿元",
-                "snippet": long_snippet,
-                "source": "东方财富",
-                "published_date": "2026-05-06",
-                "url": "https://example.com/news/1",
-            }
-        ])
+        result = ma._build_news_block(
+            [
+                {
+                    "title": "A股收评：科创50指数放量反弹涨5.47% 两市成交额重回3万亿元",
+                    "snippet": long_snippet,
+                    "source": "东方财富",
+                    "published_date": "2026-05-06",
+                    "url": "https://example.com/news/1",
+                }
+            ]
+        )
 
         assert "#### 近三日市场线索" in result
         assert "| 序号 |" not in result
@@ -1455,12 +1527,14 @@ Sector text.
         ma.config = SimpleNamespace(report_language="zh")
         ma.region = "cn"
 
-        result = ma._build_news_block([
-            {
-                "title": "政策利好带动板块活跃",
-                "snippet": "相关主题成交放大",
-            }
-        ])
+        result = ma._build_news_block(
+            [
+                {
+                    "title": "政策利好带动板块活跃",
+                    "snippet": "相关主题成交放大",
+                }
+            ]
+        )
 
         assert "- 1. 政策利好带动板块活跃" in result
         assert "相关主题成交放大" not in result
@@ -1473,14 +1547,16 @@ Sector text.
         ma.config = SimpleNamespace(report_language="en")
         ma.region = "us"
 
-        result = ma._build_news_block([
-            {
-                "title": "Chip stocks rally as AI demand improves",
-                "source": "Reuters",
-                "published_date": "2026-05-06",
-                "url": "https://example.com/news/2",
-            }
-        ])
+        result = ma._build_news_block(
+            [
+                {
+                    "title": "Chip stocks rally as AI demand improves",
+                    "source": "Reuters",
+                    "published_date": "2026-05-06",
+                    "url": "https://example.com/news/2",
+                }
+            ]
+        )
 
         assert "#### News Catalysts" in result
         assert (

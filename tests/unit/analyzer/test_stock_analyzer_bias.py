@@ -18,15 +18,15 @@ from ai_stock.stock_analyzer import (
 
 
 def _make_result(
-        code: str = "000001",
-        trend_status: TrendStatus = TrendStatus.BULL,
-        trend_strength: float = 50.0,
-        bias_ma5: float = 0.0,
-        volume_status: VolumeStatus = VolumeStatus.NORMAL,
-        macd_status: MACDStatus = MACDStatus.BULLISH,
-        rsi_status: RSIStatus = RSIStatus.NEUTRAL,
-        support_ma5: bool = False,
-        support_ma10: bool = False,
+    code: str = "000001",
+    trend_status: TrendStatus = TrendStatus.BULL,
+    trend_strength: float = 50.0,
+    bias_ma5: float = 0.0,
+    volume_status: VolumeStatus = VolumeStatus.NORMAL,
+    macd_status: MACDStatus = MACDStatus.BULLISH,
+    rsi_status: RSIStatus = RSIStatus.NEUTRAL,
+    support_ma5: bool = False,
+    support_ma10: bool = False,
 ) -> TrendAnalysisResult:
     """Build TrendAnalysisResult with defaults for _generate_signal bias branch testing."""
     return TrendAnalysisResult(

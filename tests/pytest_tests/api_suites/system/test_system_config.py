@@ -17,6 +17,7 @@ from tests.pytest_tests.api_suites.base import BaseAPITest
 
 pytestmark = pytest.mark.api
 
+
 def current_version(client: TestClient) -> str:
     """Return the current optimistic-concurrency token for the config file."""
     response = client.get("/api/v1/system/config")
@@ -62,6 +63,7 @@ class TestGetSystemConfig(BaseAPITest):
 
         self.assert_validation_error(response, field="include_schema")
 
+
 class TestGetSetupStatus(BaseAPITest):
     """``GET /api/v1/system/config/setup/status``."""
 
@@ -85,6 +87,7 @@ class TestGetSetupStatus(BaseAPITest):
             assert check["category"] in {"base", "ai_model", "agent", "notification", "system"}
             assert check["status"] in {"configured", "inherited", "optional", "needs_action"}
 
+
 class TestGetSystemConfigSchema(BaseAPITest):
     """``GET /api/v1/system/config/schema``."""
 
@@ -102,6 +105,7 @@ class TestGetSystemConfigSchema(BaseAPITest):
         assert body["categories"]
         assert all(category["title"] for category in body["categories"])
         assert any(category["fields"] for category in body["categories"])
+
 
 class TestUpdateSystemConfig(BaseAPITest):
     """``PUT /api/v1/system/config``."""
@@ -194,6 +198,7 @@ class TestUpdateSystemConfig(BaseAPITest):
 
         self.assert_validation_error(response, field="config_version")
 
+
 class TestValidateSystemConfig(BaseAPITest):
     """``POST /api/v1/system/config/validate``."""
 
@@ -231,6 +236,7 @@ class TestValidateSystemConfig(BaseAPITest):
         response = api_client.post(self.ENDPOINT, json={"items": []})
 
         self.assert_validation_error(response, field="items")
+
 
 class TestExportSystemConfig(BaseAPITest):
     """``GET /api/v1/system/config/export``."""

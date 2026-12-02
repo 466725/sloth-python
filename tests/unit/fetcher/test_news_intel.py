@@ -59,7 +59,7 @@ class NewsIntelStorageTestCase(unittest.TestCase):
             snippet="公司发布新品...",
             url="https://news.example.com/a",
             source="example.com",
-            published_date="2025-01-02"
+            published_date="2025-01-02",
         )
         response = self._build_response([result])
 
@@ -80,7 +80,7 @@ class NewsIntelStorageTestCase(unittest.TestCase):
             dimension="latest_news",
             query=response.query,
             response=response,
-            query_context=query_context
+            query_context=query_context,
         )
         saved_second = self.db.save_news_intel(
             code="600519",
@@ -88,7 +88,7 @@ class NewsIntelStorageTestCase(unittest.TestCase):
             dimension="latest_news",
             query=response.query,
             response=response,
-            query_context=query_context
+            query_context=query_context,
         )
 
         self.assertEqual(saved_first, 1)
@@ -110,7 +110,7 @@ class NewsIntelStorageTestCase(unittest.TestCase):
             snippet="业绩大幅增长...",
             url="",
             source="example.com",
-            published_date="2025-01-03"
+            published_date="2025-01-03",
         )
         response = self._build_response([result])
 
@@ -119,14 +119,14 @@ class NewsIntelStorageTestCase(unittest.TestCase):
             name="贵州茅台",
             dimension="earnings",
             query=response.query,
-            response=response
+            response=response,
         )
         saved_second = self.db.save_news_intel(
             code="600519",
             name="贵州茅台",
             dimension="earnings",
             query=response.query,
-            response=response
+            response=response,
         )
 
         self.assertEqual(saved_first, 1)
@@ -146,7 +146,7 @@ class NewsIntelStorageTestCase(unittest.TestCase):
             snippet="盘中波动较大...",
             url="https://news.example.com/b",
             source="example.com",
-            published_date=now
+            published_date=now,
         )
         response = self._build_response([result])
 
@@ -155,7 +155,7 @@ class NewsIntelStorageTestCase(unittest.TestCase):
             name="贵州茅台",
             dimension="market_analysis",
             query=response.query,
-            response=response
+            response=response,
         )
 
         recent_news = self.db.get_recent_news(code="600519", days=7, limit=10)
@@ -193,7 +193,9 @@ class NewsIntelStorageTestCase(unittest.TestCase):
 
         self.assertEqual(saved_count, 1)
         self.assertEqual(mock_sleep.call_count, 1)
-        self.assertAlmostEqual(mock_sleep.call_args.args[0], self.db._sqlite_write_retry_base_delay, places=6)
+        self.assertAlmostEqual(
+            mock_sleep.call_args.args[0], self.db._sqlite_write_retry_base_delay, places=6
+        )
 
         with self.db.get_session() as session:
             total = session.query(NewsIntel).count()

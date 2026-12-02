@@ -22,7 +22,9 @@ DEFAULT_STOCK_INDEX_REMOTE_URL = (
     "https://raw.githubusercontent.com/466725/sloth-python/"
     "main/apps/dsa-web/public/stocks.index.json"
 )
-DEFAULT_STOCK_INDEX_CACHE_PATH = REPO_ROOT / "ai_stock" / "stock_data" / "cache" / "stocks.index.json"
+DEFAULT_STOCK_INDEX_CACHE_PATH = (
+    REPO_ROOT / "ai_stock" / "stock_data" / "cache" / "stocks.index.json"
+)
 DEFAULT_STOCK_INDEX_REMOTE_TTL_HOURS = 48
 DEFAULT_STOCK_INDEX_REMOTE_TIMEOUT_SECONDS = 10
 DEFAULT_STOCK_INDEX_REMOTE_MAX_FAILURES = 3
@@ -115,7 +117,10 @@ def validate_stock_index_payload(
             active,
             popularity,
         ) = item[:10]
-        if not all(isinstance(value, str) and value.strip() for value in (canonical_code, display_code, name)):
+        if not all(
+            isinstance(value, str) and value.strip()
+            for value in (canonical_code, display_code, name)
+        ):
             raise ValueError(f"stock index item {index} is missing code or name")
         if not isinstance(aliases, list):
             raise ValueError(f"stock index item {index} aliases must be a list")
@@ -177,7 +182,9 @@ def _clear_backend_stock_index_cache() -> None:
 
         clear_stock_index_cache()
     except Exception as exc:  # noqa: BLE001 - cache clearing must not break refresh.
-        logger.warning("[stock-index] remote index refreshed but backend cache clear failed: %s", exc)
+        logger.warning(
+            "[stock-index] remote index refreshed but backend cache clear failed: %s", exc
+        )
 
 
 def _reset_remote_failure_state() -> None:
@@ -212,10 +219,14 @@ def refresh_remote_stock_index_cache(settings: RemoteStockIndexSettings) -> Remo
     """Refresh the remote stock index cache without breaking callers on failure."""
     cache_path = settings.cache_path
     if not settings.enabled:
-        return RemoteStockIndexResult(cache_path=cache_path if cache_path.is_file() else None, skipped=True)
+        return RemoteStockIndexResult(
+            cache_path=cache_path if cache_path.is_file() else None, skipped=True
+        )
 
     current_time = time.time()
-    if is_remote_stock_index_cache_fresh(cache_path, ttl_hours=settings.ttl_hours, now=current_time):
+    if is_remote_stock_index_cache_fresh(
+        cache_path, ttl_hours=settings.ttl_hours, now=current_time
+    ):
         if is_valid_remote_stock_index_file(cache_path):
             _reset_remote_failure_state()
             return RemoteStockIndexResult(cache_path=cache_path, skipped=True)

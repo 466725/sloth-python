@@ -113,9 +113,7 @@ def test_quote_block_maps_available_missing_fallback_and_explicit_stale() -> Non
     assert available.source == "akshare_em"
     assert available.items["price"].value == 1880.0
 
-    missing = AnalysisContextBuilder.build(
-        _artifacts(realtime_quote=None)
-    ).blocks["quote"]
+    missing = AnalysisContextBuilder.build(_artifacts(realtime_quote=None)).blocks["quote"]
     assert missing.status == ContextFieldStatus.MISSING
     assert missing.items["quote"].missing_reason == "realtime_quote_missing"
 
@@ -287,9 +285,7 @@ def test_daily_bars_uses_base_context_and_keeps_dates_out_of_timestamp() -> None
 
 
 def test_technical_missing_and_realtime_overlay_statuses_are_explicit() -> None:
-    missing = AnalysisContextBuilder.build(
-        _artifacts(trend_result=None)
-    ).blocks["technical"]
+    missing = AnalysisContextBuilder.build(_artifacts(trend_result=None)).blocks["technical"]
     assert missing.status == ContextFieldStatus.MISSING
     assert missing.items["trend_result"].missing_reason == "trend_result_missing"
 
@@ -335,19 +331,13 @@ def test_technical_missing_and_realtime_overlay_statuses_are_explicit() -> None:
 def test_chip_missing_defaults_to_missing_and_explicit_not_supported() -> None:
     missing = AnalysisContextBuilder.build(_artifacts(chip_data=None)).blocks["chip"]
     assert missing.status == ContextFieldStatus.MISSING
-    assert (
-        missing.items["chip_distribution"].missing_reason
-        == "chip_distribution_missing"
-    )
+    assert missing.items["chip_distribution"].missing_reason == "chip_distribution_missing"
 
     not_supported = AnalysisContextBuilder.build(
         _artifacts(chip_data=None, metadata={"chip_not_supported": True})
     ).blocks["chip"]
     assert not_supported.status == ContextFieldStatus.NOT_SUPPORTED
-    assert (
-        not_supported.items["chip_distribution"].missing_reason
-        == "chip_not_supported"
-    )
+    assert not_supported.items["chip_distribution"].missing_reason == "chip_not_supported"
 
 
 @pytest.mark.parametrize(
@@ -368,9 +358,7 @@ def test_fundamentals_maps_supported_statuses_without_raw_errors(
             fundamental_context={
                 "status": payload_status,
                 "coverage": {"valuation": payload_status},
-                "source_chain": [
-                    {"provider": "fundamental_pipeline", "result": payload_status}
-                ],
+                "source_chain": [{"provider": "fundamental_pipeline", "result": payload_status}],
                 "errors": ["token=secret should not be persisted"],
             }
         )
@@ -385,10 +373,7 @@ def test_fundamentals_maps_supported_statuses_without_raw_errors(
     if payload_status == "failed":
         assert block.items["status"].missing_reason == "fundamental_pipeline_failed"
         assert block.items["coverage"].missing_reason == "fundamental_pipeline_failed"
-        assert (
-            block.items["source_chain"].missing_reason
-            == "fundamental_pipeline_failed"
-        )
+        assert block.items["source_chain"].missing_reason == "fundamental_pipeline_failed"
 
 
 def test_builder_does_not_hide_broken_artifact_to_dict() -> None:
@@ -402,15 +387,11 @@ def test_builder_rejects_non_mapping_artifact_to_dict() -> None:
 
 
 def test_news_block_treats_blank_as_missing_and_records_pack_metadata() -> None:
-    blank = AnalysisContextBuilder.build(
-        _artifacts(news_context="  ", news_result_count=0)
-    )
+    blank = AnalysisContextBuilder.build(_artifacts(news_context="  ", news_result_count=0))
     assert blank.blocks["news"].status == ContextFieldStatus.MISSING
     assert blank.metadata["news_result_count"] == 0
 
-    available = AnalysisContextBuilder.build(
-        _artifacts(news_context="news", news_result_count=5)
-    )
+    available = AnalysisContextBuilder.build(_artifacts(news_context="news", news_result_count=5))
     assert available.blocks["news"].status == ContextFieldStatus.AVAILABLE
     assert available.blocks["news"].items["content"].value == "news"
     assert available.metadata["news_result_count"] == 5
@@ -436,9 +417,7 @@ def test_data_quality_scores_fixed_blocks_and_limits_auxiliary_missing() -> None
             fundamental_context={
                 "status": "failed",
                 "coverage": {"valuation": "failed"},
-                "source_chain": [
-                    {"provider": "fundamental_pipeline", "result": "failed"}
-                ],
+                "source_chain": [{"provider": "fundamental_pipeline", "result": "failed"}],
             }
         )
     )
@@ -448,9 +427,7 @@ def test_data_quality_scores_fixed_blocks_and_limits_auxiliary_missing() -> None
     assert failed_fundamentals.data_quality.level == "good"
     assert failed_fundamentals.data_quality.limitations == ["fundamentals: fetch_failed"]
 
-    blank_news = AnalysisContextBuilder.build(
-        _artifacts(news_context="  ", news_result_count=0)
-    )
+    blank_news = AnalysisContextBuilder.build(_artifacts(news_context="  ", news_result_count=0))
     assert blank_news.blocks["news"].status == ContextFieldStatus.MISSING
     assert blank_news.data_quality.block_scores["news"] == 35
     assert "news: missing" not in blank_news.data_quality.limitations
@@ -488,10 +465,7 @@ def test_builder_output_safe_dict_redacts_sensitive_mapping_keys() -> None:
     safe = pack.to_safe_dict()
 
     assert safe["metadata"]["webhook_url"] == "[REDACTED]"
-    assert (
-        safe["blocks"]["fundamentals"]["metadata"]["coverage"]["access_token"]
-        == "[REDACTED]"
-    )
+    assert safe["blocks"]["fundamentals"]["metadata"]["coverage"]["access_token"] == "[REDACTED]"
     assert safe["blocks"]["fundamentals"]["metadata"]["coverage"]["valuation"] == "ok"
 
 
@@ -509,8 +483,7 @@ def test_builder_module_stays_zero_fetch_and_zero_storage_import(monkeypatch) ->
 
     def guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
         if level == 0 and any(
-            name == module or name.startswith(f"{module}.")
-            for module in forbidden_modules
+            name == module or name.startswith(f"{module}.") for module in forbidden_modules
         ):
             raise AssertionError(f"unexpected zero-fetch import: {name}")
         return real_import(name, globals, locals, fromlist, level)

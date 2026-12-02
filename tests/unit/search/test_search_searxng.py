@@ -28,10 +28,10 @@ class TestSearXNGSearchProvider(unittest.TestCase):
             SearXNGSearchProvider._penalized_instances.clear()
 
     def _create_provider(
-            self,
-            base_urls=None,
-            *,
-            use_public_instances: bool = False,
+        self,
+        base_urls=None,
+        *,
+        use_public_instances: bool = False,
     ) -> SearXNGSearchProvider:
         return SearXNGSearchProvider(
             base_urls=base_urls or [],
@@ -40,12 +40,12 @@ class TestSearXNGSearchProvider(unittest.TestCase):
 
     @staticmethod
     def _response(
-            *,
-            status_code: int = 200,
-            json_payload=None,
-            text: str = "",
-            headers=None,
-            json_side_effect=None,
+        *,
+        status_code: int = 200,
+        json_payload=None,
+        text: str = "",
+        headers=None,
+        json_side_effect=None,
     ) -> MagicMock:
         resp = MagicMock()
         resp.status_code = status_code
@@ -99,7 +99,9 @@ class TestSearXNGSearchProvider(unittest.TestCase):
         self.assertEqual(result.title, "Test Article")
         self.assertEqual(result.url, "https://example.com/article")
         self.assertEqual(result.snippet, "Summary snippet here")
-        expected_date = datetime.fromisoformat(fresh_date.replace("Z", "+00:00")).strftime("%Y-%m-%d")
+        expected_date = datetime.fromisoformat(fresh_date.replace("Z", "+00:00")).strftime(
+            "%Y-%m-%d"
+        )
         self.assertEqual(result.published_date, expected_date)
         self.assertEqual(result.source, "example.com")
 
@@ -207,7 +209,11 @@ class TestSearXNGSearchProvider(unittest.TestCase):
 
         mock_get.side_effect = [
             req_module.exceptions.Timeout(),
-            self._response(json_payload={"results": [{"title": "OK", "url": "https://ok.example", "content": "done"}]}),
+            self._response(
+                json_payload={
+                    "results": [{"title": "OK", "url": "https://ok.example", "content": "done"}]
+                }
+            ),
         ]
 
         provider = self._create_provider(
@@ -292,7 +298,9 @@ class TestSearXNGSearchProvider(unittest.TestCase):
         self.assertTrue(first.success)
         self.assertTrue(second.success)
         self.assertEqual(mock_get.call_count, 3)
-        self.assertEqual(mock_get.call_args_list[0][0][0], SearXNGSearchProvider.PUBLIC_INSTANCES_URL)
+        self.assertEqual(
+            mock_get.call_args_list[0][0][0], SearXNGSearchProvider.PUBLIC_INSTANCES_URL
+        )
         self.assertIn("https://public-1.example/search", mock_get.call_args_list[1][0][0])
         self.assertIn("https://public-1.example/search", mock_get.call_args_list[2][0][0])
 
@@ -318,12 +326,11 @@ class TestSearXNGSearchProvider(unittest.TestCase):
         ]
         max_attempts = SearXNGSearchProvider.PUBLIC_INSTANCES_MAX_ATTEMPTS
         mock_get.side_effect = [
-                                   self._response(json_payload=self._public_feed(feed_urls)),
-                               ] + [
-                                   self._response(status_code=500, text=f"bad-{i}",
-                                                  headers={"content-type": "text/plain"})
-                                   for i in range(1, max_attempts + 1)
-                               ]
+            self._response(json_payload=self._public_feed(feed_urls)),
+        ] + [
+            self._response(status_code=500, text=f"bad-{i}", headers={"content-type": "text/plain"})
+            for i in range(1, max_attempts + 1)
+        ]
 
         provider = self._create_provider(use_public_instances=True)
         resp = provider.search("query", max_results=5)
@@ -384,15 +391,21 @@ class TestSearXNGSearchProvider(unittest.TestCase):
         first = provider.search("first", max_results=5)
         current_time[0] = 1001.0
         second = provider.search("second", max_results=5)
-        current_time[0] = 1000.0 + SearXNGSearchProvider.PUBLIC_INSTANCES_STALE_REFRESH_BACKOFF_SECONDS + 1
+        current_time[0] = (
+            1000.0 + SearXNGSearchProvider.PUBLIC_INSTANCES_STALE_REFRESH_BACKOFF_SECONDS + 1
+        )
         third = provider.search("third", max_results=5)
 
         self.assertFalse(first.success)
         self.assertFalse(second.success)
         self.assertTrue(third.success)
         self.assertEqual(mock_get.call_count, 3)
-        self.assertEqual(mock_get.call_args_list[0][0][0], SearXNGSearchProvider.PUBLIC_INSTANCES_URL)
-        self.assertEqual(mock_get.call_args_list[1][0][0], SearXNGSearchProvider.PUBLIC_INSTANCES_URL)
+        self.assertEqual(
+            mock_get.call_args_list[0][0][0], SearXNGSearchProvider.PUBLIC_INSTANCES_URL
+        )
+        self.assertEqual(
+            mock_get.call_args_list[1][0][0], SearXNGSearchProvider.PUBLIC_INSTANCES_URL
+        )
         self.assertIn("https://public-1.example/search", mock_get.call_args_list[2][0][0])
 
     @patch("ai_stock.search_service.time.time")
@@ -400,9 +413,7 @@ class TestSearXNGSearchProvider(unittest.TestCase):
     def test_public_instance_refresh_failure_reuses_stale_cache(self, mock_get, mock_time):
         import requests as req_module
 
-        fallback_time = (
-                1000.0 + SearXNGSearchProvider.PUBLIC_INSTANCES_CACHE_TTL_SECONDS + 2
-        )
+        fallback_time = 1000.0 + SearXNGSearchProvider.PUBLIC_INSTANCES_CACHE_TTL_SECONDS + 2
         time_values = iter(
             [
                 1000.0,
@@ -427,7 +438,9 @@ class TestSearXNGSearchProvider(unittest.TestCase):
 
     @patch.object(SearXNGSearchProvider, "_get_public_instances")
     @patch("ai_stock.search_service._get_with_retry")
-    def test_self_hosted_mode_does_not_fetch_public_instances(self, mock_get, mock_public_instances):
+    def test_self_hosted_mode_does_not_fetch_public_instances(
+        self, mock_get, mock_public_instances
+    ):
         mock_get.return_value = self._response(json_payload={"results": []})
 
         provider = self._create_provider(["https://searx.example.org"], use_public_instances=True)

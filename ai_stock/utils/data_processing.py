@@ -29,7 +29,7 @@ def parse_json_field(value: Any) -> Any:
     if isinstance(value, str):
         try:
             return json.loads(value)
-        except (json.JSONDecodeError, TypeError, ValueError):
+        except json.JSONDecodeError, TypeError, ValueError:
             return value
     return value
 
@@ -79,7 +79,7 @@ def _safe_float(value: Any) -> Optional[float]:
                 text = text[:-1].strip()
             return float(text)
         return float(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
 

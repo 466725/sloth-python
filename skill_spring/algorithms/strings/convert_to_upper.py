@@ -15,8 +15,8 @@ def upper(word: str) -> str:
     """
 
     result_chars: list[str] = []
-    a_ascii = ord('a')
-    z_ascii = ord('z')
+    a_ascii = ord("a")
+    z_ascii = ord("z")
     for char in word:
         if a_ascii <= ord(char) <= z_ascii:  # 'a'..'z'
             result_chars.append(chr(ord(char) - 32))

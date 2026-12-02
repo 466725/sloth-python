@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 # Keep this test runnable when optional LLM runtime deps are not installed.
 try:
@@ -52,6 +52,7 @@ from ai_stock.storage import DatabaseManager
 # Helpers
 # ============================================================
 
+
 def _make_registry_with_echo():
     """Create a registry with a simple echo tool."""
     registry = ToolRegistry()
@@ -77,7 +78,9 @@ def _make_stock_registry(executed_calls):
             parameters=[
                 ToolParameter(name="stock_code", type="string", description="Stock code"),
             ],
-            handler=lambda stock_code: executed_calls.append(("quote", stock_code)) or {"stock_code": stock_code},
+            handler=lambda stock_code: (
+                executed_calls.append(("quote", stock_code)) or {"stock_code": stock_code}
+            ),
         )
     )
     registry.register(
@@ -88,10 +91,13 @@ def _make_stock_registry(executed_calls):
                 ToolParameter(name="stock_code", type="string", description="Stock code"),
                 ToolParameter(name="stock_name", type="string", description="Stock name"),
             ],
-            handler=lambda stock_code, stock_name: executed_calls.append(("news", stock_code, stock_name)) or {
-                "stock_code": stock_code,
-                "stock_name": stock_name,
-            },
+            handler=lambda stock_code, stock_name: (
+                executed_calls.append(("news", stock_code, stock_name))
+                or {
+                    "stock_code": stock_code,
+                    "stock_name": stock_name,
+                }
+            ),
         )
     )
     registry.register(
@@ -178,13 +184,17 @@ def test_agent_system_prompts_require_phase_decision_contract() -> None:
         assert '"phase_decision"' in prompt
         assert '"watch_conditions"' in prompt
         assert '"data_limitations"' in prompt
-        assert "quote/daily_bars/technical 存在 stale、fallback、missing、fetch_failed、partial 或 estimated" in prompt
+        assert (
+            "quote/daily_bars/technical 存在 stale、fallback、missing、fetch_failed、partial 或 estimated"
+            in prompt
+        )
         assert "`confidence_level` 不得为高" in prompt
 
 
 # ============================================================
 # AgentExecutor Tests
 # ============================================================
+
 
 class TestAgentExecutor(unittest.TestCase):
     """Test the ReAct loop logic."""
@@ -195,9 +205,13 @@ class TestAgentExecutor(unittest.TestCase):
         executor = AgentExecutor(registry, adapter, max_steps=2)
         captured = {}
 
-        def fake_run_loop(messages, tool_decls, parse_dashboard, progress_callback=None, stock_scope=None):
+        def fake_run_loop(
+            messages, tool_decls, parse_dashboard, progress_callback=None, stock_scope=None
+        ):
             captured["stock_scope"] = stock_scope
-            return AgentResult(success=True, content=json.dumps(SAMPLE_DASHBOARD, ensure_ascii=False))
+            return AgentResult(
+                success=True, content=json.dumps(SAMPLE_DASHBOARD, ensure_ascii=False)
+            )
 
         with patch.object(executor, "_run_loop", side_effect=fake_run_loop):
             result = executor.run("Analyze 600519", context={"stock_code": "600519"})
@@ -230,10 +244,19 @@ class TestAgentExecutor(unittest.TestCase):
         executor = AgentExecutor(_make_registry_with_echo(), _make_mock_adapter(), max_steps=2)
         with (
             patch("ai_stock.agent.conversation.conversation_manager"),
-            patch("ai_stock.agent.executor.build_agent_chat_context_bundle", return_value=SimpleNamespace(context_messages=[])),
-            patch.object(executor, "_run_loop", return_value=AgentResult(success=False, error="test")) as run_loop,
+            patch(
+                "ai_stock.agent.executor.build_agent_chat_context_bundle",
+                return_value=SimpleNamespace(context_messages=[]),
+            ),
+            patch.object(
+                executor, "_run_loop", return_value=AgentResult(success=False, error="test")
+            ) as run_loop,
         ):
-            executor.chat("分析 AAPL", "locked-test", context={"stock_code": "600519", "lock_stock_scope": True})
+            executor.chat(
+                "分析 AAPL",
+                "locked-test",
+                context={"stock_code": "600519", "lock_stock_scope": True},
+            )
 
         messages = run_loop.call_args.args[0]
         self.assertIn("Analyze only that stock", messages[0]["content"])
@@ -352,7 +375,9 @@ class TestAgentExecutor(unittest.TestCase):
             LLMResponse(
                 content="Need quote.",
                 tool_calls=[
-                    ToolCall(id="quote_1", name="get_realtime_quote", arguments={"stock_code": "TTM"}),
+                    ToolCall(
+                        id="quote_1", name="get_realtime_quote", arguments={"stock_code": "TTM"}
+                    ),
                 ],
                 usage={"total_tokens": 10},
                 provider="openai",
@@ -398,7 +423,9 @@ class TestAgentExecutor(unittest.TestCase):
             LLMResponse(
                 content="Need quote.",
                 tool_calls=[
-                    ToolCall(id="quote_1", name="get_realtime_quote", arguments={"stock_code": 123456}),
+                    ToolCall(
+                        id="quote_1", name="get_realtime_quote", arguments={"stock_code": 123456}
+                    ),
                 ],
                 usage={"total_tokens": 10},
                 provider="openai",
@@ -438,7 +465,11 @@ class TestAgentExecutor(unittest.TestCase):
             LLMResponse(
                 content="Need quote.",
                 tool_calls=[
-                    ToolCall(id="quote_1", name="get_realtime_quote", arguments={"stock_code": "000001.SZ"}),
+                    ToolCall(
+                        id="quote_1",
+                        name="get_realtime_quote",
+                        arguments={"stock_code": "000001.SZ"},
+                    ),
                 ],
                 usage={"total_tokens": 10},
                 provider="openai",
@@ -478,7 +509,9 @@ class TestAgentExecutor(unittest.TestCase):
             LLMResponse(
                 content="Need quote.",
                 tool_calls=[
-                    ToolCall(id="quote_1", name="get_realtime_quote", arguments={"stock_code": "AAPL"}),
+                    ToolCall(
+                        id="quote_1", name="get_realtime_quote", arguments={"stock_code": "AAPL"}
+                    ),
                 ],
                 usage={"total_tokens": 10},
                 provider="openai",
@@ -491,7 +524,9 @@ class TestAgentExecutor(unittest.TestCase):
             ),
         ]
         message = "分析 600519 和 AAPL 的差异"
-        scope = resolve_stock_scope(message, {"stock_code": "600519", "stock_name": "贵州茅台"}).stock_scope
+        scope = resolve_stock_scope(
+            message, {"stock_code": "600519", "stock_name": "贵州茅台"}
+        ).stock_scope
 
         result = run_agent_loop(
             messages=[
@@ -518,7 +553,9 @@ class TestAgentExecutor(unittest.TestCase):
             LLMResponse(
                 content="Need quote.",
                 tool_calls=[
-                    ToolCall(id="quote_1", name="get_realtime_quote", arguments={"stock_code": "01810"}),
+                    ToolCall(
+                        id="quote_1", name="get_realtime_quote", arguments={"stock_code": "01810"}
+                    ),
                 ],
                 usage={"total_tokens": 10},
                 provider="openai",
@@ -531,7 +568,9 @@ class TestAgentExecutor(unittest.TestCase):
             ),
         ]
         message = "比较 01810 和 AAPL"
-        scope = resolve_stock_scope(message, {"stock_code": "600519", "stock_name": "贵州茅台"}).stock_scope
+        scope = resolve_stock_scope(
+            message, {"stock_code": "600519", "stock_name": "贵州茅台"}
+        ).stock_scope
 
         result = run_agent_loop(
             messages=[
@@ -558,8 +597,12 @@ class TestAgentExecutor(unittest.TestCase):
             LLMResponse(
                 content="Need quotes.",
                 tool_calls=[
-                    ToolCall(id="quote_1", name="get_realtime_quote", arguments={"stock_code": "AAPL"}),
-                    ToolCall(id="quote_2", name="get_realtime_quote", arguments={"stock_code": "TSLA"}),
+                    ToolCall(
+                        id="quote_1", name="get_realtime_quote", arguments={"stock_code": "AAPL"}
+                    ),
+                    ToolCall(
+                        id="quote_2", name="get_realtime_quote", arguments={"stock_code": "TSLA"}
+                    ),
                 ],
                 usage={"total_tokens": 10},
                 provider="openai",
@@ -572,7 +615,9 @@ class TestAgentExecutor(unittest.TestCase):
             ),
         ]
         message = "AAPL 和 TSLA 哪个更值得买"
-        scope = resolve_stock_scope(message, {"stock_code": "600519", "stock_name": "贵州茅台"}).stock_scope
+        scope = resolve_stock_scope(
+            message, {"stock_code": "600519", "stock_name": "贵州茅台"}
+        ).stock_scope
 
         result = run_agent_loop(
             messages=[
@@ -822,8 +867,12 @@ class TestAgentExecutor(unittest.TestCase):
             LLMResponse(
                 content="Need mixed tools.",
                 tool_calls=[
-                    ToolCall(id="quote_ok", name="get_realtime_quote", arguments={"stock_code": "600519"}),
-                    ToolCall(id="quote_bad", name="get_realtime_quote", arguments={"stock_code": "AAPL"}),
+                    ToolCall(
+                        id="quote_ok", name="get_realtime_quote", arguments={"stock_code": "600519"}
+                    ),
+                    ToolCall(
+                        id="quote_bad", name="get_realtime_quote", arguments={"stock_code": "AAPL"}
+                    ),
                     ToolCall(id="echo_1", name="echo", arguments={"message": "not stock scoped"}),
                 ],
                 usage={"total_tokens": 10},
@@ -1093,7 +1142,9 @@ class TestAgentExecutor(unittest.TestCase):
             },
             {"role": "tool", "tool_call_id": "call_1", "content": "tool-result"},
         ]
-        db = SimpleNamespace(save_agent_provider_turn=MagicMock(side_effect=RuntimeError("db down")))
+        db = SimpleNamespace(
+            save_agent_provider_turn=MagicMock(side_effect=RuntimeError("db down"))
+        )
 
         with patch("ai_stock.agent.executor.get_db", return_value=db):
             with self.assertLogs("ai_stock.agent.executor", level="WARNING") as logs:
@@ -1161,6 +1212,7 @@ class TestAgentExecutor(unittest.TestCase):
 
     def test_tool_execution_error(self):
         """Tool raises exception — should be logged and error sent to LLM."""
+
         def _always_fail():
             raise RuntimeError("db down")
 
@@ -1257,7 +1309,9 @@ class TestAgentExecutor(unittest.TestCase):
             LLMResponse(
                 content="",
                 tool_calls=[
-                    ToolCall(id="q1", name="get_realtime_quote", arguments={"stock_code": "sz000001"}),
+                    ToolCall(
+                        id="q1", name="get_realtime_quote", arguments={"stock_code": "sz000001"}
+                    ),
                 ],
                 usage={"total_tokens": 10},
                 provider="openai",
@@ -1265,7 +1319,9 @@ class TestAgentExecutor(unittest.TestCase):
             LLMResponse(
                 content="",
                 tool_calls=[
-                    ToolCall(id="q2", name="get_realtime_quote", arguments={"stock_code": "000001.SZ"}),
+                    ToolCall(
+                        id="q2", name="get_realtime_quote", arguments={"stock_code": "000001.SZ"}
+                    ),
                 ],
                 usage={"total_tokens": 10},
                 provider="openai",
@@ -1554,6 +1610,7 @@ class TestAgentExecutor(unittest.TestCase):
 # Dashboard parsing
 # ============================================================
 
+
 class TestDashboardParsing(unittest.TestCase):
     """Test parse_dashboard_json with various input formats."""
 
@@ -1584,6 +1641,7 @@ class TestDashboardParsing(unittest.TestCase):
 # ============================================================
 # Serialization
 # ============================================================
+
 
 class TestSerializeToolResult(unittest.TestCase):
     """Test serialize_tool_result for various types."""
@@ -1622,13 +1680,12 @@ class TestSerializeToolResult(unittest.TestCase):
 # User message builder
 # ============================================================
 
+
 class TestBuildUserMessage(unittest.TestCase):
     """Test _build_user_message formatting."""
 
     def setUp(self):
-        self.executor = AgentExecutor(
-            ToolRegistry(), _make_mock_adapter(), max_steps=1
-        )
+        self.executor = AgentExecutor(ToolRegistry(), _make_mock_adapter(), max_steps=1)
 
     def test_basic_message(self):
         msg = self.executor._build_user_message("Analyze 600519")
@@ -1722,6 +1779,7 @@ class TestBuildUserMessage(unittest.TestCase):
 # AgentResult dataclass
 # ============================================================
 
+
 class TestAgentResult(unittest.TestCase):
     """Test AgentResult defaults."""
 
@@ -1736,5 +1794,5 @@ class TestAgentResult(unittest.TestCase):
         self.assertIsNone(r.error)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

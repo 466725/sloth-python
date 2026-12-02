@@ -14,6 +14,7 @@ from tests.unit.llm.litellm_stub import ensure_litellm_stub
 
 ensure_litellm_stub()
 
+
 def _build_optional_module_stubs() -> dict[str, ModuleType]:
     stubs: dict[str, ModuleType] = {}
     google_module: ModuleType | None = None
@@ -68,9 +69,11 @@ class MarketReviewLocalizationTestCase(unittest.TestCase):
                     structured_payload={},
                 )
 
-        with tempfile.TemporaryDirectory() as temp_dir, patch.dict(
-            os.environ, {"DATABASE_PATH": os.path.join(temp_dir, "market.db")}
-        ), patch.object(market_review_module, "MarketAnalyzer", FakeMarketAnalyzer):
+        with (
+            tempfile.TemporaryDirectory() as temp_dir,
+            patch.dict(os.environ, {"DATABASE_PATH": os.path.join(temp_dir, "market.db")}),
+            patch.object(market_review_module, "MarketAnalyzer", FakeMarketAnalyzer),
+        ):
             Config._instance = None
             DatabaseManager.reset_instance()
             try:
@@ -171,14 +174,18 @@ class MarketReviewLocalizationTestCase(unittest.TestCase):
                 self.assertGreater(saved, 0)
                 db = DatabaseManager.get_instance()
                 with db.get_session() as session:
-                    row = session.query(AnalysisHistory).filter(
-                        AnalysisHistory.query_id == "market-task-001"
-                    ).first()
+                    row = (
+                        session.query(AnalysisHistory)
+                        .filter(AnalysisHistory.query_id == "market-task-001")
+                        .first()
+                    )
                     self.assertIsNotNone(row)
                     self.assertEqual(row.id, saved)
                     self.assertEqual(row.code, market_review_module.MARKET_REVIEW_HISTORY_CODE)
                     self.assertEqual(row.name, "大盘复盘")
-                    self.assertEqual(row.report_type, market_review_module.MARKET_REVIEW_REPORT_TYPE)
+                    self.assertEqual(
+                        row.report_type, market_review_module.MARKET_REVIEW_REPORT_TYPE
+                    )
                     self.assertEqual(row.news_content, "## 今日大盘\n\n复盘正文")
                     self.assertIn("# 🎯 大盘复盘", row.raw_result)
                     self.assertIn('"market_light_snapshots"', row.context_snapshot)
@@ -193,6 +200,7 @@ class MarketReviewLocalizationTestCase(unittest.TestCase):
                     os.environ.pop("DATABASE_PATH", None)
                 else:
                     os.environ["DATABASE_PATH"] = old_db_path
+
 
 if __name__ == "__main__":
     unittest.main()

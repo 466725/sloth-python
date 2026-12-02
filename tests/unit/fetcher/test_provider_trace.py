@@ -2,7 +2,7 @@
 import os
 import sys
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 from ai_stock.agent.provider_trace import (  # noqa: E402
     extract_provider_trace_turns,
@@ -18,12 +18,15 @@ def test_trace_model_matches_slashless_openai_namespace_without_widening_model_m
     assert trace_model_matches("openai", "gpt-4o-mini", "gpt-4o-mini") is True
     assert trace_model_matches("anthropic", "gpt-4o-mini", "gpt-4o-mini") is False
     assert trace_model_matches("openai", "gpt-4o-mini", "openai/gpt-4o-mini") is False
-    assert trace_model_matches(
-        "anthropic",
-        "claude-router",
-        "claude-router",
-        current_provider="anthropic",
-    ) is True
+    assert (
+        trace_model_matches(
+            "anthropic",
+            "claude-router",
+            "claude-router",
+            current_provider="anthropic",
+        )
+        is True
+    )
 
 
 def test_resolved_provider_namespace_uses_router_alias_before_slashless_default() -> None:
@@ -98,7 +101,9 @@ def test_extract_trace_scans_only_current_run_and_keeps_multi_step_tool_loop() -
     assert turns[0].must_roundtrip is True
 
 
-def test_extract_trace_drops_deepseek_without_required_tool_reasoning_pair_and_mixed_model() -> None:
+def test_extract_trace_drops_deepseek_without_required_tool_reasoning_pair_and_mixed_model() -> (
+    None
+):
     no_tool_turns, no_tool_diag = extract_provider_trace_turns(
         [
             {"role": "user", "content": "u"},

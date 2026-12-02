@@ -12,7 +12,10 @@ from sqlalchemy import and_, select
 
 from ai_stock.config import get_config
 from ai_stock.core.backtest_engine import OVERALL_SENTINEL_CODE, BacktestEngine, EvaluationConfig
-from ai_stock.market_phase_summary import extract_market_phase_summary, normalize_analysis_phase_bucket
+from ai_stock.market_phase_summary import (
+    extract_market_phase_summary,
+    normalize_analysis_phase_bucket,
+)
 from ai_stock.repositories import BacktestRepository
 from ai_stock.repositories import StockRepository
 from ai_stock.schemas.decision_action import build_action_fields
@@ -94,11 +97,19 @@ class BacktestService:
                         )
                     )
                     continue
-                start_daily = self.stock_repo.get_start_daily(code=analysis.code, analysis_date=analysis_date)
+                start_daily = self.stock_repo.get_start_daily(
+                    code=analysis.code, analysis_date=analysis_date
+                )
 
                 if start_daily is None or start_daily.close is None:
-                    self._try_fill_daily_data(code=analysis.code, analysis_date=analysis_date, eval_window_days=eval_window_days)
-                    start_daily = self.stock_repo.get_start_daily(code=analysis.code, analysis_date=analysis_date)
+                    self._try_fill_daily_data(
+                        code=analysis.code,
+                        analysis_date=analysis_date,
+                        eval_window_days=eval_window_days,
+                    )
+                    start_daily = self.stock_repo.get_start_daily(
+                        code=analysis.code, analysis_date=analysis_date
+                    )
 
                 if start_daily is None or start_daily.close is None:
                     insufficient += 1
@@ -123,7 +134,11 @@ class BacktestService:
                 )
 
                 if len(forward_bars) < int(eval_window_days):
-                    self._try_fill_daily_data(code=analysis.code, analysis_date=start_daily.date, eval_window_days=eval_window_days)
+                    self._try_fill_daily_data(
+                        code=analysis.code,
+                        analysis_date=start_daily.date,
+                        eval_window_days=eval_window_days,
+                    )
                     forward_bars = self.stock_repo.get_forward_bars(
                         code=analysis.code,
                         analysis_date=start_daily.date,
@@ -153,7 +168,9 @@ class BacktestService:
                         analysis_history_id=analysis.id,
                         code=analysis.code,
                         analysis_date=evaluation.get("analysis_date"),
-                        eval_window_days=int(evaluation.get("eval_window_days") or eval_window_days),
+                        eval_window_days=int(
+                            evaluation.get("eval_window_days") or eval_window_days
+                        ),
                         engine_version=str(evaluation.get("engine_version") or engine_version),
                         eval_status=str(evaluation.get("eval_status") or "error"),
                         evaluated_at=datetime.now(),
@@ -231,7 +248,11 @@ class BacktestService:
         engine_version = str(getattr(config, "backtest_engine_version", "v1"))
 
         phase_bucket = self._normalize_phase_filter(analysis_phase)
-        if eval_window_days is None and (analysis_date_from is not None or analysis_date_to is not None or phase_bucket is not None):
+        if eval_window_days is None and (
+            analysis_date_from is not None
+            or analysis_date_to is not None
+            or phase_bucket is not None
+        ):
             eval_window_days = self._infer_eval_window_for_query(
                 code=code,
                 engine_version=engine_version,
@@ -262,7 +283,15 @@ class BacktestService:
             limit=limit,
         )
         items = []
-        for result, stock_name, trend_prediction, _created_at, context_snapshot, raw_result, report_type in rows:
+        for (
+            result,
+            stock_name,
+            trend_prediction,
+            _created_at,
+            context_snapshot,
+            raw_result,
+            report_type,
+        ) in rows:
             summary = extract_market_phase_summary(context_snapshot)
             items.append(
                 self._result_to_dict(
@@ -292,7 +321,11 @@ class BacktestService:
         lookup_code = OVERALL_SENTINEL_CODE if scope == "overall" else code
 
         phase_bucket = self._normalize_phase_filter(analysis_phase)
-        if analysis_date_from is not None or analysis_date_to is not None or phase_bucket is not None:
+        if (
+            analysis_date_from is not None
+            or analysis_date_to is not None
+            or phase_bucket is not None
+        ):
             if eval_window_days is None:
                 eval_window_days = self._infer_eval_window_for_query(
                     code=code,
@@ -314,7 +347,9 @@ class BacktestService:
                         "Phase-filtered summary candidate set matches too many rows; "
                         "narrow the analysis date range, stock code, or evaluation window."
                     )
-                raise ValueError("Date-filtered summary matches too many rows; narrow the analysis date range or stock code.")
+                raise ValueError(
+                    "Date-filtered summary matches too many rows; narrow the analysis date range or stock code."
+                )
             if phase_bucket is not None:
                 rows_with_context = self.repo.list_results_with_context(
                     code=code,
@@ -333,13 +368,17 @@ class BacktestService:
                     for row, snapshot in rows_with_context
                     if self._phase_bucket_from_snapshot(snapshot) == phase_bucket
                 ]
-                phase_counts = self._phase_counts_from_contexts([snapshot for _, snapshot in filtered_pairs])
+                phase_counts = self._phase_counts_from_contexts(
+                    [snapshot for _, snapshot in filtered_pairs]
+                )
                 filtered_rows = [row for row, _ in filtered_pairs]
                 return self._build_dynamic_summary(
                     rows=filtered_rows,
                     scope=scope,
                     code=lookup_code,
-                    eval_window_days=int(eval_window_days) if eval_window_days is not None else None,
+                    eval_window_days=int(eval_window_days)
+                    if eval_window_days is not None
+                    else None,
                     engine_version=engine_version,
                     max_rows=self.MAX_DYNAMIC_SUMMARY_ROWS,
                     phase_breakdown=phase_counts["phase_breakdown"],
@@ -371,19 +410,25 @@ class BacktestService:
             return None
         return self._summary_to_dict(summary)
 
-    def get_global_summary(self, *, eval_window_days: Optional[int] = None) -> Optional[Dict[str, Any]]:
+    def get_global_summary(
+        self, *, eval_window_days: Optional[int] = None
+    ) -> Optional[Dict[str, Any]]:
         """Return overall backtest metrics normalized for Agent memory consumers."""
         return self._normalize_learning_summary(
             self.get_summary(scope="overall", code=None, eval_window_days=eval_window_days)
         )
 
-    def get_stock_summary(self, code: str, *, eval_window_days: Optional[int] = None) -> Optional[Dict[str, Any]]:
+    def get_stock_summary(
+        self, code: str, *, eval_window_days: Optional[int] = None
+    ) -> Optional[Dict[str, Any]]:
         """Return per-stock backtest metrics normalized for Agent memory consumers."""
         return self._normalize_learning_summary(
             self.get_summary(scope="stock", code=code, eval_window_days=eval_window_days)
         )
 
-    def get_skill_summary(self, skill_id: str, *, eval_window_days: Optional[int] = None) -> Optional[Dict[str, Any]]:
+    def get_skill_summary(
+        self, skill_id: str, *, eval_window_days: Optional[int] = None
+    ) -> Optional[Dict[str, Any]]:
         """Return skill-like summary metrics for Agent memory consumers.
 
         The current backtest storage layer only persists overall / per-stock rollups.
@@ -393,7 +438,9 @@ class BacktestService:
         """
         return None
 
-    def get_strategy_summary(self, strategy_id: str, *, eval_window_days: Optional[int] = None) -> Optional[Dict[str, Any]]:
+    def get_strategy_summary(
+        self, strategy_id: str, *, eval_window_days: Optional[int] = None
+    ) -> Optional[Dict[str, Any]]:
         """Compatibility wrapper for legacy strategy-based callers."""
         summary = self.get_skill_summary(strategy_id, eval_window_days=eval_window_days)
         if summary is None:
@@ -450,7 +497,9 @@ class BacktestService:
         while True:
             remaining_probe_rows = self.MAX_DYNAMIC_SUMMARY_ROWS + 1 - scanned
             if remaining_probe_rows <= 0:
-                raise ValueError("Phase-filtered results match too many rows; narrow the analysis date range or stock code.")
+                raise ValueError(
+                    "Phase-filtered results match too many rows; narrow the analysis date range or stock code."
+                )
             batch_limit = min(batch_size, remaining_probe_rows)
             batch = self.repo.get_results_with_context_batch(
                 code=code,
@@ -466,7 +515,9 @@ class BacktestService:
                 break
             scanned += len(batch)
             if scanned > self.MAX_DYNAMIC_SUMMARY_ROWS:
-                raise ValueError("Phase-filtered results match too many rows; narrow the analysis date range or stock code.")
+                raise ValueError(
+                    "Phase-filtered results match too many rows; narrow the analysis date range or stock code."
+                )
             sql_offset += len(batch)
             for (
                 result,
@@ -482,7 +533,17 @@ class BacktestService:
                 if bucket != phase_bucket:
                     continue
                 if matched_total >= page_offset and len(page_rows) < limit:
-                    page_rows.append((result, stock_name, trend_prediction, summary, bucket, raw_result, report_type))
+                    page_rows.append(
+                        (
+                            result,
+                            stock_name,
+                            trend_prediction,
+                            summary,
+                            bucket,
+                            raw_result,
+                            report_type,
+                        )
+                    )
                 matched_total += 1
             if len(batch) < batch_limit:
                 break
@@ -510,7 +571,9 @@ class BacktestService:
             return None
         allowed = {"premarket", "intraday", "postmarket", "unknown"}
         if text not in allowed:
-            raise ValueError("analysis_phase must be one of premarket, intraday, postmarket, unknown")
+            raise ValueError(
+                "analysis_phase must be one of premarket, intraday, postmarket, unknown"
+            )
         return text
 
     @staticmethod
@@ -524,12 +587,18 @@ class BacktestService:
         return cls._phase_bucket_from_summary(extract_market_phase_summary(context_snapshot))
 
     @classmethod
-    def _phase_counts_from_contexts(cls, snapshots: List[Optional[str]]) -> Dict[str, Dict[str, int]]:
+    def _phase_counts_from_contexts(
+        cls, snapshots: List[Optional[str]]
+    ) -> Dict[str, Dict[str, int]]:
         phase_breakdown = {"premarket": 0, "intraday": 0, "postmarket": 0, "unknown": 0}
         raw_phase_counts: Dict[str, int] = {}
         for snapshot in snapshots:
             summary = extract_market_phase_summary(snapshot)
-            raw_phase = str(summary.get("phase")) if isinstance(summary, dict) and summary.get("phase") else "unknown"
+            raw_phase = (
+                str(summary.get("phase"))
+                if isinstance(summary, dict) and summary.get("phase")
+                else "unknown"
+            )
             raw_phase_counts[raw_phase] = raw_phase_counts.get(raw_phase, 0) + 1
             bucket = cls._phase_bucket_from_summary(summary)
             phase_breakdown[bucket] = phase_breakdown.get(bucket, 0) + 1
@@ -541,10 +610,14 @@ class BacktestService:
             return parsed
         if getattr(analysis, "created_at", None):
             return analysis.created_at.date()
-        logger.warning(f"无法确定分析日期，跳过记录: {analysis.code}#{getattr(analysis, 'id', '?')}")
+        logger.warning(
+            f"无法确定分析日期，跳过记录: {analysis.code}#{getattr(analysis, 'id', '?')}"
+        )
         return None
 
-    def _try_fill_daily_data(self, *, code: str, analysis_date: date, eval_window_days: int) -> None:
+    def _try_fill_daily_data(
+        self, *, code: str, analysis_date: date, eval_window_days: int
+    ) -> None:
         try:
             from ai_stock.stock_data.base import DataFetcherManager
 
@@ -563,17 +636,23 @@ class BacktestService:
         except Exception as exc:
             logger.warning(f"补全日线数据失败({code}): {exc}")
 
-    def _recompute_summaries(self, *, touched_codes: List[str], eval_window_days: int, engine_version: str) -> None:
+    def _recompute_summaries(
+        self, *, touched_codes: List[str], eval_window_days: int, engine_version: str
+    ) -> None:
         with self.db.get_session() as session:
             # overall
-            overall_rows = session.execute(
-                select(BacktestResult).where(
-                    and_(
-                        BacktestResult.eval_window_days == eval_window_days,
-                        BacktestResult.engine_version == engine_version,
+            overall_rows = (
+                session.execute(
+                    select(BacktestResult).where(
+                        and_(
+                            BacktestResult.eval_window_days == eval_window_days,
+                            BacktestResult.engine_version == engine_version,
+                        )
                     )
                 )
-            ).scalars().all()
+                .scalars()
+                .all()
+            )
             overall_data = BacktestEngine.compute_summary(
                 results=overall_rows,
                 scope="overall",
@@ -585,15 +664,19 @@ class BacktestService:
             self.repo.upsert_summary(overall_summary)
 
             for code in touched_codes:
-                rows = session.execute(
-                    select(BacktestResult).where(
-                        and_(
-                            BacktestResult.code == code,
-                            BacktestResult.eval_window_days == eval_window_days,
-                            BacktestResult.engine_version == engine_version,
+                rows = (
+                    session.execute(
+                        select(BacktestResult).where(
+                            and_(
+                                BacktestResult.code == code,
+                                BacktestResult.eval_window_days == eval_window_days,
+                                BacktestResult.engine_version == engine_version,
+                            )
                         )
                     )
-                ).scalars().all()
+                    .scalars()
+                    .all()
+                )
                 data = BacktestEngine.compute_summary(
                     results=rows,
                     scope="stock",
@@ -629,7 +712,9 @@ class BacktestService:
             take_profit_trigger_rate=summary_data.get("take_profit_trigger_rate"),
             ambiguous_rate=summary_data.get("ambiguous_rate"),
             avg_days_to_first_hit=summary_data.get("avg_days_to_first_hit"),
-            advice_breakdown_json=json.dumps(summary_data.get("advice_breakdown") or {}, ensure_ascii=False),
+            advice_breakdown_json=json.dumps(
+                summary_data.get("advice_breakdown") or {}, ensure_ascii=False
+            ),
             diagnostics_json=json.dumps(summary_data.get("diagnostics") or {}, ensure_ascii=False),
         )
 
@@ -715,7 +800,9 @@ class BacktestService:
             "take_profit_trigger_rate": row.take_profit_trigger_rate,
             "ambiguous_rate": row.ambiguous_rate,
             "avg_days_to_first_hit": row.avg_days_to_first_hit,
-            "advice_breakdown": json.loads(row.advice_breakdown_json) if row.advice_breakdown_json else {},
+            "advice_breakdown": json.loads(row.advice_breakdown_json)
+            if row.advice_breakdown_json
+            else {},
             "diagnostics": json.loads(row.diagnostics_json) if row.diagnostics_json else {},
         }
 
@@ -726,7 +813,9 @@ class BacktestService:
             return None
 
         normalized = dict(summary)
-        normalized["win_rate"] = BacktestService._pct_to_ratio(summary.get("win_rate_pct"), default=0.5)
+        normalized["win_rate"] = BacktestService._pct_to_ratio(
+            summary.get("win_rate_pct"), default=0.5
+        )
         normalized["direction_accuracy"] = BacktestService._pct_to_ratio(
             summary.get("direction_accuracy_pct"),
             default=0.5,
@@ -742,7 +831,7 @@ class BacktestService:
     def _pct_to_ratio(value: Optional[float], default: float = 0.0) -> float:
         try:
             return float(value) / 100.0
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return default
 
     @staticmethod
@@ -751,7 +840,7 @@ class BacktestService:
             return None
         try:
             actual_return = float(value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return None
         if actual_return > 0:
             return "up"
@@ -771,15 +860,19 @@ class BacktestService:
         phase_breakdown: Optional[Dict[str, int]] = None,
         raw_phase_counts: Optional[Dict[str, int]] = None,
     ) -> Dict[str, Any]:
-        filtered_rows = [row for row in rows if getattr(row, "engine_version", None) == engine_version]
+        filtered_rows = [
+            row for row in rows if getattr(row, "engine_version", None) == engine_version
+        ]
         if eval_window_days is not None:
             summary_window_days = int(eval_window_days)
         else:
-            window_values = sorted({
-                int(row.eval_window_days)
-                for row in filtered_rows
-                if getattr(row, "eval_window_days", None) is not None
-            })
+            window_values = sorted(
+                {
+                    int(row.eval_window_days)
+                    for row in filtered_rows
+                    if getattr(row, "eval_window_days", None) is not None
+                }
+            )
             if len(window_values) > 1:
                 logger.warning(
                     "Multiple eval_window_days values found for dynamic summary; using %s for engine_version=%s, scope=%s, code=%s",
@@ -794,7 +887,9 @@ class BacktestService:
                 summary_window_days = int(getattr(get_config(), "backtest_eval_window_days", 10))
 
         filtered_rows = [
-            row for row in filtered_rows if getattr(row, "eval_window_days", None) == summary_window_days
+            row
+            for row in filtered_rows
+            if getattr(row, "eval_window_days", None) == summary_window_days
         ]
 
         if max_rows is not None and len(filtered_rows) > max_rows:
@@ -817,6 +912,8 @@ class BacktestService:
         if raw_phase_counts is not None:
             diagnostics["raw_phase_counts"] = raw_phase_counts
         summary["diagnostics"] = diagnostics
-        summary["code"] = None if summary.get("code") == OVERALL_SENTINEL_CODE else summary.get("code")
+        summary["code"] = (
+            None if summary.get("code") == OVERALL_SENTINEL_CODE else summary.get("code")
+        )
         summary["computed_at"] = datetime.now().isoformat()
         return summary

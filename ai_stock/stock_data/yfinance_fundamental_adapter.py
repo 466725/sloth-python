@@ -22,6 +22,7 @@ This adapter intentionally treats every yfinance call as best-effort and never
 raises to caller. Partial metadata is allowed; downstream `_infer_block_status` will
 mark the block as ``partial`` when only some fields are populated.
 """
+
 from __future__ import annotations
 
 import logging
@@ -52,7 +53,7 @@ def _safe_float(value: Any) -> Optional[float]:
         return None
     try:
         result = float(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
     if result != result:  # NaN guard
         return None
@@ -111,7 +112,7 @@ def _epoch_to_date(value: Any) -> Optional[str]:
         return None
     try:
         return datetime.fromtimestamp(raw, tz=timezone.utc).date().isoformat()
-    except (OverflowError, OSError, ValueError):
+    except OverflowError, OSError, ValueError:
         return None
 
 
@@ -176,8 +177,12 @@ class YfinanceFundamentalAdapter:
             info = {}
 
         # Keep statement currency separate from trading currency for dividend yield.
-        financial_currency = str(info.get("financialCurrency") or info.get("currency") or "").upper() or None
-        dividend_currency = str(info.get("currency") or info.get("financialCurrency") or "").upper() or None
+        financial_currency = (
+            str(info.get("financialCurrency") or info.get("currency") or "").upper() or None
+        )
+        dividend_currency = (
+            str(info.get("currency") or info.get("financialCurrency") or "").upper() or None
+        )
 
         # ---------------- growth block ----------------
         growth_payload: Dict[str, Any] = {
@@ -205,7 +210,10 @@ class YfinanceFundamentalAdapter:
             income_df = None
         if income_df is not None and not income_df.empty:
             try:
-                if all(hasattr(col, "to_pydatetime") or isinstance(col, (datetime, pd.Timestamp)) for col in income_df.columns):
+                if all(
+                    hasattr(col, "to_pydatetime") or isinstance(col, (datetime, pd.Timestamp))
+                    for col in income_df.columns
+                ):
                     income_df = income_df.reindex(columns=sorted(income_df.columns, reverse=True))
                 first_col = income_df.columns[0]
                 ts = pd.to_datetime(first_col, errors="coerce")
@@ -281,14 +289,16 @@ class YfinanceFundamentalAdapter:
                         event_date = pd.Timestamp(ts).date().isoformat()
                     except Exception:
                         continue
-                    events.append({
-                        "event_date": event_date,
-                        "ex_dividend_date": event_date,
-                        "record_date": None,
-                        "announcement_date": None,
-                        "cash_dividend_per_share": per_share,
-                        "is_pre_tax": True,
-                    })
+                    events.append(
+                        {
+                            "event_date": event_date,
+                            "ex_dividend_date": event_date,
+                            "record_date": None,
+                            "announcement_date": None,
+                            "cash_dividend_per_share": per_share,
+                            "is_pre_tax": True,
+                        }
+                    )
                 ttm_events = []
                 for item in events:
                     try:
@@ -303,7 +313,9 @@ class YfinanceFundamentalAdapter:
         else:
             ttm_events = []
 
-        ttm_cash = sum(item["cash_dividend_per_share"] for item in ttm_events) if ttm_events else None
+        ttm_cash = (
+            sum(item["cash_dividend_per_share"] for item in ttm_events) if ttm_events else None
+        )
         if ttm_cash is None:
             ttm_cash = _safe_float(info.get("trailingAnnualDividendRate"))
 
@@ -356,9 +368,7 @@ class YfinanceFundamentalAdapter:
             result["source_chain"].append("belong_boards:yfinance.info")
 
         has_content = bool(
-            result.get("growth")
-            or result.get("earnings")
-            or result.get("belong_boards")
+            result.get("growth") or result.get("earnings") or result.get("belong_boards")
         )
         result["status"] = "partial" if has_content else "not_supported"
         return result

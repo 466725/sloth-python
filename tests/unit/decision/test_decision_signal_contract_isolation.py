@@ -73,7 +73,9 @@ ALLOWED_SHARED_FIELDS = {
         ReportDetails,
     ],
 )
-def test_decision_signal_fields_do_not_leak_into_primary_contracts(schema_model: type[BaseModel]) -> None:
+def test_decision_signal_fields_do_not_leak_into_primary_contracts(
+    schema_model: type[BaseModel],
+) -> None:
     fields = set(schema_model.model_fields)
 
     assert not fields & FORBIDDEN_PRIMARY_CONTRACT_SIGNAL_FIELDS

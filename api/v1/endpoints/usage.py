@@ -50,7 +50,9 @@ def _enrich_call_record(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _build_summary_payload(period: str, from_dt: datetime, to_dt: datetime, data: dict[str, Any]) -> dict[str, Any]:
+def _build_summary_payload(
+    period: str, from_dt: datetime, to_dt: datetime, data: dict[str, Any]
+) -> dict[str, Any]:
     return {
         "period": period,
         "from_date": from_dt.date().isoformat(),

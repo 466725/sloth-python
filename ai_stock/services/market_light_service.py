@@ -118,7 +118,7 @@ def _extract_region_snapshot(raw_context_snapshot: Any, region: str) -> Optional
             if isinstance(raw_context_snapshot, str)
             else raw_context_snapshot
         )
-    except (TypeError, json.JSONDecodeError):
+    except TypeError, json.JSONDecodeError:
         return None
     if not isinstance(payload, dict):
         return None

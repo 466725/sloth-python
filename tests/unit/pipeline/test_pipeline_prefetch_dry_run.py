@@ -88,8 +88,7 @@ class TestPipelinePrefetchBehavior(unittest.TestCase):
         )
 
         task_reference_times = [
-            call.kwargs["current_time"]
-            for call in pipeline.process_single_stock.call_args_list
+            call.kwargs["current_time"] for call in pipeline.process_single_stock.call_args_list
         ]
         stats_reference_times = [
             call.kwargs["current_time"]

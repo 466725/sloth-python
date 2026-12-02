@@ -92,8 +92,17 @@ class BacktestEngine:
     # English patterns include trailing space in their canonical form; rstrip is
     # applied during matching so "do not" matches prefix "do not " or "do not".
     _NEGATION_PATTERNS = (
-        "not", "don't", "do not", "no", "never", "avoid",  # English
-        "不要", "不", "别", "勿", "没有",  # Chinese
+        "not",
+        "don't",
+        "do not",
+        "no",
+        "never",
+        "avoid",  # English
+        "不要",
+        "不",
+        "别",
+        "勿",
+        "没有",  # Chinese
     )
 
     _NEGATION_CONNECTOR_WORDS = (
@@ -148,7 +157,9 @@ class BacktestEngine:
                 hold_pos is None or wait_pos < hold_pos
             ):
                 return "cash"
-        if cls._matches_intent(text, cls._BULLISH_KEYWORDS) or cls._matches_intent(text, cls._HOLD_KEYWORDS):
+        if cls._matches_intent(text, cls._BULLISH_KEYWORDS) or cls._matches_intent(
+            text, cls._HOLD_KEYWORDS
+        ):
             return "long"
         if cls._matches_intent(text, cls._WAIT_KEYWORDS):
             return "cash"
@@ -341,7 +352,9 @@ class BacktestEngine:
                 "engine_version": config.engine_version,
                 "direction_expected": direction_expected,
                 "eval_status": "unable",
-                "unable_reason": "missing_end_close" if raw_end_close is None else "invalid_end_close",
+                "unable_reason": "missing_end_close"
+                if raw_end_close is None
+                else "invalid_end_close",
                 "start_price": start_price_value,
                 "end_close": end_close,
                 "max_high": max_high,
@@ -378,7 +391,9 @@ class BacktestEngine:
 
         total = len(results_list)
         completed = [r for r in results_list if (r.eval_status or "") == "completed"]
-        insufficient_count = sum(1 for r in results_list if (r.eval_status or "") == "insufficient_data")
+        insufficient_count = sum(
+            1 for r in results_list if (r.eval_status or "") == "insufficient_data"
+        )
 
         long_count = sum(1 for r in completed if (r.position_recommendation or "") == "long")
         cash_count = sum(1 for r in completed if (r.position_recommendation or "") == "cash")
@@ -390,11 +405,15 @@ class BacktestEngine:
         direction_denominator = sum(1 for r in completed if r.direction_correct is not None)
         direction_numerator = sum(1 for r in completed if r.direction_correct is True)
         direction_accuracy_pct = (
-            round(direction_numerator / direction_denominator * 100, 2) if direction_denominator else None
+            round(direction_numerator / direction_denominator * 100, 2)
+            if direction_denominator
+            else None
         )
 
         win_loss_denominator = win_count + loss_count
-        win_rate_pct = round(win_count / win_loss_denominator * 100, 2) if win_loss_denominator else None
+        win_rate_pct = (
+            round(win_count / win_loss_denominator * 100, 2) if win_loss_denominator else None
+        )
         neutral_rate_pct = round(neutral_count / len(completed) * 100, 2) if completed else None
 
         avg_stock_return_pct = cls._average([r.stock_return_pct for r in completed])
@@ -406,7 +425,12 @@ class BacktestEngine:
             if (r.position_recommendation or "") == "long" and r.hit_stop_loss is not None
         ]
         stop_loss_trigger_rate = (
-            round(sum(1 for r in stop_applicable if r.hit_stop_loss is True) / len(stop_applicable) * 100, 2)
+            round(
+                sum(1 for r in stop_applicable if r.hit_stop_loss is True)
+                / len(stop_applicable)
+                * 100,
+                2,
+            )
             if stop_applicable
             else None
         )
@@ -418,7 +442,9 @@ class BacktestEngine:
         ]
         take_profit_trigger_rate = (
             round(
-                sum(1 for r in take_profit_applicable if r.hit_take_profit is True) / len(take_profit_applicable) * 100,
+                sum(1 for r in take_profit_applicable if r.hit_take_profit is True)
+                / len(take_profit_applicable)
+                * 100,
                 2,
             )
             if take_profit_applicable
@@ -445,7 +471,8 @@ class BacktestEngine:
             [
                 float(r.first_hit_trading_days)
                 for r in any_target_applicable
-                if r.first_hit_trading_days is not None and (r.first_hit or "") in ("stop_loss", "take_profit", "ambiguous")
+                if r.first_hit_trading_days is not None
+                and (r.first_hit or "") in ("stop_loss", "take_profit", "ambiguous")
             ]
         )
 
@@ -561,7 +588,7 @@ class BacktestEngine:
             if neg_idx < 0:
                 continue
 
-            suffix_gap = lookback[neg_idx + len(neg):].strip()
+            suffix_gap = lookback[neg_idx + len(neg) :].strip()
             if not suffix_gap:
                 return True
             if any(ch in suffix_gap for ch in "，,。；;:!?！？"):
@@ -680,7 +707,7 @@ class BacktestEngine:
             return None
         try:
             number = float(value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return None
         return number if math.isfinite(number) else None
 
@@ -789,7 +816,9 @@ class BacktestEngine:
         breakdown: Dict[str, Dict[str, int]] = {}
         for row in results:
             raw_advice = row.operation_advice
-            advice = (raw_advice if isinstance(raw_advice, str) else str(raw_advice or "")).strip() or "(unknown)"
+            advice = (
+                raw_advice if isinstance(raw_advice, str) else str(raw_advice or "")
+            ).strip() or "(unknown)"
             bucket = breakdown.setdefault(advice, {"total": 0, "win": 0, "loss": 0, "neutral": 0})
             bucket["total"] += 1
             outcome = (row.outcome or "").strip()

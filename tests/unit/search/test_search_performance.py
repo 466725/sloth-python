@@ -21,9 +21,15 @@ class TestSearchPerformance:
     def test_resolve_name_to_code_fast_path_throughput(self, mock_akshare):
         """Benchmark the common fast paths without typo/fuzzy fallbacks dominating runtime."""
         inputs = [
-            "600519", "00700", "AAPL", "TSLA",
-            "贵州茅台", "平安银行", "阿里巴巴",
-            "aaaaaaa", "1234567",
+            "600519",
+            "00700",
+            "AAPL",
+            "TSLA",
+            "贵州茅台",
+            "平安银行",
+            "阿里巴巴",
+            "aaaaaaa",
+            "1234567",
         ]
 
         # Warm caches/import paths before timing.
@@ -86,6 +92,6 @@ class TestSearchPerformance:
         avg_ms = (duration / iterations) * 1000
 
         print(f"\nFuzzy match (5000 stocks) avg time: {avg_ms:.2f}ms")
-        # Fuzzy matching 5000 strings is CPU intensive. 
+        # Fuzzy matching 5000 strings is CPU intensive.
         # Aiming for < 100ms per request on a standard CI environment.
         assert avg_ms < 200, f"Fuzzy matching too slow: {avg_ms:.2f}ms"

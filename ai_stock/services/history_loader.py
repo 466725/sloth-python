@@ -6,6 +6,7 @@ Provides:
 
 Fixes #1066 – eliminates 45+ redundant HTTP requests per stock in Agent mode.
 """
+
 from __future__ import annotations
 
 import contextvars
@@ -24,7 +25,8 @@ _CACHE_MIN_RECORDS = 30
 # all agent tool threads via copy_context().run().
 # ---------------------------------------------------------------------------
 _frozen_target_date: contextvars.ContextVar[Optional[date]] = contextvars.ContextVar(
-    "_frozen_target_date", default=None,
+    "_frozen_target_date",
+    default=None,
 )
 
 
@@ -53,6 +55,7 @@ def _get_fetcher_manager():
         with _fetcher_lock:
             if _fetcher_singleton is None:
                 from ai_stock.stock_data import DataFetcherManager
+
                 _fetcher_singleton = DataFetcherManager()
     return _fetcher_singleton
 
@@ -156,7 +159,9 @@ def load_history_df(
             df = pd.DataFrame([b.to_dict() for b in bars])
             logger.debug(
                 "load_history_df(%s): %d bars from DB (requested %d)",
-                stock_code, len(df), days,
+                stock_code,
+                len(df),
+                days,
             )
             return df, "db_cache"
     except Exception as e:

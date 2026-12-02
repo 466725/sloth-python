@@ -126,7 +126,7 @@ def _as_mapping(value: Any) -> Optional[Mapping[str, Any]]:
     if isinstance(value, str) and value.strip():
         try:
             parsed = json.loads(value)
-        except (json.JSONDecodeError, TypeError, ValueError):
+        except json.JSONDecodeError, TypeError, ValueError:
             return None
         return parsed if isinstance(parsed, Mapping) else None
     return None

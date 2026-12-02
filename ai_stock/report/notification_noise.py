@@ -25,7 +25,9 @@ except Exception:  # pragma: no cover
 logger = logging.getLogger(__name__)
 
 NOTIFICATION_SEVERITIES: Tuple[str, ...] = ("info", "warning", "error", "critical")
-NOTIFICATION_SEVERITY_RANK = {severity: index for index, severity in enumerate(NOTIFICATION_SEVERITIES)}
+NOTIFICATION_SEVERITY_RANK = {
+    severity: index for index, severity in enumerate(NOTIFICATION_SEVERITIES)
+}
 DEFAULT_NOTIFICATION_SEVERITY_BY_ROUTE = {
     "report": "info",
     "alert": "warning",
@@ -82,7 +84,9 @@ def is_supported_notification_severity(value: object) -> bool:
     return str(value or "").strip().lower() in NOTIFICATION_SEVERITY_RANK
 
 
-def normalize_notification_severity(route_type: Optional[str], severity: Optional[str] = None) -> str:
+def normalize_notification_severity(
+    route_type: Optional[str], severity: Optional[str] = None
+) -> str:
     """Normalize explicit severity, or derive a default from route type."""
     explicit = str(severity or "").strip().lower()
     if explicit in NOTIFICATION_SEVERITY_RANK:
@@ -133,14 +137,14 @@ def _cleanup_expired(now_ts: float) -> None:
     for key in expired_dedup:
         _dedup_expires_at.pop(key, None)
 
-    expired_cooldown = [key for key, expires_at in _cooldown_expires_at.items() if expires_at <= now_ts]
+    expired_cooldown = [
+        key for key, expires_at in _cooldown_expires_at.items() if expires_at <= now_ts
+    ]
     for key in expired_cooldown:
         _cooldown_expires_at.pop(key, None)
 
     expired_dedup_inflight = [
-        key
-        for key, (expires_at, _token) in _dedup_inflight_until.items()
-        if expires_at <= now_ts
+        key for key, (expires_at, _token) in _dedup_inflight_until.items() if expires_at <= now_ts
     ]
     for key in expired_dedup_inflight:
         _dedup_inflight_until.pop(key, None)
@@ -243,8 +247,13 @@ def _evaluate_notification_noise(
 
     if min_severity_raw:
         if min_severity_raw not in NOTIFICATION_SEVERITY_RANK:
-            logger.warning("NOTIFICATION_MIN_SEVERITY=%s 无效，将忽略最低级别过滤", min_severity_raw)
-        elif NOTIFICATION_SEVERITY_RANK[resolved_severity] < NOTIFICATION_SEVERITY_RANK[min_severity_raw]:
+            logger.warning(
+                "NOTIFICATION_MIN_SEVERITY=%s 无效，将忽略最低级别过滤", min_severity_raw
+            )
+        elif (
+            NOTIFICATION_SEVERITY_RANK[resolved_severity]
+            < NOTIFICATION_SEVERITY_RANK[min_severity_raw]
+        ):
             return NotificationNoiseDecision(
                 should_send=False,
                 reason_code="min_severity",
@@ -346,7 +355,9 @@ def release_notification_noise(decision: NotificationNoiseDecision) -> None:
         logger.warning("通知降噪发送中状态释放失败，忽略该错误: %s", exc)
 
 
-def record_notification_noise(decision: NotificationNoiseDecision, now: Optional[datetime] = None) -> None:
+def record_notification_noise(
+    decision: NotificationNoiseDecision, now: Optional[datetime] = None
+) -> None:
     """Record dedup/cooldown state after a static notification send succeeds."""
     if not decision.should_send or decision.evaluated_at is None:
         return

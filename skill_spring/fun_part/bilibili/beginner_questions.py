@@ -13,7 +13,13 @@ for num in range(1, 6):
 
 
 # Fibonacci Sequence
-(a, b,) = (0, 1,)
+(
+    a,
+    b,
+) = (
+    0,
+    1,
+)
 for i in range(1, 10):
     print("a: " + str(a) + "; b: " + str(b))
     a, b = b, a + b

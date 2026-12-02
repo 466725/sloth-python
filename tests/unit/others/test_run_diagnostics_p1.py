@@ -146,9 +146,7 @@ class RunDiagnosticsP1TestCase(unittest.TestCase):
         self.assertEqual(stored.status, TaskStatus.COMPLETED)
 
     def test_daily_data_provider_runs_record_failure_then_success(self) -> None:
-        manager = DataFetcherManager(
-            fetchers=[_FailingDailyFetcher(), _SuccessfulDailyFetcher()]
-        )
+        manager = DataFetcherManager(fetchers=[_FailingDailyFetcher(), _SuccessfulDailyFetcher()])
         token = activate_run_diagnostic_context(
             trace_id="trace-daily",
             query_id="query-daily",
@@ -164,7 +162,9 @@ class RunDiagnosticsP1TestCase(unittest.TestCase):
         self.assertFalse(df.empty)
         self.assertEqual(source, "SuccessfulDailyFetcher")
         runs = snapshot["provider_runs"]
-        self.assertEqual([run["provider"] for run in runs], ["FailingDailyFetcher", "SuccessfulDailyFetcher"])
+        self.assertEqual(
+            [run["provider"] for run in runs], ["FailingDailyFetcher", "SuccessfulDailyFetcher"]
+        )
         self.assertFalse(runs[0]["success"])
         self.assertEqual(runs[0]["fallback_to"], "SuccessfulDailyFetcher")
         self.assertNotIn("secret-token", runs[0]["error_message_sanitized"])
@@ -216,7 +216,9 @@ class RunDiagnosticsP1TestCase(unittest.TestCase):
         self.assertNotIn("secret", message)
         self.assertNotIn("example.com/webhook", message)
 
-    def test_diagnostic_event_sink_receives_provider_llm_history_and_notification_events(self) -> None:
+    def test_diagnostic_event_sink_receives_provider_llm_history_and_notification_events(
+        self,
+    ) -> None:
         events = []
         token = activate_run_diagnostic_context(
             trace_id="trace-flow",
@@ -234,7 +236,11 @@ class RunDiagnosticsP1TestCase(unittest.TestCase):
                 latency_ms=12,
                 record_count=3,
             )
-            from ai_stock.services.run_diagnostics import record_history_run, record_llm_run, record_notification_run
+            from ai_stock.services.run_diagnostics import (
+                record_history_run,
+                record_llm_run,
+                record_notification_run,
+            )
 
             record_llm_run(success=True, model="deepseek-chat", duration_ms=34)
             record_history_run(report_saved=True, metadata_saved=True, analysis_history_id=7)
@@ -289,9 +295,7 @@ class RunDiagnosticsP1TestCase(unittest.TestCase):
             reset_run_diagnostic_context(token)
 
         provider_node_ids = [
-            event["metadata"]["node"]["id"]
-            for event in events
-            if event["type"] == "provider_run"
+            event["metadata"]["node"]["id"] for event in events if event["type"] == "provider_run"
         ]
         self.assertEqual(
             provider_node_ids,
@@ -339,16 +343,16 @@ class RunDiagnosticsP1TestCase(unittest.TestCase):
 
         payload = json.dumps(events, ensure_ascii=False)
         for leaked in (
-                "/home/activer",
-                "Users",
-                "full-user-prompt",
-                "full-raw-response",
-                "full prompt body",
-                "full raw body",
-                "hooks.example.com/webhook",
-                "sk-live-secret",
-                "proxy_user",
-                "proxy_pass",
+            "/home/activer",
+            "Users",
+            "full-user-prompt",
+            "full-raw-response",
+            "full prompt body",
+            "full raw body",
+            "hooks.example.com/webhook",
+            "sk-live-secret",
+            "proxy_user",
+            "proxy_pass",
         ):
             self.assertNotIn(leaked, payload)
         self.assertIn("<redacted-path>", payload)

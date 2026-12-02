@@ -64,9 +64,7 @@ class _FakeDb:
 
     def get_data_range(self, code: str, start_date: date, end_date: date):
         rows = [
-            row
-            for row in self.rows_by_code.get(code, [])
-            if start_date <= row.date <= end_date
+            row for row in self.rows_by_code.get(code, []) if start_date <= row.date <= end_date
         ]
         return sorted(rows, key=lambda row: row.date)
 
@@ -89,8 +87,10 @@ class DailyHistoryCacheToolTest(unittest.TestCase):
         db = _FakeDb({"600519": _rows("600519", target, 30)})
         manager = SimpleNamespace(get_daily_data=MagicMock())
 
-        with patch("ai_stock.storage.get_db", return_value=db), \
-             patch("ai_stock.services.history_loader._get_fetcher_manager", return_value=manager):
+        with (
+            patch("ai_stock.storage.get_db", return_value=db),
+            patch("ai_stock.services.history_loader._get_fetcher_manager", return_value=manager),
+        ):
             result = self._run_with_frozen_date(target, "600519", days=60)
 
         self.assertEqual(result["source"], "db_cache")
@@ -112,8 +112,10 @@ class DailyHistoryCacheToolTest(unittest.TestCase):
         )
         manager = SimpleNamespace(get_daily_data=MagicMock())
 
-        with patch("ai_stock.storage.get_db", return_value=db), \
-             patch("ai_stock.services.history_loader._get_fetcher_manager", return_value=manager):
+        with (
+            patch("ai_stock.storage.get_db", return_value=db),
+            patch("ai_stock.services.history_loader._get_fetcher_manager", return_value=manager),
+        ):
             result = self._run_with_frozen_date(target, "1810.HK", days=60)
 
         self.assertEqual(result["code"], "1810.HK")
@@ -130,8 +132,10 @@ class DailyHistoryCacheToolTest(unittest.TestCase):
         )
         manager = SimpleNamespace(get_daily_data=MagicMock())
 
-        with patch("ai_stock.storage.get_db", return_value=db), \
-             patch("ai_stock.services.history_loader._get_fetcher_manager", return_value=manager):
+        with (
+            patch("ai_stock.storage.get_db", return_value=db),
+            patch("ai_stock.services.history_loader._get_fetcher_manager", return_value=manager),
+        ):
             result = self._run_with_frozen_date(target, "1810.HK", days=60)
 
         self.assertEqual(result["code"], "1810.HK")
@@ -148,9 +152,11 @@ class DailyHistoryCacheToolTest(unittest.TestCase):
         )
         manager = SimpleNamespace(get_daily_data=MagicMock(return_value=(df, "Fetcher")))
 
-        with patch("ai_stock.storage.get_db", return_value=db), \
-             patch("ai_stock.agent.tools.data_tools._get_db", return_value=db), \
-             patch("ai_stock.services.history_loader._get_fetcher_manager", return_value=manager):
+        with (
+            patch("ai_stock.storage.get_db", return_value=db),
+            patch("ai_stock.agent.tools.data_tools._get_db", return_value=db),
+            patch("ai_stock.services.history_loader._get_fetcher_manager", return_value=manager),
+        ):
             result = self._run_with_frozen_date(target, "600519", days=60)
 
         manager.get_daily_data.assert_called_once_with("600519", days=60)
@@ -168,9 +174,11 @@ class DailyHistoryCacheToolTest(unittest.TestCase):
         )
         manager = SimpleNamespace(get_daily_data=MagicMock(return_value=(df, "Fetcher")))
 
-        with patch("ai_stock.storage.get_db", return_value=db), \
-             patch("ai_stock.agent.tools.data_tools._get_db", return_value=db), \
-             patch("ai_stock.services.history_loader._get_fetcher_manager", return_value=manager):
+        with (
+            patch("ai_stock.storage.get_db", return_value=db),
+            patch("ai_stock.agent.tools.data_tools._get_db", return_value=db),
+            patch("ai_stock.services.history_loader._get_fetcher_manager", return_value=manager),
+        ):
             result = self._run_with_frozen_date(target, "600519", days=60)
 
         self.assertEqual(result["total_records"], 1)
@@ -178,17 +186,17 @@ class DailyHistoryCacheToolTest(unittest.TestCase):
 
     def test_db_read_exception_falls_back_to_fetch(self) -> None:
         target = date(2026, 4, 24)
-        df = pd.DataFrame(
-            [{"date": target, "open": 1, "high": 2, "low": 0.5, "close": 1.5}]
-        )
+        df = pd.DataFrame([{"date": target, "open": 1, "high": 2, "low": 0.5, "close": 1.5}])
         manager = SimpleNamespace(get_daily_data=MagicMock(return_value=(df, "Fetcher")))
         broken_db = MagicMock()
         broken_db.get_data_range.side_effect = RuntimeError("db corrupted")
         broken_db.save_daily_data.return_value = 1
 
-        with patch("ai_stock.storage.get_db", return_value=broken_db), \
-             patch("ai_stock.agent.tools.data_tools._get_db", return_value=broken_db), \
-             patch("ai_stock.services.history_loader._get_fetcher_manager", return_value=manager):
+        with (
+            patch("ai_stock.storage.get_db", return_value=broken_db),
+            patch("ai_stock.agent.tools.data_tools._get_db", return_value=broken_db),
+            patch("ai_stock.services.history_loader._get_fetcher_manager", return_value=manager),
+        ):
             result = self._run_with_frozen_date(target, "600519", days=60)
 
         manager.get_daily_data.assert_called_once_with("600519", days=60)
@@ -200,8 +208,10 @@ class DailyHistoryCacheToolTest(unittest.TestCase):
         db = _FakeDb({"600519": _rows("600519", target, 1)})
         manager = SimpleNamespace(get_daily_data=MagicMock())
 
-        with patch("ai_stock.storage.get_db", return_value=db), \
-             patch("ai_stock.services.history_loader._get_fetcher_manager", return_value=manager):
+        with (
+            patch("ai_stock.storage.get_db", return_value=db),
+            patch("ai_stock.services.history_loader._get_fetcher_manager", return_value=manager),
+        ):
             result = self._run_with_frozen_date(target, "600519", days=1)
 
         self.assertTrue(result["cache_hit"])
@@ -215,9 +225,11 @@ class DailyHistoryCacheToolTest(unittest.TestCase):
         df = pd.DataFrame([{"date": target, "close": 1.5}])
         manager = SimpleNamespace(get_daily_data=MagicMock(return_value=(df, "Fetcher")))
 
-        with patch("ai_stock.storage.get_db", return_value=db), \
-             patch("ai_stock.agent.tools.data_tools._get_db", return_value=db), \
-             patch("ai_stock.services.history_loader._get_fetcher_manager", return_value=manager):
+        with (
+            patch("ai_stock.storage.get_db", return_value=db),
+            patch("ai_stock.agent.tools.data_tools._get_db", return_value=db),
+            patch("ai_stock.services.history_loader._get_fetcher_manager", return_value=manager),
+        ):
             result = self._run_with_frozen_date(target, "600519", days=999)
 
         manager.get_daily_data.assert_called_once_with("600519", days=365)
