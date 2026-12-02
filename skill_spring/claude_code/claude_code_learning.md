@@ -171,7 +171,7 @@ Useful references:
 
 ## Related Repository Files
 
-- [requirements.txt](requirements.txt)
+- [pyproject.toml](../../pyproject.toml)
 - [utils/litellm_client.py](utils/litellm_client.py)
 
 ---

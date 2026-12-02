@@ -142,9 +142,8 @@ uv run --locked python main.py --help
 `uv sync` creates or updates `.venv` from `uv.lock`; `uv run` uses that
 environment without activation. Sync is exact by default and removes packages
 not in the selected dependency groups. After editing `pyproject.toml`, run
-`uv lock` and commit the updated `uv.lock` alongside it. The existing
-`requirements.txt` is retained temporarily for compatibility and is not the
-source of truth; it may diverge from the lockfile.
+`uv lock` and commit the updated `uv.lock` alongside it. The project dependencies
+are managed in `pyproject.toml` and locked in `uv.lock`.
 
 This installs the packages used by Robot Framework, pytest, Playwright, and the supporting demo utilities.
 
@@ -666,7 +665,6 @@ sloth-python/
 ├── .vscode/                    # Workspace settings
 ├── pyproject.toml              # Python dependencies, tooling, and pytest configuration
 ├── readme.md                   # Project overview and quick-start guide
-├── requirements.txt            # Legacy dependency list, retained temporarily
 ├── contributing.md            # Repository development conventions and workflows
 └── uv.lock                     # uv dependency lock file
 ```
