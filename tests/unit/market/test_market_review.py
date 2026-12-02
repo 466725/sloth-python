@@ -10,6 +10,8 @@ import unittest
 from types import ModuleType, SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from tests.unit.llm.litellm_stub import ensure_litellm_stub
 
 ensure_litellm_stub()
@@ -56,6 +58,7 @@ class MarketReviewLocalizationTestCase(unittest.TestCase):
         notifier.send.return_value = True
         return notifier
 
+    @pytest.mark.usefixtures("mysql_unittest")
     def test_combined_review_saves_final_ai_request_metadata(self) -> None:
         class FakeMarketAnalyzer:
             def __init__(self, *, region, **kwargs):
@@ -71,7 +74,7 @@ class MarketReviewLocalizationTestCase(unittest.TestCase):
 
         with (
             tempfile.TemporaryDirectory() as temp_dir,
-            patch.dict(os.environ, {"DATABASE_PATH": os.path.join(temp_dir, "market.db")}),
+            patch.dict(os.environ, {"STATE_DIR": temp_dir}),
             patch.object(market_review_module, "MarketAnalyzer", FakeMarketAnalyzer),
         ):
             Config._instance = None
@@ -132,10 +135,9 @@ class MarketReviewLocalizationTestCase(unittest.TestCase):
         self.assertEqual(markdown.count("2026-06-03 大盘复盘"), 1)
         self.assertTrue(markdown.startswith("🎯 大盘复盘\n\n## 2026-06-03 大盘复盘"))
 
+    @pytest.mark.usefixtures("mysql_unittest")
     def test_persist_market_review_history_saves_markdown_report(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            old_db_path = os.environ.get("DATABASE_PATH")
-            os.environ["DATABASE_PATH"] = os.path.join(temp_dir, "market_review_history.db")
+        with tempfile.TemporaryDirectory():
             Config._instance = None
             DatabaseManager.reset_instance()
             try:
@@ -196,10 +198,6 @@ class MarketReviewLocalizationTestCase(unittest.TestCase):
             finally:
                 DatabaseManager.reset_instance()
                 Config._instance = None
-                if old_db_path is None:
-                    os.environ.pop("DATABASE_PATH", None)
-                else:
-                    os.environ["DATABASE_PATH"] = old_db_path
 
 
 if __name__ == "__main__":

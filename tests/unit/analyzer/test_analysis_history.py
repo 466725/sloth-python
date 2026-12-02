@@ -10,7 +10,7 @@ A股自选股智能分析系统 - 分析历史存储单元测试
 """
 
 import json
-import os
+import pytest
 import sys
 import tempfile
 import unittest
@@ -117,15 +117,13 @@ def _market_phase_summary() -> dict:
     }
 
 
+@pytest.mark.usefixtures("mysql_unittest")
 class AnalysisHistoryTestCase(unittest.TestCase):
     """分析历史存储测试"""
 
     def setUp(self) -> None:
         """为每个用例初始化独立数据库"""
         self._temp_dir = tempfile.TemporaryDirectory()
-        self._db_path = os.path.join(self._temp_dir.name, "test_analysis_history.db")
-        os.environ["DATABASE_PATH"] = self._db_path
-
         Config._instance = None
         DatabaseManager.reset_instance()
         self.db = DatabaseManager.get_instance()

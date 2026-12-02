@@ -78,9 +78,8 @@ with connection_scope(connect_mysql) as connection:
 
 `connect_mysql()` accepts the same settings and MySQL connector overrides and
 returns a SQLAlchemy `Connection`. Closing it closes the physical connection
-(no retained connection pool). Other SQLAlchemy connections, such as those from
-`create_engine("sqlite://").connect()`, work with the query helpers too.
-SQL placeholders remain driver-specific (`%s` for MySQL, `?` for SQLite);
+(no retained connection pool). SQL placeholders use the driver's native syntax
+(`%s` for MySQL);
 named mappings use the driver's native syntax. Fetch helpers return tuples or
 plain dictionaries with `as_dict=True`. `cursor_scope()` exposes the underlying
 driver cursor and registers its transaction with SQLAlchemy; cursor options
@@ -99,114 +98,6 @@ SLOTH_MYSQL_PASSWORD=replace-with-local-password
 ```
 
 Install `mysql-connector-python` to open MySQL connections. Keep credentials in a local environment file or environment variables, not source control.
-
-### SQLite to MySQL migration
-
-[`sqlite_to_mysql.py`](data_base/sqlite_to_mysql.py) is a standalone SQLAlchemy
-migration utility. **It copies data, but does not switch DSA's runtime
-configuration.** After validating the final snapshot with writers stopped,
-set DSA's `DATABASE_URL` (and `DOCKER_DATABASE_URL` for Compose), as described
-in the [database guide](../readme.md#docker-and-database).
-Keep MySQL-native backups after migration.
-
-1. Make a consistent SQLite snapshot using SQLite's backup API or by stopping
-   all writers before copying the database. Do not copy only the main file of
-   an actively written WAL database. Keep the original and backup unchanged.
-2. Preview the schema from the repository root. This opens SQLite read-only,
-   checks integrity and foreign keys, and prints MySQL DDL without connecting
-   to MySQL:
-
-   ```powershell
-   python -m utils.data_base.sqlite_to_mysql .\backups\dsa.sqlite
-   ```
-
-3. Have your administrator create a **new, empty, dedicated MySQL database**.
-   Export the `SLOTH_MYSQL_*` variables above into the process environment,
-   pointing `SLOTH_MYSQL_DB` at that database. Use MySQL 8.0.16 or later
-   (not MariaDB), with InnoDB, strict SQL mode, and foreign-key checks enabled.
-   The generated tables use `utf8mb4` and case-sensitive, no-pad
-   `utf8mb4_0900_bin` collation.
-4. Rehearse the migration against that disposable database:
-
-   ```powershell
-   python -m utils.data_base.sqlite_to_mysql .\backups\dsa.sqlite --execute --batch-size 1000
-   ```
-
-The utility creates tables, primary/unique/foreign keys, indexes, and reviewed
-CHECK constraints and views; then copies all columns in dependency-ordered
-batches. It preserves explicit IDs (including zero), SQLite AUTOINCREMENT
-high-water marks, NULLs, Unicode, binary data, and microsecond timestamps.
-SQLite text/blob columns become MySQL LONGTEXT/LONGBLOB; integers become BIGINT
-and floating-point columns DOUBLE, returned as floats without Decimal rounding
-during content validation. NUMERIC columns require explicit compatible
-precision/scale, and detected source rounding or invalid Boolean values are
-rejected rather than silently coerced.
-
-Before committing data, it validates table/view names, column order and
-nullability, primary/unique/foreign-key columns, indexes, CHECK counts, and
-row counts plus order-independent SHA-256 row-content multisets (including
-duplicate multiplicity). Temporary validation storage contains row hashes,
-not row contents. Schema inspection does not prove complete semantic
-equivalence of arbitrary SQL expressions; review the DDL and run application
-tests as part of rehearsal.
-
-**Review-required differences:** views and CHECK expressions need MySQL SQL;
-triggers, virtual/generated columns, partial/expression/descending/collated
-indexes, explicit collations/conflict policies, cyclic dependencies, deferred
-foreign keys, and unsupported defaults require a separate manual migration.
-View validation compares actual output columns and values, not SQL text.
-Differences in driver result types or SQL semantics can therefore require
-adjusting the reviewed MySQL view SQL.
-
-Supply trusted, reviewed overrides with `--overrides .\migration-overrides.json`:
-
-```json
-{
-  "views": {"active_items": "SELECT id, name FROM items WHERE active = 1"},
-  "column_lengths": {"items.url": 700},
-  "checks": {"items.0": "score >= 0"}
-}
-```
-
-Only include applicable entries: every source view must have a definition
-(in dependency order); CHECK keys use the table name plus its zero-based
-SQLAlchemy inspector position. The example is illustrative, not DSA's schema.
-Programmatic callers can inspect `plan.source`/`plan.target` and `plan.ddl()`:
-
-```python
-from utils.data_base.sqlalchemy_wrapper import connect_mysql
-from utils.data_base.sqlite_to_mysql import (
-    build_migration_plan,
-    migrate_sqlite_to_mysql,
-    open_sqlite_snapshot,
-)
-
-with open_sqlite_snapshot(r".\backups\dsa.sqlite") as source:
-    plan = build_migration_plan(source)
-    print("\n".join(plan.ddl()))
-
-with connect_mysql() as target:
-    counts = migrate_sqlite_to_mysql(r".\backups\dsa.sqlite", target, batch_size=1000)
-    print(counts)
-```
-
-**DSA-specific blocker:** indexed/unique URLs such as
-`news_intel.url` and `intelligence_items.url` are currently `VARCHAR(1000)`.
-Their full utf8mb4 keys exceed InnoDB's usual 3072-byte limit, so preflight
-refuses them. A reviewed shorter `column_lengths` override is accepted only
-when all existing values fit and the resulting complete index fits. This also
-restricts future URLs: do not shorten blindly or use prefix uniqueness as a
-substitute. Some servers have smaller index limits; DDL must also succeed on
-the actual destination.
-
-**Failure and cutover:** existing tables/views are never overwritten.
-Data-copy or validation failure rolls back inserted data, but MySQL DDL
-implicitly commits: empty or partial schema objects can remain. Inspect the
-failure and retry in a fresh dedicated database; the tool never drops objects
-automatically. After a successful rehearsal and runtime compatibility work,
-pause all writers and scheduled jobs, migrate a fresh final snapshot, test the
-application using its MySQL URL, then cut over. Keep the old SQLite database for rollback, noting
-that it will not include new writes made after MySQL cutover.
 
 ### Parameterized SQL
 

@@ -38,11 +38,18 @@ def mysql_db_url(mysql_server):
 
 
 @pytest.fixture
-def mysql_unittest(request, mysql_db_url):
+def mysql_unittest(request, mysql_db_url, monkeypatch, tmp_path):
     from ai_stock.config import Config
     from ai_stock.storage import DatabaseManager
 
     request.instance.mysql_db_url = mysql_db_url
+    monkeypatch.setenv("DATABASE_URL", mysql_db_url)
+    monkeypatch.setenv("STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("ENV_FILE", str(tmp_path / ".env"))
+    monkeypatch.delenv("DOCKER_DATABASE_URL", raising=False)
+    monkeypatch.delenv("DSA_IN_DOCKER", raising=False)
+    DatabaseManager.reset_instance()
+    Config.reset_instance()
     try:
         yield
     finally:

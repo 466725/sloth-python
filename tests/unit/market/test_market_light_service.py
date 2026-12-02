@@ -4,12 +4,12 @@
 from __future__ import annotations
 
 import json
-import os
 import tempfile
 import unittest
 from datetime import datetime, timedelta
-from pathlib import Path
 from unittest.mock import patch
+
+import pytest
 
 from ai_stock.config import Config
 from ai_stock.core.market_review import MARKET_REVIEW_HISTORY_CODE, MARKET_REVIEW_REPORT_TYPE
@@ -42,11 +42,10 @@ def _snapshot(region: str, trade_date: str, score: int = 50) -> dict:
     }
 
 
+@pytest.mark.usefixtures("mysql_unittest")
 class MarketLightServiceTestCase(unittest.TestCase):
     def setUp(self) -> None:
         self.temp_dir = tempfile.TemporaryDirectory()
-        self.db_path = Path(self.temp_dir.name) / "market_light.db"
-        os.environ["DATABASE_PATH"] = str(self.db_path)
         Config.reset_instance()
         DatabaseManager.reset_instance()
         self.db = DatabaseManager.get_instance()
@@ -54,7 +53,6 @@ class MarketLightServiceTestCase(unittest.TestCase):
     def tearDown(self) -> None:
         DatabaseManager.reset_instance()
         Config.reset_instance()
-        os.environ.pop("DATABASE_PATH", None)
         self.temp_dir.cleanup()
 
     def _add_history(self, *, created_at: datetime, context_snapshot: dict | None) -> None:

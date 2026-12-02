@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for backtest service and repository.
 
-These tests run against a temporary SQLite DB (same approach as other tests)
+These tests run against a disposable MySQL database
 and validate idempotency/force semantics, result field correctness,
 summary creation, and query methods.
 """
@@ -12,6 +12,8 @@ import tempfile
 import unittest
 from datetime import date, datetime
 from unittest.mock import patch
+
+import pytest
 
 from ai_stock.config import Config
 from ai_stock.core.backtest_engine import OVERALL_SENTINEL_CODE
@@ -25,11 +27,10 @@ from ai_stock.storage import (
 )
 
 
+@pytest.mark.usefixtures("mysql_unittest")
 class BacktestServiceTestCase(unittest.TestCase):
     def setUp(self) -> None:
         self._temp_dir = tempfile.TemporaryDirectory()
-        self._db_path = os.path.join(self._temp_dir.name, "test_backtest_service.db")
-        os.environ["DATABASE_PATH"] = self._db_path
         os.environ["BACKTEST_EVAL_WINDOW_DAYS"] = "3"
 
         Config._instance = None

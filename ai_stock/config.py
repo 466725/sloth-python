@@ -659,11 +659,7 @@ class Config:
 
     # === 数据库配置 ===
     database_url: str = field(default="", repr=False)
-    database_path: str = "./ai_stock/stock_data/stock_analysis.db"
-    sqlite_wal_enabled: bool = True
-    sqlite_busy_timeout_ms: int = 5000
-    sqlite_write_retry_max: int = 3
-    sqlite_write_retry_base_delay: float = 0.1
+    state_dir: str = "./ai_stock/stock_data"
 
     # 是否保存分析上下文快照（用于历史回溯）
     save_context_snapshot: bool = True
@@ -1162,26 +1158,7 @@ class Config:
             prefetch_realtime_quotes=os.getenv("PREFETCH_REALTIME_QUOTES", "true").lower()
             == "true",
             database_url=resolve_database_url(os.environ),
-            database_path=os.getenv("DATABASE_PATH", "./ai_stock/stock_data/stock_analysis.db"),
-            sqlite_wal_enabled=os.getenv("SQLITE_WAL_ENABLED", "true").lower() == "true",
-            sqlite_busy_timeout_ms=parse_env_int(
-                os.getenv("SQLITE_BUSY_TIMEOUT_MS"),
-                5000,
-                field_name="SQLITE_BUSY_TIMEOUT_MS",
-                minimum=0,
-            ),
-            sqlite_write_retry_max=parse_env_int(
-                os.getenv("SQLITE_WRITE_RETRY_MAX"),
-                3,
-                field_name="SQLITE_WRITE_RETRY_MAX",
-                minimum=0,
-            ),
-            sqlite_write_retry_base_delay=parse_env_float(
-                os.getenv("SQLITE_WRITE_RETRY_BASE_DELAY"),
-                0.1,
-                field_name="SQLITE_WRITE_RETRY_BASE_DELAY",
-                minimum=0.0,
-            ),
+            state_dir=os.getenv("STATE_DIR", "./ai_stock/stock_data"),
             save_context_snapshot=os.getenv("SAVE_CONTEXT_SNAPSHOT", "true").lower() == "true",
             backtest_enabled=os.getenv("BACKTEST_ENABLED", "true").lower() == "true",
             backtest_eval_window_days=parse_env_int(
@@ -2074,21 +2051,19 @@ class Config:
         """
         获取 SQLAlchemy 数据库连接 URL
 
-        DATABASE_URL selects MySQL; otherwise create the SQLite parent directory.
+        DATABASE_URL selects the MySQL connection.
         """
-        if self.database_url:
-            try:
-                url = make_url(self.database_url)
-            except ArgumentError:
-                raise ValueError("Invalid DATABASE_URL") from None
-            if url.drivername != "mysql+mysqlconnector":
-                raise ValueError("DATABASE_URL must use mysql+mysqlconnector")
-            if not url.host or not url.database:
-                raise ValueError("DATABASE_URL requires a MySQL host and database name")
-            return self.database_url
-        db_path = Path(self.database_path)
-        db_path.parent.mkdir(parents=True, exist_ok=True)
-        return f"sqlite:///{db_path.absolute()}"
+        if not self.database_url:
+            raise ValueError("DATABASE_URL is required")
+        try:
+            url = make_url(self.database_url)
+        except ArgumentError:
+            raise ValueError("Invalid DATABASE_URL") from None
+        if url.drivername != "mysql+mysqlconnector":
+            raise ValueError("DATABASE_URL must use mysql+mysqlconnector")
+        if not url.host or not url.database:
+            raise ValueError("DATABASE_URL requires a MySQL host and database name")
+        return self.database_url
 
 
 # === 便捷的配置访问函数 ===
@@ -2136,7 +2111,7 @@ if __name__ == "__main__":
     config = get_config()
     print("=== 配置加载测试 ===")
     print(f"自选股列表: {config.stock_list}")
-    print(f"数据库路径: {config.database_path}")
+    print(f"数据目录: {config.state_dir}")
     print(f"最大并发数: {config.max_workers}")
     print(f"调试模式: {config.debug}")
 

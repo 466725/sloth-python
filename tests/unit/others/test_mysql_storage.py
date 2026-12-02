@@ -12,12 +12,10 @@ from ai_stock.config import Config, resolve_database_url
 from ai_stock.storage import Base, DatabaseManager
 
 
-def test_mysql_url_takes_precedence_without_creating_sqlite_directory(tmp_path):
-    directory = tmp_path / "unused"
+def test_mysql_url_is_used_without_exposing_credentials():
     url = "mysql+mysqlconnector://test:synthetic-password@localhost/dsa_test?charset=utf8mb4"
-    config = Config(database_url=url, database_path=str(directory / "unused.db"))
+    config = Config(database_url=url)
     assert config.get_db_url() == url
-    assert not directory.exists()
     assert "synthetic-password" not in repr(config)
 
 
@@ -35,15 +33,19 @@ def test_docker_url_uses_runtime_env_file_even_without_compose_interpolation():
 
 @pytest.mark.parametrize(
     "url",
-    ["not-a-url", "postgresql://test:synthetic-password@localhost/test", "mysql+mysqlconnector://"],
+    ["", "not-a-url", "postgresql://test:synthetic-password@localhost/test", "mysql+mysqlconnector://"],
 )
-def test_invalid_database_url_never_falls_back_to_sqlite(url, tmp_path):
-    directory = tmp_path / "unused"
-    config = Config(database_url=url, database_path=str(directory / "unused.db"))
+def test_invalid_database_url_is_rejected(url):
+    config = Config(database_url=url)
     with pytest.raises(ValueError) as error:
         config.get_db_url()
     assert "synthetic-password" not in str(error.value)
-    assert not directory.exists()
+
+
+def test_direct_database_url_requires_mysql_host_and_database():
+    DatabaseManager.reset_instance()
+    with pytest.raises(ValueError):
+        DatabaseManager("mysql+mysqlconnector://")
 
 
 def test_mysql_schema_preserves_migrated_types_and_index_budget():
@@ -77,7 +79,6 @@ def db(mysql_db_url):
 
 
 def test_mysql_conversation_writes_use_duplicate_key_syntax(db):
-    db._is_mysql_engine = True
     session = MagicMock()
     session.get.return_value = None
     session.execute.return_value.scalar.return_value = None
@@ -98,8 +99,6 @@ def test_mysql_conversation_writes_use_duplicate_key_syntax(db):
 
 
 def test_mysql_deadlock_retries_the_whole_transaction(db):
-    db._is_sqlite_engine = False
-    db._is_mysql_engine = True
     sessions = [Mock(), Mock()]
     deadlock = OperationalError("write", {}, SimpleNamespace(errno=1213))
     operation = Mock(side_effect=[deadlock, 42])

@@ -10,26 +10,24 @@ get_latest_data 测试
 3. 测试 days 参数限制
 """
 
-import os
 import tempfile
 import unittest
 from datetime import date, timedelta
 
 import pandas as pd
+import pytest
 
 from ai_stock.config import Config
-from ai_stock.storage import DatabaseManager, StockDaily
+from ai_stock.storage import DatabaseManager
 
 
+@pytest.mark.usefixtures("mysql_unittest")
 class GetLatestDataTestCase(unittest.TestCase):
     """get_latest_data 方法测试"""
 
     def setUp(self) -> None:
         """Initialize an isolated database for each test case."""
         self._temp_dir = tempfile.TemporaryDirectory()
-        self._db_path = os.path.join(self._temp_dir.name, "test_get_latest_data.db")
-        os.environ["DATABASE_PATH"] = self._db_path
-
         Config._instance = None
         DatabaseManager.reset_instance()
         self.db = DatabaseManager.get_instance()

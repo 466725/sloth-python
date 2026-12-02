@@ -74,7 +74,7 @@ RUN mkdir -p /app/data /app/logs /app/reports && \
 # 设置环境变量默认值
 ENV PYTHONUNBUFFERED=1
 ENV LOG_DIR=/app/logs
-ENV DATABASE_PATH=/app/data/stock_analysis.db
+ENV STATE_DIR=/app/data
 # Web/API service
 ENV WEBUI_HOST=0.0.0.0
 ENV API_PORT=8000

@@ -5,7 +5,7 @@ A股自选股智能分析系统 - 存储层
 ===================================
 
 职责：
-1. 管理 MySQL / SQLite 数据库连接（单例模式）
+1. 管理 MySQL 数据库连接（单例模式）
 2. 定义 ORM 数据模型
 3. 提供数据存取接口
 4. 实现智能更新逻辑（断点续传）
@@ -36,20 +36,15 @@ from sqlalchemy import (
     Index,
     UniqueConstraint,
     Text,
-    text,
     select,
     case,
     and_,
     or_,
     delete,
     desc,
-    event,
     func,
     inspect,
-    MetaData,
-    Table,
 )
-from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.dialects import mysql
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import (
@@ -57,7 +52,7 @@ from sqlalchemy.orm import (
     sessionmaker,
     Session,
 )
-from sqlalchemy.exc import IntegrityError, OperationalError
+from sqlalchemy.exc import ArgumentError, IntegrityError, OperationalError
 
 from ai_stock.agent.provider_trace import PROVIDER_TRACE_RETENTION_LIMIT
 from ai_stock.config import get_config
@@ -983,23 +978,22 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
                 db_url = config.get_db_url()
 
             self._db_url = db_url
-            self._sqlite_wal_enabled = config.sqlite_wal_enabled
-            self._sqlite_busy_timeout_ms = config.sqlite_busy_timeout_ms
-            self._sqlite_write_retry_max = config.sqlite_write_retry_max
-            self._sqlite_write_retry_base_delay = config.sqlite_write_retry_base_delay
+            try:
+                url = make_url(db_url)
+            except ArgumentError:
+                raise ValueError("Invalid database URL") from None
+            if url.drivername != "mysql+mysqlconnector" or not url.host or not url.database:
+                raise ValueError(
+                    "Database URL requires mysql+mysqlconnector, a host and database"
+                )
 
             engine_kwargs = {
                 "echo": False,
                 "pool_pre_ping": True,
                 "hide_parameters": True,
+                "connect_args": {"connection_timeout": 10},
+                "pool_recycle": 1800,
             }
-            if str(db_url).startswith("sqlite:") and self._sqlite_busy_timeout_ms > 0:
-                engine_kwargs["connect_args"] = {
-                    "timeout": self._sqlite_busy_timeout_ms / 1000,
-                }
-            if make_url(db_url).get_backend_name() == "mysql":
-                engine_kwargs["connect_args"] = {"connection_timeout": 10}
-                engine_kwargs["pool_recycle"] = 1800
 
             # 创建数据库引擎
             created_engine = create_engine(
@@ -1007,19 +1001,14 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
                 **engine_kwargs,
             )
             self._engine = created_engine
-            self._is_sqlite_engine = self._engine.url.get_backend_name() == "sqlite"
-            self._is_mysql_engine = self._engine.url.get_backend_name() == "mysql"
-            self._sqlite_file_db = self._is_sqlite_engine and self._is_file_sqlite_database()
-            self._install_sqlite_pragma_handler()
-            if self._is_mysql_engine:
-                with self._engine.connect() as connection:
-                    modes = set(
-                        connection.exec_driver_sql("SELECT @@sql_mode").scalar_one().split(",")
-                    )
-                    if not modes & {"STRICT_TRANS_TABLES", "STRICT_ALL_TABLES"}:
-                        raise ValueError("MySQL strict SQL mode is required")
-                    if not connection.exec_driver_sql("SELECT @@foreign_key_checks").scalar_one():
-                        raise ValueError("MySQL foreign_key_checks must be enabled")
+            with self._engine.connect() as connection:
+                modes = set(
+                    connection.exec_driver_sql("SELECT @@sql_mode").scalar_one().split(",")
+                )
+                if not modes & {"STRICT_TRANS_TABLES", "STRICT_ALL_TABLES"}:
+                    raise ValueError("MySQL strict SQL mode is required")
+                if not connection.exec_driver_sql("SELECT @@foreign_key_checks").scalar_one():
+                    raise ValueError("MySQL foreign_key_checks must be enabled")
 
             # 创建 Session 工厂
             self._SessionLocal = sessionmaker(
@@ -1032,10 +1021,7 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
             Base.metadata.create_all(self._engine)
             self._ensure_analysis_history_llm_columns()
             self._ensure_conversation_message_llm_columns()
-            self._ensure_llm_usage_telemetry_columns()
-            self._ensure_intelligence_item_scope_values()
             self._ensure_schema_migration_record()
-            self._ensure_intelligence_items_unique_index()
 
             self._initialized = True
             logger.info(
@@ -1063,12 +1049,7 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
             "description": "Baseline schema created through SQLAlchemy metadata.create_all",
         }
         try:
-            if self._is_sqlite_engine:
-                statement = sqlite_insert(DatabaseSchemaMigration).values(**values)
-                statement = statement.on_conflict_do_nothing(index_elements=["version"])
-                session.execute(statement)
-            else:
-                session.execute(DatabaseSchemaMigration.__table__.insert().values(**values))
+            session.execute(DatabaseSchemaMigration.__table__.insert().values(**values))
             session.commit()
         except IntegrityError:
             session.rollback()
@@ -1082,110 +1063,6 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
         finally:
             session.close()
 
-    def _ensure_intelligence_items_unique_index(self) -> None:
-        if not self._is_sqlite_engine:
-            return
-
-        if not inspect(self._engine).has_table("intelligence_items"):
-            return
-
-        try:
-            unique_indexes = self._list_sqlite_unique_indexes("intelligence_items")
-        except Exception as exc:
-            logger.warning(
-                "[Intelligence items] failed to inspect unique indexes; skip migration/repair: %s",
-                exc,
-            )
-            return
-
-        target_columns = ("source_id", "url", "scope_type", "scope_value", "market")
-        has_target_index = any(tuple(cols) == target_columns for cols in unique_indexes)
-        has_legacy_url_unique = any(tuple(cols) == ("url",) for cols in unique_indexes)
-
-        if has_target_index:
-            return
-        if unique_indexes and not has_legacy_url_unique:
-            # Table has other unique index shapes; avoid aggressive changes and add
-            # the expected scoped uniqueness directly.
-            self._ensure_intelligence_items_scoped_unique_index_once()
-            return
-
-        self._rebuild_intelligence_items_table()
-
-    def _rebuild_intelligence_items_table(self) -> None:
-        temporary_table = f"intelligence_items_recreate_tmp_{int(time.time() * 1_000_000_000)}"
-        columns = [column.name for column in IntelligenceItem.__table__.columns]
-        select_clause = ", ".join(f'"{column}"' for column in columns)
-        scoped_index_columns = ", ".join(
-            ["source_id", "url", "scope_type", "scope_value", "market"]
-        )
-        scoped_index_name = "uix_intel_item_scope"
-
-        tmp_metadata = MetaData()
-        tmp_table = Table(
-            temporary_table,
-            tmp_metadata,
-            *(column.copy() for column in IntelligenceItem.__table__.columns),
-        )
-        logger.info(
-            "Rebuilding intelligence_items table to align composite uniqueness constraints."
-        )
-        with self._engine.begin() as connection:
-            connection.execute(text(f'DROP TABLE IF EXISTS "{temporary_table}"'))
-            tmp_table.create(connection)
-            connection.execute(
-                text(
-                    f'INSERT INTO "{temporary_table}" ({select_clause}) '
-                    f"SELECT {select_clause} FROM intelligence_items"
-                )
-            )
-            connection.execute(text('DROP TABLE "intelligence_items"'))
-            connection.execute(
-                text(f'ALTER TABLE "{temporary_table}" RENAME TO intelligence_items')
-            )
-            connection.execute(
-                text(
-                    f"CREATE UNIQUE INDEX IF NOT EXISTS {scoped_index_name} ON "
-                    f"intelligence_items ({scoped_index_columns})"
-                )
-            )
-
-    def _ensure_intelligence_items_scoped_unique_index_once(self) -> None:
-        target_index_name = "uix_intel_item_scope"
-        with self._engine.begin() as connection:
-            rows = connection.execute(text("PRAGMA index_list(intelligence_items)")).fetchall()
-            for row in rows:
-                if row[1] == target_index_name:
-                    return
-            index_columns = ", ".join(["source_id", "url", "scope_type", "scope_value", "market"])
-            connection.execute(
-                text(
-                    f"CREATE UNIQUE INDEX IF NOT EXISTS {target_index_name} ON "
-                    f"intelligence_items ({index_columns})"
-                )
-            )
-
-    def _list_sqlite_unique_indexes(self, table_name: str):
-        with self._engine.connect() as connection:
-            rows = connection.execute(text(f"PRAGMA index_list({table_name})")).fetchall()
-            unique_indexes = []
-            for row in rows:
-                # row: (seq, name, unique, origin, partial)
-                if int(row[2]) != 1:
-                    continue
-                index_name = row[1]
-                index_columns = []
-                for index_info in connection.execute(
-                    text(f"PRAGMA index_xinfo({index_name})")
-                ).fetchall():
-                    # index_xinfo: (seqno, cid, name, desc, coll, key, ... )
-                    column_name = index_info[2]
-                    if column_name is None:
-                        continue
-                    index_columns.append(column_name)
-                unique_indexes.append(index_columns)
-            return unique_indexes
-
     def _ensure_analysis_history_llm_columns(self) -> None:
         """Add nullable AI metadata columns to existing analysis history tables."""
         self._ensure_llm_metadata_columns(AnalysisHistory.__tablename__)
@@ -1196,105 +1073,13 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
 
     def _ensure_llm_metadata_columns(self, table_name: str) -> None:
         existing = {column["name"] for column in inspect(self._engine).get_columns(table_name)}
-        float_type = "DOUBLE" if self._is_mysql_engine else "FLOAT"
-        for column, column_type in (("ai_model", "VARCHAR(255)"), ("temperature", float_type)):
+        for column, column_type in (("ai_model", "VARCHAR(255)"), ("temperature", "DOUBLE")):
             if column in existing:
                 continue
-            max_retries = self._sqlite_write_retry_max if self._is_sqlite_engine else 0
-            for attempt in range(max_retries + 1):
-                try:
-                    with self._engine.begin() as connection:
-                        connection.exec_driver_sql(
-                            f"ALTER TABLE {table_name} ADD COLUMN {column} {column_type}"
-                        )
-                    break
-                except OperationalError as exc:
-                    if self._is_sqlite_engine and self._is_sqlite_duplicate_column_error(
-                        exc, column
-                    ):
-                        break
-                    if (
-                        self._is_sqlite_engine
-                        and self._is_sqlite_locked_error(exc)
-                        and attempt < max_retries
-                    ):
-                        time.sleep(self._sqlite_write_retry_base_delay * (2**attempt))
-                        continue
-                    raise
-
-    def _ensure_llm_usage_telemetry_columns(self) -> None:
-        """Add nullable P0a usage telemetry columns to existing SQLite DBs."""
-        if not self._is_sqlite_engine:
-            return
-        try:
-            existing = {
-                column["name"]
-                for column in inspect(self._engine).get_columns(LLMUsage.__tablename__)
-            }
-        except Exception as exc:
-            logger.warning(
-                "[LLM usage] failed to inspect telemetry columns; "
-                "skipping best-effort SQLite telemetry column backfill: %s",
-                exc,
-            )
-            return
-
-        max_retries = self._sqlite_write_retry_max
-        for column, column_type in _LLM_USAGE_TELEMETRY_COLUMN_SQL.items():
-            if column in existing:
-                continue
-            for attempt in range(max_retries + 1):
-                try:
-                    with self._engine.begin() as connection:
-                        connection.exec_driver_sql(
-                            f"ALTER TABLE {LLMUsage.__tablename__} "
-                            f"ADD COLUMN {column} {column_type}"
-                        )
-                    existing.add(column)
-                    break
-                except OperationalError as exc:
-                    if self._is_sqlite_duplicate_column_error(exc, column):
-                        existing.add(column)
-                        break
-                    if self._is_sqlite_locked_error(exc) and attempt < max_retries:
-                        delay = self._sqlite_write_retry_base_delay * (2**attempt)
-                        logger.warning(
-                            "[LLM usage] SQLite telemetry column backfill locked, "
-                            "retrying: %s (%s/%s, %.2fs)",
-                            column,
-                            attempt + 1,
-                            max_retries,
-                            delay,
-                        )
-                        if delay > 0:
-                            time.sleep(delay)
-                        continue
-                    raise
-
-    def _ensure_intelligence_item_scope_values(self) -> None:
-        """Backfill nullable intelligence item scopes so SQLite unique keys work."""
-        if not self._is_sqlite_engine:
-            return
-        try:
-            existing = {
-                column["name"]
-                for column in inspect(self._engine).get_columns(IntelligenceItem.__tablename__)
-            }
-        except Exception as exc:
-            logger.warning("资讯池 scope_value 回填检查失败，已跳过: %s", exc)
-            return
-        if "scope_value" not in existing:
-            return
-        try:
             with self._engine.begin() as connection:
                 connection.exec_driver_sql(
-                    f"UPDATE {IntelligenceItem.__tablename__} "
-                    "SET scope_value = ? "
-                    "WHERE scope_value IS NULL OR scope_value = ''",
-                    (INTELLIGENCE_ITEM_NULL_SCOPE_VALUE,),
+                    f"ALTER TABLE {table_name} ADD COLUMN {column} {column_type}"
                 )
-        except Exception as exc:
-            logger.warning("资讯池 scope_value 回填失败，已跳过: %s", exc)
 
     @classmethod
     def get_instance(cls) -> "DatabaseManager":
@@ -1331,60 +1116,24 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
         except Exception as e:
             logger.warning(f"清理数据库引擎时出错: {e}")
 
-    def _install_sqlite_pragma_handler(self) -> None:
-        """为 SQLite 连接安装竞争保护参数。"""
-        if not self._is_sqlite_engine:
-            return
-
-        @event.listens_for(self._engine, "connect")
-        def _configure_sqlite_connection(dbapi_connection, _connection_record) -> None:
-            cursor = dbapi_connection.cursor()
-            try:
-                cursor.execute(f"PRAGMA busy_timeout={int(self._sqlite_busy_timeout_ms)}")
-                if self._sqlite_file_db:
-                    journal_mode = "WAL" if self._sqlite_wal_enabled else "DELETE"
-                    cursor.execute(f"PRAGMA journal_mode={journal_mode}")
-            except Exception as exc:
-                logger.warning("初始化 SQLite PRAGMA 失败: %s", exc)
-            finally:
-                cursor.close()
-
-    def _is_file_sqlite_database(self) -> bool:
-        database = (self._engine.url.database or "").strip()
-        return bool(database) and database.lower() != ":memory:"
-
     def _run_write_transaction(
         self,
         operation_name: str,
         write_operation: Callable[[Session], T],
     ) -> T:
-        max_retries = (
-            self._sqlite_write_retry_max
-            if self._is_sqlite_engine
-            else (3 if self._is_mysql_engine else 0)
-        )
+        max_retries = 3
 
         for attempt in range(max_retries + 1):
             session = self.get_session()
             try:
-                if self._is_sqlite_engine:
-                    # Acquire the SQLite writer lock before any reads inside
-                    # `write_operation()` so pre-write existence checks and the
-                    # later upsert share one consistent write window.
-                    session.connection().exec_driver_sql("BEGIN IMMEDIATE")
                 result = write_operation(session)
                 session.commit()
                 return result
             except OperationalError as exc:
                 session.rollback()
-                retryable = (self._is_sqlite_engine and self._is_sqlite_locked_error(exc)) or (
-                    self._is_mysql_engine and getattr(exc.orig, "errno", None) in {1205, 1213}
-                )
+                retryable = getattr(exc.orig, "errno", None) in {1205, 1213}
                 if retryable and attempt < max_retries:
-                    base_delay = (
-                        self._sqlite_write_retry_base_delay if self._is_sqlite_engine else 0.1
-                    )
-                    delay = base_delay * (2**attempt)
+                    delay = 0.1 * (2**attempt)
                     logger.warning(
                         "数据库写入锁冲突，准备重试: %s (%s/%s, %.2fs)",
                         operation_name,
@@ -1401,23 +1150,6 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
                 raise
             finally:
                 session.close()
-
-    @staticmethod
-    def _is_sqlite_locked_error(exc: OperationalError) -> bool:
-        err_text = str(getattr(exc, "orig", exc)).lower()
-        return any(
-            token in err_text
-            for token in (
-                "database is locked",
-                "database schema is locked",
-                "database table is locked",
-            )
-        )
-
-    @staticmethod
-    def _is_sqlite_duplicate_column_error(exc: OperationalError, column: str) -> bool:
-        err_text = str(getattr(exc, "orig", exc)).lower()
-        return "duplicate column name" in err_text and column.lower() in err_text
 
     @staticmethod
     def _normalize_daily_date(value: Any) -> Any:
@@ -2293,7 +2025,7 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
         策略：
         - 按 `(code, date)` 做批量 UPSERT，已存在记录会覆盖更新
         - 同一批次内若存在重复日期，以最后一条记录为准
-        - SQLite 分支按 chunk 写入以避免绑定参数上限
+        - 按批次写入
 
         Args:
             df: 包含日线数据的 DataFrame
@@ -2337,97 +2069,36 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
         batch_dates = list(records_by_date.keys())
 
         def _write(session: Session) -> int:
-            if self._is_sqlite_engine or self._is_mysql_engine:
-                # SQLite has a per-statement bind-parameter limit (commonly 999).
-                # Each record has ~15 columns, so chunk upserts to stay within bounds.
-                _UPSERT_CHUNK = 50
-                # `_run_write_transaction()` opens SQLite writes with
-                # `BEGIN IMMEDIATE`, so existence checks and upsert execute
-                # within one stable write window.
-                existing_dates = set()
-                _COUNT_CHUNK = 500
-                for j in range(0, len(batch_dates), _COUNT_CHUNK):
-                    chunk_dates = batch_dates[j : j + _COUNT_CHUNK]
-                    if not chunk_dates:
-                        continue
-                    existing_statement = select(StockDaily.date).where(
-                        and_(
-                            StockDaily.code == code,
-                            StockDaily.date.in_(chunk_dates),
-                        )
-                    )
-                    if self._is_mysql_engine:
-                        existing_statement = existing_statement.with_for_update()
-                    existing_dates.update(session.execute(existing_statement).scalars().all())
-                new_records = [record for record in records if record["date"] not in existing_dates]
-                for i in range(0, len(records), _UPSERT_CHUNK):
-                    chunk = records[i : i + _UPSERT_CHUNK]
-                    if self._is_mysql_engine:
-                        stmt = mysql.insert(StockDaily).values(chunk)
-                        excluded = stmt.inserted
-                    else:
-                        stmt = sqlite_insert(StockDaily).values(chunk)
-                        excluded = stmt.excluded
-                    updates = {
-                        "open": excluded.open,
-                        "high": excluded.high,
-                        "low": excluded.low,
-                        "close": excluded.close,
-                        "volume": excluded.volume,
-                        "amount": excluded.amount,
-                        "pct_chg": excluded.pct_chg,
-                        "ma5": excluded.ma5,
-                        "ma10": excluded.ma10,
-                        "ma20": excluded.ma20,
-                        "volume_ratio": excluded.volume_ratio,
-                        "data_source": excluded.data_source,
-                        "updated_at": excluded.updated_at,
-                    }
-                    if self._is_mysql_engine:
-                        session.execute(stmt.on_duplicate_key_update(**updates))
-                    else:
-                        session.execute(
-                            stmt.on_conflict_do_update(
-                                index_elements=["code", "date"],
-                                set_=updates,
-                            )
-                        )
-                return len(new_records)
-            else:
-                existing_rows = {
-                    row.date: row
-                    for row in session.execute(
-                        select(StockDaily).where(
-                            and_(
-                                StockDaily.code == code,
-                                StockDaily.date.in_(batch_dates),
-                            )
-                        )
-                    )
-                    .scalars()
-                    .all()
+            existing_dates = set()
+            for j in range(0, len(batch_dates), 500):
+                chunk_dates = batch_dates[j : j + 500]
+                existing_statement = (
+                    select(StockDaily.date)
+                    .where(and_(StockDaily.code == code, StockDaily.date.in_(chunk_dates)))
+                    .with_for_update()
+                )
+                existing_dates.update(session.execute(existing_statement).scalars().all())
+            new_records = [record for record in records if record["date"] not in existing_dates]
+            for i in range(0, len(records), 50):
+                stmt = mysql.insert(StockDaily).values(records[i : i + 50])
+                inserted = stmt.inserted
+                updates = {
+                    "open": inserted.open,
+                    "high": inserted.high,
+                    "low": inserted.low,
+                    "close": inserted.close,
+                    "volume": inserted.volume,
+                    "amount": inserted.amount,
+                    "pct_chg": inserted.pct_chg,
+                    "ma5": inserted.ma5,
+                    "ma10": inserted.ma10,
+                    "ma20": inserted.ma20,
+                    "volume_ratio": inserted.volume_ratio,
+                    "data_source": inserted.data_source,
+                    "updated_at": inserted.updated_at,
                 }
-                new_count = 0
-                for record in records:
-                    existing = existing_rows.get(record["date"])
-                    if existing is None:
-                        session.add(StockDaily(**record))
-                        new_count += 1
-                        continue
-                    existing.open = record["open"]
-                    existing.high = record["high"]
-                    existing.low = record["low"]
-                    existing.close = record["close"]
-                    existing.volume = record["volume"]
-                    existing.amount = record["amount"]
-                    existing.pct_chg = record["pct_chg"]
-                    existing.ma5 = record["ma5"]
-                    existing.ma10 = record["ma10"]
-                    existing.ma20 = record["ma20"]
-                    existing.volume_ratio = record["volume_ratio"]
-                    existing.data_source = record["data_source"]
-                    existing.updated_at = record["updated_at"]
-                return new_count
+                session.execute(stmt.on_duplicate_key_update(**updates))
+            return len(new_records)
 
         try:
             saved_count = self._run_write_transaction(
@@ -2635,16 +2306,10 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
                 "strategy_id": strategy_id,
                 "session_id": candidate or str(uuid.uuid4()),
             }
-            if self._is_mysql_engine:
-                statement = mysql.insert(AnalysisConversationTopic).values(**values)
-                statement = statement.on_duplicate_key_update(
-                    stock_code=statement.inserted.stock_code
-                )
-            else:
-                statement = sqlite_insert(AnalysisConversationTopic).values(**values)
-                statement = statement.on_conflict_do_nothing(
-                    index_elements=["stock_code", "strategy_id"]
-                )
+            statement = mysql.insert(AnalysisConversationTopic).values(**values)
+            statement = statement.on_duplicate_key_update(
+                stock_code=statement.inserted.stock_code
+            )
             session.execute(statement)
             session_id = str(
                 session.execute(
@@ -2955,17 +2620,8 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
                 "estimated_tokens": int(estimated_tokens or 0),
                 "updated_at": now,
             }
-            if self._is_mysql_engine:
-                stmt = mysql.insert(ConversationSummary).values(**values)
-                session.execute(stmt.on_duplicate_key_update(**values))
-            else:
-                stmt = sqlite_insert(ConversationSummary).values(**values)
-                session.execute(
-                    stmt.on_conflict_do_update(
-                        index_elements=["session_id"],
-                        set_=values,
-                    )
-                )
+            stmt = mysql.insert(ConversationSummary).values(**values)
+            session.execute(stmt.on_duplicate_key_update(**values))
 
     def conversation_session_exists(self, session_id: str) -> bool:
         """Return True when at least one message exists for the given session."""

@@ -467,7 +467,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
             single_stock_notify=False,
             merge_email_notification=False,
             analysis_delay=0,
-            database_path=str(Path(self.temp_dir.name) / "stock_analysis.db"),
+            state_dir=self.temp_dir.name,
         )
         pipeline = MagicMock()
         pipeline.run.return_value = []
@@ -511,7 +511,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
             single_stock_notify=False,
             merge_email_notification=False,
             analysis_delay=0,
-            database_path=str(Path(self.temp_dir.name) / "stock_analysis.db"),
+            state_dir=self.temp_dir.name,
         )
         pipeline = MagicMock()
         pipeline.run.return_value = []
@@ -546,7 +546,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
             single_stock_notify=False,
             merge_email_notification=False,
             analysis_delay=0,
-            database_path=str(Path(self.temp_dir.name) / "stock_analysis.db"),
+            state_dir=self.temp_dir.name,
         )
         pipeline = MagicMock()
         pipeline.run.return_value = []
@@ -587,7 +587,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
             single_stock_notify=False,
             merge_email_notification=False,
             analysis_delay=0,
-            database_path=str(Path(self.temp_dir.name) / "stock_analysis.db"),
+            state_dir=self.temp_dir.name,
         )
         pipeline = MagicMock()
         pipeline.run.return_value = []
@@ -663,7 +663,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
             single_stock_notify=False,
             merge_email_notification=False,
             analysis_delay=0,
-            database_path=str(Path(self.temp_dir.name) / "stock_analysis.db"),
+            state_dir=self.temp_dir.name,
         )
         pipeline = MagicMock()
         pipeline.run.return_value = []
@@ -727,7 +727,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
             single_stock_notify=False,
             merge_email_notification=False,
             analysis_delay=0,
-            database_path=str(Path(self.temp_dir.name) / "stock_analysis.db"),
+            state_dir=self.temp_dir.name,
         )
         pipeline = MagicMock()
         pipeline._daily_market_context_service = None
@@ -771,7 +771,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
             single_stock_notify=False,
             merge_email_notification=True,
             analysis_delay=0,
-            database_path=str(Path(self.temp_dir.name) / "stock_analysis.db"),
+            state_dir=self.temp_dir.name,
         )
         pipeline = MagicMock()
         pipeline._daily_market_context_service = None
@@ -815,7 +815,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
             single_stock_notify=False,
             merge_email_notification=False,
             analysis_delay=0,
-            database_path=str(Path(self.temp_dir.name) / "stock_analysis.db"),
+            state_dir=self.temp_dir.name,
         )
         pipeline = MagicMock()
         events = []
@@ -887,7 +887,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
             single_stock_notify=False,
             merge_email_notification=False,
             analysis_delay=0,
-            database_path=str(Path(self.temp_dir.name) / "stock_analysis.db"),
+            state_dir=self.temp_dir.name,
         )
         pipeline = MagicMock()
         pipeline.run.return_value = []
@@ -961,7 +961,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
             single_stock_notify=False,
             merge_email_notification=False,
             analysis_delay=0,
-            database_path=str(Path(self.temp_dir.name) / "stock_analysis.db"),
+            state_dir=self.temp_dir.name,
         )
         pipeline = MagicMock()
         pipeline.run.return_value = []
@@ -1026,7 +1026,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
             single_stock_notify=False,
             merge_email_notification=False,
             analysis_delay=0,
-            database_path=str(Path(self.temp_dir.name) / "stock_analysis.db"),
+            state_dir=self.temp_dir.name,
         )
         pipeline = MagicMock()
         pipeline.run.return_value = []
@@ -1093,7 +1093,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
             single_stock_notify=False,
             merge_email_notification=False,
             analysis_delay=2,
-            database_path=str(Path(self.temp_dir.name) / "stock_analysis.db"),
+            state_dir=self.temp_dir.name,
         )
         pipeline = MagicMock()
         events = []
@@ -1178,7 +1178,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
             single_stock_notify=False,
             merge_email_notification=True,
             analysis_delay=0,
-            database_path=str(Path(self.temp_dir.name) / "stock_analysis.db"),
+            state_dir=self.temp_dir.name,
             report_type="simple",
         )
         pipeline = MagicMock()
@@ -1257,7 +1257,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
             single_stock_notify=False,
             merge_email_notification=False,
             analysis_delay=0,
-            database_path=str(Path(self.temp_dir.name) / "stock_analysis.db"),
+            state_dir=self.temp_dir.name,
         )
         run_review = MagicMock(return_value="复盘结果")
 
@@ -1288,7 +1288,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
             single_stock_notify=False,
             merge_email_notification=False,
             analysis_delay=0,
-            database_path=str(Path(self.temp_dir.name) / "stock_analysis.db"),
+            state_dir=self.temp_dir.name,
         )
         pipeline = MagicMock()
         pipeline._daily_market_context_service = MagicMock()
@@ -1345,7 +1345,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
             single_stock_notify=False,
             merge_email_notification=False,
             analysis_delay=0,
-            database_path=str(Path(self.temp_dir.name) / "stock_analysis.db"),
+            state_dir=self.temp_dir.name,
         )
         pipeline = MagicMock()
         pipeline.run.return_value = []
@@ -1377,7 +1377,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
             trading_day_check_enabled=True,
             market_review_region="both",
             market_review_enabled=False,
-            database_path=str(Path(self.temp_dir.name) / "stock_analysis.db"),
+            state_dir=self.temp_dir.name,
         )
         runtime_notifier = MagicMock()
         runtime_analyzer = MagicMock()

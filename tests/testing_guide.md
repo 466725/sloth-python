@@ -81,11 +81,13 @@ run does not clean the first run's results. Existing browser reports remain
 under `temps/dsa-web-ts-playwright` and `temps/dsa-web-ts-cypress`.
 
 The Just Playwright recipe runs the backend on port **18000** and Vite on
-**4173**, using a per-invocation database under `.pytest_cache/just` and an
-`ENV_FILE` there instead of your repository `.env`. Notifications and remote
-stock-index refresh are disabled for this recipe. Do not export live provider
+**4173**, using a disposable Docker MySQL server and per-invocation local state
+and `ENV_FILE` under `.pytest_cache/just` instead of your repository `.env`. Backend
+frontend auto-build, notifications, and remote stock-index refresh are disabled
+for this recipe; Playwright starts Vite separately. Do not export live provider
 credentials when running browser smoke tests; explicitly exported environment
-variables and existing Playwright command/server-reuse overrides still apply.
+variables still apply. The Just recipe disables backend command and server-reuse
+overrides so it cannot connect to an existing application database.
 Cypress starts its own Vite server on **4174** and mocks the API calls its specs
 exercise. Keep these ports free. Both runners clean up their own servers.
 `just verify` finishes after testing; it does not leave DSA running.

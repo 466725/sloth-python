@@ -1,7 +1,6 @@
 import os
-import sqlite3
-
 import pytest
+from sqlalchemy.engine import make_url
 
 from utils.data_base import connect_mysql, connection_scope
 from utils.qtest_utilities.client import QTestClient
@@ -34,33 +33,17 @@ def _build_qtest_client():
     )
 
 
-def _build_connection_factory():
-    """Return a connection factory for the configured database backend.
-
-    Default to MySQL when the project environment variables are set, because the
-    application's shared database settings are loaded from .env. Keep explicit
-    overrides available via SLOTH_PYTEST_DB_BACKEND for tests that need SQLite.
-    """
-
-    backend = os.getenv("SLOTH_PYTEST_DB_BACKEND")
-    if backend:
-        backend = backend.strip().lower()
-        if backend == "sqlite":
-            sqlite_path = os.getenv("SLOTH_PYTEST_SQLITE_PATH", ":memory:")
-            return lambda: sqlite3.connect(sqlite_path)
-        if backend == "mysql":
-            return connect_mysql
-        raise ValueError("SLOTH_PYTEST_DB_BACKEND must be either 'sqlite' or 'mysql'.")
-
-    mysql_env_present = any(
-        os.getenv(f"SLOTH_MYSQL_{name}") is not None
-        for name in ("HOST", "PORT", "DB", "USER", "PASSWORD")
+@pytest.fixture
+def mysql_connection_factory(mysql_db_url):
+    """Connect only to the per-test disposable schema."""
+    url = make_url(mysql_db_url)
+    return lambda: connect_mysql(
+        host=url.host,
+        port=url.port,
+        user=url.username,
+        password=url.password,
+        database=url.database,
     )
-    if mysql_env_present:
-        return connect_mysql
-
-    sqlite_path = os.getenv("SLOTH_PYTEST_SQLITE_PATH", ":memory:")
-    return lambda: sqlite3.connect(sqlite_path)
 
 
 @pytest.fixture(scope="session")
@@ -77,20 +60,9 @@ def qtest():
 
 
 @pytest.fixture
-def db_conn():
-    """Provide a managed database connection for tests.
-
-    Defaults to the configured MySQL database from the project .env when present,
-    and falls back to SQLite otherwise. Set SLOTH_PYTEST_DB_BACKEND=sqlite to
-    force the SQLite path for tests that need an in-memory local database.
-    """
-
-    try:
-        connection_factory = _build_connection_factory()
-    except ValueError as error:
-        pytest.fail(str(error))
-
-    with connection_scope(connection_factory) as connection:
+def db_conn(mysql_connection_factory):
+    """Provide a managed connection to a disposable database."""
+    with connection_scope(mysql_connection_factory) as connection:
         try:
             yield connection
         finally:

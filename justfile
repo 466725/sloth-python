@@ -75,7 +75,7 @@ test: test-unit test-api test-web test-ui
 test-unit *args:
     {{ uv }} run --locked --python 3.14 python -m pytest "{{ join('tests', 'unit') }}" -q --alluredir="{{ join('temps', 'test-results-pytest', 'unit') }}" {{ args }}
 
-# Run isolated, in-process DSA API/contract tests (temporary SQLite; no live service).
+# Run isolated, in-process DSA API/contract tests with disposable MySQL.
 test-api *args:
     {{ uv }} run --locked --python 3.14 python -m pytest "{{ join('tests', 'pytest_tests', 'api_suites') }}" -q --alluredir="{{ join('temps', 'test-results-pytest', 'api') }}" {{ args }}
 
@@ -87,14 +87,14 @@ test-web *args:
 test-ui: test-playwright test-cypress
 
 # Auto-start/stop the API and Vite using an isolated database and no local .env.
-[env("DATABASE_PATH", join(ui_state_dir, "dsa.db"))]
+[env("STATE_DIR", ui_state_dir)]
 [env("ENABLE_NOTIFICATION", "false")]
 [env("ENV_FILE", join(ui_state_dir, ".env"))]
 [env("STOCK_INDEX_REMOTE_UPDATE_ENABLED", "false")]
 [env("VIRTUAL_ENV", join(justfile_directory(), ".venv"))]
-[working-directory(playwright_dir)]
+[env("WEBUI_AUTO_BUILD", "false")]
 test-playwright *args:
-    npm test -- {{ args }}
+    {{ uv }} run --locked --python 3.14 python -m tests.run_playwright_mysql {{ args }}
 
 # Auto-start/stop Vite; these UI tests intercept API requests.
 [working-directory(cypress_dir)]

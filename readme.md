@@ -207,7 +207,7 @@ python -m utils.config.config
 
 The local MySQL service is defined in `docker/docker-compose.yml`. It stores data in the named `mysql-data` Docker volume, so stopping or recreating the container does not remove the database.
 
-DSA uses MySQL when `DATABASE_URL` is set. Use MySQL 8.0.17+ with InnoDB,
+DSA requires `DATABASE_URL` and MySQL 8.0.17+ with InnoDB,
 strict SQL mode, foreign-key checks enabled, and an application database/user:
 
 ```env
@@ -222,47 +222,15 @@ Outside Docker, it uses `DATABASE_URL`. Inside Docker, `mysql:3306` addresses th
 database; `localhost` would address the application container itself.
 `SLOTH_MYSQL_*` still configures database utility connections and initial
 MySQL-container provisioning; it does not override DSA's `DATABASE_URL`.
-MySQL connection or schema errors fail explicitly, without falling back to SQLite.
+MySQL connection or schema errors fail explicitly.
 Long reports use LONGTEXT; prices use DOUBLE; timestamps retain microseconds.
 The two indexed URL columns use 600-character MySQL limits to fit their
 utf8mb4 composite indexes, matching the reviewed migration schema.
 
-Existing SQLite data is not copied automatically. Use the
-[migration utility](utils/readme.md#sqlite-to-mysql-migration), then stop both
-`server` and `analyzer`, take and validate a final consistent snapshot, set both
-URLs, and rebuild/recreate the application services. Start MySQL first and
-verify that it is healthy. Preserve the SQLite backup, but do not dual-write.
-Switching back to SQLite will not include any newer MySQL writes; export or
-reconcile those writes before rollback.
-
-With `DATABASE_URL` unset, SQLite remains supported for isolated tests and
-legacy deployments. Compose stores it at `/app/data/stock_analysis.db`, backed by the host
-`ai_stock/stock_data/stock_analysis.db`. The local `DATABASE_PATH` in `.env`
-does not override this container path. To choose another container path, set
-`DOCKER_DATABASE_PATH` for Compose and ensure its directory is persistently
-mounted. SQLite databases are excluded from the Docker build context.
-
-Compose defaults to SQLite rollback journaling (`SQLITE_WAL_ENABLED=false`),
-because WAL shared-memory locking can fail on Windows/Docker Desktop bind
-mounts with `disk I/O error`. Local Python runs still use `SQLITE_WAL_ENABLED`
-from `.env`. Set `DOCKER_SQLITE_WAL_ENABLED=true` only on a filesystem that
-supports SQLite WAL locking reliably.
-Do not open the live Docker SQLite file from Windows database tools such as
-DBeaver; inspect a backup instead. Native Windows and container access can
-interfere with SQLite locking, and an open database tool can block a journal-mode
-change even after the containers stop.
-Before changing journal mode on an existing deployment, stop **both** `server`
-and `analyzer`, back up the database together with any `-wal` and `-shm`
-sidecars, and recreate both services with the same setting. Never delete
-sidecars while a database user is running or discard a nonempty WAL. If
-rollback is needed, stop both services before restoring the complete backup
-and previous setting.
-
-If upgrading an existing deployment that used a database outside `/app/data`,
-back up both the running database and the host database before recreating the
-container, then migrate the desired database to the persistent location. Do not
-overwrite either database without checking which data it contains. The old
-container's writable layer is removed on recreation.
+`STATE_DIR` stores local application state, including the market-review lock and
+usage HMAC key. Its default is `ai_stock/stock_data`; Compose uses `/app/data`
+on the persistent bind mount. Back up the MySQL database and local state files
+before deployment changes.
 
 ### Start and manage Docker services
 
@@ -579,7 +547,7 @@ examples and configuration.
 
 ### Quick start
 
-From the repository root, install dependencies, copy `.env.example` to `.env`, and configure `STOCK_LIST` plus at least one model provider key. The [LLM provider guide](ai_stock/llm/llm-providers.md) covers provider choices; `.env.example` lists supported settings.
+From the repository root, install dependencies, copy `.env.example` to `.env`, and configure `DATABASE_URL`, `STOCK_LIST`, and at least one model provider key. The [LLM provider guide](ai_stock/llm/llm-providers.md) covers provider choices; `.env.example` lists supported settings.
 
 Start the Web/API service:
 

@@ -5,11 +5,12 @@ import hashlib
 import hmac as py_hmac
 import json
 import os
-import sqlite3
 import sys
 import tempfile
 import unittest
 from datetime import datetime, timedelta
+
+import pytest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -39,14 +40,13 @@ from ai_stock.storage import (
     DatabaseManager,
     LLMUsage,
     persist_llm_usage,
-    _LLM_USAGE_TELEMETRY_COLUMN_SQL,
 )
 
 
 def _fresh_db() -> DatabaseManager:
-    """Return a DatabaseManager backed by a fresh in-memory SQLite database."""
+    """Return a DatabaseManager backed by the isolated test database."""
     DatabaseManager.reset_instance()
-    db = DatabaseManager(db_url="sqlite:///:memory:")
+    db = DatabaseManager.get_instance()
     return db
 
 
@@ -217,6 +217,7 @@ class TestExtractUsagePayload(unittest.TestCase):
         self.assertIsNone(extract_usage_payload(response))
 
 
+@pytest.mark.usefixtures("mysql_unittest")
 class TestRecordLLMUsage(unittest.TestCase):
     def setUp(self):
         self.db = _fresh_db()
@@ -1106,9 +1107,8 @@ class TestLLMUsageHMAC(unittest.TestCase):
 
     def test_missing_env_uses_generated_local_secret_file(self):
         with tempfile.TemporaryDirectory() as tmpdir:
-            db_path = Path(tmpdir) / "stock_analysis.db"
             secret_path = Path(tmpdir) / ".llm_usage_hmac_secret"
-            with patch.dict(os.environ, {"DATABASE_PATH": str(db_path)}, clear=True):
+            with patch.dict(os.environ, {"STATE_DIR": tmpdir}, clear=True):
                 _reset_usage_hmac_secret_cache_for_tests()
                 fields = build_message_hmacs([{"role": "user", "content": "hello"}])
 
@@ -1119,10 +1119,9 @@ class TestLLMUsageHMAC(unittest.TestCase):
 
     def test_empty_generated_secret_file_is_regenerated(self):
         with tempfile.TemporaryDirectory() as tmpdir:
-            db_path = Path(tmpdir) / "stock_analysis.db"
             secret_path = Path(tmpdir) / ".llm_usage_hmac_secret"
             secret_path.write_bytes(b"")
-            with patch.dict(os.environ, {"DATABASE_PATH": str(db_path)}, clear=True):
+            with patch.dict(os.environ, {"STATE_DIR": tmpdir}, clear=True):
                 _reset_usage_hmac_secret_cache_for_tests()
                 fields = build_message_hmacs([{"role": "user", "content": "hello"}])
 
@@ -1338,6 +1337,7 @@ class TestLegacyMessageStabilityAudit(unittest.TestCase):
         self.assertEqual(exact["eligibility_confidence"], "exact")
         self.assertEqual(invalid["eligibility_confidence"], "invalid")
 
+    @pytest.mark.usefixtures("mysql_unittest")
     def test_persisted_marker_positions_remain_json_string(self):
         usage = attach_legacy_message_stability_audit(
             {},
@@ -1390,6 +1390,7 @@ class TestLegacyMessageStabilityAudit(unittest.TestCase):
             self.assertNotIn(field, usage)
 
 
+@pytest.mark.usefixtures("mysql_unittest")
 class TestGetLLMUsageSummary(unittest.TestCase):
     def setUp(self):
         self.db = _fresh_db()
@@ -1494,6 +1495,7 @@ class TestGetLLMUsageSummary(unittest.TestCase):
         self.assertEqual(result["by_model"], [])
 
 
+@pytest.mark.usefixtures("mysql_unittest")
 class TestPersistUsageHelper(unittest.TestCase):
     """Test that _persist_usage swallows exceptions and writes correctly."""
 
@@ -1654,48 +1656,6 @@ class TestPersistUsageHelper(unittest.TestCase):
             persist_llm_usage({"total_tokens": 5}, "m", call_type="analysis")
         except Exception as exc:
             self.fail(f"persist_llm_usage raised unexpectedly: {exc}")
-
-
-class TestLLMUsageMigration(unittest.TestCase):
-    def tearDown(self):
-        DatabaseManager.reset_instance()
-
-    def _create_legacy_usage_db(self, db_path: Path, telemetry_columns=()):
-        extra_columns = "".join(
-            f",\n                        {column} {_LLM_USAGE_TELEMETRY_COLUMN_SQL[column]}"
-            for column in telemetry_columns
-        )
-        with sqlite3.connect(db_path) as conn:
-            conn.execute(
-                f"""
-                CREATE TABLE llm_usage (
-                    id INTEGER PRIMARY KEY,
-                    call_type VARCHAR(64) NOT NULL,
-                    model VARCHAR(128) NOT NULL,
-                    stock_code VARCHAR(32),
-                    prompt_tokens INTEGER NOT NULL DEFAULT 0,
-                    completion_tokens INTEGER NOT NULL DEFAULT 0,
-                    total_tokens INTEGER NOT NULL DEFAULT 0,
-                    called_at DATETIME{extra_columns}
-                )
-                """
-            )
-            conn.commit()
-
-    def _usage_columns(self, db_path: Path):
-        with sqlite3.connect(db_path) as conn:
-            return {row[1] for row in conn.execute("PRAGMA table_info(llm_usage)").fetchall()}
-
-    def _assert_all_telemetry_columns(self, db_path: Path):
-        columns = self._usage_columns(db_path)
-        missing = set(_LLM_USAGE_TELEMETRY_COLUMN_SQL) - columns
-        self.assertFalse(missing, f"Missing telemetry columns: {sorted(missing)}")
-
-    @staticmethod
-    def _is_add_column_statement(statement: str, column: str) -> bool:
-        return (
-            "ALTER TABLE llm_usage ADD COLUMN" in statement and f"ADD COLUMN {column} " in statement
-        )
 
 
 if __name__ == "__main__":

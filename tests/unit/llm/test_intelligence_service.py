@@ -13,6 +13,7 @@ from urllib.parse import quote
 from unittest.mock import Mock, patch
 
 import requests
+import pytest
 
 from ai_stock.config import Config
 from ai_stock.repositories.intelligence_repo import IntelligenceRepository
@@ -44,10 +45,10 @@ NEWSNOW_FIXTURE = {
 }
 
 
+@pytest.mark.usefixtures("mysql_unittest")
 class IntelligenceServiceTestCase(unittest.TestCase):
     def setUp(self) -> None:
         self._temp_dir = tempfile.TemporaryDirectory()
-        os.environ["DATABASE_PATH"] = os.path.join(self._temp_dir.name, "intelligence.db")
         os.environ["NEWS_INTEL_RETENTION_DAYS"] = "30"
         os.environ["NEWS_INTEL_MAX_ITEMS_PER_SOURCE"] = "50"
         os.environ["NEWS_INTEL_FETCH_TIMEOUT_SEC"] = "3"
@@ -89,7 +90,6 @@ class IntelligenceServiceTestCase(unittest.TestCase):
         DatabaseManager.reset_instance()
         Config._instance = None
         for key in [
-            "DATABASE_PATH",
             "NEWS_INTEL_RETENTION_DAYS",
             "NEWS_INTEL_MAX_ITEMS_PER_SOURCE",
             "NEWS_INTEL_FETCH_TIMEOUT_SEC",

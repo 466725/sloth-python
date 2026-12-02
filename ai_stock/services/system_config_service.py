@@ -9,7 +9,6 @@ import json
 import os
 import re
 import time
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 from urllib.parse import urlparse, urlunparse
 
@@ -1409,7 +1408,7 @@ class SystemConfigService:
     def _is_setup_relevant_env_key(key: str) -> bool:
         if key in {
             "STOCK_LIST",
-            "DATABASE_PATH",
+            "STATE_DIR",
             "DATABASE_URL",
             "DOCKER_DATABASE_URL",
             "DSA_IN_DOCKER",
@@ -1660,48 +1659,14 @@ class SystemConfigService:
             finally:
                 if engine is not None:
                     engine.dispose()
-        db_path = Path(
-            (
-                effective_map.get("DATABASE_PATH") or "./ai_stock/stock_data/stock_analysis.db"
-            ).strip()
-        ).expanduser()
-        parent = db_path.parent if db_path.parent != Path("") else Path("")
-        probe = parent
-        while not probe.exists() and probe != probe.parent:
-            probe = probe.parent
-
-        if not probe.exists() or not probe.is_dir():
-            return self._setup_check(
-                "storage",
-                "数据库 / 本地存储",
-                "system",
-                True,
-                "needs_action",
-                f"数据库路径父目录不可用: {parent}",
-                "请检查 DATABASE_PATH 或上级目录权限。",
-            )
-
-        if os.access(probe, os.W_OK):
-            detail = f"数据库路径可用: {db_path}"
-            if not parent.exists():
-                detail = f"数据库上级目录可创建: {parent}"
-            return self._setup_check(
-                "storage",
-                "数据库 / 本地存储",
-                "system",
-                True,
-                "configured",
-                detail,
-            )
-
         return self._setup_check(
             "storage",
             "数据库 / 本地存储",
             "system",
             True,
             "needs_action",
-            f"数据库路径上级目录不可写: {probe}",
-            "请调整 DATABASE_PATH 或目录权限。",
+            "MySQL connection is not configured.",
+            "Set DATABASE_URL to a MySQL connection URL.",
         )
 
     @staticmethod

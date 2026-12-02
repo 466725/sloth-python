@@ -3,10 +3,11 @@
 
 from __future__ import annotations
 
-import os
 import tempfile
 import unittest
 from datetime import datetime, timedelta
+
+import pytest
 
 from ai_stock.config import Config, get_config
 from ai_stock.core.pipeline import StockAnalysisPipeline
@@ -15,10 +16,10 @@ from ai_stock.repositories.intelligence_repo import IntelligenceRepository
 from ai_stock.storage import DatabaseManager
 
 
+@pytest.mark.usefixtures("mysql_unittest")
 class PersistedIntelligenceAnalysisIntegrationTestCase(unittest.TestCase):
     def setUp(self) -> None:
         self._temp_dir = tempfile.TemporaryDirectory()
-        os.environ["DATABASE_PATH"] = os.path.join(self._temp_dir.name, "intel_analysis.db")
         Config._instance = None
         DatabaseManager.reset_instance()
         self.config = get_config()
@@ -58,7 +59,6 @@ class PersistedIntelligenceAnalysisIntegrationTestCase(unittest.TestCase):
     def tearDown(self) -> None:
         DatabaseManager.reset_instance()
         Config._instance = None
-        os.environ.pop("DATABASE_PATH", None)
         self._temp_dir.cleanup()
 
     def test_pipeline_loads_persisted_symbol_and_market_intelligence(self) -> None:

@@ -2,15 +2,11 @@
 import unittest
 import sys
 import os
-import sqlite3
-import tempfile
 import threading
-from contextlib import closing
-from datetime import date
 from unittest.mock import patch
 
-import pandas as pd
-from sqlalchemy import and_, select
+import pytest
+from sqlalchemy import select
 from sqlalchemy.sql import func
 
 # Ensure src module can be imported
@@ -21,31 +17,14 @@ from ai_stock.storage import (
     CURRENT_SCHEMA_VERSION,
     DatabaseManager,
     DatabaseSchemaMigration,
-    StockDaily,
 )
 
 
+@pytest.mark.usefixtures("mysql_unittest")
 class TestStorage(unittest.TestCase):
-    @staticmethod
-    def _list_sqlite_unique_indexes(db_path: str, table_name: str) -> dict[str, list[str]]:
-        with sqlite3.connect(db_path) as conn:
-            rows = conn.execute(f"PRAGMA index_list({table_name})").fetchall()
-            unique_indexes = {}
-            for row in rows:
-                if int(row[2]) != 1:
-                    continue
-                index_name = row[1]
-                index_columns = []
-                for index_info in conn.execute(f"PRAGMA index_xinfo({index_name})").fetchall():
-                    column_name = index_info[2]
-                    if column_name is not None:
-                        index_columns.append(column_name)
-                unique_indexes[index_name] = index_columns
-            return unique_indexes
-
     def test_database_initialization_records_schema_version(self):
         DatabaseManager.reset_instance()
-        db = DatabaseManager(db_url="sqlite:///:memory:")
+        db = DatabaseManager(db_url=self.mysql_db_url)
 
         with db.get_session() as session:
             row = session.get(DatabaseSchemaMigration, CURRENT_SCHEMA_VERSION)
@@ -58,7 +37,7 @@ class TestStorage(unittest.TestCase):
 
     def test_schema_migration_record_is_idempotent(self):
         DatabaseManager.reset_instance()
-        db = DatabaseManager(db_url="sqlite:///:memory:")
+        db = DatabaseManager(db_url=self.mysql_db_url)
 
         db._ensure_schema_migration_record()
         db._ensure_schema_migration_record()
@@ -74,51 +53,36 @@ class TestStorage(unittest.TestCase):
 
     def test_existing_analysis_history_gains_nullable_llm_columns(self):
         DatabaseManager.reset_instance()
-        with tempfile.TemporaryDirectory() as temp_dir:
-            db_path = os.path.join(temp_dir, "old_history.db")
-            with closing(sqlite3.connect(db_path)) as connection, connection:
-                connection.execute(
-                    "CREATE TABLE analysis_history (id INTEGER PRIMARY KEY, code VARCHAR(10))"
-                )
-                connection.execute("INSERT INTO analysis_history (id, code) VALUES (1, '600519')")
-
-            db = DatabaseManager(db_url=f"sqlite:///{db_path}")
-            db._ensure_analysis_history_llm_columns()
-            with closing(sqlite3.connect(db_path)) as connection:
-                row = connection.execute(
-                    "SELECT code, ai_model, temperature FROM analysis_history WHERE id = 1"
-                ).fetchone()
-            self.assertEqual(row, ("600519", None, None))
-            DatabaseManager.reset_instance()
+        db = DatabaseManager(db_url=self.mysql_db_url)
+        with db._engine.begin() as connection:
+            connection.exec_driver_sql("INSERT INTO analysis_history (id, code) VALUES (1, '600519')")
+            connection.exec_driver_sql("ALTER TABLE analysis_history DROP COLUMN ai_model")
+            connection.exec_driver_sql("ALTER TABLE analysis_history DROP COLUMN temperature")
+        db._ensure_analysis_history_llm_columns()
+        with db._engine.connect() as connection:
+            row = connection.exec_driver_sql(
+                "SELECT code, ai_model, temperature FROM analysis_history WHERE id = 1"
+            ).fetchone()
+        self.assertEqual(tuple(row), ("600519", None, None))
+        DatabaseManager.reset_instance()
 
     def test_existing_conversation_gains_nullable_llm_columns(self):
         DatabaseManager.reset_instance()
-        with tempfile.TemporaryDirectory() as temp_dir:
-            db_path = os.path.join(temp_dir, "old_conversation.db")
-            with closing(sqlite3.connect(db_path)) as connection, connection:
-                connection.execute(
-                    "CREATE TABLE conversation_messages ("
-                    "id INTEGER PRIMARY KEY, session_id VARCHAR(100), role VARCHAR(20), "
-                    "content TEXT, created_at DATETIME)"
-                )
-                connection.execute(
-                    "INSERT INTO conversation_messages (id, session_id, role, content) "
-                    "VALUES (1, 's', 'assistant', 'old reply')"
-                )
-
-            db = DatabaseManager(db_url=f"sqlite:///{db_path}")
-            db._ensure_conversation_message_llm_columns()
-            messages = db.get_conversation_messages("s")
-            self.assertEqual(messages[0]["content"], "old reply")
-            self.assertIsNone(messages[0]["ai_model"])
-            self.assertIsNone(messages[0]["temperature"])
-            DatabaseManager.reset_instance()
+        db = DatabaseManager(db_url=self.mysql_db_url)
+        db.save_conversation_message("s", "assistant", "old reply")
+        with db._engine.begin() as connection:
+            connection.exec_driver_sql("ALTER TABLE conversation_messages DROP COLUMN ai_model")
+            connection.exec_driver_sql("ALTER TABLE conversation_messages DROP COLUMN temperature")
+        db._ensure_conversation_message_llm_columns()
+        messages = db.get_conversation_messages("s")
+        self.assertEqual(messages[0]["content"], "old reply")
+        self.assertIsNone(messages[0]["ai_model"])
+        self.assertIsNone(messages[0]["temperature"])
+        DatabaseManager.reset_instance()
 
     def test_schema_migration_record_handles_concurrent_initialization(self):
         DatabaseManager.reset_instance()
-        temp_dir = tempfile.TemporaryDirectory()
-        db_path = os.path.join(temp_dir.name, "schema_migration_race.db")
-        db = DatabaseManager(db_url=f"sqlite:///{db_path}")
+        db = DatabaseManager(db_url=self.mysql_db_url)
         worker_count = 8
         barrier = threading.Barrier(worker_count)
         errors = []
@@ -151,7 +115,6 @@ class TestStorage(unittest.TestCase):
         self.assertEqual(rows[0].version, CURRENT_SCHEMA_VERSION)
 
         DatabaseManager.reset_instance()
-        temp_dir.cleanup()
 
     def test_parse_sniper_value(self):
         """测试解析狙击点位数值"""
@@ -209,7 +172,7 @@ class TestStorage(unittest.TestCase):
 
     def test_get_chat_sessions_prefix_is_scoped_by_colon_boundary(self):
         DatabaseManager.reset_instance()
-        db = DatabaseManager(db_url="sqlite:///:memory:")
+        db = DatabaseManager(db_url=self.mysql_db_url)
 
         db.save_conversation_message("telegram_12345:chat", "user", "first user")
         db.save_conversation_message("telegram_123456:chat", "user", "second user")
@@ -223,7 +186,7 @@ class TestStorage(unittest.TestCase):
 
     def test_get_chat_sessions_can_include_legacy_exact_session_id(self):
         DatabaseManager.reset_instance()
-        db = DatabaseManager(db_url="sqlite:///:memory:")
+        db = DatabaseManager(db_url=self.mysql_db_url)
 
         db.save_conversation_message("feishu_u1", "user", "legacy chat")
         db.save_conversation_message("feishu_u1:ask_600519", "user", "ask session")
@@ -241,7 +204,7 @@ class TestStorage(unittest.TestCase):
 
     def test_conversation_summary_upsert_and_delete_with_session(self):
         DatabaseManager.reset_instance()
-        db = DatabaseManager(db_url="sqlite:///:memory:")
+        db = DatabaseManager(db_url=self.mysql_db_url)
 
         db.save_conversation_message("summary-session", "user", "hello")
         db.upsert_conversation_summary(
@@ -274,7 +237,7 @@ class TestStorage(unittest.TestCase):
 
     def test_conversation_message_save_returns_id(self):
         DatabaseManager.reset_instance()
-        db = DatabaseManager(db_url="sqlite:///:memory:")
+        db = DatabaseManager(db_url=self.mysql_db_url)
 
         message_id = db.save_conversation_message("message-id-session", "user", "hello")
 
@@ -285,7 +248,7 @@ class TestStorage(unittest.TestCase):
 
     def test_provider_turn_round_trip_preserves_protocol_fields_and_flags(self):
         DatabaseManager.reset_instance()
-        db = DatabaseManager(db_url="sqlite:///:memory:")
+        db = DatabaseManager(db_url=self.mysql_db_url)
         user_id = db.save_conversation_message("trace-session", "user", "question")
         assistant_id = db.save_conversation_message("trace-session", "assistant", "final")
         trace_messages = [
@@ -333,7 +296,7 @@ class TestStorage(unittest.TestCase):
 
     def test_provider_turn_retention_is_bucketed_by_session_provider_model(self):
         DatabaseManager.reset_instance()
-        db = DatabaseManager(db_url="sqlite:///:memory:")
+        db = DatabaseManager(db_url=self.mysql_db_url)
         for idx in range(5):
             user_id = db.save_conversation_message("retention", "user", f"q{idx}")
             assistant_id = db.save_conversation_message("retention", "assistant", f"a{idx}")
@@ -399,7 +362,7 @@ class TestStorage(unittest.TestCase):
 
     def test_get_visible_conversation_messages_returns_ordered_visible_content(self):
         DatabaseManager.reset_instance()
-        db = DatabaseManager(db_url="sqlite:///:memory:")
+        db = DatabaseManager(db_url=self.mysql_db_url)
 
         db.save_conversation_message("visible-session", "system", "hidden")
         db.save_conversation_message("visible-session", "user", "question")
@@ -417,7 +380,7 @@ class TestStorage(unittest.TestCase):
 
     def test_get_visible_conversation_messages_limit_returns_ordered_tail(self):
         DatabaseManager.reset_instance()
-        db = DatabaseManager(db_url="sqlite:///:memory:")
+        db = DatabaseManager(db_url=self.mysql_db_url)
 
         for idx in range(25):
             db.save_conversation_message("visible-limit", "user", f"msg-{idx}")
@@ -430,74 +393,10 @@ class TestStorage(unittest.TestCase):
 
         DatabaseManager.reset_instance()
 
-    def test_file_sqlite_enables_wal_and_busy_timeout(self):
-        temp_dir = tempfile.TemporaryDirectory()
-        db_path = os.path.join(temp_dir.name, "sqlite_pragmas.db")
-        original_env = {
-            "DATABASE_PATH": os.environ.get("DATABASE_PATH"),
-            "SQLITE_BUSY_TIMEOUT_MS": os.environ.get("SQLITE_BUSY_TIMEOUT_MS"),
-            "SQLITE_WAL_ENABLED": os.environ.get("SQLITE_WAL_ENABLED"),
-        }
-
-        try:
-            os.environ["DATABASE_PATH"] = db_path
-            os.environ["SQLITE_BUSY_TIMEOUT_MS"] = "1234"
-            os.environ["SQLITE_WAL_ENABLED"] = "true"
-            Config.reset_instance()
-            DatabaseManager.reset_instance()
-
-            db = DatabaseManager.get_instance()
-            with db.get_session() as session:
-                journal_mode = session.connection().exec_driver_sql("PRAGMA journal_mode").scalar()
-                busy_timeout = session.connection().exec_driver_sql("PRAGMA busy_timeout").scalar()
-
-            self.assertEqual(str(journal_mode).lower(), "wal")
-            self.assertEqual(int(busy_timeout), 1234)
-        finally:
-            DatabaseManager.reset_instance()
-            Config.reset_instance()
-            for key, value in original_env.items():
-                if value is None:
-                    os.environ.pop(key, None)
-                else:
-                    os.environ[key] = value
-            temp_dir.cleanup()
-
-    def test_disabling_wal_switches_existing_database_to_delete_journaling(self):
-        DatabaseManager.reset_instance()
-        Config.reset_instance()
-        with tempfile.TemporaryDirectory() as directory:
-            path = os.path.join(directory, "existing_wal.db")
-            with sqlite3.connect(path) as connection:
-                connection.execute("PRAGMA journal_mode=WAL")
-                connection.execute("CREATE TABLE retained_data (value TEXT)")
-                connection.execute("INSERT INTO retained_data VALUES ('preserved')")
-            connection.close()
-            try:
-                with patch.dict(os.environ, {"SQLITE_WAL_ENABLED": "false"}):
-                    Config.reset_instance()
-                    db = DatabaseManager(db_url=f"sqlite:///{path}")
-                    with db.get_session() as session:
-                        connection = session.connection()
-                        self.assertEqual(
-                            connection.exec_driver_sql("PRAGMA journal_mode").scalar(), "delete"
-                        )
-                        self.assertEqual(
-                            connection.exec_driver_sql("SELECT value FROM retained_data").scalar(),
-                            "preserved",
-                        )
-            finally:
-                DatabaseManager.reset_instance()
-                Config.reset_instance()
-
     def test_direct_construction_serializes_before_get_instance(self):
         DatabaseManager.reset_instance()
         Config.reset_instance()
-        temp_dir = tempfile.TemporaryDirectory()
-        direct_db_path = os.path.join(temp_dir.name, "direct.db")
-        env_db_path = os.path.join(temp_dir.name, "env.db")
-        direct_db_url = f"sqlite:///{direct_db_path}"
-        original_database_path = os.environ.get("DATABASE_PATH")
+        direct_db_url = self.mysql_db_url
         direct_init_entered = threading.Event()
         competitor_entered = threading.Event()
         allow_direct_init = threading.Event()
@@ -545,7 +444,6 @@ class TestStorage(unittest.TestCase):
                 competitor_done.set()
 
         try:
-            os.environ["DATABASE_PATH"] = env_db_path
             Config.reset_instance()
             with patch.object(DatabaseManager, "__init__", new=delayed_direct_init):
                 direct_thread = threading.Thread(target=construct_directly)
@@ -576,31 +474,6 @@ class TestStorage(unittest.TestCase):
             allow_direct_init.set()
             DatabaseManager.reset_instance()
             Config.reset_instance()
-            if original_database_path is None:
-                os.environ.pop("DATABASE_PATH", None)
-            else:
-                os.environ["DATABASE_PATH"] = original_database_path
-            temp_dir.cleanup()
-
-    def test_sqlite_write_transactions_begin_immediate(self):
-        DatabaseManager.reset_instance()
-        db = DatabaseManager(db_url="sqlite:///:memory:")
-        session = db.get_session()
-        connection = session.connection()
-
-        try:
-            with patch.object(db, "get_session", return_value=session):
-                with patch.object(
-                    connection, "exec_driver_sql", wraps=connection.exec_driver_sql
-                ) as mock_exec:
-                    result = db._run_write_transaction("unit-test", lambda current_session: 7)
-
-            self.assertEqual(result, 7)
-            self.assertTrue(
-                any(call.args == ("BEGIN IMMEDIATE",) for call in mock_exec.call_args_list)
-            )
-        finally:
-            DatabaseManager.reset_instance()
 
 
 if __name__ == "__main__":

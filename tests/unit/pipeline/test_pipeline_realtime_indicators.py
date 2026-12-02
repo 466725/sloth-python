@@ -12,15 +12,15 @@ import os
 import sys
 import unittest
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pandas as pd
+import pytest
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 from ai_stock.stock_data.realtime_types import UnifiedRealtimeQuote, RealtimeSource
-from ai_stock.stock_analyzer import StockTrendAnalyzer, TrendAnalysisResult, TrendStatus
+from ai_stock.stock_analyzer import TrendAnalysisResult, TrendStatus
 from ai_stock.core.pipeline import StockAnalysisPipeline
 
 
@@ -78,19 +78,15 @@ def _make_historical_df(days: int = 25, last_date: date = None) -> pd.DataFrame:
     return pd.DataFrame(data)
 
 
+@pytest.mark.usefixtures("mysql_unittest")
 class TestAugmentHistoricalWithRealtime(unittest.TestCase):
     """_augment_historical_with_realtime 的测试。"""
 
     def setUp(self) -> None:
-        self._db_path = str(
-            Path(__file__).resolve().parents[3] / "ai_stock" / "stock_data" / "test_issue234.db"
-        )
-        os.makedirs(os.path.dirname(self._db_path), exist_ok=True)
-        with patch.dict(os.environ, {"DATABASE_PATH": self._db_path}):
-            from ai_stock.config import Config
+        from ai_stock.config import Config
 
-            Config._instance = None
-            self.config = Config._load_from_env()
+        Config._instance = None
+        self.config = Config._load_from_env()
         self.pipeline = StockAnalysisPipeline(config=self.config)
 
     def test_returns_unchanged_when_realtime_none(self) -> None:
@@ -178,19 +174,15 @@ class TestComputeMaStatus(unittest.TestCase):
         self.assertIn("震荡", status)
 
 
+@pytest.mark.usefixtures("mysql_unittest")
 class TestEnhanceContextRealtimeOverride(unittest.TestCase):
     """_enhance_context 使用实时行情和趋势结果覆盖 today 的测试。"""
 
     def setUp(self) -> None:
-        self._db_path = str(
-            Path(__file__).resolve().parents[3] / "ai_stock" / "stock_data" / "test_issue234.db"
-        )
-        os.makedirs(os.path.dirname(self._db_path), exist_ok=True)
-        with patch.dict(os.environ, {"DATABASE_PATH": self._db_path}):
-            from ai_stock.config import Config
+        from ai_stock.config import Config
 
-            Config._instance = None
-            self.config = Config._load_from_env()
+        Config._instance = None
+        self.config = Config._load_from_env()
         self.pipeline = StockAnalysisPipeline(config=self.config)
 
     @patch("ai_stock.core.pipeline.get_market_now")

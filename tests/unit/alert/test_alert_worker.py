@@ -11,6 +11,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
+
 from ai_stock.config import Config
 from ai_stock.report.notification import ChannelAttemptResult, NotificationDispatchResult
 from ai_stock.services.alert_service import AlertService
@@ -19,25 +21,24 @@ from ai_stock.services.decision_signal_service import DecisionSignalService
 from ai_stock.storage import DatabaseManager
 
 
+@pytest.mark.usefixtures("mysql_unittest")
 class AlertWorkerTestCase(unittest.TestCase):
     def setUp(self) -> None:
         self.temp_dir = tempfile.TemporaryDirectory()
         self.data_dir = Path(self.temp_dir.name)
         self.env_path = self.data_dir / ".env"
-        self.db_path = self.data_dir / "alert_worker_test.db"
         self.env_path.write_text(
             "\n".join(
                 [
                     "STOCK_LIST=600519",
                     "GEMINI_API_KEY=test",
-                    f"DATABASE_PATH={self.db_path}",
+                    f"DATABASE_URL={self.mysql_db_url}",
                 ]
             )
             + "\n",
             encoding="utf-8",
         )
         os.environ["ENV_FILE"] = str(self.env_path)
-        os.environ["DATABASE_PATH"] = str(self.db_path)
         Config.reset_instance()
         DatabaseManager.reset_instance()
         self.service = AlertService()
@@ -46,7 +47,6 @@ class AlertWorkerTestCase(unittest.TestCase):
         DatabaseManager.reset_instance()
         Config.reset_instance()
         os.environ.pop("ENV_FILE", None)
-        os.environ.pop("DATABASE_PATH", None)
         self.temp_dir.cleanup()
 
     def _config(self, raw_rules: str = "") -> SimpleNamespace:

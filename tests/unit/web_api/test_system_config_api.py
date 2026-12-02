@@ -44,9 +44,9 @@ class SystemConfigApiTestCase(unittest.TestCase):
             encoding="utf-8",
         )
         self._orig_dsa_desktop_mode = os.environ.get("DSA_DESKTOP_MODE")
-        self._orig_database_path = os.environ.get("DATABASE_PATH")
+        self._orig_state_dir = os.environ.get("STATE_DIR")
         os.environ["ENV_FILE"] = str(self.env_path)
-        os.environ["DATABASE_PATH"] = str(Path(self.temp_dir.name) / "system_config_api_test.db")
+        os.environ["STATE_DIR"] = self.temp_dir.name
         os.environ["DSA_DESKTOP_MODE"] = "true"
         Config.reset_instance()
 
@@ -60,10 +60,10 @@ class SystemConfigApiTestCase(unittest.TestCase):
             os.environ.pop("DSA_DESKTOP_MODE", None)
         else:
             os.environ["DSA_DESKTOP_MODE"] = self._orig_dsa_desktop_mode
-        if self._orig_database_path is None:
-            os.environ.pop("DATABASE_PATH", None)
+        if self._orig_state_dir is None:
+            os.environ.pop("STATE_DIR", None)
         else:
-            os.environ["DATABASE_PATH"] = self._orig_database_path
+            os.environ["STATE_DIR"] = self._orig_state_dir
         self.temp_dir.cleanup()
 
     def _rewrite_env(self, *lines: str) -> None:
@@ -127,7 +127,7 @@ class SystemConfigApiTestCase(unittest.TestCase):
         )
         env = {
             "ENV_FILE": str(self.env_path),
-            "DATABASE_PATH": str(Path(self.temp_dir.name) / "system_config_api_test.db"),
+            "STATE_DIR": self.temp_dir.name,
             "DSA_DESKTOP_MODE": "true",
         }
         cases = [
@@ -363,6 +363,11 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual(result["status"], "needs_action")
         self.assertNotIn("synthetic-password", str(result))
 
+    def test_setup_check_requires_database_url(self) -> None:
+        result = self.service._build_setup_storage_check({})
+        self.assertEqual(result["status"], "needs_action")
+        self.assertIn("DATABASE_URL", result["next_step"])
+
     def test_get_config_schema_uses_env_for_stock_list(self) -> None:
         payload = system_config.get_system_config(
             include_schema=True, service=self.service
@@ -445,13 +450,17 @@ class SystemConfigApiTestCase(unittest.TestCase):
                     "AGENT_LITELLM_MODEL=openai/unavailable-old-model",
                     "GEMINI_API_KEY=secret-key-value",
                     "STOCK_LIST=600519",
+                    "DATABASE_URL=mysql+mysqlconnector://test:placeholder@localhost/test",
                 ]
             )
             + "\n",
             encoding="utf-8",
         )
 
-        with patch.dict(os.environ, {}, clear=True):
+        with (
+            patch.dict(os.environ, {}, clear=True),
+            patch("ai_stock.services.system_config_service.create_engine"),
+        ):
             payload = system_config.get_setup_status(service=self.service).model_dump()
 
         self.assertTrue(payload["is_complete"])

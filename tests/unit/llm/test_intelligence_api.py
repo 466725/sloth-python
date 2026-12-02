@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import os
 import tempfile
 import unittest
 import socket
@@ -11,6 +10,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 import requests
+import pytest
 from fastapi.testclient import TestClient
 
 from api.app import create_app
@@ -20,10 +20,10 @@ from ai_stock.storage import DatabaseManager
 RSS_FIXTURE = b'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><item><title>Market event</title><link>https://news.example.com/market-event</link><description>Evidence summary</description></item></channel></rss>'
 
 
+@pytest.mark.usefixtures("mysql_unittest")
 class IntelligenceApiTestCase(unittest.TestCase):
     def setUp(self) -> None:
         self._temp_dir = tempfile.TemporaryDirectory()
-        os.environ["DATABASE_PATH"] = os.path.join(self._temp_dir.name, "api_intel.db")
         Config._instance = None
         DatabaseManager.reset_instance()
         self._dns_patcher = patch(
@@ -37,7 +37,6 @@ class IntelligenceApiTestCase(unittest.TestCase):
     def tearDown(self) -> None:
         DatabaseManager.reset_instance()
         Config._instance = None
-        os.environ.pop("DATABASE_PATH", None)
         self._temp_dir.cleanup()
 
     def _mock_response(self):

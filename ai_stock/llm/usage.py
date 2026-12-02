@@ -774,8 +774,8 @@ def _load_usage_hmac_secret() -> Optional[bytes]:
 
 
 def _usage_hmac_secret_path() -> Path:
-    db_path = os.getenv("DATABASE_PATH", "./ai_stock/stock_data/stock_analysis.db")
-    return Path(db_path).resolve().parent / ".llm_usage_hmac_secret"
+    state_dir = os.getenv("STATE_DIR", "./ai_stock/stock_data")
+    return Path(state_dir).resolve() / ".llm_usage_hmac_secret"
 
 
 def _to_plain(value: Any) -> Dict[str, Any]:

@@ -13,6 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.dialects import mysql
 from sqlalchemy.orm import Session
@@ -36,6 +37,7 @@ from ai_stock.storage import (
 from api.app import create_app
 
 
+@pytest.mark.usefixtures("mysql_unittest")
 class AlertApiTestCase(unittest.TestCase):
     """Alert API contract tests for P1 rule and history endpoints."""
 
@@ -43,14 +45,13 @@ class AlertApiTestCase(unittest.TestCase):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.data_dir = Path(self.temp_dir.name)
         self.env_path = self.data_dir / ".env"
-        self.db_path = self.data_dir / "alert_api_test.db"
         self.env_path.write_text(
             "\n".join(
                 [
                     "STOCK_LIST=600519",
                     "GEMINI_API_KEY=test",
                     'AGENT_EVENT_ALERT_RULES_JSON=[{"stock_code":"000001","alert_type":"price_change_percent","direction":"up","change_pct":10}]',
-                    f"DATABASE_PATH={self.db_path}",
+                    f"DATABASE_URL={self.mysql_db_url}",
                 ]
             )
             + "\n",
@@ -58,7 +59,6 @@ class AlertApiTestCase(unittest.TestCase):
         )
 
         os.environ["ENV_FILE"] = str(self.env_path)
-        os.environ["DATABASE_PATH"] = str(self.db_path)
         Config.reset_instance()
         DatabaseManager.reset_instance()
         app = create_app(static_dir=self.data_dir / "empty-static")
@@ -69,7 +69,6 @@ class AlertApiTestCase(unittest.TestCase):
         DatabaseManager.reset_instance()
         Config.reset_instance()
         os.environ.pop("ENV_FILE", None)
-        os.environ.pop("DATABASE_PATH", None)
         self.temp_dir.cleanup()
 
     def _create_rule(self, payload: dict | None = None) -> dict:
