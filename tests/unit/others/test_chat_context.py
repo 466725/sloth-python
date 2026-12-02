@@ -5,6 +5,8 @@ import sys
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 from ai_stock.agent.chat_context import (  # noqa: E402
@@ -21,10 +23,16 @@ from ai_stock.llm.usage import normalize_litellm_usage  # noqa: E402
 from ai_stock.storage import DatabaseManager  # noqa: E402
 
 
-def _reset_db() -> DatabaseManager:
+@pytest.fixture
+def db(mysql_db_url: str):
     DatabaseManager.reset_instance()
     Config.reset_instance()
-    return DatabaseManager(db_url="sqlite:///:memory:")
+    instance = DatabaseManager(db_url=mysql_db_url)
+    try:
+        yield instance
+    finally:
+        DatabaseManager.reset_instance()
+        Config.reset_instance()
 
 
 def _config(
@@ -55,8 +63,7 @@ def teardown_function() -> None:
     Config.reset_instance()
 
 
-def test_disabled_compression_returns_recent_20_messages() -> None:
-    db = _reset_db()
+def test_disabled_compression_returns_recent_20_messages(db: DatabaseManager) -> None:
     session_id = "chat-disabled"
     _add_messages(db, session_id, [("user", f"msg-{idx}") for idx in range(25)])
 
@@ -67,8 +74,9 @@ def test_disabled_compression_returns_recent_20_messages() -> None:
     assert history[-1]["content"] == "msg-24"
 
 
-def test_enabled_under_trigger_without_summary_returns_full_history_over_20() -> None:
-    db = _reset_db()
+def test_enabled_under_trigger_without_summary_returns_full_history_over_20(
+    db: DatabaseManager,
+) -> None:
     session_id = "chat-full-raw"
     _add_messages(db, session_id, [("user", f"msg-{idx}") for idx in range(25)])
 
@@ -79,8 +87,9 @@ def test_enabled_under_trigger_without_summary_returns_full_history_over_20() ->
     assert history[-1]["content"] == "msg-24"
 
 
-def test_existing_summary_under_trigger_returns_summary_and_uncovered_messages() -> None:
-    db = _reset_db()
+def test_existing_summary_under_trigger_returns_summary_and_uncovered_messages(
+    db: DatabaseManager,
+) -> None:
     session_id = "chat-summary-under"
     _add_messages(
         db,
@@ -101,8 +110,7 @@ def test_existing_summary_under_trigger_returns_summary_and_uncovered_messages()
     assert [msg["content"] for msg in history[1:]] == ["u2", "a2"]
 
 
-def test_bundle_splices_provider_trace_before_visible_final_assistant() -> None:
-    db = _reset_db()
+def test_bundle_splices_provider_trace_before_visible_final_assistant(db: DatabaseManager) -> None:
     session_id = "chat-trace-splice"
     user_id = db.save_conversation_message(session_id, "user", "u1")
     assistant_id = db.save_conversation_message(session_id, "assistant", "a1-final")
@@ -145,8 +153,9 @@ def test_bundle_splices_provider_trace_before_visible_final_assistant() -> None:
     assert bundle.diagnostics["trace_injected"] is True
 
 
-def test_bundle_drops_trace_on_model_mismatch_budget_and_summarized_anchor() -> None:
-    db = _reset_db()
+def test_bundle_drops_trace_on_model_mismatch_budget_and_summarized_anchor(
+    db: DatabaseManager,
+) -> None:
     mismatch_session = "chat-trace-mismatch"
     user_id = db.save_conversation_message(mismatch_session, "user", "u1")
     assistant_id = db.save_conversation_message(mismatch_session, "assistant", "a1")
@@ -244,8 +253,9 @@ def test_bundle_drops_trace_on_model_mismatch_budget_and_summarized_anchor() -> 
     assert all("reasoning_content" not in msg for msg in summarized.context_messages)
 
 
-def test_bundle_injects_trace_for_configured_fallback_model_with_trace_metadata() -> None:
-    db = _reset_db()
+def test_bundle_injects_trace_for_configured_fallback_model_with_trace_metadata(
+    db: DatabaseManager,
+) -> None:
     session_id = "chat-trace-fallback-model"
     user_id = db.save_conversation_message(session_id, "user", "u1")
     assistant_id = db.save_conversation_message(session_id, "assistant", "a1-final")
@@ -289,8 +299,7 @@ def test_bundle_injects_trace_for_configured_fallback_model_with_trace_metadata(
     assert tool_trace["_trace_model"] == "deepseek/deepseek-chat"
 
 
-def test_bundle_drops_trace_for_unselected_model() -> None:
-    db = _reset_db()
+def test_bundle_drops_trace_for_unselected_model(db: DatabaseManager) -> None:
     session_id = "chat-trace-fallback-attempt"
     user_id = db.save_conversation_message(session_id, "user", "u1")
     assistant_id = db.save_conversation_message(session_id, "assistant", "a1-final")
@@ -334,8 +343,9 @@ def test_bundle_drops_trace_for_unselected_model() -> None:
     assert all(msg.get("tool_call_id") != "call_1" for msg in primary_messages)
 
 
-def test_bundle_matches_selected_slashless_router_alias_by_resolved_provider() -> None:
-    db = _reset_db()
+def test_bundle_matches_selected_slashless_router_alias_by_resolved_provider(
+    db: DatabaseManager,
+) -> None:
     session_id = "chat-trace-router-alias"
     user_id = db.save_conversation_message(session_id, "user", "u1")
     assistant_id = db.save_conversation_message(session_id, "assistant", "a1-final")
@@ -379,8 +389,7 @@ def test_bundle_matches_selected_slashless_router_alias_by_resolved_provider() -
     assert assistant_trace["_trace_model"] == "gpt4o"
 
 
-def test_over_trigger_generates_summary_and_updates_covered_message_id() -> None:
-    db = _reset_db()
+def test_over_trigger_generates_summary_and_updates_covered_message_id(db: DatabaseManager) -> None:
     session_id = "chat-summarize"
     _add_messages(
         db,
@@ -413,8 +422,9 @@ def test_over_trigger_generates_summary_and_updates_covered_message_id() -> None
     assert [msg["content"] for msg in history[1:]] == ["u3"]
 
 
-def test_summary_compression_does_not_persist_agent_usage_without_provider_usage() -> None:
-    db = _reset_db()
+def test_summary_compression_does_not_persist_agent_usage_without_provider_usage(
+    db: DatabaseManager,
+) -> None:
     session_id = "chat-summarize-no-usage"
     _add_messages(
         db,
@@ -443,8 +453,9 @@ def test_summary_compression_does_not_persist_agent_usage_without_provider_usage
     persist_usage.assert_not_called()
 
 
-def test_summary_compression_does_not_persist_metadata_only_provider_usage() -> None:
-    db = _reset_db()
+def test_summary_compression_does_not_persist_metadata_only_provider_usage(
+    db: DatabaseManager,
+) -> None:
     session_id = "chat-summarize-metadata-only-usage"
     _add_messages(
         db,
@@ -476,8 +487,9 @@ def test_summary_compression_does_not_persist_metadata_only_provider_usage() -> 
     persist_usage.assert_not_called()
 
 
-def test_summary_compression_persists_invalid_provider_usage_diagnostics() -> None:
-    db = _reset_db()
+def test_summary_compression_persists_invalid_provider_usage_diagnostics(
+    db: DatabaseManager,
+) -> None:
     session_id = "chat-summarize-invalid-usage"
     _add_messages(
         db,
@@ -508,8 +520,7 @@ def test_summary_compression_persists_invalid_provider_usage_diagnostics() -> No
     persist_usage.assert_called_once_with(usage, "openai/test-model", call_type="agent")
 
 
-def test_summary_compression_persists_agent_usage_with_provider_usage() -> None:
-    db = _reset_db()
+def test_summary_compression_persists_agent_usage_with_provider_usage(db: DatabaseManager) -> None:
     session_id = "chat-summarize-with-usage"
     _add_messages(
         db,
@@ -539,8 +550,9 @@ def test_summary_compression_persists_agent_usage_with_provider_usage() -> None:
     persist_usage.assert_called_once_with(usage, "openai/test-model", call_type="agent")
 
 
-def test_second_request_only_summarizes_incremental_unprotected_messages() -> None:
-    db = _reset_db()
+def test_second_request_only_summarizes_incremental_unprotected_messages(
+    db: DatabaseManager,
+) -> None:
     session_id = "chat-incremental"
     _add_messages(
         db,
@@ -587,8 +599,7 @@ def test_protected_tail_counts_recent_user_turns_and_keeps_following_messages() 
     assert [msg.id for msg in tail] == [4, 5, 6]
 
 
-def test_summary_failure_falls_back_to_recent_20_without_old_summary() -> None:
-    db = _reset_db()
+def test_summary_failure_falls_back_to_recent_20_without_old_summary(db: DatabaseManager) -> None:
     session_id = "chat-summary-fails"
     _add_messages(db, session_id, [("user", f"msg-{idx}") for idx in range(25)])
     adapter = MagicMock()
@@ -603,8 +614,7 @@ def test_summary_failure_falls_back_to_recent_20_without_old_summary() -> None:
     assert history[0]["content"] == "msg-5"
 
 
-def test_summary_failure_with_old_summary_returns_candidate() -> None:
-    db = _reset_db()
+def test_summary_failure_with_old_summary_returns_candidate(db: DatabaseManager) -> None:
     session_id = "chat-summary-fails-old"
     _add_messages(db, session_id, [("user", "u1"), ("assistant", "a1"), ("user", "u2")])
     db.upsert_conversation_summary(session_id, "old summary", 2, 2, 10)

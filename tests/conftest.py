@@ -37,6 +37,19 @@ def mysql_db_url(mysql_server):
         yield url
 
 
+@pytest.fixture
+def mysql_unittest(request, mysql_db_url):
+    from ai_stock.config import Config
+    from ai_stock.storage import DatabaseManager
+
+    request.instance.mysql_db_url = mysql_db_url
+    try:
+        yield
+    finally:
+        DatabaseManager.reset_instance()
+        Config.reset_instance()
+
+
 _original_call_soon_threadsafe = asyncio.BaseEventLoop.call_soon_threadsafe
 
 

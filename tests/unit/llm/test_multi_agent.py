@@ -17,6 +17,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
+
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 # Keep test runnable when optional LLM deps are missing
@@ -1185,12 +1187,13 @@ class TestOrchestratorExecution(unittest.TestCase):
         self.assertEqual(result.content, "done")
         self.assertEqual(result.total_steps, 2)
 
+    @pytest.mark.usefixtures("mysql_unittest")
     def test_chat_does_not_read_or_write_provider_trace(self):
         from ai_stock.agent.orchestrator import OrchestratorResult
 
         DatabaseManager.reset_instance()
         Config.reset_instance()
-        db = DatabaseManager(db_url="sqlite:///:memory:")
+        db = DatabaseManager(db_url=self.mysql_db_url)
         session_id = "multi-agent-trace-boundary"
         user_id = db.save_conversation_message(session_id, "user", "previous question")
         assistant_id = db.save_conversation_message(session_id, "assistant", "previous answer")

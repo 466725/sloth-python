@@ -20,6 +20,8 @@ from dataclasses import dataclass
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 # Keep this test runnable when optional LLM runtime deps are not installed.
@@ -1067,10 +1069,11 @@ class TestAgentExecutor(unittest.TestCase):
         self.assertEqual(tool_msg["role"], "tool")
         self.assertEqual(tool_msg["tool_call_id"], "call_reason")
 
+    @pytest.mark.usefixtures("mysql_unittest")
     def test_chat_persists_single_provider_trace_and_reinjects_without_duplication(self):
         DatabaseManager.reset_instance()
         Config.reset_instance()
-        db = DatabaseManager(db_url="sqlite:///:memory:")
+        db = DatabaseManager(db_url=self.mysql_db_url)
         registry = _make_registry_with_echo()
         adapter = _make_mock_adapter()
         adapter._config = SimpleNamespace(

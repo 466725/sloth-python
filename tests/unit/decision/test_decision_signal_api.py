@@ -42,11 +42,8 @@ def _temporary_tz(tz_name: str):
 
 
 @pytest.fixture()
-def client_and_db(tmp_path):
-    old_env_file = os.environ.get("ENV_FILE")
-    old_database_path = os.environ.get("DATABASE_PATH")
+def client_and_db(tmp_path, mysql_db_url, monkeypatch):
     env_path = tmp_path / ".env"
-    db_path = tmp_path / "decision_signal_api.db"
     static_dir = tmp_path / "empty-static"
     static_dir.mkdir()
     env_path.write_text(
@@ -54,14 +51,16 @@ def client_and_db(tmp_path):
             [
                 "STOCK_LIST=600519",
                 "GEMINI_API_KEY=test",
-                f"DATABASE_PATH={db_path}",
+                f"DATABASE_URL={mysql_db_url}",
             ]
         )
         + "\n",
         encoding="utf-8",
     )
-    os.environ["ENV_FILE"] = str(env_path)
-    os.environ["DATABASE_PATH"] = str(db_path)
+    monkeypatch.setenv("ENV_FILE", str(env_path))
+    monkeypatch.setenv("DATABASE_URL", mysql_db_url)
+    monkeypatch.delenv("DOCKER_DATABASE_URL", raising=False)
+    monkeypatch.delenv("DSA_IN_DOCKER", raising=False)
     Config.reset_instance()
     DatabaseManager.reset_instance()
     app = create_app(static_dir=Path(static_dir))
@@ -72,14 +71,6 @@ def client_and_db(tmp_path):
     finally:
         DatabaseManager.reset_instance()
         Config.reset_instance()
-        if old_env_file is None:
-            os.environ.pop("ENV_FILE", None)
-        else:
-            os.environ["ENV_FILE"] = old_env_file
-        if old_database_path is None:
-            os.environ.pop("DATABASE_PATH", None)
-        else:
-            os.environ["DATABASE_PATH"] = old_database_path
 
 
 def _payload(**overrides):

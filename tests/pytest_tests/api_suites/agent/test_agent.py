@@ -3,7 +3,7 @@
 The suite environment deliberately supplies no model credentials, so the agent
 reports itself as unavailable and the conversational endpoints short-circuit
 before any LLM request is attempted. Read-only endpoints are exercised against
-the isolated SQLite database created by the package ``conftest``.
+the isolated MySQL database created by the package ``conftest``.
 """
 
 from __future__ import annotations

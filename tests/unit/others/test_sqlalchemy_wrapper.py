@@ -1,9 +1,9 @@
-"""Offline tests for the SQLAlchemy database helper alternative."""
+"""Tests for the SQLAlchemy database helper alternative."""
 
-from sqlite3 import ProgrammingError
 from unittest.mock import MagicMock, patch
 
 import pytest
+from mysql.connector.errors import ProgrammingError
 from sqlalchemy import create_engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.pool import NullPool
@@ -12,10 +12,12 @@ from utils.data_base import sqlalchemy_wrapper as db
 
 
 @pytest.fixture
-def engine(tmp_path):
-    engine = create_engine(f"sqlite:///{tmp_path / 'helpers.sqlite'}")
+def engine(mysql_db_url):
+    engine = create_engine(mysql_db_url)
     with engine.begin() as connection:
-        connection.exec_driver_sql("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT UNIQUE)")
+        connection.exec_driver_sql(
+            "CREATE TABLE users (id INTEGER PRIMARY KEY, name VARCHAR(255) UNIQUE)"
+        )
     try:
         yield engine
     finally:
@@ -45,18 +47,18 @@ def test_query_helpers_preserve_row_shapes_and_parameters(engine):
         assert (
             db.execute_sql(
                 connection,
-                "INSERT INTO users VALUES (?, ?)",
+                "INSERT INTO users VALUES (%s, %s)",
                 [(1, "Ada"), (2, "Grace")],
                 many=True,
                 commit=True,
             )
             == 2
         )
-        assert db.execute_sql(connection, "INSERT INTO users VALUES (?, ?)", [], many=True) == 0
+        assert db.execute_sql(connection, "INSERT INTO users VALUES (%s, %s)", [], many=True) == 0
         assert (
             db.execute_sql(
                 connection,
-                "UPDATE users SET name = :name WHERE id = :id",
+                "UPDATE users SET name = %(name)s WHERE id = %(id)s",
                 {"name": "Katherine", "id": 2},
             )
             == 1
@@ -69,9 +71,9 @@ def test_query_helpers_preserve_row_shapes_and_parameters(engine):
             {"name": "Ada"},
             {"name": "Katherine"},
         ]
-        assert db.fetch_one(connection, "SELECT name FROM users WHERE id = ?", [1]) == ("Ada",)
+        assert db.fetch_one(connection, "SELECT name FROM users WHERE id = %s", [1]) == ("Ada",)
         assert db.fetch_one(
-            connection, "SELECT name FROM users WHERE id = :id", {"id": 2}, as_dict=True
+            connection, "SELECT name FROM users WHERE id = %(id)s", {"id": 2}, as_dict=True
         ) == {"name": "Katherine"}
         assert db.fetch_one(connection, "SELECT name FROM users WHERE id = 9") is None
         assert (
@@ -88,7 +90,7 @@ def test_many_named_parameter_sets(engine):
         assert (
             db.execute_sql(
                 connection,
-                "INSERT INTO users VALUES (:id, :name)",
+                "INSERT INTO users VALUES (%(id)s, %(name)s)",
                 [{"id": 1, "name": "Ada"}, {"id": 2, "name": "Grace"}],
                 many=True,
             )
@@ -98,12 +100,12 @@ def test_many_named_parameter_sets(engine):
 
 def test_connection_scope_commits_rolls_back_and_closes(engine):
     with db.connection_scope(engine.connect, commit=True) as connection:
-        db.execute_sql(connection, "INSERT INTO users VALUES (?, ?)", (1, "Ada"))
+        db.execute_sql(connection, "INSERT INTO users VALUES (%s, %s)", (1, "Ada"))
     assert connection.closed
     with pytest.raises(IntegrityError):
         with db.connection_scope(engine.connect, commit=True) as connection:
-            db.execute_sql(connection, "INSERT INTO users VALUES (?, ?)", (2, "Grace"))
-            db.execute_sql(connection, "INSERT INTO users VALUES (?, ?)", (3, "Ada"))
+            db.execute_sql(connection, "INSERT INTO users VALUES (%s, %s)", (2, "Grace"))
+            db.execute_sql(connection, "INSERT INTO users VALUES (%s, %s)", (3, "Ada"))
     assert connection.closed
     with engine.connect() as connection:
         assert db.fetch_all(connection, "SELECT name FROM users") == [("Ada",)]
@@ -113,7 +115,7 @@ def test_connection_scope_can_leave_connection_open_without_committing(engine):
     connection = engine.connect()
     try:
         with db.connection_scope(lambda: connection, close=False):
-            db.execute_sql(connection, "INSERT INTO users VALUES (?, ?)", (1, "Ada"))
+            db.execute_sql(connection, "INSERT INTO users VALUES (%s, %s)", (1, "Ada"))
         assert not connection.closed
         assert connection.in_transaction()
         connection.rollback()
@@ -125,10 +127,10 @@ def test_connection_scope_can_leave_connection_open_without_committing(engine):
 def test_cursor_scope_tracks_transaction_and_closes_cursor(engine):
     with db.connection_scope(engine.connect, commit=True) as connection:
         with db.cursor_scope(connection) as cursor:
-            cursor.execute("INSERT INTO users VALUES (?, ?)", (1, "Ada"))
+            cursor.execute("INSERT INTO users VALUES (%s, %s)", (1, "Ada"))
             cursor.execute("SELECT name FROM users")
             assert list(cursor) == [("Ada",)]
-        with pytest.raises(ProgrammingError, match="closed cursor"):
+        with pytest.raises(ProgrammingError, match="Cursor is not connected"):
             cursor.execute("SELECT 1")
     with engine.connect() as connection:
         assert db.fetch_value(connection, "SELECT name FROM users") == "Ada"
@@ -145,7 +147,7 @@ def test_cursor_scope_forwards_driver_options():
 def test_decorators_commit_rollback_and_preserve_injected_connection(engine):
     @db.transactional(engine.connect)
     def insert_user(identifier, name, *, connection):
-        db.execute_sql(connection, "INSERT INTO users VALUES (?, ?)", (identifier, name))
+        db.execute_sql(connection, "INSERT INTO users VALUES (%s, %s)", (identifier, name))
         if name == "fail":
             raise ValueError("boom")
 

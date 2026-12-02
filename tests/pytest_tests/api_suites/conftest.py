@@ -1,7 +1,7 @@
 """Shared fixtures for the DSA API suites.
 
 Each test runs against an in-process FastAPI application wired to a throwaway
-``.env`` file and SQLite database, so suites never touch the developer's real
+``.env`` file and a disposable MySQL database, so suites never touch the developer's real
 configuration, never require live credentials, and stay independent of each
 other's data.
 """
@@ -54,7 +54,7 @@ class ApiEnvironment:
 
     root: Path
     env_file: Path
-    database: Path
+    database_url: str
     static_dir: Path
 
     def read_env(self) -> dict[str, str]:
@@ -101,14 +101,15 @@ def api_spec() -> dict[str, Any]:
 
 
 @pytest.fixture
-def api_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[ApiEnvironment]:
-    """Create an isolated ``.env`` + SQLite environment for a single test."""
+def api_env(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mysql_db_url: str
+) -> Iterator[ApiEnvironment]:
+    """Create an isolated ``.env`` and database environment for a single test."""
     env_file = tmp_path / ".env"
-    database = tmp_path / "api_suite.db"
     static_dir = tmp_path / "static"
     static_dir.mkdir()
 
-    settings = {**BASE_ENV, "DATABASE_PATH": str(database)}
+    settings = {**BASE_ENV, "DATABASE_URL": mysql_db_url}
     env_file.write_text(
         "\n".join(f"{key}={value}" for key, value in settings.items()) + "\n",
         encoding="utf-8",
@@ -116,7 +117,9 @@ def api_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[ApiEnvi
 
     _strip_developer_env(monkeypatch)
     monkeypatch.setenv("ENV_FILE", str(env_file))
-    monkeypatch.setenv("DATABASE_PATH", str(database))
+    monkeypatch.setenv("DATABASE_URL", mysql_db_url)
+    monkeypatch.delenv("DOCKER_DATABASE_URL", raising=False)
+    monkeypatch.delenv("DSA_IN_DOCKER", raising=False)
     monkeypatch.setenv("AGENT_MODE", "false")
     monkeypatch.setenv("STOCK_INDEX_REMOTE_UPDATE_ENABLED", "false")
     monkeypatch.delenv("DSA_DESKTOP_MODE", raising=False)
@@ -127,7 +130,7 @@ def api_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[ApiEnvi
         yield ApiEnvironment(
             root=tmp_path,
             env_file=env_file,
-            database=database,
+            database_url=mysql_db_url,
             static_dir=static_dir,
         )
     finally:

@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import json
-import os
 from datetime import date, datetime
 
 import pytest
@@ -20,22 +19,15 @@ from ai_stock.storage import (
 
 
 @pytest.fixture()
-def isolated_db(tmp_path):
-    old_database_path = os.environ.get("DATABASE_PATH")
-    db_path = tmp_path / "decision_signal_outcome.db"
-    os.environ["DATABASE_PATH"] = str(db_path)
+def isolated_db(mysql_db_url):
     Config.reset_instance()
     DatabaseManager.reset_instance()
-    db = DatabaseManager.get_instance()
+    db = DatabaseManager(db_url=mysql_db_url)
     try:
         yield db
     finally:
         DatabaseManager.reset_instance()
         Config.reset_instance()
-        if old_database_path is None:
-            os.environ.pop("DATABASE_PATH", None)
-        else:
-            os.environ["DATABASE_PATH"] = old_database_path
 
 
 def _add_signal(
