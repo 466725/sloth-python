@@ -298,7 +298,9 @@ The root [`.gitlab-ci.yml`](../.gitlab-ci.yml) mirrors
 [GitHub CI](../.github/workflows/ci.yml): Python 3.14, pip installation from
 `requirements.txt`, the same Python/frontend lint and pytest/Robot selections,
 10/25/60-minute timeouts, and always-uploaded test artifacts retained for
-14/21 days. The lint job uses `node:24-bookworm`; the test jobs use
+14/21 days. GitLab runs the Python and frontend lint jobs in parallel before
+the test stage; test jobs wait for both lint jobs to succeed. The frontend lint
+job uses `node:24-bookworm`; the Python lint and test jobs use
 `python:3.14-bookworm`. CI requires a Linux Docker or Kubernetes
 GitLab Runner with outbound access to package, browser, and Allure downloads.
 The container must permit package installation; no privileged Docker mode is

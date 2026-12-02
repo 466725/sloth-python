@@ -9,6 +9,7 @@ workflow:
     - when: never
 
 stages:
+  - lint
   - test
 
 variables:
@@ -32,7 +33,7 @@ default:
     - python -m pip install -r requirements.txt
 
 python-lint:
-  stage: test
+  stage: lint
   timeout: 10 minutes
   cache: []
   before_script:
@@ -41,7 +42,7 @@ python-lint:
     - python -m ruff check . --select E9,F63,F7,F82
 
 frontend-lint:
-  stage: test
+  stage: lint
   image: node:24-bookworm
   timeout: 10 minutes
   before_script: []
