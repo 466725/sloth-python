@@ -60,6 +60,46 @@ frontend-lint:
     - npm run lint -- --max-warnings 0
     - npm run format:check
 
+cypress-lint:
+  stage: lint
+  image: node:24-bookworm
+  timeout: 10 minutes
+  before_script: []
+  variables:
+    CYPRESS_INSTALL_BINARY: "0"
+  cache:
+    key:
+      prefix: npm-node24-cypress
+      files:
+        - apps/dsa-web-cypress-tests/package-lock.json
+    paths:
+      - .cache/npm/
+  script:
+    - cd apps/dsa-web-cypress-tests
+    - npm ci --cache "$CI_PROJECT_DIR/.cache/npm" --prefer-offline
+    - npm run lint -- --max-warnings 0
+    - npm run format:check
+    - npm run typecheck
+
+playwright-lint:
+  stage: lint
+  image: node:24-bookworm
+  timeout: 10 minutes
+  before_script: []
+  cache:
+    key:
+      prefix: npm-node24-playwright
+      files:
+        - apps/dsa-web-playwright-tests/package-lock.json
+    paths:
+      - .cache/npm/
+  script:
+    - cd apps/dsa-web-playwright-tests
+    - npm ci --cache "$CI_PROJECT_DIR/.cache/npm" --prefer-offline
+    - npm run lint -- --max-warnings 0
+    - npm run format:check
+    - npm run typecheck
+
 smoke-test:
   stage: test
   timeout: 25 minutes

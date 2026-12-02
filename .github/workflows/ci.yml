@@ -53,6 +53,52 @@ jobs:
       - name: Check frontend formatting
         run: npm run format:check
 
+  cypress-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/dsa-web-cypress-tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/dsa-web-cypress-tests/package-lock.json
+      - name: Install Cypress test dependencies
+        run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - name: Run ESLint
+        run: npm run lint -- --max-warnings 0
+      - name: Check formatting
+        run: npm run format:check
+      - name: Check types
+        run: npm run typecheck
+
+  playwright-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/dsa-web-playwright-tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/dsa-web-playwright-tests/package-lock.json
+      - name: Install Playwright test dependencies
+        run: npm ci
+      - name: Run ESLint
+        run: npm run lint -- --max-warnings 0
+      - name: Check formatting
+        run: npm run format:check
+      - name: Check types
+        run: npm run typecheck
+
   smoke-test:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest

@@ -289,7 +289,15 @@ The GitHub Actions smoke job runs pytest with `unit or api` markers and a
 selected set of Robot suites. The scheduled/manual regression job runs pytest
 with `not ai` and all suites under `tests/robot_tests/`. A separate frontend
 lint job runs on every CI event using Node.js 24 and `npm ci`, followed by
-`npm run lint -- --max-warnings 0` in `apps/dsa-web`. A Python lint job also
+`npm run lint -- --max-warnings 0` and `npm run format:check` in `apps/dsa-web`.
+Separate Cypress and Playwright lint jobs install their own locked dependencies
+and run `npm run lint -- --max-warnings 0`, `npm run format:check`, and
+`npm run typecheck` in their respective package directories. The Cypress lint
+job skips downloading the Cypress binary. These packages use ESLint 9 with the
+Babel TypeScript parser because the current TypeScript ESLint tooling does not
+support their TypeScript 7 dependency. ESLint 9 is no longer supported; revisit
+this choice when a compatible stable parser supports ESLint 10. TypeScript
+checking covers unresolved names in TypeScript files. A Python lint job also
 runs on every CI event with Ruff 0.17.6 and
 `python -m ruff check . --select E9,F63,F7,F82` from the repository root.
 This focused correctness check is not the full configured Ruff rule set; the
@@ -303,9 +311,9 @@ The root [`.gitlab-ci.yml`](../.gitlab-ci.yml) mirrors
 [GitHub CI](../.github/workflows/ci.yml): Python 3.14, `uv sync --locked`
 from `uv.lock`, the same Python/frontend lint and pytest/Robot selections,
 10/25/60-minute timeouts, and always-uploaded test artifacts retained for
-14/21 days. GitLab runs the Python and frontend lint jobs in parallel before
-the test stage; test jobs wait for both lint jobs to succeed. The frontend lint
-job uses `node:24-bookworm`; the Python lint and test jobs use
+14/21 days. GitLab runs the Python, frontend, Cypress, and Playwright lint jobs
+in parallel before the test stage; test jobs wait for all lint jobs to succeed.
+The JavaScript lint jobs use `node:24-bookworm`; the Python lint and test jobs use
 `python:3.14-bookworm`. CI requires a Linux Docker or Kubernetes
 GitLab Runner with outbound access to package, browser, and Allure downloads.
 The container must permit package installation; no privileged Docker mode is
@@ -313,14 +321,14 @@ needed. Set the runner's maximum timeout to at least 60 minutes.
 
 | GitLab event | Jobs |
 | --- | --- |
-| Push to `main` or `master` | Python lint, frontend lint and smoke |
-| Merge request targeting `main` or `master` | Python lint, frontend lint and smoke |
-| **Build > Pipelines > New pipeline** (`web` source) | Python lint, frontend lint, smoke and regression |
-| Pipeline schedule (`schedule` source) | Python lint, frontend lint and regression |
+| Push to `main` or `master` | Python, frontend, Cypress and Playwright lint; smoke |
+| Merge request targeting `main` or `master` | Python, frontend, Cypress and Playwright lint; smoke |
+| **Build > Pipelines > New pipeline** (`web` source) | Python, frontend, Cypress and Playwright lint; smoke and regression |
+| Pipeline schedule (`schedule` source) | Python, frontend, Cypress and Playwright lint; regression |
 
 Other branch pushes, tags, and pipeline sources do not create pipelines.
 Interruptible jobs are canceled when GitLab supersedes them with a newer commit.
-The npm cache is keyed by the frontend lockfile. uv and Playwright caches are
+The npm caches are keyed by each package's lockfile. uv and Playwright caches are
 keyed by `uv.lock`; regression installs
 browser OS dependencies even on cache hits. Java and Allure are installed before
 tests so `after_script` can generate the HTML report after a test failure.

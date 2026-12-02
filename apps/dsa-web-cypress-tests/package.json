@@ -16,6 +16,9 @@
     "npm": ">=9"
   },
   "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{js,mjs,cjs,ts}\"",
+    "format:check": "prettier --check \"**/*.{js,mjs,cjs,ts}\"",
     "typecheck": "tsc --noEmit",
     "cypress:open": "npm run allure:clean && npx cypress open",
     "cypress:run": "npm run allure:clean && npx cypress run",
@@ -26,11 +29,18 @@
     "allure:open": "allure open ../../temps/dsa-web-ts-cypress/allure-report"
   },
   "devDependencies": {
+    "@babel/core": "^7.29.13",
+    "@babel/eslint-parser": "^7.29.7",
+    "@babel/plugin-syntax-typescript": "^7.28.6",
+    "@eslint/js": "^9.39.2",
     "@types/node": "^26.6.6",
     "allure-commandline": "^2.46.1",
     "allure-cypress": "^3.15.0",
     "allure-js-commons": "^3.14.0",
     "cypress": "^16.3.0",
+    "eslint": "^9.39.2",
+    "globals": "^17.13.0",
+    "prettier": "3.10.1",
     "start-server-and-test": "^3.0.13",
     "typescript": "^7.0.2"
   }

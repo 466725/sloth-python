@@ -2,11 +2,17 @@ import "allure-cypress";
 
 beforeEach(() => {
     cy.intercept("GET", "/api/v1/history?*", {
-        total: 0, page: 1, limit: 20, items: [],
+        total: 0,
+        page: 1,
+        limit: 20,
+        items: [],
     });
     cy.intercept("GET", "/api/v1/history/stocks?*", {total: 0, items: []});
     cy.intercept("GET", "/api/v1/analysis/tasks?*", {
-        total: 0, pending: 0, processing: 0, tasks: [],
+        total: 0,
+        pending: 0,
+        processing: 0,
+        tasks: [],
     });
     cy.intercept("GET", "/api/v1/analysis/tasks/stream", {
         statusCode: 200,

@@ -15,10 +15,13 @@ export default defineConfig({
     retries: process.env.CI ? 2 : 0,
     reporter: [
         ['list'],
-        ['html', {
-            outputFolder: path.join(repoRoot, 'temps', 'dsa-web-ts-playwright', 'html-report'),
-            open: 'never',
-        }],
+        [
+            'html',
+            {
+                outputFolder: path.join(repoRoot, 'temps', 'dsa-web-ts-playwright', 'html-report'),
+                open: 'never',
+            },
+        ],
     ],
     use: {
         baseURL: 'http://127.0.0.1:4173',

@@ -3,8 +3,10 @@ import {expect, test, type Page} from '@playwright/test';
 test.use({locale: 'zh-CN'});
 
 const UI_LANGUAGE_STORAGE_KEY = 'dsa.uiLanguage';
-const REPORT_MARKDOWN = '# Test report\n\n**Outlook:** Watch\n\n| Metric | Value |\n| --- | --- |\n| Score | 78 |\n\n> Research only.';
-const REPORT_PLAIN_TEXT = 'Test report\n\nOutlook: Watch\n\n| Metric | Value |\n\n| Score | 78 |\n\nResearch only.';
+const REPORT_MARKDOWN =
+    '# Test report\n\n**Outlook:** Watch\n\n| Metric | Value |\n| --- | --- |\n| Score | 78 |\n\n> Research only.';
+const REPORT_PLAIN_TEXT =
+    'Test report\n\nOutlook: Watch\n\n| Metric | Value |\n\n| Score | 78 |\n\nResearch only.';
 
 test.beforeEach(async ({page}) => {
     const createdAt = new Date().toISOString();
@@ -67,7 +69,10 @@ async function openApp(page: Page) {
 
 async function ensureHistoryItem(page: Page) {
     await expect(page.getByText('个股栏')).toBeVisible({timeout: 20_000});
-    const historyItem = page.getByRole('button', {name: 'Playwright report 600519 历史记录', exact: true});
+    const historyItem = page.getByRole('button', {
+        name: 'Playwright report 600519 历史记录',
+        exact: true,
+    });
     await expect(historyItem).toBeVisible({timeout: 10_000});
     await historyItem.click();
 }
@@ -93,13 +98,17 @@ test.describe('ReportMarkdown component', () => {
         await expect(page.getByRole('dialog').getByText('完整分析报告')).toBeVisible();
 
         // Click copy plain text button - use dialog-specific locator
-        const copyPlainTextButton = page.getByRole('dialog').getByRole('button', {name: '复制纯文本'});
+        const copyPlainTextButton = page
+            .getByRole('dialog')
+            .getByRole('button', {name: '复制纯文本'});
         await expect(copyPlainTextButton).toBeVisible({timeout: 5000});
         await copyPlainTextButton.click();
 
-        await expect.poll(async () => (
-            await page.evaluate(() => navigator.clipboard.readText())
-        ).replace(/\r\n/g, '\n')).toBe(REPORT_PLAIN_TEXT);
+        await expect
+            .poll(async () =>
+                (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n'),
+            )
+            .toBe(REPORT_PLAIN_TEXT);
 
         // Verify checkmark icon is shown
         const checkmarkIcon = page.locator('button[aria-label="复制纯文本"] svg.text-success');
@@ -135,8 +144,12 @@ test.describe('ReportMarkdown component', () => {
         await expect(detailedReportButton).toBeVisible({timeout: 5000});
         await detailedReportButton.click();
 
-        const copyMarkdownButton = page.getByRole('dialog').getByRole('button', {name: '复制 Markdown 源码'});
-        const copyPlainTextButton = page.getByRole('dialog').getByRole('button', {name: '复制纯文本'});
+        const copyMarkdownButton = page
+            .getByRole('dialog')
+            .getByRole('button', {name: '复制 Markdown 源码'});
+        const copyPlainTextButton = page
+            .getByRole('dialog')
+            .getByRole('button', {name: '复制纯文本'});
 
         try {
             await markdownRequested;

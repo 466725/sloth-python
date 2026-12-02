@@ -6,9 +6,11 @@ const repoRoot = path.resolve('repo with spaces');
 
 test.describe('backend startup command', () => {
     test('preserves an explicit command override', () => {
-        expect(resolveBackendCommand(repoRoot, {
-            env: {DSA_WEB_SMOKE_BACKEND_CMD: 'custom-backend'},
-        })).toBe('custom-backend');
+        expect(
+            resolveBackendCommand(repoRoot, {
+                env: {DSA_WEB_SMOKE_BACKEND_CMD: 'custom-backend'},
+            }),
+        ).toBe('custom-backend');
     });
 
     for (const platform of ['win32', 'darwin', 'linux'] as const) {
@@ -22,7 +24,9 @@ test.describe('backend startup command', () => {
                 platform,
                 existsSync: () => true,
             });
-            expect(command).toBe(`"${python}" main.py --webui-only --host 127.0.0.1 --port ${BACKEND_PORT}`);
+            expect(command).toBe(
+                `"${python}" main.py --webui-only --host 127.0.0.1 --port ${BACKEND_PORT}`,
+            );
         });
 
         for (const name of ['.venv', '.venv314']) {
@@ -33,15 +37,19 @@ test.describe('backend startup command', () => {
                     platform,
                     existsSync: (candidate) => candidate === python,
                 });
-                expect(command).toBe(`"${python}" main.py --webui-only --host 127.0.0.1 --port ${BACKEND_PORT}`);
+                expect(command).toBe(
+                    `"${python}" main.py --webui-only --host 127.0.0.1 --port ${BACKEND_PORT}`,
+                );
             });
         }
     }
 
     test('uses PATH when no virtual environment exists', () => {
-        expect(resolveBackendCommand(repoRoot, {
-            env: {},
-            existsSync: () => false,
-        })).toBe(`python main.py --webui-only --host 127.0.0.1 --port ${BACKEND_PORT}`);
+        expect(
+            resolveBackendCommand(repoRoot, {
+                env: {},
+                existsSync: () => false,
+            }),
+        ).toBe(`python main.py --webui-only --host 127.0.0.1 --port ${BACKEND_PORT}`);
     });
 });
