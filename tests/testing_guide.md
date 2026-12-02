@@ -282,31 +282,35 @@ be committed.
 
 The GitHub Actions smoke job runs pytest with `unit or api` markers and a
 selected set of Robot suites. The scheduled/manual regression job runs pytest
-with `not ai` and all suites under `tests/robot_tests/`. Use those selections
-when reproducing CI locally. The browser suites described above are run
-separately from those CI jobs.
+with `not ai` and all suites under `tests/robot_tests/`. A separate frontend
+lint job runs on every CI event using Node.js 24 and `npm ci`, followed by
+`npm run lint -- --max-warnings 0` in `apps/dsa-web`. Use those selections when
+reproducing CI locally. The browser suites described above are run separately
+from those CI jobs.
 
 ### GitLab CI
 
 The root [`.gitlab-ci.yml`](../.gitlab-ci.yml) mirrors
 [GitHub CI](../.github/workflows/ci.yml): Python 3.14, pip installation from
-`requirements.txt`, the same pytest/Robot selections, 25/60-minute timeouts,
-and always-uploaded artifacts retained for 14/21 days. It uses the
-`python:3.14-bookworm` container and requires a Linux Docker or Kubernetes
+`requirements.txt`, the same frontend lint and pytest/Robot selections,
+10/25/60-minute timeouts, and always-uploaded test artifacts retained for
+14/21 days. The lint job uses `node:24-bookworm`; the test jobs use
+`python:3.14-bookworm`. CI requires a Linux Docker or Kubernetes
 GitLab Runner with outbound access to package, browser, and Allure downloads.
 The container must permit package installation; no privileged Docker mode is
 needed. Set the runner's maximum timeout to at least 60 minutes.
 
 | GitLab event | Jobs |
 | --- | --- |
-| Push to `main` or `master` | Smoke |
-| Merge request targeting `main` or `master` | Smoke |
-| **Build > Pipelines > New pipeline** (`web` source) | Smoke and regression |
-| Pipeline schedule (`schedule` source) | Regression only |
+| Push to `main` or `master` | Frontend lint and smoke |
+| Merge request targeting `main` or `master` | Frontend lint and smoke |
+| **Build > Pipelines > New pipeline** (`web` source) | Frontend lint, smoke and regression |
+| Pipeline schedule (`schedule` source) | Frontend lint and regression |
 
 Other branch pushes, tags, and pipeline sources do not create pipelines.
 Interruptible jobs are canceled when GitLab supersedes them with a newer commit.
-Pip and Playwright caches are keyed by `requirements.txt`; regression installs
+The npm cache is keyed by the frontend lockfile. Pip and Playwright caches are
+keyed by `requirements.txt`; regression installs
 browser OS dependencies even on cache hits. Java and Allure are installed before
 tests so `after_script` can generate the HTML report after a test failure.
 Report-generation failure emits a warning without overriding the test result.
@@ -320,9 +324,9 @@ CI/CD variables, not in the YAML. As with GitHub CI, some regression suites need
 external services; the pipeline does not provision MySQL or provider accounts.
 
 GitHub's contributor-welcome workflow is platform-specific and is not part of
-this GitLab test pipeline. Neither platform's current CI runs the separate DSA
-Web npm suites, publishes images, deploys, or creates version tags. The GitHub
-workflows remain unchanged. To disable GitLab CI, remove the root configuration
+this GitLab test pipeline. Neither platform's current CI runs the DSA Web npm
+test suites, publishes images, deploys, or creates version tags. To disable
+GitLab CI, remove the root configuration
 and disable its schedules; this does not affect GitHub Actions.
 
 Performance test assets live in `tests/performance/`. They are not part of the

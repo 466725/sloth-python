@@ -31,6 +31,23 @@ default:
     - python -m pip install --upgrade pip
     - python -m pip install -r requirements.txt
 
+frontend-lint:
+  stage: test
+  image: node:24-bookworm
+  timeout: 10 minutes
+  before_script: []
+  cache:
+    key:
+      prefix: npm-node24
+      files:
+        - apps/dsa-web/package-lock.json
+    paths:
+      - .cache/npm/
+  script:
+    - cd apps/dsa-web
+    - npm ci --cache "$CI_PROJECT_DIR/.cache/npm" --prefer-offline
+    - npm run lint -- --max-warnings 0
+
 smoke-test:
   stage: test
   timeout: 25 minutes

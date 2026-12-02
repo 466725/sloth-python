@@ -20,6 +20,24 @@ env:
   ALLURE_VERSION: 2.27.0
 
 jobs:
+  frontend-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/dsa-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/dsa-web/package-lock.json
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Run ESLint
+        run: npm run lint -- --max-warnings 0
+
   smoke-test:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
