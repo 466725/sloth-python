@@ -33,7 +33,10 @@ function renderHighlightedLine(line: string): React.ReactNode[] {
     const token = match[0];
     const nextIndex = match.index + token.length;
     parts.push(
-      <span key={`${match.index}-${token}`} className={getTokenClassName(token, line.slice(nextIndex))}>
+      <span
+        key={`${match.index}-${token}`}
+        className={getTokenClassName(token, line.slice(nextIndex))}
+      >
         {token}
       </span>,
     );
@@ -60,9 +63,7 @@ export const JsonViewer: React.FC<JsonViewerProps> = ({
   const { t } = useUiLanguage();
 
   if (!data) {
-    return (
-      <div className="text-gray-500 italic py-4 text-center">{t('common.noData')}</div>
-    );
+    return <div className="text-gray-500 italic py-4 text-center">{t('common.noData')}</div>;
   }
 
   const jsonString = JSON.stringify(data, null, 2);
@@ -101,9 +102,7 @@ export const JsonViewer: React.FC<JsonViewerProps> = ({
           border border-slate-700/50 font-mono text-sm text-gray-300"
         style={{ maxHeight }}
       >
-        <pre className="whitespace-pre-wrap break-words">
-          {highlightJson(jsonString)}
-        </pre>
+        <pre className="whitespace-pre-wrap break-words">{highlightJson(jsonString)}</pre>
       </div>
     </div>
   );

@@ -5,7 +5,12 @@ import type { Message } from '../../stores/agentChatStore';
 
 const messages: Message[] = [
   { id: 'user-1', role: 'user', content: '请分析茅台' },
-  { id: 'assistant-1', role: 'assistant', content: '原始中文分析', skillName: '默认多头趋势、放量突破' },
+  {
+    id: 'assistant-1',
+    role: 'assistant',
+    content: '原始中文分析',
+    skillName: '默认多头趋势、放量突破',
+  },
 ];
 
 afterEach(() => {
@@ -37,7 +42,9 @@ describe('chat export localization', () => {
     const revokeObjectURL = vi.fn();
     vi.stubGlobal('URL', { createObjectURL, revokeObjectURL });
     let filename = '';
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
       filename = this.download;
     });
     downloadSession(messages, 'en');

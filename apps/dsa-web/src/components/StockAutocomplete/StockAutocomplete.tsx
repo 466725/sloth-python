@@ -119,7 +119,11 @@ function StockAutocompleteInner({
 
   const inputRef = useRef<HTMLInputElement>(null);
   const prevValueRef = useRef(value);
-  const [dropdownStyle, setDropdownStyle] = useState<{ top: number; left: number; width: string } | null>(null);
+  const [dropdownStyle, setDropdownStyle] = useState<{
+    top: number;
+    left: number;
+    width: string;
+  } | null>(null);
 
   const updateDropdownPosition = () => {
     if (!inputRef.current) {
@@ -253,11 +257,7 @@ function StockAutocompleteInner({
         onBlur={handleBlur}
         placeholder={placeholder}
         disabled={disabled}
-        className={cn(
-          AUTOCOMPLETE_INPUT_CLASS,
-          isOpen && "rounded-b-none",
-          className
-        )}
+        className={cn(AUTOCOMPLETE_INPUT_CLASS, isOpen && 'rounded-b-none', className)}
         aria-autocomplete="none"
         role="combobox"
         aria-expanded={isOpen}
@@ -273,23 +273,25 @@ function StockAutocompleteInner({
       )}
 
       {/* Suggestion dropdown list */}
-      {isOpen && dropdownStyle && createPortal(
-        <SuggestionsList
-          suggestions={suggestions}
-          highlightedIndex={highlightedIndex}
-          onSelect={(s) => {
-            // Update external value (shown in input box)
-            onChange(s.displayCode);
-            // Close dropdown list
-            closeSuggestions();
-            // Submit analysis
-            onSubmit(s.canonicalCode, s.nameZh, 'autocomplete');
-          }}
-          onMouseEnter={(index) => setHighlightedIndex(index)}
-          style={{ position: 'fixed', ...dropdownStyle }}
-        />,
-        document.body
-      )}
+      {isOpen &&
+        dropdownStyle &&
+        createPortal(
+          <SuggestionsList
+            suggestions={suggestions}
+            highlightedIndex={highlightedIndex}
+            onSelect={(s) => {
+              // Update external value (shown in input box)
+              onChange(s.displayCode);
+              // Close dropdown list
+              closeSuggestions();
+              // Submit analysis
+              onSubmit(s.canonicalCode, s.nameZh, 'autocomplete');
+            }}
+            onMouseEnter={(index) => setHighlightedIndex(index)}
+            style={{ position: 'fixed', ...dropdownStyle }}
+          />,
+          document.body,
+        )}
     </div>
   );
 }

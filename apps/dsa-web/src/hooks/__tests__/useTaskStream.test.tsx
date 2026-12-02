@@ -161,16 +161,20 @@ describe('useTaskStream', () => {
     const firstProgress = vi.fn();
     const secondProgress = vi.fn();
 
-    const first = renderHook(() => useTaskStream({
-      enabled: true,
-      onConnected: firstConnected,
-      onTaskProgress: firstProgress,
-    }));
-    const second = renderHook(() => useTaskStream({
-      enabled: true,
-      onConnected: secondConnected,
-      onTaskProgress: secondProgress,
-    }));
+    const first = renderHook(() =>
+      useTaskStream({
+        enabled: true,
+        onConnected: firstConnected,
+        onTaskProgress: firstProgress,
+      }),
+    );
+    const second = renderHook(() =>
+      useTaskStream({
+        enabled: true,
+        onConnected: secondConnected,
+        onTaskProgress: secondProgress,
+      }),
+    );
 
     await waitFor(() => expect(eventSourceInstances).toHaveLength(1));
     expect(getTaskStreamUrl).toHaveBeenCalledTimes(1);

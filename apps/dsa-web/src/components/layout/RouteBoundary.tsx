@@ -74,11 +74,7 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
             {this.props.text.description}
           </p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => window.location.reload()}
-            >
+            <button type="button" className="btn-primary" onClick={() => window.location.reload()}>
               {this.props.text.reload}
             </button>
             <button
@@ -126,7 +122,5 @@ export const RouteOutletBoundary: React.FC = () => (
 );
 
 export const StandaloneRouteBoundary: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <RouteBoundary fullPage>
-    {children}
-  </RouteBoundary>
+  <RouteBoundary fullPage>{children}</RouteBoundary>
 );

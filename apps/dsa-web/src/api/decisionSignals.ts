@@ -20,9 +20,7 @@ import type {
 } from '../types/decisionSignals';
 
 function omitUndefined(input: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(input).filter(([, value]) => value !== undefined),
-  );
+  return Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined));
 }
 
 function serializeRepeatedQueryParams(params: Record<string, unknown>): string {
@@ -45,7 +43,9 @@ function toDecisionSignalItem(data: Record<string, unknown>): DecisionSignalItem
   return item;
 }
 
-function toDecisionSignalMutationResponse(data: Record<string, unknown>): DecisionSignalMutationResponse {
+function toDecisionSignalMutationResponse(
+  data: Record<string, unknown>,
+): DecisionSignalMutationResponse {
   const response = toCamelCase<DecisionSignalMutationResponse>(data);
   response.item = toDecisionSignalItem(data.item as Record<string, unknown>);
   return response;
@@ -64,31 +64,43 @@ function toDecisionSignalOutcomeItem(data: Record<string, unknown>): DecisionSig
   return toCamelCase<DecisionSignalOutcomeItem>(data);
 }
 
-function toDecisionSignalOutcomeListResponse(data: Record<string, unknown>): DecisionSignalOutcomeListResponse {
+function toDecisionSignalOutcomeListResponse(
+  data: Record<string, unknown>,
+): DecisionSignalOutcomeListResponse {
   const response = toCamelCase<DecisionSignalOutcomeListResponse>(data);
   if (!Array.isArray(data.items)) {
     throw new Error('DecisionSignal outcome list response items must be an array');
   }
-  response.items = data.items.map((item) => toDecisionSignalOutcomeItem(item as Record<string, unknown>));
+  response.items = data.items.map((item) =>
+    toDecisionSignalOutcomeItem(item as Record<string, unknown>),
+  );
   return response;
 }
 
-function toDecisionSignalOutcomeRunResponse(data: Record<string, unknown>): DecisionSignalOutcomeRunResponse {
+function toDecisionSignalOutcomeRunResponse(
+  data: Record<string, unknown>,
+): DecisionSignalOutcomeRunResponse {
   const response = toCamelCase<DecisionSignalOutcomeRunResponse>(data);
   if (!Array.isArray(data.items)) {
     throw new Error('DecisionSignal outcome run response items must be an array');
   }
-  response.items = data.items.map((item) => toDecisionSignalOutcomeItem(item as Record<string, unknown>));
+  response.items = data.items.map((item) =>
+    toDecisionSignalOutcomeItem(item as Record<string, unknown>),
+  );
   return response;
 }
 
-function toDecisionSignalStatsBucket(data: Record<string, unknown>): DecisionSignalOutcomeStatsBucket {
+function toDecisionSignalStatsBucket(
+  data: Record<string, unknown>,
+): DecisionSignalOutcomeStatsBucket {
   const bucket = toCamelCase<DecisionSignalOutcomeStatsBucket>(data);
   bucket.unableReasons = (data.unable_reasons as Record<string, number> | undefined) ?? {};
   return bucket;
 }
 
-function toDecisionSignalOutcomeStatsResponse(data: Record<string, unknown>): DecisionSignalOutcomeStatsResponse {
+function toDecisionSignalOutcomeStatsResponse(
+  data: Record<string, unknown>,
+): DecisionSignalOutcomeStatsResponse {
   const response = toCamelCase<DecisionSignalOutcomeStatsResponse>(data);
   response.unableReasons = (data.unable_reasons as Record<string, number> | undefined) ?? {};
   const rawBreakdowns = data.breakdowns as Record<string, unknown[]> | undefined;
@@ -142,7 +154,9 @@ function toSnakeCreatePayload(payload: DecisionSignalCreateRequest): Record<stri
   });
 }
 
-function toSnakeOutcomeRunPayload(payload: DecisionSignalOutcomeRunRequest): Record<string, unknown> {
+function toSnakeOutcomeRunPayload(
+  payload: DecisionSignalOutcomeRunRequest,
+): Record<string, unknown> {
   return omitUndefined({
     signal_id: payload.signalId,
     horizons: payload.horizons,
@@ -156,7 +170,9 @@ function toSnakeOutcomeRunPayload(payload: DecisionSignalOutcomeRunRequest): Rec
   });
 }
 
-function toListParams(params: DecisionSignalListParams = {}): Record<string, string | number | boolean> {
+function toListParams(
+  params: DecisionSignalListParams = {},
+): Record<string, string | number | boolean> {
   return omitUndefined({
     market: params.market,
     stock_code: params.stockCode,
@@ -176,7 +192,9 @@ function toListParams(params: DecisionSignalListParams = {}): Record<string, str
   }) as Record<string, string | number | boolean>;
 }
 
-function toOutcomeListParams(params: DecisionSignalOutcomeListParams = {}): Record<string, string | number> {
+function toOutcomeListParams(
+  params: DecisionSignalOutcomeListParams = {},
+): Record<string, string | number> {
   return omitUndefined({
     signal_id: params.signalId,
     horizon: params.horizon,
@@ -188,7 +206,9 @@ function toOutcomeListParams(params: DecisionSignalOutcomeListParams = {}): Reco
   }) as Record<string, string | number>;
 }
 
-function toOutcomeStatsParams(params: DecisionSignalOutcomeStatsParams = {}): Record<string, string | string[]> {
+function toOutcomeStatsParams(
+  params: DecisionSignalOutcomeStatsParams = {},
+): Record<string, string | string[]> {
   return omitUndefined({
     horizons: params.horizons,
     engine_version: params.engineVersion,
@@ -229,7 +249,9 @@ export const decisionSignalsApi = {
   },
 
   async get(signalId: number): Promise<DecisionSignalItem> {
-    const response = await apiClient.get<Record<string, unknown>>(`/api/v1/decision-signals/${signalId}`);
+    const response = await apiClient.get<Record<string, unknown>>(
+      `/api/v1/decision-signals/${signalId}`,
+    );
     return toDecisionSignalItem(response.data);
   },
 
@@ -244,7 +266,9 @@ export const decisionSignalsApi = {
     return toDecisionSignalItem(response.data);
   },
 
-  async runOutcomes(payload: DecisionSignalOutcomeRunRequest): Promise<DecisionSignalOutcomeRunResponse> {
+  async runOutcomes(
+    payload: DecisionSignalOutcomeRunRequest,
+  ): Promise<DecisionSignalOutcomeRunResponse> {
     const response = await apiClient.post<Record<string, unknown>>(
       '/api/v1/decision-signals/outcomes/run',
       toSnakeOutcomeRunPayload(payload),
@@ -252,22 +276,30 @@ export const decisionSignalsApi = {
     return toDecisionSignalOutcomeRunResponse(response.data);
   },
 
-  async listOutcomes(params: DecisionSignalOutcomeListParams = {}): Promise<DecisionSignalOutcomeListResponse> {
-    const response = await apiClient.get<Record<string, unknown>>('/api/v1/decision-signals/outcomes', {
-      params: toOutcomeListParams(params),
-    });
+  async listOutcomes(
+    params: DecisionSignalOutcomeListParams = {},
+  ): Promise<DecisionSignalOutcomeListResponse> {
+    const response = await apiClient.get<Record<string, unknown>>(
+      '/api/v1/decision-signals/outcomes',
+      {
+        params: toOutcomeListParams(params),
+      },
+    );
     return toDecisionSignalOutcomeListResponse(response.data);
   },
 
   async getOutcomeStats(
     params: DecisionSignalOutcomeStatsParams = {},
   ): Promise<DecisionSignalOutcomeStatsResponse> {
-    const response = await apiClient.get<Record<string, unknown>>('/api/v1/decision-signals/outcomes/stats', {
-      params: toOutcomeStatsParams(params),
-      paramsSerializer: {
-        serialize: serializeRepeatedQueryParams,
+    const response = await apiClient.get<Record<string, unknown>>(
+      '/api/v1/decision-signals/outcomes/stats',
+      {
+        params: toOutcomeStatsParams(params),
+        paramsSerializer: {
+          serialize: serializeRepeatedQueryParams,
+        },
       },
-    });
+    );
     return toDecisionSignalOutcomeStatsResponse(response.data);
   },
 

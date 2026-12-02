@@ -15,15 +15,17 @@ interface StrategyItemProps {
   tone: string;
 }
 
-const StrategyItem: React.FC<StrategyItemProps> = ({
-  label,
-  value,
-  tone,
-}) => (
-  <div className="home-subpanel home-strategy-card p-3" style={{ ['--home-strategy-tone' as string]: `var(${tone})` }}>
+const StrategyItem: React.FC<StrategyItemProps> = ({ label, value, tone }) => (
+  <div
+    className="home-subpanel home-strategy-card p-3"
+    style={{ ['--home-strategy-tone' as string]: `var(${tone})` }}
+  >
     <div className="flex flex-col">
       <span className="home-strategy-label mb-0.5 text-xs">{label}</span>
-      <span className="home-strategy-value text-lg font-bold font-mono" style={!value ? { color: 'var(--text-muted-text)' } : undefined}>
+      <span
+        className="home-strategy-value text-lg font-bold font-mono"
+        style={!value ? { color: 'var(--text-muted-text)' } : undefined}
+      >
         {value || '—'}
       </span>
     </div>

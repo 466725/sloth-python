@@ -23,7 +23,8 @@ export const StatusDot: React.FC<StatusDotProps> = ({
   className = '',
   ...rest
 }) => {
-  const hasAccessibleLabel = typeof rest['aria-label'] === 'string' && rest['aria-label'].length > 0;
+  const hasAccessibleLabel =
+    typeof rest['aria-label'] === 'string' && rest['aria-label'].length > 0;
 
   return (
     <span

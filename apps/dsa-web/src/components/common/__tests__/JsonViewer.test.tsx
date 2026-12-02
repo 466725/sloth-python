@@ -21,7 +21,9 @@ describe('JsonViewer', () => {
       },
     });
 
-    expect(container.textContent).toContain('<img src=x onerror=\\"window.__jsonViewerXss = true\\">');
+    expect(container.textContent).toContain(
+      '<img src=x onerror=\\"window.__jsonViewerXss = true\\">',
+    );
     expect(container.textContent).toContain('<script>window.__jsonViewerScript = true</script>');
     expect(container.querySelector('img')).toBeNull();
     expect(container.querySelector('script')).toBeNull();

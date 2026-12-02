@@ -43,18 +43,19 @@ function sanitizeUrlLikeText(value: string) {
 }
 
 function getSafeErrorSummary(error: unknown) {
-  const rawMessage = error instanceof Error
-    ? error.message
-    : typeof error === 'string'
-      ? error
-      : '未知前端运行时异常';
+  const rawMessage =
+    error instanceof Error
+      ? error.message
+      : typeof error === 'string'
+        ? error
+        : '未知前端运行时异常';
   const normalized = rawMessage.replace(/\s+/g, ' ').trim() || '未知前端运行时异常';
   const sanitized = sanitizeUrlLikeText(normalized)
     .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, 'Bearer [redacted]')
     .replace(/\b(sk-[A-Za-z0-9_-]{8,})\b/g, '[redacted-key]')
     .replace(
       /\b([A-Z0-9_]*(?:api[_-]?key|token|secret|password|passwd|authorization|webhook(?:_url)?)\s*[:=]\s*)([^\s,;'"`]+)/gi,
-      '$1[redacted]'
+      '$1[redacted]',
     );
 
   if (sanitized.length <= MAX_ERROR_SUMMARY_LENGTH) {
@@ -96,15 +97,18 @@ class SettingsPanelErrorBoundaryImpl extends Component<
     }
 
     return (
-      <div className={cn('rounded-[1.5rem] border settings-border bg-card/94 p-5 shadow-soft-card-strong backdrop-blur-sm', this.props.className)}>
+      <div
+        className={cn(
+          'rounded-[1.5rem] border settings-border bg-card/94 p-5 shadow-soft-card-strong backdrop-blur-sm',
+          this.props.className,
+        )}
+      >
         <InlineAlert
           title={`${this.props.title}${this.props.labels.loadFailedSuffix}`}
           variant="danger"
-          message={(
+          message={
             <div className="space-y-2">
-              <p>
-                {this.props.labels.runtimeErrorMessage}
-              </p>
+              <p>{this.props.labels.runtimeErrorMessage}</p>
               {this.props.diagnosticHint ? (
                 <p>{this.props.diagnosticHint}</p>
               ) : (
@@ -112,11 +116,12 @@ class SettingsPanelErrorBoundaryImpl extends Component<
               )}
               {this.state.errorSummary ? (
                 <p className="break-words font-mono text-xs opacity-80">
-                  {this.props.labels.errorSummaryPrefix}{this.state.errorSummary}
+                  {this.props.labels.errorSummaryPrefix}
+                  {this.state.errorSummary}
                 </p>
               ) : null}
             </div>
-          )}
+          }
         />
       </div>
     );
@@ -125,19 +130,22 @@ class SettingsPanelErrorBoundaryImpl extends Component<
 
 export const SettingsPanelErrorBoundary = (props: SettingsPanelErrorBoundaryProps) => {
   const { language } = useUiLanguage();
-  const labels: SettingsPanelErrorBoundaryLabels = language === 'en'
-    ? {
-        loadFailedSuffix: ' failed to load',
-        runtimeErrorMessage: 'This settings area hit a frontend runtime error. Other settings remain usable.',
-        defaultDiagnosticHint: 'Provide the release version, runtime environment, and trigger path to help diagnose the issue.',
-        errorSummaryPrefix: 'Error summary: ',
-      }
-    : {
-        loadFailedSuffix: '加载失败',
-        runtimeErrorMessage: '该设置区域发生前端运行时异常，页面其他设置仍可继续使用。',
-        defaultDiagnosticHint: '请补充 release 版本、运行环境和触发入口，便于定位问题。',
-        errorSummaryPrefix: '错误摘要：',
-      };
+  const labels: SettingsPanelErrorBoundaryLabels =
+    language === 'en'
+      ? {
+          loadFailedSuffix: ' failed to load',
+          runtimeErrorMessage:
+            'This settings area hit a frontend runtime error. Other settings remain usable.',
+          defaultDiagnosticHint:
+            'Provide the release version, runtime environment, and trigger path to help diagnose the issue.',
+          errorSummaryPrefix: 'Error summary: ',
+        }
+      : {
+          loadFailedSuffix: '加载失败',
+          runtimeErrorMessage: '该设置区域发生前端运行时异常，页面其他设置仍可继续使用。',
+          defaultDiagnosticHint: '请补充 release 版本、运行环境和触发入口，便于定位问题。',
+          errorSummaryPrefix: '错误摘要：',
+        };
 
   return <SettingsPanelErrorBoundaryImpl {...props} labels={labels} />;
 };

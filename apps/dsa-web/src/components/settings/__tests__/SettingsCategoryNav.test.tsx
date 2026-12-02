@@ -16,7 +16,12 @@ describe('SettingsCategoryNav', () => {
     localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, language);
     render(
       <UiLanguageProvider>
-        <SettingsCategoryNav categories={[]} itemsByCategory={{}} activeCategory="" onSelect={vi.fn()} />
+        <SettingsCategoryNav
+          categories={[]}
+          itemsByCategory={{}}
+          activeCategory=""
+          onSelect={vi.fn()}
+        />
       </UiLanguageProvider>,
     );
 

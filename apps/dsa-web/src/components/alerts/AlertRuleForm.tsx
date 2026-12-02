@@ -34,15 +34,19 @@ export const AlertRuleForm: React.FC<AlertRuleFormProps> = ({ onSubmit, isSubmit
   const [formError, setFormError] = useState<
     { kind: 'stockCode'; message?: string } | { kind: 'threshold' } | null
   >(null);
-  const formErrorMessage = formError?.kind === 'stockCode'
-    ? language === 'en' ? text.invalidStockCode : formError.message ?? text.invalidStockCode
-    : formError?.kind === 'threshold'
-      ? formatUiText(text.positiveNumber, { label: text.changePctThreshold })
-      : null;
+  const formErrorMessage =
+    formError?.kind === 'stockCode'
+      ? language === 'en'
+        ? text.invalidStockCode
+        : (formError.message ?? text.invalidStockCode)
+      : formError?.kind === 'threshold'
+        ? formatUiText(text.positiveNumber, { label: text.changePctThreshold })
+        : null;
 
   useEffect(() => {
     let cancelled = false;
-    void systemConfigApi.getWatchlist()
+    void systemConfigApi
+      .getWatchlist()
       .then((codes) => {
         if (!cancelled) setStockCodes(codes);
       })
@@ -57,8 +61,10 @@ export const AlertRuleForm: React.FC<AlertRuleFormProps> = ({ onSubmit, isSubmit
     };
   }, []);
 
-  const stockCodeOptions = Array.from(new Set(stockCodes))
-    .map((stockCode) => ({ value: stockCode, label: stockCode }));
+  const stockCodeOptions = Array.from(new Set(stockCodes)).map((stockCode) => ({
+    value: stockCode,
+    label: stockCode,
+  }));
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -96,7 +102,12 @@ export const AlertRuleForm: React.FC<AlertRuleFormProps> = ({ onSubmit, isSubmit
             label={text.targetCode}
             value={target}
             options={stockCodeOptions}
-            disabled={isSubmitting || stockCodesLoading || Boolean(stockCodesError) || stockCodes.length === 0}
+            disabled={
+              isSubmitting ||
+              stockCodesLoading ||
+              Boolean(stockCodesError) ||
+              stockCodes.length === 0
+            }
             onChange={setTarget}
           />
           <Select
@@ -105,7 +116,8 @@ export const AlertRuleForm: React.FC<AlertRuleFormProps> = ({ onSubmit, isSubmit
             options={ALERT_SEVERITY_OPTIONS[language]}
             disabled={isSubmitting}
             onChange={(value) => {
-              if (value === 'info' || value === 'warning' || value === 'critical') setSeverity(value);
+              if (value === 'info' || value === 'warning' || value === 'critical')
+                setSeverity(value);
             }}
           />
           <Select
@@ -126,15 +138,27 @@ export const AlertRuleForm: React.FC<AlertRuleFormProps> = ({ onSubmit, isSubmit
             onChange={(event) => setChangePct(event.target.value)}
             disabled={isSubmitting}
           />
-          <Input label={text.targetScope} value={ALERT_SCOPE_LABELS[language].single_symbol} readOnly />
-          <Input label={text.ruleType} value={ALERT_TYPE_LABELS[language].price_change_percent} readOnly />
+          <Input
+            label={text.targetScope}
+            value={ALERT_SCOPE_LABELS[language].single_symbol}
+            readOnly
+          />
+          <Input
+            label={text.ruleType}
+            value={ALERT_TYPE_LABELS[language].price_change_percent}
+            readOnly
+          />
         </div>
         {stockCodesLoading ? (
-          <p role="status" className="text-sm text-secondary-text">{text.loadingStocks}</p>
+          <p role="status" className="text-sm text-secondary-text">
+            {text.loadingStocks}
+          </p>
         ) : null}
         {stockCodesError ? <ApiErrorAlert error={stockCodesError} /> : null}
         {!stockCodesLoading && !stockCodesError && stockCodes.length === 0 ? (
-          <p role="status" className="text-sm text-secondary-text">{text.noStocksConfigured}</p>
+          <p role="status" className="text-sm text-secondary-text">
+            {text.noStocksConfigured}
+          </p>
         ) : null}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <Checkbox
@@ -143,9 +167,15 @@ export const AlertRuleForm: React.FC<AlertRuleFormProps> = ({ onSubmit, isSubmit
             onChange={(event) => setEnabled(event.target.checked)}
             disabled={isSubmitting}
           />
-          <Button type="submit" isLoading={isSubmitting} loadingText={text.creating}>{text.create}</Button>
+          <Button type="submit" isLoading={isSubmitting} loadingText={text.creating}>
+            {text.create}
+          </Button>
         </div>
-        {formErrorMessage ? <p role="alert" className="text-sm text-danger">{formErrorMessage}</p> : null}
+        {formErrorMessage ? (
+          <p role="alert" className="text-sm text-danger">
+            {formErrorMessage}
+          </p>
+        ) : null}
       </form>
     </Card>
   );

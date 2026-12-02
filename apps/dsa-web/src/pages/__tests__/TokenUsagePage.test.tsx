@@ -88,7 +88,7 @@ function renderPage() {
   return render(
     <UiLanguageProvider>
       <TokenUsagePage />
-    </UiLanguageProvider>
+    </UiLanguageProvider>,
   );
 }
 

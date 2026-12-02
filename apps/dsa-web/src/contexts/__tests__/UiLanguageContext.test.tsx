@@ -1,8 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import {
-  UiLanguageProvider,
-} from '../UiLanguageContext';
+import { UiLanguageProvider } from '../UiLanguageContext';
 import {
   getRuntimeInitialLanguage,
   persistUiLanguage,
@@ -35,32 +33,42 @@ function createStorage(value: string | null): Storage {
 
 describe('UiLanguageContext', () => {
   it('resolves explicit storage choice before browser language', () => {
-    expect(resolveInitialUiLanguage({
-      storage: createStorage('zh'),
-      navigatorLike: { language: 'en-US', languages: ['en-US'] },
-    })).toBe('zh');
+    expect(
+      resolveInitialUiLanguage({
+        storage: createStorage('zh'),
+        navigatorLike: { language: 'en-US', languages: ['en-US'] },
+      }),
+    ).toBe('zh');
 
-    expect(resolveInitialUiLanguage({
-      storage: createStorage('en'),
-      navigatorLike: { language: 'zh-CN', languages: ['zh-CN'] },
-    })).toBe('en');
+    expect(
+      resolveInitialUiLanguage({
+        storage: createStorage('en'),
+        navigatorLike: { language: 'zh-CN', languages: ['zh-CN'] },
+      }),
+    ).toBe('en');
   });
 
   it('falls back from invalid storage to the first supported browser language and then zh', () => {
-    expect(resolveInitialUiLanguage({
-      storage: createStorage('fr'),
-      navigatorLike: { language: 'en-US', languages: ['en-US'] },
-    })).toBe('en');
+    expect(
+      resolveInitialUiLanguage({
+        storage: createStorage('fr'),
+        navigatorLike: { language: 'en-US', languages: ['en-US'] },
+      }),
+    ).toBe('en');
 
-    expect(resolveInitialUiLanguage({
-      storage: createStorage('fr'),
-      navigatorLike: { language: 'zh-CN', languages: ['zh-CN', 'en-US'] },
-    })).toBe('zh');
+    expect(
+      resolveInitialUiLanguage({
+        storage: createStorage('fr'),
+        navigatorLike: { language: 'zh-CN', languages: ['zh-CN', 'en-US'] },
+      }),
+    ).toBe('zh');
 
-    expect(resolveInitialUiLanguage({
-      storage: createStorage(null),
-      navigatorLike: { language: 'tr-TR', languages: ['tr-TR'] },
-    })).toBe('zh');
+    expect(
+      resolveInitialUiLanguage({
+        storage: createStorage(null),
+        navigatorLike: { language: 'tr-TR', languages: ['tr-TR'] },
+      }),
+    ).toBe('zh');
   });
 
   it('falls back to browser language if storage getItem throws', () => {
@@ -69,10 +77,12 @@ describe('UiLanguageContext', () => {
       throw new Error('Storage getItem disabled');
     };
 
-    expect(resolveInitialUiLanguage({
-      storage: throwingStorage,
-      navigatorLike: { language: 'en-US', languages: ['en-US'] },
-    })).toBe('en');
+    expect(
+      resolveInitialUiLanguage({
+        storage: throwingStorage,
+        navigatorLike: { language: 'en-US', languages: ['en-US'] },
+      }),
+    ).toBe('en');
   });
 
   it('persists language preference via storage in a safe, non-throwing path', () => {
@@ -108,7 +118,7 @@ describe('UiLanguageContext', () => {
     render(
       <UiLanguageProvider>
         <UiLanguageToggle />
-      </UiLanguageProvider>
+      </UiLanguageProvider>,
     );
 
     const toggle = screen.getByRole('button', { name: '切换界面语言' });

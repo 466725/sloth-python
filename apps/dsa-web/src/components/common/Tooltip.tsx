@@ -48,9 +48,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
 
     let nextSide = side;
     let top =
-      side === 'top'
-        ? triggerRect.top - tooltipRect.height - gap
-        : triggerRect.bottom + gap;
+      side === 'top' ? triggerRect.top - tooltipRect.height - gap : triggerRect.bottom + gap;
 
     if (side === 'top' && top < margin) {
       nextSide = 'bottom';

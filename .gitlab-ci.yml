@@ -56,6 +56,7 @@ frontend-lint:
     - cd apps/dsa-web
     - npm ci --cache "$CI_PROJECT_DIR/.cache/npm" --prefer-offline
     - npm run lint -- --max-warnings 0
+    - npm run format:check
 
 smoke-test:
   stage: test

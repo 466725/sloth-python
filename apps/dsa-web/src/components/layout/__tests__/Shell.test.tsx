@@ -34,7 +34,7 @@ describe('Shell', () => {
             <div>page content</div>
           </Shell>
         </ThemeProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(screen.getAllByRole('button', { name: '切换主题' }).length).toBeGreaterThan(0);
@@ -50,12 +50,11 @@ describe('Shell', () => {
             <div>page content</div>
           </Shell>
         </ThemeProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     fireEvent.click(screen.getAllByRole('button', { name: '切换主题' })[0]);
 
     expect(await screen.findByRole('menu', { name: '主题模式' })).toBeInTheDocument();
   });
-
 });

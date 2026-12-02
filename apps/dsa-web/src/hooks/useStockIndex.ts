@@ -63,7 +63,7 @@ export function useStockIndex(): UseStockIndexResult {
     index,
     loading,
     error,
-    fallback,  // Whether fallback
+    fallback, // Whether fallback
     loaded: !loading,
   };
 }

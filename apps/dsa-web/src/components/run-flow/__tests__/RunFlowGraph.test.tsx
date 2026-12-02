@@ -47,28 +47,18 @@ const nodeStyleFor = (testId: string): CSSStyleDeclaration => {
   return screen.getByTestId(testId).style;
 };
 
-const layoutRowFor = (testId: string): number => (
-  Number(screen.getByTestId(testId).dataset.layoutRow)
-);
+const layoutRowFor = (testId: string): number =>
+  Number(screen.getByTestId(testId).dataset.layoutRow);
 
-const topFor = (testId: string): number => (
-  parseFloat(positionedStyleFor(testId).top)
-);
+const topFor = (testId: string): number => parseFloat(positionedStyleFor(testId).top);
 
-const heightFor = (testId: string): number => (
-  parseFloat(positionedStyleFor(testId).height)
-);
+const heightFor = (testId: string): number => parseFloat(positionedStyleFor(testId).height);
 
 describe('RunFlowGraph', () => {
   it('renders auto-layered lanes, edge legend labels, and clickable nodes', () => {
     const onSelectNode = vi.fn();
     const { container } = render(
-      <RunFlowGraph
-        lanes={lanes}
-        nodes={nodes}
-        edges={edges}
-        onSelectNode={onSelectNode}
-      />,
+      <RunFlowGraph lanes={lanes} nodes={nodes} edges={edges} onSelectNode={onSelectNode} />,
     );
 
     expect(screen.getByText('入口')).toBeInTheDocument();
@@ -77,7 +67,9 @@ describe('RunFlowGraph', () => {
     expect(screen.getByText('降级输入')).toBeInTheDocument();
     expect(screen.getByTestId('run-flow-node-news')).toHaveTextContent('开始');
     expect(screen.getByTestId('run-flow-node-news')).toHaveTextContent('2026');
-    expect(screen.getByRole('button', { name: '新闻舆情 节点，状态 降级回退' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: '新闻舆情 节点，状态 降级回退' }),
+    ).toBeInTheDocument();
     const marker = container.querySelector('marker');
     expect(marker).toHaveAttribute('markerWidth', '4');
     expect(marker).toHaveAttribute('markerHeight', '4');
@@ -217,15 +209,12 @@ describe('RunFlowGraph', () => {
       },
     ];
     const { container } = render(
-      <RunFlowGraph
-        lanes={lanes}
-        nodes={fanOutNodes}
-        edges={fanOutEdges}
-      />,
+      <RunFlowGraph lanes={lanes} nodes={fanOutNodes} edges={fanOutEdges} />,
     );
 
-    const pathData = Array.from(container.querySelectorAll('svg g path'))
-      .map((path) => path.getAttribute('d') || '');
+    const pathData = Array.from(container.querySelectorAll('svg g path')).map(
+      (path) => path.getAttribute('d') || '',
+    );
     const fanOutStartYs = pathData
       .slice(0, 2)
       .map((path) => Number(path.match(/^M\s+\S+\s+(\S+)/)?.[1]));
@@ -408,13 +397,7 @@ describe('RunFlowGraph', () => {
       },
     ];
 
-    render(
-      <RunFlowGraph
-        lanes={lanes}
-        nodes={timeOrderedNodes}
-        edges={[]}
-      />,
-    );
+    render(<RunFlowGraph lanes={lanes} nodes={timeOrderedNodes} edges={[]} />);
 
     expect(Number(screen.getByTestId('run-flow-node-early-quote').dataset.layoutRow)).toBeLessThan(
       Number(screen.getByTestId('run-flow-node-middle-daily').dataset.layoutRow),
@@ -458,10 +441,7 @@ describe('RunFlowGraph', () => {
     ];
     render(
       <RunFlowGraph
-        lanes={[
-          ...lanes,
-          { id: 'artifact', label: '产物', order: 4 },
-        ]}
+        lanes={[...lanes, { id: 'artifact', label: '产物', order: 4 }]}
         nodes={laneWidthNodes}
         edges={[]}
       />,
@@ -506,14 +486,7 @@ describe('RunFlowGraph', () => {
   });
 
   it('uses clearer default and selected card states without changing border width', () => {
-    render(
-      <RunFlowGraph
-        lanes={lanes}
-        nodes={nodes}
-        edges={edges}
-        selectedNodeId="news"
-      />,
-    );
+    render(<RunFlowGraph lanes={lanes} nodes={nodes} edges={edges} selectedNodeId="news" />);
 
     expect(screen.getByTestId('run-flow-node-request')).toHaveClass(
       'border-2',
@@ -548,7 +521,11 @@ describe('RunFlowGraph', () => {
             kind: 'data_source',
             label: '实时行情',
             status: 'fallback',
-            metadata: { topologyGroup: 'provider_attempts', data_type: 'realtime_quote', expanded: true },
+            metadata: {
+              topologyGroup: 'provider_attempts',
+              data_type: 'realtime_quote',
+              expanded: true,
+            },
           },
           {
             id: 'provider_realtime_efinance_1',
@@ -618,12 +595,21 @@ describe('RunFlowGraph', () => {
       />,
     );
 
-    expect(screen.getByTestId('run-flow-edge-task-realtime')).toHaveAttribute('stroke-width', '2.4');
+    expect(screen.getByTestId('run-flow-edge-task-realtime')).toHaveAttribute(
+      'stroke-width',
+      '2.4',
+    );
     expect(screen.getByTestId('run-flow-edge-task-realtime')).toHaveAttribute('opacity', '0.82');
     expect(screen.getByTestId('run-flow-edge-realtime-first')).toHaveAttribute('stroke-width', '3');
     expect(screen.getByTestId('run-flow-edge-realtime-first')).toHaveAttribute('opacity', '0.95');
-    expect(screen.getByTestId('run-flow-edge-realtime-fallback')).toHaveAttribute('stroke-width', '3.5');
-    expect(screen.getByTestId('run-flow-edge-realtime-fallback')).toHaveAttribute('opacity', '0.95');
+    expect(screen.getByTestId('run-flow-edge-realtime-fallback')).toHaveAttribute(
+      'stroke-width',
+      '3.5',
+    );
+    expect(screen.getByTestId('run-flow-edge-realtime-fallback')).toHaveAttribute(
+      'opacity',
+      '0.95',
+    );
     expect(screen.getByTestId('run-flow-edge-daily-llm')).toHaveAttribute('stroke-width', '1.75');
     expect(screen.getByTestId('run-flow-edge-daily-llm')).toHaveAttribute('opacity', '0.18');
   });
@@ -641,7 +627,11 @@ describe('RunFlowGraph', () => {
             label: '实时行情',
             status: 'fallback',
             startedAt: '2026-06-08T10:00:00',
-            metadata: { topologyGroup: 'provider_attempts', data_type: 'realtime_quote', expanded: true },
+            metadata: {
+              topologyGroup: 'provider_attempts',
+              data_type: 'realtime_quote',
+              expanded: true,
+            },
           },
           {
             id: 'daily',
@@ -701,14 +691,20 @@ describe('RunFlowGraph', () => {
     expect(topFor('run-flow-node-daily')).toBe(
       topFor('run-flow-node-provider_realtime_akshare_2') + 96 + 40,
     );
-    const groupBackground = screen.getByTestId('run-flow-expanded-group-topology_data_realtime_quote');
+    const groupBackground = screen.getByTestId(
+      'run-flow-expanded-group-topology_data_realtime_quote',
+    );
     const groupBackgroundTop = parseFloat(groupBackground.style.top);
     const groupBackgroundBottom = groupBackgroundTop + parseFloat(groupBackground.style.height);
     expect(groupBackgroundTop).toBe(topFor('run-flow-node-topology_data_realtime_quote') - 18);
     expect(groupBackgroundBottom).toBe(
-      topFor('run-flow-node-provider_realtime_akshare_2') + heightFor('run-flow-node-provider_realtime_akshare_2') + 18,
+      topFor('run-flow-node-provider_realtime_akshare_2') +
+        heightFor('run-flow-node-provider_realtime_akshare_2') +
+        18,
     );
-    const canvasMinHeight = parseFloat((groupBackground.parentElement as HTMLElement).style.minHeight);
+    const canvasMinHeight = parseFloat(
+      (groupBackground.parentElement as HTMLElement).style.minHeight,
+    );
     expect(canvasMinHeight).toBeGreaterThan(groupBackgroundBottom);
     expect(screen.getByTestId('run-flow-node-provider_realtime_efinance_1')).toHaveClass(
       'bg-base/70',
@@ -842,7 +838,11 @@ describe('RunFlowGraph', () => {
     expect(layoutRowFor('run-flow-node-daily')).toBeGreaterThan(
       layoutRowFor('run-flow-node-provider_news_searxng_2'),
     );
-    expect(screen.getByTestId('run-flow-expanded-group-topology_data_realtime_quote')).toBeInTheDocument();
-    expect(screen.getByTestId('run-flow-expanded-group-topology_data_news_search')).toBeInTheDocument();
+    expect(
+      screen.getByTestId('run-flow-expanded-group-topology_data_realtime_quote'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId('run-flow-expanded-group-topology_data_news_search'),
+    ).toBeInTheDocument();
   });
 });

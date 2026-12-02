@@ -11,7 +11,7 @@ describe('ScrollArea', () => {
         testId="scroll-area-viewport"
       >
         <div>scroll content</div>
-      </ScrollArea>
+      </ScrollArea>,
     );
 
     const viewport = screen.getByTestId('scroll-area-viewport');

@@ -127,9 +127,7 @@ const parseEventData = (eventData: string): ParsedTaskStreamPayload | null => {
   try {
     const data = JSON.parse(eventData);
     const task = toTaskInfo(data);
-    const flowEvent = data.flow_event
-      ? toCamelCase<RunFlowEvent>(data.flow_event)
-      : undefined;
+    const flowEvent = data.flow_event ? toCamelCase<RunFlowEvent>(data.flow_event) : undefined;
     return { task, flowEvent };
   } catch (e) {
     console.error('Failed to parse SSE event data:', e);

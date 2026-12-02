@@ -49,9 +49,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <h3 className="mb-2 text-lg font-medium text-foreground">{title}</h3>
-        <p className="text-sm text-secondary-text mb-6 leading-relaxed">
-          {message}
-        </p>
+        <p className="text-sm text-secondary-text mb-6 leading-relaxed">{message}</p>
         <div className="flex justify-end gap-3">
           <button
             type="button"

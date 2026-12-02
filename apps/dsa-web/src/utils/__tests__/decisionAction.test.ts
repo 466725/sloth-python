@@ -75,14 +75,20 @@ describe('decisionAction helpers', () => {
     expect(getLegacyDecisionActionLabel('not to trim')).toBe('持有');
     expect(getLegacyDecisionActionLabel('not a trim yet', englishLabels)).toBe('Hold');
     expect(getLegacyDecisionActionLabel('avoid selling into weakness', englishLabels)).toBe('Hold');
-    expect(getLegacyDecisionActionLabel('avoid trimming before earnings', englishLabels)).toBe('Hold');
-    expect(getLegacyDecisionActionLabel('avoid reducing exposure before earnings', englishLabels)).toBe('Hold');
+    expect(getLegacyDecisionActionLabel('avoid trimming before earnings', englishLabels)).toBe(
+      'Hold',
+    );
+    expect(
+      getLegacyDecisionActionLabel('avoid reducing exposure before earnings', englishLabels),
+    ).toBe('Hold');
     expect(getDecisionActionTone(null, null, '不建议卖出，继续观察')).toBe('success');
   });
 
   it('does not turn ambiguous English advice into a badge action', () => {
     expect(getLegacyDecisionActionLabel('buy or sell')).toBeNull();
-    expect(getDecisionActionLabel(null, null, 'buy or sell', 'Advice', englishLabels)).toBe('Advice');
+    expect(getDecisionActionLabel(null, null, 'buy or sell', 'Advice', englishLabels)).toBe(
+      'Advice',
+    );
   });
 
   it('does not match financial compound words as legacy actions', () => {
@@ -95,10 +101,16 @@ describe('decisionAction helpers', () => {
     expect(getLegacyDecisionActionLabel('sell-off risk remains low', englishLabels)).toBeNull();
     expect(getLegacyDecisionActionLabel('sell off risk remains low', englishLabels)).toBeNull();
     expect(getLegacyDecisionActionLabel('no sell-off pressure', englishLabels)).toBeNull();
-    expect(getDecisionActionLabel(null, null, 'no buyback announced', 'Advice', englishLabels)).toBe('Advice');
-    expect(getDecisionActionLabel(null, null, 'no selloff risk', 'Advice', englishLabels)).toBe('Advice');
+    expect(
+      getDecisionActionLabel(null, null, 'no buyback announced', 'Advice', englishLabels),
+    ).toBe('Advice');
+    expect(getDecisionActionLabel(null, null, 'no selloff risk', 'Advice', englishLabels)).toBe(
+      'Advice',
+    );
     expect(getLegacyDecisionActionLabel('no buy until breakout', englishLabels)).toBe('Avoid');
-    expect(getLegacyDecisionActionLabel('cannot buy before confirmation', englishLabels)).toBe('Avoid');
+    expect(getLegacyDecisionActionLabel('cannot buy before confirmation', englishLabels)).toBe(
+      'Avoid',
+    );
     expect(getLegacyDecisionActionLabel('no sell before earnings', englishLabels)).toBe('Hold');
   });
 
@@ -120,7 +132,9 @@ describe('decisionAction helpers', () => {
   it('keeps multi-guard legacy advice empty instead of prioritizing avoid or alert', () => {
     expect(getLegacyDecisionActionLabel('risk alert, avoid buying')).toBeNull();
     expect(getLegacyDecisionActionLabel('风险预警，避免买入')).toBeNull();
-    expect(getDecisionActionLabel(null, null, 'risk alert, avoid buying', 'Advice', englishLabels)).toBe('Advice');
+    expect(
+      getDecisionActionLabel(null, null, 'risk alert, avoid buying', 'Advice', englishLabels),
+    ).toBe('Advice');
     expect(getLegacyDecisionActionLabel('avoid buying', englishLabels)).toBe('Avoid');
     expect(getLegacyDecisionActionLabel('risk alert', englishLabels)).toBe('Alert');
   });

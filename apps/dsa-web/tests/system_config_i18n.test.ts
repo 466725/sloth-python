@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { getSettingsHelpContent } from '../src/locales/settingsHelp';
-import { getFieldDescriptionZh, getFieldOptionLabelZh, getFieldTitleZh } from '../src/utils/systemConfigI18n';
+import {
+  getFieldDescriptionZh,
+  getFieldOptionLabelZh,
+  getFieldTitleZh,
+} from '../src/utils/systemConfigI18n';
 
 const requiredLocalizedKeys = [
   'TICKFLOW_API_KEY',
@@ -62,20 +66,30 @@ const requiredLocalizedKeys = [
 describe('systemConfigI18n required key coverage', () => {
   it('does not provide help for removed notification transports', () => {
     for (const language of ['zh-CN', 'en']) {
-      expect(getSettingsHelpContent('settings.notification.telegram', undefined, language)).toBeNull();
-      expect(getSettingsHelpContent('settings.notification.webhooks', undefined, language)).toBeNull();
+      expect(
+        getSettingsHelpContent('settings.notification.telegram', undefined, language),
+      ).toBeNull();
+      expect(
+        getSettingsHelpContent('settings.notification.webhooks', undefined, language),
+      ).toBeNull();
     }
   });
   it('removes quiet-hours help while retaining notification timezone help', () => {
     for (const language of ['zh-CN', 'en']) {
-      expect(getSettingsHelpContent('settings.notification.quiet_hours', undefined, language)).toBeNull();
-      expect(getSettingsHelpContent('settings.notification.timezone', undefined, language)).not.toBeNull();
+      expect(
+        getSettingsHelpContent('settings.notification.quiet_hours', undefined, language),
+      ).toBeNull();
+      expect(
+        getSettingsHelpContent('settings.notification.timezone', undefined, language),
+      ).not.toBeNull();
     }
   });
   it('provides zh title and description mapping for known missing keys', () => {
     requiredLocalizedKeys.forEach((key) => {
       expect(getFieldTitleZh(key, key)).not.toBe(key);
-      expect(getFieldDescriptionZh(key, 'schema fallback description')).not.toBe('schema fallback description');
+      expect(getFieldDescriptionZh(key, 'schema fallback description')).not.toBe(
+        'schema fallback description',
+      );
     });
   });
 
@@ -87,7 +101,11 @@ describe('systemConfigI18n required key coverage', () => {
   });
 
   it('documents LLM usage HMAC privacy boundaries', () => {
-    const zh = getSettingsHelpContent('settings.ai_model.LLM_USAGE_HMAC_SECRET', undefined, 'zh-CN');
+    const zh = getSettingsHelpContent(
+      'settings.ai_model.LLM_USAGE_HMAC_SECRET',
+      undefined,
+      'zh-CN',
+    );
     const en = getSettingsHelpContent('settings.ai_model.LLM_USAGE_HMAC_SECRET', undefined, 'en');
 
     expect(zh?.summary).toContain('HMAC');
@@ -148,7 +166,11 @@ describe('systemConfigI18n option label localization', () => {
 
 describe('SAVE_CONTEXT_SNAPSHOT settings help contract', () => {
   it('describes the persistence boundary without implying old records are changed', () => {
-    const help = getSettingsHelpContent('settings.system.SAVE_CONTEXT_SNAPSHOT', undefined, 'zh-CN');
+    const help = getSettingsHelpContent(
+      'settings.system.SAVE_CONTEXT_SNAPSHOT',
+      undefined,
+      'zh-CN',
+    );
     const text = [
       help?.summary,
       help?.usage,
@@ -175,7 +197,9 @@ describe('decision signal settings guard', () => {
 
     placeholderKeys.forEach((key) => {
       expect(getFieldTitleZh(key, key)).toBe(key);
-      expect(getFieldDescriptionZh(key, 'schema fallback description')).toBe('schema fallback description');
+      expect(getFieldDescriptionZh(key, 'schema fallback description')).toBe(
+        'schema fallback description',
+      );
     });
   });
 });

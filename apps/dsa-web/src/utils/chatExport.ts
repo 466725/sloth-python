@@ -16,17 +16,15 @@ export function formatSessionAsMarkdown(messages: Message[], language: UiLanguag
     minute: '2-digit',
   });
 
-  const lines: string[] = [
-    text.sessionHeading,
-    '',
-    `${text.generatedAt}: ${timeStr}`,
-    '',
-  ];
+  const lines: string[] = [text.sessionHeading, '', `${text.generatedAt}: ${timeStr}`, ''];
 
   for (const msg of messages) {
     const heading = msg.role === 'user' ? text.userHeading : '## AI';
     if (msg.role === 'assistant' && msg.skillName) {
-      const skillLabel = msg.skillName.split('、').map((name) => getChatSkillName(name, language)).join(language === 'en' ? ', ' : '、');
+      const skillLabel = msg.skillName
+        .split('、')
+        .map((name) => getChatSkillName(name, language))
+        .join(language === 'en' ? ', ' : '、');
       lines.push(`${heading} (${skillLabel})`);
     } else {
       lines.push(heading);

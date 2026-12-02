@@ -14,7 +14,11 @@ export function normalizeStockCode(stockCode: string): string {
   const upper = code.toUpperCase();
 
   // Strip SH/SZ prefix (e.g. SH600519 → 600519)
-  if ((upper.startsWith('SH') || upper.startsWith('SZ')) && !upper.startsWith('SH.') && !upper.startsWith('SZ.')) {
+  if (
+    (upper.startsWith('SH') || upper.startsWith('SZ')) &&
+    !upper.startsWith('SH.') &&
+    !upper.startsWith('SZ.')
+  ) {
     const candidate = code.slice(2);
     if (/^\d{5,6}$/.test(candidate)) {
       return candidate;
@@ -52,7 +56,10 @@ export function normalizeStockCode(stockCode: string): string {
     const suffix = code.slice(dotIndex + 1).toUpperCase();
 
     // 600519.SH → 600519
-    if ((suffix === 'SH' || suffix === 'SS' || suffix === 'SZ' || suffix === 'BJ') && /^\d+$/.test(base)) {
+    if (
+      (suffix === 'SH' || suffix === 'SS' || suffix === 'SZ' || suffix === 'BJ') &&
+      /^\d+$/.test(base)
+    ) {
       return base;
     }
   }

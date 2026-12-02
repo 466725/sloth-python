@@ -43,14 +43,16 @@ const combinedMarketReviewPayload: MarketReviewPayload = {
         totalAmount: 9600,
         turnoverUnit: '亿元',
       },
-      indices: [{
-        code: '000300',
-        name: '沪深300',
-        current: 3920.2,
-        changePct: 1.2,
-        high: 3940.5,
-        low: 3860.1,
-      }],
+      indices: [
+        {
+          code: '000300',
+          name: '沪深300',
+          current: 3920.2,
+          changePct: 1.2,
+          high: 3940.5,
+          low: 3860.1,
+        },
+      ],
     },
     hk: {
       title: '港股市场',
@@ -62,14 +64,16 @@ const combinedMarketReviewPayload: MarketReviewPayload = {
         totalAmount: 1180,
         turnoverUnit: '亿港元',
       },
-      indices: [{
-        code: 'HSI',
-        name: '恒生指数',
-        current: 18920.4,
-        changePct: -0.5,
-        high: 19050.2,
-        low: 18780.3,
-      }],
+      indices: [
+        {
+          code: 'HSI',
+          name: '恒生指数',
+          current: 18920.4,
+          changePct: -0.5,
+          high: 19050.2,
+          low: 18780.3,
+        },
+      ],
     },
   },
 };
@@ -81,14 +85,16 @@ const noBreadthMarketReviewPayload: MarketReviewPayload = {
   language: 'en',
   title: 'Market Review',
   rootTitle: 'Market Review',
-  indices: [{
-    code: 'SPX',
-    name: 'S&P 500',
-    current: 5200,
-    changePct: 0.68,
-    high: 5235.2,
-    low: 5170.4,
-  }],
+  indices: [
+    {
+      code: 'SPX',
+      name: 'S&P 500',
+      current: 5200,
+      changePct: 0.68,
+      high: 5235.2,
+      low: 5170.4,
+    },
+  ],
   sectors: {
     top: [{ name: 'Technology', changePct: 1.9 }],
     bottom: [{ name: 'Energy', changePct: -0.8 }],

@@ -16,39 +16,36 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.ai_model.LITELLM_MODEL': {
     title: '主模型',
     summary: '指定普通分析和 Agent 使用的 LLM 模型。',
-    usage: '推荐使用 provider/model 格式，例如 deepseek/deepseek-v4-flash 或 gemini/gemini-3.1-pro-preview。',
+    usage:
+      '推荐使用 provider/model 格式，例如 deepseek/deepseek-v4-flash 或 gemini/gemini-3.1-pro-preview。',
     valueNotes: [
       '如果留空，系统会尝试根据已配置的 API Key 自动推断。',
       '留空时显示当前使用的模型；点击输入框可设置覆盖值。',
       'Agent 使用相同的主模型。',
     ],
-    impact: [
-      '影响普通个股分析、大盘复盘、报告生成及 Agent 调用。',
-    ],
-    notes: [
-      '无 provider 前缀时，LiteLLM 可能无法判断应该使用哪组 API Key。',
-    ],
+    impact: ['影响普通个股分析、大盘复盘、报告生成及 Agent 调用。'],
+    notes: ['无 provider 前缀时，LiteLLM 可能无法判断应该使用哪组 API Key。'],
   },
   'settings.ai_model.LLM_TEMPERATURE': {
     title: 'Temperature',
     summary: '统一控制所有 AI 模型的输出随机性。',
     usage: '取值范围 0.0 到 2.0；越低越稳定，越高越发散。',
-    valueNotes: [
-      '0 更适合稳定结构化输出。',
-      '0.7 是通用默认值，兼顾稳定性和表达弹性。',
-    ],
+    valueNotes: ['0 更适合稳定结构化输出。', '0.7 是通用默认值，兼顾稳定性和表达弹性。'],
     impact: ['影响分析文本、报告语气和结构化输出稳定性。'],
     notes: ['不同 provider 对 temperature 的实际支持范围可能不同。'],
   },
   'settings.ai_model.LLM_USAGE_HMAC_SECRET': {
     title: 'LLM 用量 HMAC 密钥',
     summary: '用于 LLM usage telemetry 的 message-level HMAC 指纹。',
-    usage: '通常留空即可，系统会在数据目录生成本地密钥文件；只有需要跨部署比较 HMAC 时才手动配置同一个高熵随机密钥，例如 openssl rand -hex 32。',
+    usage:
+      '通常留空即可，系统会在数据目录生成本地密钥文件；只有需要跨部署比较 HMAC 时才手动配置同一个高熵随机密钥，例如 openssl rand -hex 32。',
     valueNotes: [
       '该密钥不会发送给 provider，也不会改变 prompt、模型参数或报告内容。',
       '修改后新旧 HMAC 不再可比较，应同步更新 LLM_USAGE_HMAC_KEY_VERSION。',
     ],
-    impact: ['影响 llm_usage 表中 messages_hmac、system_message_hmac 和 user_message_hmac 的可比性。'],
+    impact: [
+      '影响 llm_usage 表中 messages_hmac、system_message_hmac 和 user_message_hmac 的可比性。',
+    ],
     notes: ['不要使用登录 session secret，也不要把真实密钥提交到版本控制、issue、日志或截图里。'],
   },
   'settings.ai_model.LLM_USAGE_HMAC_KEY_VERSION': {
@@ -63,16 +60,15 @@ const settingsHelpZhCN: SettingsHelpMap = {
     title: '模型服务 API Key',
     summary: '配置模型服务商或聚合网关的访问密钥。',
     usage: '在对应服务商控制台创建一个 API Key 后填入。',
-    valueNotes: [
-      '密钥字段会在 Web 设置页以密码控件展示，保存后通常只显示掩码。',
-    ],
+    valueNotes: ['密钥字段会在 Web 设置页以密码控件展示，保存后通常只显示掩码。'],
     impact: ['影响对应 provider 的模型调用。'],
     notes: ['不要在 issue、日志或截图里暴露真实 Key。'],
   },
   'settings.ai_model.anspire_llm': {
     title: 'Anspire LLM 网关',
     summary: '使用 Anspire API Key 作为 OpenAI-compatible 模型网关的兼容入口。',
-    usage: 'ANSPIRE_LLM_ENABLED 控制是否启用该兼容路径；ANSPIRE_LLM_BASE_URL 指定网关地址；ANSPIRE_LLM_MODEL 指定未显式选择主模型时的默认模型。',
+    usage:
+      'ANSPIRE_LLM_ENABLED 控制是否启用该兼容路径；ANSPIRE_LLM_BASE_URL 指定网关地址；ANSPIRE_LLM_MODEL 指定未显式选择主模型时的默认模型。',
     valueNotes: [
       '未配置 OpenAI API Key 时使用 Anspire 密钥。',
       '未明确指定 LITELLM_MODEL 时，根据已配置的 API Key 推断模型。',
@@ -83,10 +79,9 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.ai_model.legacy_provider_params': {
     title: 'Legacy Provider 参数',
     summary: '为旧版 provider 专用配置路径设置模型名。',
-    usage: '这些字段用于配置对应服务商；统一设置可使用 LITELLM_MODEL、VISION_MODEL 和 LLM_TEMPERATURE。',
-    valueNotes: [
-      '字段只影响对应 provider。',
-    ],
+    usage:
+      '这些字段用于配置对应服务商；统一设置可使用 LITELLM_MODEL、VISION_MODEL 和 LLM_TEMPERATURE。',
+    valueNotes: ['字段只影响对应 provider。'],
     impact: ['影响服务商模型选择。'],
   },
   'settings.ai_model.OPENAI_BASE_URL': {
@@ -111,8 +106,12 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.data_source.stock_index_remote': {
     title: '股票索引远程更新',
     summary: '从 GitHub main 分支获取最新股票自动补全索引，并缓存到本地。',
-    usage: '默认开启；如运行环境无法访问 GitHub raw，可关闭开关。远程 URL、检查频率和超时时间均为系统内置值。',
-    valueNotes: ['系统默认 48 小时检查一次更新，避免频繁访问 GitHub。', '远程检查失败不会阻断 WebUI 或分析流程。'],
+    usage:
+      '默认开启；如运行环境无法访问 GitHub raw，可关闭开关。远程 URL、检查频率和超时时间均为系统内置值。',
+    valueNotes: [
+      '系统默认 48 小时检查一次更新，避免频繁访问 GitHub。',
+      '远程检查失败不会阻断 WebUI 或分析流程。',
+    ],
     impact: ['影响 Web 自动补全和后端股票名称解析使用的股票简称新鲜度。'],
     notes: ['远程下载失败时会继续使用已有缓存或随应用打包的内置索引。'],
   },
@@ -170,7 +169,8 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.data_source.pytdx': {
     title: 'Pytdx 通达信服务器',
     summary: '配置通达信行情服务器地址，覆盖内置默认服务器。',
-    usage: '可分别填写 PYTDX_HOST/PYTDX_PORT，也可使用 PYTDX_SERVERS 填写多个 ip:port；PYTDX_SERVERS 优先级更高。',
+    usage:
+      '可分别填写 PYTDX_HOST/PYTDX_PORT，也可使用 PYTDX_SERVERS 填写多个 ip:port；PYTDX_SERVERS 优先级更高。',
     valueNotes: ['多个服务器使用英文逗号分隔，系统会按既有数据源逻辑尝试连接。'],
     impact: ['影响使用 Pytdx 数据源时的行情连接目标和可用性。'],
     notes: ['服务器不可达时应依赖数据源 fallback，不建议只配置单个不稳定地址。'],
@@ -211,9 +211,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
       '在设置页保存后，只会写入 .env 并重载运行时配置对象，不会让当前 WebUI/API 进程重新绑定监听地址。',
       'Docker Compose 中通常会在容器内使用 0.0.0.0，宿主机访问还取决于端口映射。',
     ],
-    impact: [
-      '影响重启后浏览器能否从本机、局域网或公网访问 WebUI。',
-    ],
+    impact: ['影响重启后浏览器能否从本机、局域网或公网访问 WebUI。'],
     notes: [
       '修改 WEBUI_HOST 后需要重启当前进程、Docker 容器或服务管理器才会生效。',
       '应用不提供内置认证。不要直接暴露到公网；请使用受信网络边界或具备认证的 HTTPS 反向代理。',
@@ -238,9 +236,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
       '相对路径按运行进程的工作目录解析。',
       'Longbridge SDK 等组件也可能在该目录下写入日志文件。',
     ],
-    impact: [
-      '影响应用日志、部分 SDK 日志和排障文件的落盘位置。',
-    ],
+    impact: ['影响应用日志、部分 SDK 日志和排障文件的落盘位置。'],
     notes: [
       '修改后通常需要重启进程，已初始化的 logger 不一定会立即切换目录。',
       'Docker、桌面端和本地源码运行的可写路径不同，保存前需确认权限。',
@@ -254,9 +250,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
       'true 表示后续按默认入口启动时倾向进入 WebUI/API 服务模式。',
       'false 表示保持非 WebUI 默认启动行为；显式 CLI 参数仍可能覆盖该配置。',
     ],
-    impact: [
-      '影响 main.py 或相关服务入口下一次启动时的默认模式。',
-    ],
+    impact: ['影响 main.py 或相关服务入口下一次启动时的默认模式。'],
     notes: [
       '保存后需要重启相关进程才会生效。',
       '不要把该开关理解为当前 Web 设置页的即时启停按钮。',
@@ -270,9 +264,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
       'true 时启动流程会尝试准备 apps/dsa-web 静态产物。',
       'false 时只检查已有构建产物；如果产物缺失，WebUI 可能不可用或只看到后端警告。',
     ],
-    impact: [
-      '影响 WebUI 下一次启动时前端静态资源是否自动准备。',
-    ],
+    impact: ['影响 WebUI 下一次启动时前端静态资源是否自动准备。'],
     notes: [
       '保存后不会立即触发构建，需要重启相关后端进程。',
       '在 Docker 或发布包中关闭前，请确认构建产物已经随镜像或安装包提供。',
@@ -281,7 +273,8 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.system.schedule': {
     title: '定时任务',
     summary: '控制是否启用每日定时分析以及启动时是否立即执行一次。',
-    usage: 'SCHEDULE_TIME 使用 HH:MM 24 小时格式；SCHEDULE_ENABLED 和 SCHEDULE_RUN_IMMEDIATELY 控制定时模式启动行为。',
+    usage:
+      'SCHEDULE_TIME 使用 HH:MM 24 小时格式；SCHEDULE_ENABLED 和 SCHEDULE_RUN_IMMEDIATELY 控制定时模式启动行为。',
     valueNotes: [
       '已运行的 schedule 模式会在下一轮调度检查中读取新的 SCHEDULE_TIME 并重建 daily job。',
       'SCHEDULE_ENABLED 和 SCHEDULE_RUN_IMMEDIATELY 属于启动期行为，保存后不会启动、停止或重建当前 scheduler。',
@@ -309,7 +302,9 @@ const settingsHelpZhCN: SettingsHelpMap = {
     summary: '控制非交易日是否跳过分析。',
     usage: '默认 true；需要强制运行可设为 false 或使用 --force-run。',
     valueNotes: ['会结合市场日历判断 A 股和美股是否开市。'],
-    impact: ['影响定时任务、CLI 和 GitHub Actions 手动运行是否在休市日执行；Web/API 大盘复盘按钮会直接提交任务。'],
+    impact: [
+      '影响定时任务、CLI 和 GitHub Actions 手动运行是否在休市日执行；Web/API 大盘复盘按钮会直接提交任务。',
+    ],
     notes: ['关闭后休市日可能生成缺少实时行情的报告。'],
   },
   'settings.system.HTTP_PROXY': {
@@ -326,7 +321,8 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.agent.AGENT_MODE': {
     title: 'Agent 模式',
     summary: '启用 ReAct Agent 进行股票分析，替代普通分析流程。',
-    usage: '开启后，系统使用多步推理 Agent 替代单轮 LLM 分析，可调用工具、检索新闻和执行复杂推理链路。',
+    usage:
+      '开启后，系统使用多步推理 Agent 替代单轮 LLM 分析，可调用工具、检索新闻和执行复杂推理链路。',
     valueNotes: [
       '关闭时使用普通单轮 LLM 分析模式。',
       'Agent 模式可配合 AGENT_ARCH 选择 single（经典 ReAct）或 multi（编排器 pipeline）。',
@@ -337,7 +333,8 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.agent.AGENT_MAX_STEPS': {
     title: 'Agent 最大推理步数',
     summary: '控制 Agent 推理链路的最大步数上限。',
-    usage: '设为默认值时，每个子 Agent 使用各自预设步数；调高后所有子 Agent 统一提升；调低后会裁剪子 Agent 的预设步数。',
+    usage:
+      '设为默认值时，每个子 Agent 使用各自预设步数；调高后所有子 Agent 统一提升；调低后会裁剪子 Agent 的预设步数。',
     valueNotes: [
       '步数越高，推理越深入，但耗时和 token 消耗也越大。',
       '部分复杂场景（如多策略编排）可能需要更高步数。',
@@ -378,7 +375,8 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.agent.AGENT_ORCHESTRATOR_MODE': {
     title: '编排器模式',
     summary: '仅在 AGENT_ARCH=multi 时生效，控制 pipeline 包含哪些子 Agent。',
-    usage: 'quick：技术→决策；standard：技术→情报→决策；full：技术→情报→风险→决策；specialist：full + 每策略专项 Agent。',
+    usage:
+      'quick：技术→决策；standard：技术→情报→决策；full：技术→情报→风险→决策；specialist：full + 每策略专项 Agent。',
     valueNotes: [
       '模式越完整，分析越深入，但耗时和 token 消耗也越大。',
       'specialist 模式会为每个策略启动独立 Agent。',
@@ -389,7 +387,8 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.agent.AGENT_ORCHESTRATOR_TIMEOUT_S': {
     title: 'Agent 超时',
     summary: 'Agent 执行的共享超时预算（秒）。',
-    usage: 'single 模式下作为整体 ReAct 循环超时；multi 模式下作为协作 pipeline 总超时。设为 0 禁用超时。',
+    usage:
+      'single 模式下作为整体 ReAct 循环超时；multi 模式下作为协作 pipeline 总超时。设为 0 禁用超时。',
     valueNotes: [
       '超时后 Agent 会返回已完成的部分结果。',
       '分析多只股票或 specialist 模式建议适当调高。',
@@ -408,7 +407,8 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.agent.DEEP_RESEARCH': {
     title: 'Deep Research',
     summary: '控制 Deep Research 的 token 预算和超时。',
-    usage: 'AGENT_DEEP_RESEARCH_BUDGET 设定最大 token 预算；AGENT_DEEP_RESEARCH_TIMEOUT 设定超时秒数。',
+    usage:
+      'AGENT_DEEP_RESEARCH_BUDGET 设定最大 token 预算；AGENT_DEEP_RESEARCH_TIMEOUT 设定超时秒数。',
     valueNotes: [
       '预算覆盖规划、后续研究和最终综合所有阶段。',
       '预算越高，研究越深入，但消耗也越大。',
@@ -435,7 +435,8 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.agent.AGENT_SKILL_ROUTING': {
     title: '策略路由模式',
     summary: '控制策略选择方式。',
-    usage: 'auto 模式根据市场环境自动检测并选择相关策略；manual 模式仅使用 AGENT_SKILLS 中手动指定的策略。',
+    usage:
+      'auto 模式根据市场环境自动检测并选择相关策略；manual 模式仅使用 AGENT_SKILLS 中手动指定的策略。',
     valueNotes: ['auto 模式会根据市场状态（牛市/熊市/震荡等）动态调整策略选择。'],
     impact: ['影响 Agent 分析时的策略覆盖面。'],
     notes: ['manual 模式下需要确保 AGENT_SKILLS 已正确配置。'],
@@ -443,7 +444,8 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.agent.context_compression': {
     title: '问股上下文压缩',
     summary: '控制问股可见对话历史的滚动摘要压缩，默认关闭以保持既有行为。',
-    usage: 'AGENT_CONTEXT_COMPRESSION_ENABLED 开启后，仅压缩同一 session_id 下用户可见的 user/assistant 文本历史；profile 控制默认触发阈值和保留轮次。',
+    usage:
+      'AGENT_CONTEXT_COMPRESSION_ENABLED 开启后，仅压缩同一 session_id 下用户可见的 user/assistant 文本历史；profile 控制默认触发阈值和保留轮次。',
     valueNotes: [
       'cost、balanced、long_context_raw_first 分别偏向节省 token、均衡推荐和保留更多原文。',
       'AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS 和 AGENT_CONTEXT_PROTECTED_TURNS 留空时跟随当前 profile preset，显式填写时覆盖 preset。',
@@ -457,18 +459,17 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.agent.event_monitor': {
     title: '事件监控',
     summary: '在定时模式下启用后台事件监控，定期轮询告警规则。',
-    usage: 'AGENT_EVENT_MONITOR_ENABLED 开启后台监控；AGENT_EVENT_MONITOR_INTERVAL_MINUTES 设定轮询间隔（分钟）。',
-    valueNotes: [
-      '仅在定时（schedule）模式下生效。',
-      '轮询间隔过短可能增加 API 调用频率。',
-    ],
+    usage:
+      'AGENT_EVENT_MONITOR_ENABLED 开启后台监控；AGENT_EVENT_MONITOR_INTERVAL_MINUTES 设定轮询间隔（分钟）。',
+    valueNotes: ['仅在定时（schedule）模式下生效。', '轮询间隔过短可能增加 API 调用频率。'],
     impact: ['影响后台告警检测频率和通知推送时机。'],
     notes: ['需要配合告警规则使用。'],
   },
   'settings.agent.EVENT_ALERT_RULES_JSON': {
     title: '事件告警规则（Legacy JSON）',
     summary: '通过 JSON 数组配置涨跌幅告警规则。',
-    usage: 'JSON 数组格式，每条规则包含 alert_type、stock_code、direction 和 change_pct。仅支持 price_change_percent，方向为 up 或 down，百分比阈值必须大于 0。',
+    usage:
+      'JSON 数组格式，每条规则包含 alert_type、stock_code、direction 和 change_pct。仅支持 price_change_percent，方向为 up 或 down，百分比阈值必须大于 0。',
     valueNotes: [
       '涨跌幅告警规则需通过 Alert API 或 Web 告警中心管理，不在此 JSON 中配置。',
       '规则在定时模式下由事件监控定期评估。',
@@ -493,7 +494,8 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.backtest.eval_params': {
     title: '回测评估参数',
     summary: '控制回测评估窗口、最小记录年龄和中性回报带的参数组。',
-    usage: 'BACKTEST_EVAL_WINDOW_DAYS 设定评估窗口（交易日数）；BACKTEST_MIN_AGE_DAYS 仅评估创建时间超过此天数的记录；BACKTEST_NEUTRAL_BAND_PCT 设定中性回报带百分比。',
+    usage:
+      'BACKTEST_EVAL_WINDOW_DAYS 设定评估窗口（交易日数）；BACKTEST_MIN_AGE_DAYS 仅评估创建时间超过此天数的记录；BACKTEST_NEUTRAL_BAND_PCT 设定中性回报带百分比。',
     valueNotes: [
       '评估窗口越长，包含的交易日越多，结果越稳定但延迟越高。',
       'BACKTEST_MIN_AGE_DAYS 用于排除过新的分析记录，等待足够后续走势数据。',
@@ -549,10 +551,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
     title: '报告完整性校验',
     summary: 'LLM 输出后校验必填字段，缺失时重试或使用占位符。',
     usage: '开启后系统会检查报告是否包含必要的分析字段；REPORT_INTEGRITY_RETRY 控制重试次数。',
-    valueNotes: [
-      '校验失败的字段会用占位符填充。',
-      '重试会增加 LLM 调用次数和耗时。',
-    ],
+    valueNotes: ['校验失败的字段会用占位符填充。', '重试会增加 LLM 调用次数和耗时。'],
     impact: ['影响报告完整度和 LLM 调用次数。'],
     notes: ['REPORT_INTEGRITY_RETRY=0 时不重试，仅用占位符。'],
   },
@@ -599,11 +598,9 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.notification.dedup': {
     title: '通知去重与冷却',
     summary: '控制静态通知的去重时间窗口和冷却时间。',
-    usage: 'NOTIFICATION_DEDUP_TTL_SECONDS 设定去重时间窗口，同一去重 key 在窗口内只推送一次；NOTIFICATION_COOLDOWN_SECONDS 设定冷却时间，同一冷却 key 在窗口内只推送一次。',
-    valueNotes: [
-      '两个机制独立生效，互不影响。',
-      '都设为 0 时关闭对应去重或冷却功能。',
-    ],
+    usage:
+      'NOTIFICATION_DEDUP_TTL_SECONDS 设定去重时间窗口，同一去重 key 在窗口内只推送一次；NOTIFICATION_COOLDOWN_SECONDS 设定冷却时间，同一冷却 key 在窗口内只推送一次。',
+    valueNotes: ['两个机制独立生效，互不影响。', '都设为 0 时关闭对应去重或冷却功能。'],
     impact: ['影响通知推送频率和重复控制。'],
     notes: ['动态通知（如告警）有独立的触发和冷却逻辑。'],
   },
@@ -674,7 +671,8 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.system.SAVE_CONTEXT_SNAPSHOT': {
     title: '保存分析上下文快照',
     summary: '控制是否将分析历史的整份 context_snapshot 持久化到数据库。',
-    usage: '默认开启。关闭后，新历史记录不会保存 enhanced_context、market_phase_summary、AnalysisContextPack overview 或运行诊断快照等 context_snapshot 内容。',
+    usage:
+      '默认开启。关闭后，新历史记录不会保存 enhanced_context、market_phase_summary、AnalysisContextPack overview 或运行诊断快照等 context_snapshot 内容。',
     valueNotes: [
       '关闭后，新历史记录的历史详情、completed 任务状态和 Web 报告页无法读取低敏输入数据块摘要。',
       '该开关不关闭当次 AnalysisContextPack 构建，也不关闭 LLM Prompt 中的低敏 pack summary。',
@@ -686,7 +684,8 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.system.market_review': {
     title: '大盘分析',
     summary: '控制大盘分析功能的开关、覆盖市场和配色方案。',
-    usage: 'MARKET_REVIEW_ENABLED 开启大盘分析；DAILY_MARKET_CONTEXT_ENABLED 默认开启，会把当日大盘摘要用于个股分析 Prompt 与保守护栏；MARKET_REVIEW_REGION 选择市场（cn/us/both）；MARKET_REVIEW_COLOR_SCHEME 选择配色。',
+    usage:
+      'MARKET_REVIEW_ENABLED 开启大盘分析；DAILY_MARKET_CONTEXT_ENABLED 默认开启，会把当日大盘摘要用于个股分析 Prompt 与保守护栏；MARKET_REVIEW_REGION 选择市场（cn/us/both）；MARKET_REVIEW_COLOR_SCHEME 选择配色。',
     valueNotes: [
       'cn 覆盖 A 股，hk 覆盖港股，us 覆盖美股，both 覆盖全部。',
       '默认开启 DAILY_MARKET_CONTEXT_ENABLED；设为 false 后仍可生成大盘复盘报告，但个股分析不会读取大盘摘要或软化买入/加仓建议。',
@@ -701,16 +700,15 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.ai_model.LITELLM_MODEL': {
     title: 'Primary Model',
     summary: 'Selects the LLM model for regular analysis and Agent workflows.',
-    usage: 'Use provider/model format, such as deepseek/deepseek-v4-flash or gemini/gemini-3.1-pro-preview.',
+    usage:
+      'Use provider/model format, such as deepseek/deepseek-v4-flash or gemini/gemini-3.1-pro-preview.',
     valueNotes: [
       'When empty, the system tries to infer a model from available API keys.',
       'When blank, the current model is displayed; focus the field to set an override.',
       'Agent uses the same primary model.',
     ],
     impact: ['Affects stock analysis, market review, report generation, and Agent calls.'],
-    notes: [
-      'Without a provider prefix, LiteLLM may not know which API key to use.',
-    ],
+    notes: ['Without a provider prefix, LiteLLM may not know which API key to use.'],
   },
   'settings.ai_model.LLM_TEMPERATURE': {
     title: 'Temperature',
@@ -723,13 +721,18 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.ai_model.LLM_USAGE_HMAC_SECRET': {
     title: 'LLM Usage HMAC Secret',
     summary: 'Signs message-level HMAC fingerprints for LLM usage telemetry.',
-    usage: 'Usually leave this empty so the backend creates a local secret file. Set it only when deployments intentionally need comparable HMACs, and use a high-entropy random value such as openssl rand -hex 32.',
+    usage:
+      'Usually leave this empty so the backend creates a local secret file. Set it only when deployments intentionally need comparable HMACs, and use a high-entropy random value such as openssl rand -hex 32.',
     valueNotes: [
       'This secret is not sent to providers and does not change prompts, model parameters, or reports.',
       'When rotating it, also update LLM_USAGE_HMAC_KEY_VERSION.',
     ],
-    impact: ['Affects comparability of messages_hmac, system_message_hmac, and user_message_hmac in llm_usage.'],
-    notes: ['Do not reuse secrets from other purposes or expose the real value in version control, issues, logs, or screenshots.'],
+    impact: [
+      'Affects comparability of messages_hmac, system_message_hmac, and user_message_hmac in llm_usage.',
+    ],
+    notes: [
+      'Do not reuse secrets from other purposes or expose the real value in version control, issues, logs, or screenshots.',
+    ],
   },
   'settings.ai_model.LLM_USAGE_HMAC_KEY_VERSION': {
     title: 'LLM Usage HMAC Key Version',
@@ -750,60 +753,82 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.ai_model.anspire_llm': {
     title: 'Anspire LLM Gateway',
     summary: 'Uses Anspire API keys as a compatible OpenAI-style LLM gateway.',
-    usage: 'ANSPIRE_LLM_ENABLED controls this compatibility path; ANSPIRE_LLM_BASE_URL sets the gateway endpoint; ANSPIRE_LLM_MODEL sets the default model when no primary model is explicitly selected.',
+    usage:
+      'ANSPIRE_LLM_ENABLED controls this compatibility path; ANSPIRE_LLM_BASE_URL sets the gateway endpoint; ANSPIRE_LLM_MODEL sets the default model when no primary model is explicitly selected.',
     valueNotes: [
       'The Anspire key is used when no OpenAI API key is configured.',
       'When LITELLM_MODEL is empty, the model is inferred from configured API keys.',
     ],
-    impact: ['Affects the default gateway and model used when Anspire keys participate in LLM calls.'],
+    impact: [
+      'Affects the default gateway and model used when Anspire keys participate in LLM calls.',
+    ],
     notes: ['Do not point the Base URL at another provider while reusing an Anspire key.'],
   },
   'settings.ai_model.legacy_provider_params': {
     title: 'Legacy Provider Parameters',
     summary: 'Configures model names for legacy provider-specific paths.',
-    usage: 'Use these provider settings or the unified LITELLM_MODEL, VISION_MODEL, and LLM_TEMPERATURE settings.',
-    valueNotes: [
-      'These fields affect the matching provider.',
-    ],
+    usage:
+      'Use these provider settings or the unified LITELLM_MODEL, VISION_MODEL, and LLM_TEMPERATURE settings.',
+    valueNotes: ['These fields affect the matching provider.'],
     impact: ['Affects provider model selection.'],
   },
   'settings.ai_model.OPENAI_BASE_URL': {
     title: 'OpenAI-compatible Base URL',
     summary: 'Sets the endpoint root for an OpenAI-compatible service.',
     usage: 'Often ends with /v1. Official APIs, gateways, and local services use different URLs.',
-    valueNotes: ['The Base URL must match the API key provider.', 'The Gemini official path usually does not use OPENAI_BASE_URL.'],
+    valueNotes: [
+      'The Base URL must match the API key provider.',
+      'The Gemini official path usually does not use OPENAI_BASE_URL.',
+    ],
     impact: ['Affects legacy OpenAI-compatible model calls.'],
     notes: ['The endpoint must match the API key provider.'],
   },
   'settings.data_source.TICKFLOW_API_KEY': {
     title: 'TickFlow API Key',
     summary: 'Enhances market review with index and market-statistics data.',
-    usage: 'Paste a TickFlow API key here. When empty, the system continues with other data sources and fallback paths.',
+    usage:
+      'Paste a TickFlow API key here. When empty, the system continues with other data sources and fallback paths.',
     valueNotes: ['This key is an optional enhancement, not required for the main analysis flow.'],
     impact: ['Affects market-review and market-statistics coverage.'],
     notes: ['Do not expose real keys in issues, logs, or screenshots.'],
   },
   'settings.data_source.stock_index_remote': {
     title: 'Remote Stock Index',
-    summary: 'Best-effort refresh of the stock autocomplete index from the built-in GitHub main source, cached locally.',
-    usage: 'Enabled by default. Disable it to use only the existing local cache or bundled index. The URL, check frequency, and timeout are built-in system values. See the DSA Web guide for catalog behavior and maintenance.',
-    valueNotes: ['The system checks for updates every 48 hours to avoid frequent GitHub access.', 'Remote check failures do not block WebUI or analysis.'],
-    impact: ['Affects stock-name freshness for Web autocomplete and backend stock-name resolution.'],
-    notes: ['When remote download fails, the app keeps using an existing cache or the bundled index.', 'Autocomplete searches the local catalog and does not call a market-data provider.'],
+    summary:
+      'Best-effort refresh of the stock autocomplete index from the built-in GitHub main source, cached locally.',
+    usage:
+      'Enabled by default. Disable it to use only the existing local cache or bundled index. The URL, check frequency, and timeout are built-in system values. See the DSA Web guide for catalog behavior and maintenance.',
+    valueNotes: [
+      'The system checks for updates every 48 hours to avoid frequent GitHub access.',
+      'Remote check failures do not block WebUI or analysis.',
+    ],
+    impact: [
+      'Affects stock-name freshness for Web autocomplete and backend stock-name resolution.',
+    ],
+    notes: [
+      'When remote download fails, the app keeps using an existing cache or the bundled index.',
+      'Autocomplete searches the local catalog and does not call a market-data provider.',
+    ],
   },
   'settings.data_source.REALTIME_SOURCE_PRIORITY': {
     title: 'Realtime Source Priority',
     summary: 'Configures the provider order for realtime quotes.',
     usage: 'Use comma-separated provider names; the system tries them in order.',
     valueNotes: ['Earlier providers are preferred; failures fall back to later providers.'],
-    impact: ['Affects current price, intraday analysis, and report fields that depend on realtime prices.'],
+    impact: [
+      'Affects current price, intraday analysis, and report fields that depend on realtime prices.',
+    ],
     notes: ['A single provider failure should fall back to the next source.'],
   },
   'settings.data_source.realtime_quotes': {
     title: 'Realtime Quotes',
     summary: 'Controls whether realtime quotes and intraday technical indicators are enabled.',
-    usage: 'Switch fields use true/false. Provider order is configured separately by REALTIME_SOURCE_PRIORITY.',
-    valueNotes: ['Disabling realtime quotes falls back toward historical close prices.', 'Realtime technical indicators use intraday prices.'],
+    usage:
+      'Switch fields use true/false. Provider order is configured separately by REALTIME_SOURCE_PRIORITY.',
+    valueNotes: [
+      'Disabling realtime quotes falls back toward historical close prices.',
+      'Realtime technical indicators use intraday prices.',
+    ],
     impact: ['Affects current price, technical indicators, intraday analysis, and report fields.'],
     notes: ['A single provider failure should fall back to the next source.'],
   },
@@ -834,18 +859,26 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.data_source.BIAS_THRESHOLD': {
     title: 'BIAS Threshold',
     summary: 'Sets the risk-warning threshold for price deviation from MA5.',
-    usage: 'Enter a percentage. When price deviation from MA5 exceeds the threshold, reports can warn against chasing or highlight mean-reversion risk.',
+    usage:
+      'Enter a percentage. When price deviation from MA5 exceeds the threshold, reports can warn against chasing or highlight mean-reversion risk.',
     valueNotes: ['Strong-trend stocks may widen the threshold according to runtime rules.'],
-    impact: ['Affects technical-analysis warnings about chasing, MA deviation, and trading advice.'],
+    impact: [
+      'Affects technical-analysis warnings about chasing, MA deviation, and trading advice.',
+    ],
     notes: ['Too low can add noisy warnings; too high can weaken chase-risk alerts.'],
   },
   'settings.data_source.pytdx': {
     title: 'Pytdx Servers',
     summary: 'Configures Tongdaxin quote servers and overrides built-in defaults.',
-    usage: 'Use PYTDX_HOST/PYTDX_PORT for a single server, or PYTDX_SERVERS for multiple ip:port entries. PYTDX_SERVERS takes priority.',
-    valueNotes: ['Separate multiple servers with English commas; runtime data-source logic tries them as configured.'],
+    usage:
+      'Use PYTDX_HOST/PYTDX_PORT for a single server, or PYTDX_SERVERS for multiple ip:port entries. PYTDX_SERVERS takes priority.',
+    valueNotes: [
+      'Separate multiple servers with English commas; runtime data-source logic tries them as configured.',
+    ],
     impact: ['Affects quote connectivity and availability when the Pytdx data source is used.'],
-    notes: ['If a server is unreachable, rely on data-source fallback and avoid a single unstable endpoint.'],
+    notes: [
+      'If a server is unreachable, rely on data-source fallback and avoid a single unstable endpoint.',
+    ],
   },
   'settings.data_source.news_window': {
     title: 'News Window',
@@ -859,7 +892,10 @@ const settingsHelpEnUS: SettingsHelpMap = {
     title: 'Email Delivery',
     summary: 'Sends analysis reports through SMTP.',
     usage: 'Set sender, SMTP authorization code, and comma-separated receivers.',
-    valueNotes: ['EMAIL_PASSWORD is usually an app authorization code, not the web login password.', 'STOCK_GROUP_N and EMAIL_GROUP_N can route groups to different receivers.'],
+    valueNotes: [
+      'EMAIL_PASSWORD is usually an app authorization code, not the web login password.',
+      'STOCK_GROUP_N and EMAIL_GROUP_N can route groups to different receivers.',
+    ],
     impact: ['Affects email reports, grouped recipients, and market-review emails.'],
     notes: ['Enable SMTP in the mailbox provider first.'],
   },
@@ -867,20 +903,25 @@ const settingsHelpEnUS: SettingsHelpMap = {
     title: 'Report Output',
     summary: 'Controls notification detail level, language, and template output.',
     usage: 'REPORT_TYPE supports simple/full/brief. REPORT_LANGUAGE supports zh/en.',
-    valueNotes: ['Report language affects default report and notification text, not the Web UI language.'],
+    valueNotes: [
+      'Report language affects default report and notification text, not the Web UI language.',
+    ],
     impact: ['Affects notification length, language, and readability.'],
     notes: ['Full reports can be long and may be split by some platforms.'],
   },
   'settings.system.WEBUI_HOST': {
     title: 'WebUI Host',
     summary: 'Controls the network address the WebUI service binds to.',
-    usage: 'Use 127.0.0.1 for local-only access. Use 0.0.0.0 for cloud, Docker, or external access.',
+    usage:
+      'Use 127.0.0.1 for local-only access. Use 0.0.0.0 for cloud, Docker, or external access.',
     valueNotes: [
       'Current startup logic reads WEBUI_HOST when the host is the default 0.0.0.0; even an explicit --host 0.0.0.0 can still be overwritten by WEBUI_HOST in .env.',
       'Saving it from the settings page writes .env and reloads runtime config objects, but the running WebUI/API process will not rebind its host.',
       'Docker Compose commonly binds 0.0.0.0 inside the container; host access also depends on port mapping.',
     ],
-    impact: ['Affects whether the WebUI can be reached locally, on the LAN, or from the public internet after restart.'],
+    impact: [
+      'Affects whether the WebUI can be reached locally, on the LAN, or from the public internet after restart.',
+    ],
     notes: [
       'Restart the process, Docker container, or service manager after changing WEBUI_HOST.',
       'The application has no built-in authentication. Do not expose it directly to the public internet; use a trusted network boundary or an authenticated HTTPS reverse proxy.',
@@ -900,7 +941,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.system.LOG_DIR': {
     title: 'Log Directory',
     summary: 'Configures where application logs are written.',
-    usage: 'Use a directory writable by the runtime user or container. The local default is ./temps/logs; container deployments often use /app/logs.',
+    usage:
+      'Use a directory writable by the runtime user or container. The local default is ./temps/logs; container deployments often use /app/logs.',
     valueNotes: [
       'Relative paths are resolved from the process working directory.',
       'Components such as the Longbridge SDK can also write log files under this directory.',
@@ -914,7 +956,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.system.WEBUI_ENABLED': {
     title: 'Default WebUI Startup',
     summary: 'Controls whether startup defaults to WebUI/API service mode.',
-    usage: 'This is a startup-time compatibility flag. Saving it does not immediately start or stop the current WebUI process.',
+    usage:
+      'This is a startup-time compatibility flag. Saving it does not immediately start or stop the current WebUI process.',
     valueNotes: [
       'true makes later default entrypoint starts prefer WebUI/API service mode.',
       'false keeps the non-WebUI default startup behavior; explicit CLI arguments can still override it.',
@@ -927,8 +970,10 @@ const settingsHelpEnUS: SettingsHelpMap = {
   },
   'settings.system.WEBUI_AUTO_BUILD': {
     title: 'Auto-build Web Frontend',
-    summary: 'Controls whether backend WebUI startup automatically checks and builds frontend static assets.',
-    usage: 'Keep true for source deployments. Set false for prebuilt images, offline environments, or restricted runtimes.',
+    summary:
+      'Controls whether backend WebUI startup automatically checks and builds frontend static assets.',
+    usage:
+      'Keep true for source deployments. Set false for prebuilt images, offline environments, or restricted runtimes.',
     valueNotes: [
       'true makes startup prepare apps/dsa-web static assets.',
       'false only verifies existing build artifacts; if assets are missing, WebUI may be unavailable or only backend warnings will be logged.',
@@ -942,13 +987,16 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.system.schedule': {
     title: 'Schedule',
     summary: 'Controls daily scheduled analysis and whether startup runs immediately.',
-    usage: 'SCHEDULE_TIME uses HH:MM 24-hour format. SCHEDULE_ENABLED and SCHEDULE_RUN_IMMEDIATELY control schedule-mode startup behavior.',
+    usage:
+      'SCHEDULE_TIME uses HH:MM 24-hour format. SCHEDULE_ENABLED and SCHEDULE_RUN_IMMEDIATELY control schedule-mode startup behavior.',
     valueNotes: [
       'An already-running schedule mode reads a new SCHEDULE_TIME on the next scheduler check and rebuilds the daily job.',
       'SCHEDULE_ENABLED and SCHEDULE_RUN_IMMEDIATELY are startup-time settings; saving them does not start, stop, or rebuild the current scheduler.',
       'Scheduled runs read the currently saved STOCK_LIST.',
     ],
-    impact: ['Affects automatic analysis frequency, startup behavior, and notification timing in schedule mode.'],
+    impact: [
+      'Affects automatic analysis frequency, startup behavior, and notification timing in schedule mode.',
+    ],
     notes: [
       'Check the runtime timezone, especially in containers and servers.',
       'If the current process was not started in schedule mode, saving these fields will not create a scheduler.',
@@ -970,7 +1018,9 @@ const settingsHelpEnUS: SettingsHelpMap = {
     summary: 'Controls whether analysis is skipped on non-trading days.',
     usage: 'Default true. Set false or use --force-run to override.',
     valueNotes: ['Uses market calendars for A-share and US markets.'],
-    impact: ['Affects scheduled jobs, CLI runs, and GitHub Actions manual runs on holidays; the Web/API market-review button submits directly.'],
+    impact: [
+      'Affects scheduled jobs, CLI runs, and GitHub Actions manual runs on holidays; the Web/API market-review button submits directly.',
+    ],
     notes: ['Disabling it can produce reports with missing realtime quotes on closed markets.'],
   },
   'settings.system.HTTP_PROXY': {
@@ -987,18 +1037,22 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.agent.AGENT_MODE': {
     title: 'Agent Mode',
     summary: 'Enables the ReAct Agent for stock analysis, replacing the single-turn LLM flow.',
-    usage: 'When enabled, the system uses a multi-step reasoning Agent that can call tools, search news, and execute complex reasoning chains.',
+    usage:
+      'When enabled, the system uses a multi-step reasoning Agent that can call tools, search news, and execute complex reasoning chains.',
     valueNotes: [
       'When disabled, the regular single-turn LLM analysis is used.',
       'Agent mode can be combined with AGENT_ARCH to choose single (classic ReAct) or multi (orchestrator pipeline).',
     ],
     impact: ['Affects stock analysis flow, report quality, and LLM call count.'],
-    notes: ['Agent mode consumes more tokens and time; best for scenarios requiring deep reasoning.'],
+    notes: [
+      'Agent mode consumes more tokens and time; best for scenarios requiring deep reasoning.',
+    ],
   },
   'settings.agent.AGENT_MAX_STEPS': {
     title: 'Agent Max Steps',
     summary: 'Controls the maximum reasoning-step limit for the Agent.',
-    usage: 'At the default, each sub-agent keeps its preset. Raising it lifts all sub-agents; lowering it caps sub-agents that exceed it.',
+    usage:
+      'At the default, each sub-agent keeps its preset. Raising it lifts all sub-agents; lowering it caps sub-agents that exceed it.',
     valueNotes: [
       'Higher steps enable deeper reasoning but increase time and token cost.',
       'Complex scenarios (e.g. multi-strategy orchestration) may need higher values.',
@@ -1009,7 +1063,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.agent.AGENT_SKILLS': {
     title: 'Agent Strategies',
     summary: 'Specifies the list of strategy skills the Agent uses.',
-    usage: 'Use comma-separated strategy names. Leave empty for the default (bull_trend). Set to all to enable all strategies.',
+    usage:
+      'Use comma-separated strategy names. Leave empty for the default (bull_trend). Set to all to enable all strategies.',
     valueNotes: [
       'Setting specific strategies (not all) makes scheduled tasks automatically use the Agent pipeline.',
       'Available strategies depend on the definition files in the strategies/ directory.',
@@ -1020,7 +1075,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.agent.AGENT_SKILL_DIR': {
     title: 'Strategy Directory',
     summary: 'Directory containing Agent strategy definition files.',
-    usage: 'Enter a path relative to the project root. The directory can contain YAML or skill.md strategy definitions.',
+    usage:
+      'Enter a path relative to the project root. The directory can contain YAML or skill.md strategy definitions.',
     valueNotes: ['The default strategies directory includes built-in strategies.'],
     impact: ['Affects which strategies the Agent can discover.'],
     notes: ['After changing the directory, make sure it contains valid strategy definition files.'],
@@ -1028,7 +1084,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.agent.AGENT_ARCH': {
     title: 'Agent Architecture',
     summary: 'Selects the Agent execution architecture.',
-    usage: 'single uses the classic ReAct executor; multi uses the orchestrator pipeline with specialised sub-agents.',
+    usage:
+      'single uses the classic ReAct executor; multi uses the orchestrator pipeline with specialised sub-agents.',
     valueNotes: [
       'single is suitable for simple scenarios with short reasoning chains.',
       'multi supports collaboration among technical analysis, intel, risk, and other specialist sub-agents.',
@@ -1038,8 +1095,10 @@ const settingsHelpEnUS: SettingsHelpMap = {
   },
   'settings.agent.AGENT_ORCHESTRATOR_MODE': {
     title: 'Orchestrator Mode',
-    summary: 'Only effective when AGENT_ARCH=multi. Controls which sub-agents the pipeline includes.',
-    usage: 'quick: tech→decision; standard: tech→intel→decision; full: tech→intel→risk→decision; specialist: full + per-strategy agents.',
+    summary:
+      'Only effective when AGENT_ARCH=multi. Controls which sub-agents the pipeline includes.',
+    usage:
+      'quick: tech→decision; standard: tech→intel→decision; full: tech→intel→risk→decision; specialist: full + per-strategy agents.',
     valueNotes: [
       'More complete modes produce deeper analysis but consume more time and tokens.',
       'specialist mode starts a dedicated Agent for each strategy.',
@@ -1050,7 +1109,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.agent.AGENT_ORCHESTRATOR_TIMEOUT_S': {
     title: 'Agent Timeout',
     summary: 'Shared timeout budget in seconds for Agent execution.',
-    usage: 'In single mode it is the overall ReAct loop budget; in multi mode it is the cooperative pipeline budget. Set 0 to disable.',
+    usage:
+      'In single mode it is the overall ReAct loop budget; in multi mode it is the cooperative pipeline budget. Set 0 to disable.',
     valueNotes: [
       'When timed out, the Agent returns partial results.',
       'Consider raising it for multi-stock analysis or specialist mode.',
@@ -1061,15 +1121,19 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.agent.AGENT_RISK_OVERRIDE': {
     title: 'Risk Agent Veto',
     summary: 'Allows the risk agent to veto buy signals when critical risk flags are detected.',
-    usage: 'When enabled, the risk agent in full/specialist mode can downgrade buy recommendations to hold or sell.',
+    usage:
+      'When enabled, the risk agent in full/specialist mode can downgrade buy recommendations to hold or sell.',
     valueNotes: ['Only effective when AGENT_ORCHESTRATOR_MODE includes the risk stage.'],
     impact: ['Affects the risk conservatism of final investment recommendations.'],
-    notes: ['When disabled, the risk agent opinion is advisory only and cannot override decisions.'],
+    notes: [
+      'When disabled, the risk agent opinion is advisory only and cannot override decisions.',
+    ],
   },
   'settings.agent.DEEP_RESEARCH': {
     title: 'Deep Research',
     summary: 'Controls the token budget and timeout for Deep Research.',
-    usage: 'AGENT_DEEP_RESEARCH_BUDGET sets the maximum token budget; AGENT_DEEP_RESEARCH_TIMEOUT sets the timeout in seconds.',
+    usage:
+      'AGENT_DEEP_RESEARCH_BUDGET sets the maximum token budget; AGENT_DEEP_RESEARCH_TIMEOUT sets the timeout in seconds.',
     valueNotes: [
       'The budget covers planning, follow-up research, and final synthesis.',
       'Higher budgets enable deeper research but increase cost.',
@@ -1080,7 +1144,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.agent.AGENT_MEMORY_ENABLED': {
     title: 'Agent Memory',
     summary: 'Enables the memory and calibration system that tracks prediction accuracy over time.',
-    usage: 'When enabled, the system records each prediction and compares it with actual outcomes to calibrate future confidence.',
+    usage:
+      'When enabled, the system records each prediction and compares it with actual outcomes to calibrate future confidence.',
     valueNotes: ['Calibration takes effect after sufficient prediction data accumulates.'],
     impact: ['Affects Agent confidence calibration and long-term analysis quality.'],
     notes: ['Works best when combined with the backtest feature.'],
@@ -1088,7 +1153,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.agent.AGENT_SKILL_AUTOWEIGHT': {
     title: 'Auto-Weight Strategies',
     summary: 'Automatically weights strategy opinions by their historical backtest performance.',
-    usage: 'When enabled, strategies with higher historical accuracy receive more weight in signal aggregation.',
+    usage:
+      'When enabled, strategies with higher historical accuracy receive more weight in signal aggregation.',
     valueNotes: ['Depends on backtest data; insufficient records may prevent effective weighting.'],
     impact: ['Affects signal weight distribution when multiple strategies contribute.'],
     notes: ['Requires the backtest feature to be enabled with sufficient historical data.'],
@@ -1096,20 +1162,27 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.agent.AGENT_SKILL_ROUTING': {
     title: 'Strategy Routing Mode',
     summary: 'Controls how strategies are selected.',
-    usage: 'auto mode detects market regime and picks relevant strategies; manual mode uses only the strategies listed in AGENT_SKILLS.',
-    valueNotes: ['auto mode dynamically adjusts strategy selection based on market conditions (bull/bear/range).'],
+    usage:
+      'auto mode detects market regime and picks relevant strategies; manual mode uses only the strategies listed in AGENT_SKILLS.',
+    valueNotes: [
+      'auto mode dynamically adjusts strategy selection based on market conditions (bull/bear/range).',
+    ],
     impact: ['Affects the strategy coverage during Agent analysis.'],
     notes: ['In manual mode, make sure AGENT_SKILLS is correctly configured.'],
   },
   'settings.agent.context_compression': {
     title: 'Ask-Stock Context Compression',
-    summary: 'Controls rolling summary compression for visible ask-stock chat history. It is off by default to preserve existing behavior.',
-    usage: 'When AGENT_CONTEXT_COMPRESSION_ENABLED is on, only visible user/assistant text history under the same session_id is compressed; the profile controls the default trigger threshold and protected turns.',
+    summary:
+      'Controls rolling summary compression for visible ask-stock chat history. It is off by default to preserve existing behavior.',
+    usage:
+      'When AGENT_CONTEXT_COMPRESSION_ENABLED is on, only visible user/assistant text history under the same session_id is compressed; the profile controls the default trigger threshold and protected turns.',
     valueNotes: [
       'cost, balanced, and long_context_raw_first respectively prioritize token savings, balanced behavior, and retaining more raw context.',
       'AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS and AGENT_CONTEXT_PROTECTED_TURNS follow the current profile preset when blank, and override the preset when explicitly set.',
     ],
-    impact: ['Reduces token usage in long ask-stock conversations, while older details may participate in later answers as summaries.'],
+    impact: [
+      'Reduces token usage in long ask-stock conversations, while older details may participate in later answers as summaries.',
+    ],
     notes: [
       'This feature does not process provider traces, thinking blocks, tool calls, or tool results, and does not change same-turn tool passthrough.',
       'It only affects visible ask-stock history compression; it does not change LLM provider, model, Base URL, save cleanup, or runtime priority semantics.',
@@ -1118,7 +1191,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.agent.event_monitor': {
     title: 'Event Monitor',
     summary: 'Enables background event monitoring in schedule mode with periodic rule polling.',
-    usage: 'AGENT_EVENT_MONITOR_ENABLED turns on monitoring; AGENT_EVENT_MONITOR_INTERVAL_MINUTES sets the polling interval.',
+    usage:
+      'AGENT_EVENT_MONITOR_ENABLED turns on monitoring; AGENT_EVENT_MONITOR_INTERVAL_MINUTES sets the polling interval.',
     valueNotes: [
       'Only effective in schedule mode.',
       'Very short intervals may increase API call frequency.',
@@ -1129,7 +1203,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.agent.EVENT_ALERT_RULES_JSON': {
     title: 'Event Alert Rules (Legacy JSON)',
     summary: 'Configures price change alert rules via a JSON array.',
-    usage: 'Each JSON rule has alert_type, stock_code, direction, and change_pct. Only price_change_percent is supported, with up or down direction and a positive percentage threshold.',
+    usage:
+      'Each JSON rule has alert_type, stock_code, direction, and change_pct. Only price_change_percent is supported, with up or down direction and a positive percentage threshold.',
     valueNotes: [
       'Price change alert rules are managed through the Alert API or Web alert center, not this JSON.',
       'Rules are evaluated periodically by the event monitor in schedule mode.',
@@ -1143,18 +1218,22 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.backtest.BACKTEST_ENABLED': {
     title: 'Backtest Switch',
     summary: 'Enables or disables historical analysis backtesting.',
-    usage: 'When enabled, the system periodically compares past analysis results with subsequent actual price movements to evaluate strategy accuracy.',
+    usage:
+      'When enabled, the system periodically compares past analysis results with subsequent actual price movements to evaluate strategy accuracy.',
     valueNotes: [
       'Backtest data feeds into strategy auto-weighting (AGENT_SKILL_AUTOWEIGHT) and memory calibration.',
       'Disabling backtest stops new evaluations but preserves existing records.',
     ],
-    impact: ['Affects strategy weight calibration, memory calibration, and backtest report generation.'],
+    impact: [
+      'Affects strategy weight calibration, memory calibration, and backtest report generation.',
+    ],
     notes: ['The Agent strategy auto-weight feature depends on backtest data.'],
   },
   'settings.backtest.eval_params': {
     title: 'Backtest Evaluation Parameters',
     summary: 'Controls the evaluation window, minimum record age, and neutral return band.',
-    usage: 'BACKTEST_EVAL_WINDOW_DAYS sets the window in trading days; BACKTEST_MIN_AGE_DAYS only evaluates records older than this; BACKTEST_NEUTRAL_BAND_PCT sets the neutral return band percentage.',
+    usage:
+      'BACKTEST_EVAL_WINDOW_DAYS sets the window in trading days; BACKTEST_MIN_AGE_DAYS only evaluates records older than this; BACKTEST_NEUTRAL_BAND_PCT sets the neutral return band percentage.',
     valueNotes: [
       'Longer evaluation windows include more trading days and produce more stable but delayed results.',
       'BACKTEST_MIN_AGE_DAYS excludes very recent analysis records until enough follow-up price data is available.',
@@ -1176,8 +1255,10 @@ const settingsHelpEnUS: SettingsHelpMap = {
   // ------------------------------------------------------------------
   'settings.report.REPORT_SUMMARY_ONLY': {
     title: 'Summary Only',
-    summary: 'Push only the analysis summary without per-stock details. Useful for quick overview when tracking many stocks.',
-    usage: 'When enabled, notifications contain only overall summary info. When disabled, detailed per-stock analysis is included.',
+    summary:
+      'Push only the analysis summary without per-stock details. Useful for quick overview when tracking many stocks.',
+    usage:
+      'When enabled, notifications contain only overall summary info. When disabled, detailed per-stock analysis is included.',
     valueNotes: ['Enable when tracking many stocks to reduce notification length.'],
     impact: ['Affects notification content detail level.'],
     notes: ['Does not affect report viewing in the Web UI.'],
@@ -1185,7 +1266,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.report.REPORT_SHOW_LLM_MODEL': {
     title: 'Show Model Name in Reports',
     summary: 'Display the LLM model name in report footers.',
-    usage: 'When enabled, the notification footer shows the model identifier. When disabled, it is hidden.',
+    usage:
+      'When enabled, the notification footer shows the model identifier. When disabled, it is hidden.',
     valueNotes: ['Only affects report rendering, not model selection, routing, or migration.'],
     impact: ['Affects model information visibility in notification reports.'],
     notes: ['Enable temporarily when diagnosing model switching issues.'],
@@ -1193,23 +1275,29 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.report.REPORT_TEMPLATES_DIR': {
     title: 'Report Templates Directory',
     summary: 'Directory for Jinja2 report templates.',
-    usage: 'Enter a path relative to the project root. Place Jinja2 template files in the directory.',
+    usage:
+      'Enter a path relative to the project root. Place Jinja2 template files in the directory.',
     valueNotes: ['REPORT_RENDERER_ENABLED must also be on for templates to take effect.'],
     impact: ['Affects the template source used for report rendering.'],
-    notes: ['Custom templates must follow Jinja2 syntax and include required variable placeholders.'],
+    notes: [
+      'Custom templates must follow Jinja2 syntax and include required variable placeholders.',
+    ],
   },
   'settings.report.REPORT_RENDERER_ENABLED': {
     title: 'Report Rendering Engine',
     summary: 'Enable the Jinja2 template rendering engine for report output.',
-    usage: 'Off by default. When enabled, reports are rendered through Jinja2 templates for custom formatting.',
+    usage:
+      'Off by default. When enabled, reports are rendered through Jinja2 templates for custom formatting.',
     valueNotes: ['Default is off for zero regression risk.'],
     impact: ['Affects the final report output format.'],
     notes: ['Make sure REPORT_TEMPLATES_DIR contains valid template files before enabling.'],
   },
   'settings.report.REPORT_INTEGRITY_ENABLED': {
     title: 'Report Integrity Check',
-    summary: 'Validate mandatory fields after LLM output; retry or use placeholders for missing fields.',
-    usage: 'When enabled, the system checks whether reports contain required analysis fields. REPORT_INTEGRITY_RETRY controls retry count.',
+    summary:
+      'Validate mandatory fields after LLM output; retry or use placeholders for missing fields.',
+    usage:
+      'When enabled, the system checks whether reports contain required analysis fields. REPORT_INTEGRITY_RETRY controls retry count.',
     valueNotes: [
       'Missing fields are filled with placeholders.',
       'Retries increase LLM call count and latency.',
@@ -1228,7 +1316,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.report.SINGLE_STOCK_NOTIFY': {
     title: 'Per-Stock Immediate Notify',
     summary: 'Push immediately after each stock analysis instead of batching all results.',
-    usage: 'When enabled, each stock analysis sends a separate notification. When disabled, results are batched.',
+    usage:
+      'When enabled, each stock analysis sends a separate notification. When disabled, results are batched.',
     valueNotes: ['Enabled mode is more timely but increases push frequency.'],
     impact: ['Affects notification timing and frequency.'],
     notes: ['Tracking many stocks can produce a large number of notifications when enabled.'],
@@ -1247,7 +1336,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.notification.channel_routing': {
     title: 'Notification Channel Routing',
     summary: 'Specifies target push channels for different notification types.',
-    usage: 'The routing fields cover reports, alerts, and system errors. Only email is supported; an empty value also uses the configured email transport.',
+    usage:
+      'The routing fields cover reports, alerts, and system errors. Only email is supported; an empty value also uses the configured email transport.',
     valueNotes: [
       'NOTIFICATION_REPORT_CHANNELS controls daily analysis report delivery.',
       'NOTIFICATION_ALERT_CHANNELS controls event alert delivery.',
@@ -1260,7 +1350,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.notification.dedup': {
     title: 'Notification Dedup & Cooldown',
     summary: 'Controls the dedup window and cooldown period for static notifications.',
-    usage: 'NOTIFICATION_DEDUP_TTL_SECONDS sets the dedup window where the same dedup key is pushed only once. NOTIFICATION_COOLDOWN_SECONDS sets the cooldown window for the same cooldown key.',
+    usage:
+      'NOTIFICATION_DEDUP_TTL_SECONDS sets the dedup window where the same dedup key is pushed only once. NOTIFICATION_COOLDOWN_SECONDS sets the cooldown window for the same cooldown key.',
     valueNotes: [
       'The two mechanisms work independently.',
       'Setting either to 0 disables that mechanism.',
@@ -1278,7 +1369,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.notification.MIN_SEVERITY': {
     title: 'Minimum Notification Severity',
     summary: 'Filters static notifications below the specified severity level.',
-    usage: 'When set to warning, only warning and above are pushed. Leave empty for current behavior.',
+    usage:
+      'When set to warning, only warning and above are pushed. Leave empty for current behavior.',
     valueNotes: ['Severity levels from low to high: info, warning, error, critical.'],
     impact: ['Affects static notification volume.'],
     notes: ['Dynamic notifications (e.g. alerts) have independent event and severity evaluation.'],
@@ -1289,7 +1381,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
     usage: 'This is a P4 reserved feature. Enabling it has no effect at this time.',
     valueNotes: ['Preserved for a future daily digest aggregation feature.'],
     impact: ['No current effect.'],
-    notes: ['A future version will aggregate the day\'s notifications into a single digest push.'],
+    notes: ["A future version will aggregate the day's notifications into a single digest push."],
   },
   // ------------------------------------------------------------------
   // System runtime
@@ -1316,7 +1408,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.system.MAX_WORKERS': {
     title: 'Max Workers',
     summary: 'Controls the number of concurrent stock analysis threads.',
-    usage: 'Set the number of parallel analysis workers. Higher values increase concurrency but also API rate-limit risk.',
+    usage:
+      'Set the number of parallel analysis workers. Higher values increase concurrency but also API rate-limit risk.',
     valueNotes: [
       'Keep low to avoid triggering data-source or LLM API rate limits.',
       'Limited by API key quotas and network bandwidth.',
@@ -1327,34 +1420,44 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.system.ANALYSIS_DELAY': {
     title: 'Analysis Delay',
     summary: 'Delay in seconds between stock analyses for rate limiting.',
-    usage: 'Set 0 for no delay. A positive value waits the specified seconds after each stock before starting the next.',
+    usage:
+      'Set 0 for no delay. A positive value waits the specified seconds after each stock before starting the next.',
     valueNotes: ['Useful when APIs have strict rate limits.'],
     impact: ['Affects total analysis time.'],
     notes: ['Total time ≈ stock count × per-stock time + (count-1) × ANALYSIS_DELAY.'],
   },
   'settings.system.SAVE_CONTEXT_SNAPSHOT': {
     title: 'Save Context Snapshot',
-    summary: 'Controls whether the full analysis history context_snapshot is persisted to the database.',
-    usage: 'Enabled by default. When disabled, new history records do not persist enhanced_context, market_phase_summary, AnalysisContextPack overview, diagnostic snapshots, or other context_snapshot content.',
+    summary:
+      'Controls whether the full analysis history context_snapshot is persisted to the database.',
+    usage:
+      'Enabled by default. When disabled, new history records do not persist enhanced_context, market_phase_summary, AnalysisContextPack overview, diagnostic snapshots, or other context_snapshot content.',
     valueNotes: [
       'When disabled, history detail, completed task status, and Web report pages cannot read low-sensitivity input-block summaries from persisted records.',
       'This switch does not disable AnalysisContextPack construction for the current run and does not remove the low-sensitivity pack summary from LLM prompts.',
       'The CLI --no-context-snapshot flag has the same persistence effect as setting this to false.',
     ],
-    impact: ['Affects historical transparency, diagnostics that rely on context snapshots, and Web report data-source summaries.'],
-    notes: ['To disable the P3-P5 pack integration itself, roll back the related code; there is no runtime pack master switch.'],
+    impact: [
+      'Affects historical transparency, diagnostics that rely on context snapshots, and Web report data-source summaries.',
+    ],
+    notes: [
+      'To disable the P3-P5 pack integration itself, roll back the related code; there is no runtime pack master switch.',
+    ],
   },
   'settings.system.market_review': {
     title: 'Market Review',
     summary: 'Controls the market review feature: on/off, coverage region, and color scheme.',
-    usage: 'MARKET_REVIEW_ENABLED toggles market review; DAILY_MARKET_CONTEXT_ENABLED is on by default and controls whether the daily market summary is injected into stock-analysis prompts and conservative guardrails; MARKET_REVIEW_REGION selects markets (cn/us/both); MARKET_REVIEW_COLOR_SCHEME selects colors.',
+    usage:
+      'MARKET_REVIEW_ENABLED toggles market review; DAILY_MARKET_CONTEXT_ENABLED is on by default and controls whether the daily market summary is injected into stock-analysis prompts and conservative guardrails; MARKET_REVIEW_REGION selects markets (cn/us/both); MARKET_REVIEW_COLOR_SCHEME selects colors.',
     valueNotes: [
       'cn covers A-shares, us covers US stocks, and both covers both markets.',
       'DAILY_MARKET_CONTEXT_ENABLED is enabled by default; set it to false to keep market review reports running without injecting the summary into stock analysis or softening buy/add advice.',
       'Color scheme affects how index changes are displayed: green_up = green for gains/red for losses; red_up = red for gains/green for losses.',
     ],
     impact: ['Affects the market overview section in analysis reports.'],
-    notes: ['Market review depends on the availability of index data sources for the selected markets.'],
+    notes: [
+      'Market review depends on the availability of index data sources for the selected markets.',
+    ],
   },
 };
 

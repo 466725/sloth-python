@@ -29,7 +29,7 @@ describe('SettingsField description fallback', () => {
         }}
         value="1"
         onChange={() => undefined}
-      />
+      />,
     );
 
     expect(html).toContain('schema fallback description');

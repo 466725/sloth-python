@@ -59,9 +59,9 @@ export interface StockSuggestion {
  * Compressed format stock index item (for reducing file size)
  */
 export type StockIndexTuple = [
-  string,  // canonicalCode
-  string,  // displayCode
-  string,  // nameZh
+  string, // canonicalCode
+  string, // displayCode
+  string, // nameZh
   string | undefined, // pinyinFull
   string | undefined, // pinyinAbbr
   string[], // aliases (required, use empty array if none)

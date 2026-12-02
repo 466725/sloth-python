@@ -71,7 +71,9 @@ describe('DecisionSignalCard', () => {
     renderCard();
 
     expect(screen.getByText('贵州茅台')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '查看 贵州茅台 AI 建议详情' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '查看 贵州茅台 AI 建议详情' }),
+    ).not.toBeInTheDocument();
   });
 
   it('hides missing optional plan text for sparse legacy signals', () => {
@@ -141,9 +143,13 @@ describe('DecisionSignalDetails', () => {
       </UiLanguageProvider>,
     );
 
-    expect(container.textContent).toContain('<img src=x onerror=\\"window.__signalEvidenceXss = true\\">');
+    expect(container.textContent).toContain(
+      '<img src=x onerror=\\"window.__signalEvidenceXss = true\\">',
+    );
     expect(container.textContent).toContain('<script>window.__signalQualityXss = true</script>');
-    expect(container.textContent).toContain('<svg onload=\\"window.__signalMetadataXss = true\\"></svg>');
+    expect(container.textContent).toContain(
+      '<svg onload=\\"window.__signalMetadataXss = true\\"></svg>',
+    );
     expect(container.querySelector('img')).toBeNull();
     expect(container.querySelector('script')).toBeNull();
     expect(container.querySelector('svg')).toBeNull();
@@ -202,5 +208,4 @@ describe('DecisionSignalDetails', () => {
     fireEvent.click(screen.getByRole('button', { name: '无用' }));
     expect(onFeedbackSubmit).toHaveBeenCalledWith('not_useful');
   });
-
 });

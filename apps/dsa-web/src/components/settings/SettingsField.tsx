@@ -1,15 +1,27 @@
 import { useState } from 'react';
 import type React from 'react';
 import { Badge, Button, Select, Input } from '../common';
-import type { ConfigValidationIssue, SystemConfigFieldSchema, SystemConfigItem } from '../../types/systemConfig';
+import type {
+  ConfigValidationIssue,
+  SystemConfigFieldSchema,
+  SystemConfigItem,
+} from '../../types/systemConfig';
 import { useUiLanguage } from '../../contexts/UiLanguageContext';
 import { getSettingsHelpContent } from '../../locales/settingsHelp';
-import { getFieldDescriptionZh, getFieldOptionLabel, getFieldTitleZh } from '../../utils/systemConfigI18n';
+import {
+  getFieldDescriptionZh,
+  getFieldOptionLabel,
+  getFieldTitleZh,
+} from '../../utils/systemConfigI18n';
 import type { UiLanguage, UiTextKey } from '../../i18n/uiText';
 import { cn } from '../../utils/cn';
 import { SettingsHelpButton } from './SettingsHelpButton';
 
-function normalizeSelectOptions(key: string, options: SystemConfigFieldSchema['options'] = [], locale: UiLanguage) {
+function normalizeSelectOptions(
+  key: string,
+  options: SystemConfigFieldSchema['options'] = [],
+  locale: UiLanguage,
+) {
   return options.map((option) => {
     if (typeof option === 'string') {
       return { value: option, label: getFieldOptionLabel(key, option, undefined, locale) };
@@ -75,7 +87,8 @@ function renderFieldControl(
   primaryModelDirty: boolean,
 ) {
   const schema = item.schema;
-  const commonClass = 'input-surface input-focus-glow h-11 w-full rounded-xl border bg-transparent px-4 text-sm transition-all focus:outline-none disabled:cursor-not-allowed disabled:opacity-60';
+  const commonClass =
+    'input-surface input-focus-glow h-11 w-full rounded-xl border bg-transparent px-4 text-sm transition-all focus:outline-none disabled:cursor-not-allowed disabled:opacity-60';
   const controlType = schema?.uiControl ?? 'text';
   const isMultiValue = isMultiValueField(item);
 
@@ -85,7 +98,13 @@ function renderFieldControl(
         id={controlId}
         type="text"
         className={commonClass}
-        value={isEditingPrimary ? value : primaryModelDirty ? value || effectivePrimaryModel : effectivePrimaryModel || value}
+        value={
+          isEditingPrimary
+            ? value
+            : primaryModelDirty
+              ? value || effectivePrimaryModel
+              : effectivePrimaryModel || value
+        }
         placeholder={isEditingPrimary ? effectivePrimaryModel : undefined}
         disabled={disabled || !schema?.isEditable}
         onFocus={() => setEditingPrimary(true)}
@@ -128,15 +147,15 @@ function renderFieldControl(
 
   if (controlType === 'select' && schema?.options?.length) {
     return (
-        <Select
-          id={controlId}
-          value={value}
-          onChange={onChange}
-          options={normalizeSelectOptions(item.key, schema.options, language)}
-          disabled={disabled || !schema.isEditable}
-          placeholder={t('common.selectPlaceholder')}
-        />
-      );
+      <Select
+        id={controlId}
+        value={value}
+        onChange={onChange}
+        options={normalizeSelectOptions(item.key, schema.options, language)}
+        disabled={disabled || !schema.isEditable}
+        placeholder={t('common.selectPlaceholder')}
+      />
+    );
   }
 
   if (controlType === 'switch') {
@@ -150,7 +169,9 @@ function renderFieldControl(
           disabled={disabled || !schema?.isEditable}
           onChange={(event) => onChange(event.target.checked ? 'true' : 'false')}
         />
-        <span className="text-sm text-secondary-text">{checked ? t('common.enabled') : t('common.disabled')}</span>
+        <span className="text-sm text-secondary-text">
+          {checked ? t('common.enabled') : t('common.disabled')}
+        </span>
       </label>
     );
   }
@@ -263,13 +284,14 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
   const isMultiValue = isMultiValueField(item);
   const helpContent = getSettingsHelpContent(schema?.helpKey, schema?.description, language);
   const fallbackTitle = schema?.title ?? item.key;
-  const title = titleOverride ?? (language === 'zh' ? getFieldTitleZh(item.key, fallbackTitle) : fallbackTitle);
-  const redundantPrefix = labelPrefix && title.startsWith(`${labelPrefix} `)
-    ? `${labelPrefix} `
-    : '';
-  const description = language === 'en'
-    ? helpContent?.summary ?? schema?.description ?? ''
-    : getFieldDescriptionZh(item.key, schema?.description);
+  const title =
+    titleOverride ?? (language === 'zh' ? getFieldTitleZh(item.key, fallbackTitle) : fallbackTitle);
+  const redundantPrefix =
+    labelPrefix && title.startsWith(`${labelPrefix} `) ? `${labelPrefix} ` : '';
+  const description =
+    language === 'en'
+      ? (helpContent?.summary ?? schema?.description ?? '')
+      : getFieldDescriptionZh(item.key, schema?.description);
   const hasError = issues.some((issue) => issue.severity === 'error');
   const [isPasswordEditable, setIsPasswordEditable] = useState(false);
   const [isEditingPrimary, setEditingPrimary] = useState(false);
@@ -280,7 +302,9 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
       className={cn(
         !compact && [
           'rounded-[1.15rem] border bg-[var(--settings-surface)] p-4 shadow-soft-card transition-[background-color,border-color,box-shadow] duration-200',
-          hasError ? 'border-danger/40 hover:border-danger/55' : 'border-[var(--settings-border)] hover:border-[var(--settings-border-strong)]',
+          hasError
+            ? 'border-danger/40 hover:border-danger/55'
+            : 'border-[var(--settings-border)] hover:border-[var(--settings-border-strong)]',
           'hover:bg-[var(--settings-surface-hover)]',
         ],
       )}
@@ -309,9 +333,7 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
       </div>
 
       {!compact && description ? (
-        <p className="mb-3 max-w-full text-xs leading-5 text-muted-text">
-          {description}
-        </p>
+        <p className="mb-3 max-w-full text-xs leading-5 text-muted-text">{description}</p>
       ) : null}
 
       <div>
@@ -333,8 +355,9 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
         )}
       </div>
 
-      {item.key === 'LITELLM_MODEL' && effectivePrimaryModel
-        && (!value || (!primaryModelDirty && value !== effectivePrimaryModel)) ? (
+      {item.key === 'LITELLM_MODEL' &&
+      effectivePrimaryModel &&
+      (!value || (!primaryModelDirty && value !== effectivePrimaryModel)) ? (
         <p className="mt-2 text-xs text-muted-text">{t('settings.primaryModelAutomatic')}</p>
       ) : null}
 
@@ -350,7 +373,9 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
           {issues.map((issue, index) => (
             <p
               key={`${issue.code}-${issue.key}-${index}`}
-              className={issue.severity === 'error' ? 'text-xs text-danger' : 'text-xs text-warning'}
+              className={
+                issue.severity === 'error' ? 'text-xs text-danger' : 'text-xs text-warning'
+              }
             >
               {issue.message}
             </p>

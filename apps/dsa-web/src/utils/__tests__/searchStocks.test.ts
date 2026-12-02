@@ -8,63 +8,63 @@ import { describe, expect, test } from 'vitest';
 
 const mockIndex: StockIndexItem[] = [
   {
-    canonicalCode: "600519.SH",
-    displayCode: "600519",
-    nameZh: "贵州茅台",
-    pinyinFull: "guizhoumaotai",
-    pinyinAbbr: "gzmt",
-    aliases: ["茅台"],
-    market: "CN",
-    assetType: "stock",
+    canonicalCode: '600519.SH',
+    displayCode: '600519',
+    nameZh: '贵州茅台',
+    pinyinFull: 'guizhoumaotai',
+    pinyinAbbr: 'gzmt',
+    aliases: ['茅台'],
+    market: 'CN',
+    assetType: 'stock',
     active: true,
     popularity: 100,
   },
   {
-    canonicalCode: "000001.SZ",
-    displayCode: "000001",
-    nameZh: "平安银行",
-    pinyinFull: "pinganyinxing",
-    pinyinAbbr: "payh",
-    aliases: ["平银"],
-    market: "CN",
-    assetType: "stock",
+    canonicalCode: '000001.SZ',
+    displayCode: '000001',
+    nameZh: '平安银行',
+    pinyinFull: 'pinganyinxing',
+    pinyinAbbr: 'payh',
+    aliases: ['平银'],
+    market: 'CN',
+    assetType: 'stock',
     active: true,
     popularity: 90,
   },
   {
-    canonicalCode: "000002.SZ",
-    displayCode: "000002",
-    nameZh: "万科Ａ",
-    pinyinFull: "wankeＡ",
-    pinyinAbbr: "wkＡ",
+    canonicalCode: '000002.SZ',
+    displayCode: '000002',
+    nameZh: '万科Ａ',
+    pinyinFull: 'wankeＡ',
+    pinyinAbbr: 'wkＡ',
     aliases: [],
-    market: "CN",
-    assetType: "stock",
+    market: 'CN',
+    assetType: 'stock',
     active: true,
     popularity: 92,
   },
   {
-    canonicalCode: "AAPL.US",
-    displayCode: "AAPL",
-    nameZh: "苹果",
-    pinyinFull: "pingguo",
-    pinyinAbbr: "pg",
+    canonicalCode: 'AAPL.US',
+    displayCode: 'AAPL',
+    nameZh: '苹果',
+    pinyinFull: 'pingguo',
+    pinyinAbbr: 'pg',
     aliases: [],
-    market: "US",
-    assetType: "stock",
+    market: 'US',
+    assetType: 'stock',
     active: true,
     popularity: 98,
   },
   {
-    canonicalCode: "600000.SH",
-    displayCode: "600000",
-    nameZh: "浦发银行",
-    pinyinFull: "pufayinxing",
-    pinyinAbbr: "pfyh",
-    aliases: ["浦发"],
-    market: "CN",
-    assetType: "stock",
-    active: false,  // Inactive
+    canonicalCode: '600000.SH',
+    displayCode: '600000',
+    nameZh: '浦发银行',
+    pinyinFull: 'pufayinxing',
+    pinyinAbbr: 'pfyh',
+    aliases: ['浦发'],
+    market: 'CN',
+    assetType: 'stock',
+    active: false, // Inactive
     popularity: 80,
   },
 ];
@@ -124,8 +124,8 @@ describe('searchStocks', () => {
   test('active 优先于 inactive', () => {
     // 600000 是不活跃的，600519 是活跃的
     const results = searchStocks('600', mockIndex);
-    const activeResults = results.filter(r => {
-      const item = mockIndex.find(i => i.canonicalCode === r.canonicalCode);
+    const activeResults = results.filter((r) => {
+      const item = mockIndex.find((i) => i.canonicalCode === r.canonicalCode);
       return item?.active;
     });
     // 活跃股票应该排在前面
@@ -137,7 +137,7 @@ describe('searchStocks', () => {
   test('activeOnly 选项过滤不活跃股票', () => {
     const results = searchStocks('600', mockIndex, { activeOnly: true });
     for (const result of results) {
-      const item = mockIndex.find(i => i.canonicalCode === result.canonicalCode);
+      const item = mockIndex.find((i) => i.canonicalCode === result.canonicalCode);
       expect(item?.active).toBe(true);
     }
   });
@@ -170,10 +170,14 @@ describe('searchStocks', () => {
     // When scores tie, popularity should decide the order.
     if (results.length > 1) {
       for (let index = 0; index < results.length - 1; index++) {
-        const currentItem = mockIndex.find((item) => item.canonicalCode === results[index].canonicalCode);
-        const nextItem = mockIndex.find((item) => item.canonicalCode === results[index + 1].canonicalCode);
+        const currentItem = mockIndex.find(
+          (item) => item.canonicalCode === results[index].canonicalCode,
+        );
+        const nextItem = mockIndex.find(
+          (item) => item.canonicalCode === results[index + 1].canonicalCode,
+        );
         if (results[index].score === results[index + 1].score) {
-          expect((currentItem?.popularity || 0)).toBeGreaterThanOrEqual(nextItem?.popularity || 0);
+          expect(currentItem?.popularity || 0).toBeGreaterThanOrEqual(nextItem?.popularity || 0);
         }
       }
     }
@@ -255,7 +259,7 @@ describe('searchStocks', () => {
     test('partial pinyin match', () => {
       const results = searchStocks('mao', mockIndex);
       expect(results.length).toBeGreaterThan(0);
-      const hasMaoTai = results.some(r => r.canonicalCode === '600519.SH');
+      const hasMaoTai = results.some((r) => r.canonicalCode === '600519.SH');
       expect(hasMaoTai).toBe(true);
     });
 
@@ -269,7 +273,7 @@ describe('searchStocks', () => {
       const results = searchStocks('银', mockIndex);
       expect(results.length).toBeGreaterThan(0);
       // Should match 平安银行 and 浦发银行
-      const banks = results.filter(r => r.nameZh.includes('银行'));
+      const banks = results.filter((r) => r.nameZh.includes('银行'));
       expect(banks.length).toBeGreaterThan(0);
     });
   });
@@ -346,7 +350,7 @@ describe('searchStocks', () => {
       const results = searchStocks('600', mockIndex, { activeOnly: false });
       if (results.length > 1) {
         // First result should be active
-        const firstItem = mockIndex.find(i => i.canonicalCode === results[0].canonicalCode);
+        const firstItem = mockIndex.find((i) => i.canonicalCode === results[0].canonicalCode);
         expect(firstItem?.active).toBe(true);
       }
     });

@@ -91,10 +91,12 @@ describe('useRunFlowSnapshot', () => {
   it('merges active task flow events, strips node metadata, and refetches after stream errors', async () => {
     vi.mocked(analysisApi.getTaskFlow).mockResolvedValue(snapshot);
 
-    const { result } = renderHook(() => useRunFlowSnapshot({
-      source: { type: 'task', taskId: 'task-1' },
-      enabled: true,
-    }));
+    const { result } = renderHook(() =>
+      useRunFlowSnapshot({
+        source: { type: 'task', taskId: 'task-1' },
+        enabled: true,
+      }),
+    );
 
     await waitFor(() => expect(result.current.snapshot).not.toBeNull());
 
@@ -131,7 +133,9 @@ describe('useRunFlowSnapshot', () => {
 
     expect(result.current.snapshot?.events).toHaveLength(2);
     expect(result.current.snapshot?.events[1].metadata).not.toHaveProperty('node');
-    expect(result.current.snapshot?.nodes.some((node) => node.id === 'provider_daily_1')).toBe(true);
+    expect(result.current.snapshot?.nodes.some((node) => node.id === 'provider_daily_1')).toBe(
+      true,
+    );
 
     act(() => {
       taskStreamCalls.at(-1)?.onError?.(new Event('error'));
@@ -143,10 +147,12 @@ describe('useRunFlowSnapshot', () => {
   it('updates started live flow nodes in place when finish events arrive', async () => {
     vi.mocked(analysisApi.getTaskFlow).mockResolvedValue(snapshot);
 
-    const { result } = renderHook(() => useRunFlowSnapshot({
-      source: { type: 'task', taskId: 'task-1' },
-      enabled: true,
-    }));
+    const { result } = renderHook(() =>
+      useRunFlowSnapshot({
+        source: { type: 'task', taskId: 'task-1' },
+        enabled: true,
+      }),
+    );
 
     await waitFor(() => expect(result.current.snapshot).not.toBeNull());
 
@@ -216,23 +222,27 @@ describe('useRunFlowSnapshot', () => {
       );
     });
 
-    const providerNodes = result.current.snapshot?.nodes.filter((node) => (
-      node.id === 'provider_daily_data_dailyfetcher_1'
-    ));
+    const providerNodes = result.current.snapshot?.nodes.filter(
+      (node) => node.id === 'provider_daily_data_dailyfetcher_1',
+    );
     expect(providerNodes).toHaveLength(1);
-    expect(providerNodes?.[0]).toEqual(expect.objectContaining({
-      status: 'success',
-      recordCount: 30,
-    }));
+    expect(providerNodes?.[0]).toEqual(
+      expect.objectContaining({
+        status: 'success',
+        recordCount: 30,
+      }),
+    );
   });
 
   it('does not enable task stream for history snapshots', async () => {
     vi.mocked(historyApi.getRecordFlow).mockResolvedValue({ ...snapshot, status: 'success' });
 
-    renderHook(() => useRunFlowSnapshot({
-      source: { type: 'history', recordId: 7 },
-      enabled: true,
-    }));
+    renderHook(() =>
+      useRunFlowSnapshot({
+        source: { type: 'history', recordId: 7 },
+        enabled: true,
+      }),
+    );
 
     await waitFor(() => expect(historyApi.getRecordFlow).toHaveBeenCalledWith(7));
     expect(taskStreamCalls.at(-1)?.enabled).toBe(false);
@@ -241,10 +251,12 @@ describe('useRunFlowSnapshot', () => {
   it('derives provider fallback edges and summary fields from live flow events', async () => {
     vi.mocked(analysisApi.getTaskFlow).mockResolvedValue(snapshot);
 
-    const { result } = renderHook(() => useRunFlowSnapshot({
-      source: { type: 'task', taskId: 'task-1' },
-      enabled: true,
-    }));
+    const { result } = renderHook(() =>
+      useRunFlowSnapshot({
+        source: { type: 'task', taskId: 'task-1' },
+        enabled: true,
+      }),
+    );
 
     await waitFor(() => expect(result.current.snapshot).not.toBeNull());
 
@@ -317,30 +329,35 @@ describe('useRunFlowSnapshot', () => {
       );
     });
 
-    const fallbackEdge = result.current.snapshot?.edges.find((edge) => (
-      edge.from === 'provider_daily_data_primary_1'
-      && edge.to === 'provider_daily_data_backup_2'
-      && edge.kind === 'fallback'
-    ));
+    const fallbackEdge = result.current.snapshot?.edges.find(
+      (edge) =>
+        edge.from === 'provider_daily_data_primary_1' &&
+        edge.to === 'provider_daily_data_backup_2' &&
+        edge.kind === 'fallback',
+    );
 
     expect(fallbackEdge).toBeDefined();
     expect(fallbackEdge?.label).toBe('降级');
-    expect(result.current.snapshot?.summary).toEqual(expect.objectContaining({
-      failedAttempts: 1,
-      fallbackCount: 1,
-      dataSourceCount: 2,
-      eventCount: 3,
-      bottleneckNodeId: 'provider_daily_data_primary_1',
-    }));
+    expect(result.current.snapshot?.summary).toEqual(
+      expect.objectContaining({
+        failedAttempts: 1,
+        fallbackCount: 1,
+        dataSourceCount: 2,
+        eventCount: 3,
+        bottleneckNodeId: 'provider_daily_data_primary_1',
+      }),
+    );
   });
 
   it('does not derive provider fallback edges across different data types', async () => {
     vi.mocked(analysisApi.getTaskFlow).mockResolvedValue(snapshot);
 
-    const { result } = renderHook(() => useRunFlowSnapshot({
-      source: { type: 'task', taskId: 'task-1' },
-      enabled: true,
-    }));
+    const { result } = renderHook(() =>
+      useRunFlowSnapshot({
+        source: { type: 'task', taskId: 'task-1' },
+        enabled: true,
+      }),
+    );
 
     await waitFor(() => expect(result.current.snapshot).not.toBeNull());
 
@@ -409,7 +426,11 @@ describe('useRunFlowSnapshot', () => {
       );
     });
 
-    expect(result.current.snapshot?.edges.some((edge) => edge.kind === 'fallback' || edge.kind === 'retry')).toBe(false);
+    expect(
+      result.current.snapshot?.edges.some(
+        (edge) => edge.kind === 'fallback' || edge.kind === 'retry',
+      ),
+    ).toBe(false);
     expect(result.current.snapshot?.summary.fallbackCount).toBe(0);
   });
 
@@ -465,10 +486,12 @@ describe('useRunFlowSnapshot', () => {
       },
     } as const;
 
-    const { result } = renderHook(() => useRunFlowSnapshot({
-      source: { type: 'task', taskId: 'task-1' },
-      enabled: true,
-    }));
+    const { result } = renderHook(() =>
+      useRunFlowSnapshot({
+        source: { type: 'task', taskId: 'task-1' },
+        enabled: true,
+      }),
+    );
 
     act(() => {
       initialRequest.resolve(snapshot);
@@ -515,11 +538,7 @@ describe('useRunFlowSnapshot', () => {
       refreshedRequest.resolve({
         ...snapshot,
         status: 'success',
-        nodes: [
-          ...snapshot.nodes,
-          primaryNode,
-          backupNode,
-        ],
+        nodes: [...snapshot.nodes, primaryNode, backupNode],
         edges: [
           {
             id: 'task_queue_to_provider_daily_data_primary_1_control',
@@ -546,7 +565,11 @@ describe('useRunFlowSnapshot', () => {
           },
           {
             ...backupEvent,
-            metadata: { provider: 'BackupDaily', dataType: 'daily_data', fallbackFrom: 'PrimaryDaily' },
+            metadata: {
+              provider: 'BackupDaily',
+              dataType: 'daily_data',
+              fallbackFrom: 'PrimaryDaily',
+            },
           },
         ],
         summary: {
@@ -561,19 +584,23 @@ describe('useRunFlowSnapshot', () => {
 
     await waitFor(() => expect(result.current.snapshot?.status).toBe('success'));
 
-    expect(result.current.snapshot?.edges).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        from: primaryNode.id,
-        to: backupNode.id,
-        kind: 'fallback',
-      }),
-    ]));
-    expect(result.current.snapshot?.edges).not.toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        from: backupNode.id,
-        to: primaryNode.id,
-      }),
-    ]));
+    expect(result.current.snapshot?.edges).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          from: primaryNode.id,
+          to: backupNode.id,
+          kind: 'fallback',
+        }),
+      ]),
+    );
+    expect(result.current.snapshot?.edges).not.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          from: backupNode.id,
+          to: primaryNode.id,
+        }),
+      ]),
+    );
     expect(result.current.snapshot?.summary.fallbackCount).toBe(1);
   });
 
@@ -584,10 +611,12 @@ describe('useRunFlowSnapshot', () => {
       .mockReturnValueOnce(initialRequest.promise)
       .mockReturnValueOnce(refreshedRequest.promise);
 
-    const { result } = renderHook(() => useRunFlowSnapshot({
-      source: { type: 'task', taskId: 'task-1' },
-      enabled: true,
-    }));
+    const { result } = renderHook(() =>
+      useRunFlowSnapshot({
+        source: { type: 'task', taskId: 'task-1' },
+        enabled: true,
+      }),
+    );
 
     act(() => {
       initialRequest.resolve(snapshot);
@@ -659,10 +688,12 @@ describe('useRunFlowSnapshot', () => {
       .mockReturnValueOnce(initialRequest.promise)
       .mockReturnValueOnce(refreshedRequest.promise);
 
-    const { result } = renderHook(() => useRunFlowSnapshot({
-      source: { type: 'task', taskId: 'task-1' },
-      enabled: true,
-    }));
+    const { result } = renderHook(() =>
+      useRunFlowSnapshot({
+        source: { type: 'task', taskId: 'task-1' },
+        enabled: true,
+      }),
+    );
 
     act(() => {
       initialRequest.resolve(snapshot);
@@ -743,8 +774,14 @@ describe('useRunFlowSnapshot', () => {
 
     await waitFor(() => expect(result.current.snapshot?.status).toBe('success'));
 
-    expect(result.current.snapshot?.events.some((event) => event.id === 'history-notification')).toBe(true);
-    expect(result.current.snapshot?.events.some((event) => event.id === 'flow-live-notification')).toBe(false);
-    expect(result.current.snapshot?.nodes.filter((node) => node.id === 'notification_report_1')).toHaveLength(1);
+    expect(
+      result.current.snapshot?.events.some((event) => event.id === 'history-notification'),
+    ).toBe(true);
+    expect(
+      result.current.snapshot?.events.some((event) => event.id === 'flow-live-notification'),
+    ).toBe(false);
+    expect(
+      result.current.snapshot?.nodes.filter((node) => node.id === 'notification_report_1'),
+    ).toHaveLength(1);
   });
 });

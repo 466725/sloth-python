@@ -44,14 +44,14 @@ vi.mock('../../../hooks/useAutocomplete', () => ({
 
 const mockIndex: StockIndexItem[] = [
   {
-    canonicalCode: "600519.SH",
-    displayCode: "600519",
-    nameZh: "贵州茅台",
-    pinyinFull: "guizhoumaotai",
-    pinyinAbbr: "gzmt",
-    aliases: ["茅台"],
-    market: "CN",
-    assetType: "stock",
+    canonicalCode: '600519.SH',
+    displayCode: '600519',
+    nameZh: '贵州茅台',
+    pinyinFull: 'guizhoumaotai',
+    pinyinAbbr: 'gzmt',
+    aliases: ['茅台'],
+    market: 'CN',
+    assetType: 'stock',
     active: true,
     popularity: 100,
   },
@@ -59,23 +59,23 @@ const mockIndex: StockIndexItem[] = [
 
 const mockSuggestions: StockSuggestion[] = [
   {
-    canonicalCode: "600519.SH",
-    displayCode: "600519",
-    nameZh: "贵州茅台",
-    market: "CN",
-    matchType: "exact" as const,
-    matchField: "code" as const,
+    canonicalCode: '600519.SH',
+    displayCode: '600519',
+    nameZh: '贵州茅台',
+    market: 'CN',
+    matchType: 'exact' as const,
+    matchField: 'code' as const,
     score: 100,
   },
 ];
 
 const bseSuggestion = {
-  canonicalCode: "920493.BJ",
-  displayCode: "920493",
-  nameZh: "示例北交所股票",
-  market: "BSE" as const,
-  matchType: "exact" as const,
-  matchField: "code" as const,
+  canonicalCode: '920493.BJ',
+  displayCode: '920493',
+  nameZh: '示例北交所股票',
+  market: 'BSE' as const,
+  matchType: 'exact' as const,
+  matchField: 'code' as const,
   score: 100,
 };
 
@@ -112,13 +112,7 @@ describe('StockAutocomplete', () => {
   });
 
   it('renders the input element', () => {
-    render(
-      <StockAutocomplete
-        value=""
-        onChange={mockOnChange}
-        onSubmit={mockOnSubmit}
-      />
-    );
+    render(<StockAutocomplete value="" onChange={mockOnChange} onSubmit={mockOnSubmit} />);
 
     const input = screen.getByPlaceholderText(/输入股票代码或名称/);
     expect(input).toBeInTheDocument();
@@ -131,7 +125,7 @@ describe('StockAutocomplete', () => {
         onChange={mockOnChange}
         onSubmit={mockOnSubmit}
         placeholder="请输入代码"
-      />
+      />,
     );
 
     const input = screen.getByPlaceholderText(/请输入代码/);
@@ -139,13 +133,7 @@ describe('StockAutocomplete', () => {
   });
 
   it('renders the current value', () => {
-    render(
-      <StockAutocomplete
-        value="600519"
-        onChange={mockOnChange}
-        onSubmit={mockOnSubmit}
-      />
-    );
+    render(<StockAutocomplete value="600519" onChange={mockOnChange} onSubmit={mockOnSubmit} />);
 
     const input = screen.getByDisplayValue('600519');
     expect(input).toBeInTheDocument();
@@ -158,7 +146,7 @@ describe('StockAutocomplete', () => {
         onChange={mockOnChange}
         onSubmit={mockOnSubmit}
         disabled={true}
-      />
+      />,
     );
 
     const input = screen.getByRole('combobox');
@@ -166,13 +154,7 @@ describe('StockAutocomplete', () => {
   });
 
   it('calls onChange when the input changes', () => {
-    render(
-      <StockAutocomplete
-        value=""
-        onChange={mockOnChange}
-        onSubmit={mockOnSubmit}
-      />
-    );
+    render(<StockAutocomplete value="" onChange={mockOnChange} onSubmit={mockOnSubmit} />);
 
     const input = screen.getByRole('combobox');
     fireEvent.change(input, { target: { value: '600519' } });
@@ -187,7 +169,7 @@ describe('StockAutocomplete', () => {
         onChange={mockOnChange}
         onSubmit={mockOnSubmit}
         className="custom-class"
-      />
+      />,
     );
 
     const input = container.querySelector('.custom-class');
@@ -195,13 +177,7 @@ describe('StockAutocomplete', () => {
   });
 
   it('exposes the expected accessibility attributes', () => {
-    render(
-      <StockAutocomplete
-        value=""
-        onChange={mockOnChange}
-        onSubmit={mockOnSubmit}
-      />
-    );
+    render(<StockAutocomplete value="" onChange={mockOnChange} onSubmit={mockOnSubmit} />);
 
     const input = screen.getByRole('combobox');
     expect(input).toHaveAttribute('aria-autocomplete', 'none');
@@ -218,13 +194,7 @@ describe('StockAutocomplete', () => {
         loaded: false,
       });
 
-      render(
-        <StockAutocomplete
-          value=""
-          onChange={mockOnChange}
-          onSubmit={mockOnSubmit}
-        />
-      );
+      render(<StockAutocomplete value="" onChange={mockOnChange} onSubmit={mockOnSubmit} />);
 
       const input = screen.getByPlaceholderText(/输入股票代码或名称/);
       expect(input).toHaveAttribute('data-autocomplete-mode', 'fallback');
@@ -249,13 +219,7 @@ describe('StockAutocomplete', () => {
         error: new Error('Search crashed'),
       });
 
-      render(
-        <StockAutocomplete
-          value=""
-          onChange={mockOnChange}
-          onSubmit={mockOnSubmit}
-        />
-      );
+      render(<StockAutocomplete value="" onChange={mockOnChange} onSubmit={mockOnSubmit} />);
 
       const input = screen.getByPlaceholderText(/输入股票代码或名称/);
       expect(input).toHaveAttribute('data-autocomplete-mode', 'fallback');
@@ -280,13 +244,7 @@ describe('StockAutocomplete', () => {
         error: new Error('Search crashed'),
       });
 
-      render(
-        <StockAutocomplete
-          value="600519"
-          onChange={mockOnChange}
-          onSubmit={mockOnSubmit}
-        />
-      );
+      render(<StockAutocomplete value="600519" onChange={mockOnChange} onSubmit={mockOnSubmit} />);
 
       const input = screen.getByDisplayValue('600519');
       fireEvent.keyDown(input, { key: 'Enter' });
@@ -297,13 +255,7 @@ describe('StockAutocomplete', () => {
 
   describe('IME support', () => {
     it('handles composition start and end events', () => {
-      render(
-        <StockAutocomplete
-          value=""
-          onChange={mockOnChange}
-          onSubmit={mockOnSubmit}
-        />
-      );
+      render(<StockAutocomplete value="" onChange={mockOnChange} onSubmit={mockOnSubmit} />);
 
       const input = screen.getByRole('combobox');
 
@@ -335,13 +287,7 @@ describe('StockAutocomplete', () => {
         error: null,
       });
 
-      render(
-        <StockAutocomplete
-          value="6005"
-          onChange={mockOnChange}
-          onSubmit={mockOnSubmit}
-        />
-      );
+      render(<StockAutocomplete value="6005" onChange={mockOnChange} onSubmit={mockOnSubmit} />);
 
       const input = screen.getByDisplayValue('6005');
       fireEvent.keyDown(input, { key: 'Enter' });
@@ -368,13 +314,7 @@ describe('StockAutocomplete', () => {
         error: null,
       });
 
-      render(
-        <StockAutocomplete
-          value="6005"
-          onChange={mockOnChange}
-          onSubmit={mockOnSubmit}
-        />
-      );
+      render(<StockAutocomplete value="6005" onChange={mockOnChange} onSubmit={mockOnSubmit} />);
 
       const input = screen.getByDisplayValue('6005');
       fireEvent.keyDown(input, { key: 'Enter' });
@@ -402,13 +342,7 @@ describe('StockAutocomplete', () => {
         error: null,
       });
 
-      render(
-        <StockAutocomplete
-          value="920493"
-          onChange={mockOnChange}
-          onSubmit={mockOnSubmit}
-        />
-      );
+      render(<StockAutocomplete value="920493" onChange={mockOnChange} onSubmit={mockOnSubmit} />);
 
       const input = screen.getByDisplayValue('920493');
       fireEvent.keyDown(input, { key: 'Enter' });
@@ -424,13 +358,7 @@ describe('StockAutocomplete', () => {
         throw new Error('Autocomplete render failed');
       };
 
-      render(
-        <StockAutocomplete
-          value="META"
-          onChange={mockOnChange}
-          onSubmit={mockOnSubmit}
-        />
-      );
+      render(<StockAutocomplete value="META" onChange={mockOnChange} onSubmit={mockOnSubmit} />);
 
       const input = screen.getByDisplayValue('META');
       expect(input).toHaveAttribute('data-autocomplete-mode', 'fallback');
@@ -466,13 +394,7 @@ describe('StockAutocomplete', () => {
         error: null,
       });
 
-      render(
-        <StockAutocomplete
-          value="TEST"
-          onChange={mockOnChange}
-          onSubmit={mockOnSubmit}
-        />
-      );
+      render(<StockAutocomplete value="TEST" onChange={mockOnChange} onSubmit={mockOnSubmit} />);
 
       const input = screen.getByDisplayValue('TEST');
       fireEvent.focus(input);

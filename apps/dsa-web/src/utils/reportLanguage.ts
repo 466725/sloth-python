@@ -98,4 +98,5 @@ const REPORT_TEXT = {
   },
 } as const;
 
-export const getReportText = (language?: string | null) => REPORT_TEXT[normalizeReportLanguage(language)];
+export const getReportText = (language?: string | null) =>
+  REPORT_TEXT[normalizeReportLanguage(language)];

@@ -33,12 +33,7 @@ describe('ReportDetails', () => {
       contextSnapshot: { window: '30d' },
     };
 
-    render(
-      <ReportDetails
-        recordId={7}
-        details={details}
-      />,
-    );
+    render(<ReportDetails recordId={7} details={details} />);
 
     fireEvent.click(screen.getByRole('button', { name: '原始分析结果' }));
     fireEvent.click(screen.getByRole('button', { name: '分析快照' }));
@@ -59,7 +54,10 @@ describe('ReportDetails', () => {
       await Promise.resolve();
     });
 
-    expect(writeTextMock).toHaveBeenNthCalledWith(2, JSON.stringify(details.contextSnapshot, null, 2));
+    expect(writeTextMock).toHaveBeenNthCalledWith(
+      2,
+      JSON.stringify(details.contextSnapshot, null, 2),
+    );
     expect(screen.getAllByRole('button', { name: '已复制' })).toHaveLength(2);
 
     act(() => {

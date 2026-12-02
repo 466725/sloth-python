@@ -57,11 +57,15 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
           className={cn(
             'sticky top-8 z-40 mt-4 hidden shrink-0 overflow-visible rounded-[1.5rem] border border-[var(--shell-sidebar-border)] bg-card/72 p-2.5 shadow-soft-card backdrop-blur-sm transition-[width] duration-200 lg:flex',
             'max-h-[calc(100vh-3rem)]',
-            collapsed ? 'w-[64px]' : 'w-[136px]'
+            collapsed ? 'w-[64px]' : 'w-[136px]',
           )}
           aria-label={t('layout.desktopSidebar')}
         >
-          <SidebarNav collapsed={collapsed} variant="rail" onNavigate={() => setMobileOpen(false)} />
+          <SidebarNav
+            collapsed={collapsed}
+            variant="rail"
+            onNavigate={() => setMobileOpen(false)}
+          />
         </aside>
 
         <main className="min-h-0 min-w-0 flex-1 pt-14 lg:pl-3 lg:pt-4 touch-pan-y">

@@ -73,12 +73,15 @@ const readDetailItems = (node: RunFlowNode, key: string): DetailItem[] => {
 
 const readNumberRecord = (value: unknown): Record<string, number> => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
-  return Object.entries(value as Record<string, unknown>).reduce<Record<string, number>>((items, [key, item]) => {
-    if (typeof item === 'number' && Number.isFinite(item)) {
-      items[key] = item;
-    }
-    return items;
-  }, {});
+  return Object.entries(value as Record<string, unknown>).reduce<Record<string, number>>(
+    (items, [key, item]) => {
+      if (typeof item === 'number' && Number.isFinite(item)) {
+        items[key] = item;
+      }
+      return items;
+    },
+    {},
+  );
 };
 
 const readDataQuality = (value: unknown): DataQualityMetadata | null => {
@@ -91,22 +94,18 @@ const readDataQuality = (value: unknown): DataQualityMetadata | null => {
   };
 };
 
-const shouldHideMetadataKey = (node: RunFlowNode, key: string): boolean => (
-  ALWAYS_HIDDEN_METADATA_KEYS.has(key)
-  || (Boolean(node.metadata?.topologyGroup) && TOPOLOGY_SUMMARY_METADATA_KEYS.has(key))
-);
+const shouldHideMetadataKey = (node: RunFlowNode, key: string): boolean =>
+  ALWAYS_HIDDEN_METADATA_KEYS.has(key) ||
+  (Boolean(node.metadata?.topologyGroup) && TOPOLOGY_SUMMARY_METADATA_KEYS.has(key));
 
-const isRunFlowStatus = (value: unknown): value is RunFlowStatus => (
-  typeof value === 'string' && value in RUN_FLOW_STATUS_STYLE
-);
+const isRunFlowStatus = (value: unknown): value is RunFlowStatus =>
+  typeof value === 'string' && value in RUN_FLOW_STATUS_STYLE;
 
-const hasFiniteNumber = (value: unknown): value is number => (
-  typeof value === 'number' && Number.isFinite(value)
-);
+const hasFiniteNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
 
-const isContextPackNode = (node: RunFlowNode): boolean => (
-  node.id === 'context_pack' || node.metadata?.topologyGroup === 'context_pack'
-);
+const isContextPackNode = (node: RunFlowNode): boolean =>
+  node.id === 'context_pack' || node.metadata?.topologyGroup === 'context_pack';
 
 export const RunFlowNodeDetails: React.FC<RunFlowNodeDetailsProps> = ({
   node,
@@ -118,7 +117,10 @@ export const RunFlowNodeDetails: React.FC<RunFlowNodeDetailsProps> = ({
 
   if (!node) {
     return (
-      <aside className="home-subpanel p-4 text-sm text-secondary-text" data-testid="run-flow-node-details-empty">
+      <aside
+        className="home-subpanel p-4 text-sm text-secondary-text"
+        data-testid="run-flow-node-details-empty"
+      >
         <div className="flex items-center gap-2">
           <Info className="h-4 w-4 text-cyan" aria-hidden="true" />
           {t('runFlow.nodeDetails.empty')}
@@ -128,23 +130,27 @@ export const RunFlowNodeDetails: React.FC<RunFlowNodeDetailsProps> = ({
   }
 
   const style = RUN_FLOW_STATUS_STYLE[node.status] || RUN_FLOW_STATUS_STYLE.unknown;
-  const metadata = Object.entries(node.metadata || {}).filter(([key, value]) => (
-    !shouldHideMetadataKey(node, key)
-    && value !== null
-    && value !== undefined
-    && value !== ''
-  ));
+  const metadata = Object.entries(node.metadata || {}).filter(
+    ([key, value]) =>
+      !shouldHideMetadataKey(node, key) && value !== null && value !== undefined && value !== '',
+  );
   const attempts = readDetailItems(node, 'attempts');
   const contextBlocks = readDetailItems(node, 'context_blocks');
-  const contextCounts = readNumberRecord(node.metadata?.counts || node.metadata?.context_status_counts);
+  const contextCounts = readNumberRecord(
+    node.metadata?.counts || node.metadata?.context_status_counts,
+  );
   const contextStatusCounts = readNumberRecord(node.metadata?.context_status_counts);
   const dataQuality = readDataQuality(node.metadata?.dataQuality);
   const blockScores = dataQuality?.blockScores || {};
-  const canToggleExpanded = node.metadata?.topologyGroup === 'provider_attempts' && Boolean(onToggleExpanded);
-  const formatDetailStatus = (status: string | undefined) => (
-    isRunFlowStatus(status) ? getRunFlowStatusLabel(status, t) : status || t('runFlow.valueUnavailable')
-  );
-  const detailRows: DetailRow[] = [[t('runFlow.nodeDetails.kind'), getRunFlowNodeKindLabel(node.kind, t)]];
+  const canToggleExpanded =
+    node.metadata?.topologyGroup === 'provider_attempts' && Boolean(onToggleExpanded);
+  const formatDetailStatus = (status: string | undefined) =>
+    isRunFlowStatus(status)
+      ? getRunFlowStatusLabel(status, t)
+      : status || t('runFlow.valueUnavailable');
+  const detailRows: DetailRow[] = [
+    [t('runFlow.nodeDetails.kind'), getRunFlowNodeKindLabel(node.kind, t)],
+  ];
   const addProviderRow = () => {
     if (node.provider) {
       detailRows.push([t('runFlow.nodeDetails.provider'), node.provider]);
@@ -167,10 +173,16 @@ export const RunFlowNodeDetails: React.FC<RunFlowNodeDetailsProps> = ({
   };
   const addTimeRows = () => {
     if (node.startedAt) {
-      detailRows.push([t('runFlow.nodeDetails.startedAt'), formatDateTime(node.startedAt, language, t)]);
+      detailRows.push([
+        t('runFlow.nodeDetails.startedAt'),
+        formatDateTime(node.startedAt, language, t),
+      ]);
     }
     if (node.endedAt) {
-      detailRows.push([t('runFlow.nodeDetails.endedAt'), formatDateTime(node.endedAt, language, t)]);
+      detailRows.push([
+        t('runFlow.nodeDetails.endedAt'),
+        formatDateTime(node.endedAt, language, t),
+      ]);
     }
   };
 
@@ -225,7 +237,9 @@ export const RunFlowNodeDetails: React.FC<RunFlowNodeDetailsProps> = ({
               ) : (
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-              {isExpanded ? t('runFlow.nodeDetails.collapseAttempts') : t('runFlow.nodeDetails.expandAttempts')}
+              {isExpanded
+                ? t('runFlow.nodeDetails.collapseAttempts')
+                : t('runFlow.nodeDetails.expandAttempts')}
             </Button>
           ) : null}
           <Badge variant={style.badge} className="gap-1.5 shadow-none">
@@ -264,9 +278,15 @@ export const RunFlowNodeDetails: React.FC<RunFlowNodeDetailsProps> = ({
               <thead className="bg-base/45 text-muted-text">
                 <tr>
                   <th className="px-3 py-2 font-medium">{t('runFlow.nodeDetails.column.name')}</th>
-                  <th className="px-3 py-2 font-medium">{t('runFlow.nodeDetails.column.status')}</th>
-                  <th className="px-3 py-2 font-medium">{t('runFlow.nodeDetails.column.duration')}</th>
-                  <th className="px-3 py-2 font-medium">{t('runFlow.nodeDetails.column.records')}</th>
+                  <th className="px-3 py-2 font-medium">
+                    {t('runFlow.nodeDetails.column.status')}
+                  </th>
+                  <th className="px-3 py-2 font-medium">
+                    {t('runFlow.nodeDetails.column.duration')}
+                  </th>
+                  <th className="px-3 py-2 font-medium">
+                    {t('runFlow.nodeDetails.column.records')}
+                  </th>
                   <th className="px-3 py-2 font-medium">{t('runFlow.nodeDetails.column.time')}</th>
                 </tr>
               </thead>
@@ -274,15 +294,27 @@ export const RunFlowNodeDetails: React.FC<RunFlowNodeDetailsProps> = ({
                 {attempts.map((attempt, index) => (
                   <tr key={attempt.id || `${attempt.label}-${index}`}>
                     <td className="px-3 py-2 text-foreground">
-                      <span className="block font-medium">{attempt.label || attempt.provider || t('runFlow.valueUnavailable')}</span>
-                      {attempt.provider ? <span className="mt-0.5 block text-muted-text">{attempt.provider}</span> : null}
+                      <span className="block font-medium">
+                        {attempt.label || attempt.provider || t('runFlow.valueUnavailable')}
+                      </span>
+                      {attempt.provider ? (
+                        <span className="mt-0.5 block text-muted-text">{attempt.provider}</span>
+                      ) : null}
                     </td>
-                    <td className="px-3 py-2 text-secondary-text">{formatDetailStatus(attempt.status)}</td>
-                    <td className="px-3 py-2 text-secondary-text">{formatDuration(attempt.durationMs, t)}</td>
                     <td className="px-3 py-2 text-secondary-text">
-                      {typeof attempt.recordCount === 'number' ? attempt.recordCount : t('runFlow.valueUnavailable')}
+                      {formatDetailStatus(attempt.status)}
                     </td>
-                    <td className="px-3 py-2 text-secondary-text">{formatDateTime(attempt.startedAt, language, t)}</td>
+                    <td className="px-3 py-2 text-secondary-text">
+                      {formatDuration(attempt.durationMs, t)}
+                    </td>
+                    <td className="px-3 py-2 text-secondary-text">
+                      {typeof attempt.recordCount === 'number'
+                        ? attempt.recordCount
+                        : t('runFlow.valueUnavailable')}
+                    </td>
+                    <td className="px-3 py-2 text-secondary-text">
+                      {formatDateTime(attempt.startedAt, language, t)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -296,22 +328,35 @@ export const RunFlowNodeDetails: React.FC<RunFlowNodeDetailsProps> = ({
           <p className="label-uppercase">{t('runFlow.nodeDetails.contextBlocks')}</p>
           <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {contextBlocks.map((block, index) => (
-              <div key={block.id || `${block.label}-${index}`} className="rounded-lg border border-subtle bg-base/35 px-3 py-2 text-sm">
+              <div
+                key={block.id || `${block.label}-${index}`}
+                className="rounded-lg border border-subtle bg-base/35 px-3 py-2 text-sm"
+              >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-foreground">{block.label || t('runFlow.valueUnavailable')}</p>
-                    {block.provider ? <p className="mt-0.5 truncate text-xs text-muted-text">{block.provider}</p> : null}
+                    <p className="truncate font-medium text-foreground">
+                      {block.label || t('runFlow.valueUnavailable')}
+                    </p>
+                    {block.provider ? (
+                      <p className="mt-0.5 truncate text-xs text-muted-text">{block.provider}</p>
+                    ) : null}
                   </div>
-                  <span className="shrink-0 text-xs text-secondary-text">{formatDetailStatus(block.status)}</span>
+                  <span className="shrink-0 text-xs text-secondary-text">
+                    {formatDetailStatus(block.status)}
+                  </span>
                 </div>
-                {block.message ? <p className="mt-2 text-xs leading-5 text-secondary-text">{block.message}</p> : null}
+                {block.message ? (
+                  <p className="mt-2 text-xs leading-5 text-secondary-text">{block.message}</p>
+                ) : null}
               </div>
             ))}
           </div>
         </div>
       ) : null}
 
-      {(dataQuality || Object.keys(contextCounts).length > 0 || Object.keys(contextStatusCounts).length > 0) ? (
+      {dataQuality ||
+      Object.keys(contextCounts).length > 0 ||
+      Object.keys(contextStatusCounts).length > 0 ? (
         <div className="mt-4">
           <p className="label-uppercase">{t('runFlow.nodeDetails.contextQuality')}</p>
           <dl className="mt-2 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
@@ -335,7 +380,9 @@ export const RunFlowNodeDetails: React.FC<RunFlowNodeDetailsProps> = ({
               ['fallback', null, t('runFlow.nodeDetails.count.fallback')],
               ['skipped', null, t('runFlow.nodeDetails.count.skipped')],
             ].map(([key, statusKey, label]) => {
-              const count = contextCounts[key || ''] ?? (statusKey ? contextStatusCounts[statusKey] : contextStatusCounts[key || '']);
+              const count =
+                contextCounts[key || ''] ??
+                (statusKey ? contextStatusCounts[statusKey] : contextStatusCounts[key || '']);
               if (typeof count !== 'number') return null;
               return (
                 <div key={key} className="rounded-lg border border-subtle bg-base/35 px-3 py-2">
@@ -348,7 +395,9 @@ export const RunFlowNodeDetails: React.FC<RunFlowNodeDetailsProps> = ({
 
           {Object.keys(blockScores).length > 0 ? (
             <div className="mt-3">
-              <p className="text-xs font-medium text-muted-text">{t('runFlow.nodeDetails.blockScores')}</p>
+              <p className="text-xs font-medium text-muted-text">
+                {t('runFlow.nodeDetails.blockScores')}
+              </p>
               <dl className="mt-2 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
                 {Object.entries(blockScores).map(([key, score]) => (
                   <div key={key} className="rounded-lg border border-subtle bg-base/35 px-3 py-2">

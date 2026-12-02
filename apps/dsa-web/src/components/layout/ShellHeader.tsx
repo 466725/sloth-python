@@ -15,10 +15,16 @@ type ShellHeaderProps = {
 const TITLES: Record<string, { title: UiTextKey; description: UiTextKey }> = {
   '/': { title: 'layout.route.home.title', description: 'layout.route.home.description' },
   '/chat': { title: 'layout.route.chat.title', description: 'layout.route.chat.description' },
-  '/backtest': { title: 'layout.route.backtest.title', description: 'layout.route.backtest.description' },
+  '/backtest': {
+    title: 'layout.route.backtest.title',
+    description: 'layout.route.backtest.description',
+  },
   '/alerts': { title: 'layout.route.alerts.title', description: 'layout.route.alerts.description' },
   '/usage': { title: 'layout.route.usage.title', description: 'layout.route.usage.description' },
-  '/settings': { title: 'layout.route.settings.title', description: 'layout.route.settings.description' },
+  '/settings': {
+    title: 'layout.route.settings.title',
+    description: 'layout.route.settings.description',
+  },
 };
 
 export const ShellHeader: React.FC<ShellHeaderProps> = ({
@@ -48,12 +54,20 @@ export const ShellHeader: React.FC<ShellHeaderProps> = ({
           className="hidden h-10 w-10 items-center justify-center rounded-xl border border-border/70 bg-card/70 text-secondary-text transition-colors hover:bg-hover hover:text-foreground lg:inline-flex"
           aria-label={collapsed ? t('layout.expandSidebar') : t('layout.collapseSidebar')}
         >
-          {collapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
+          {collapsed ? (
+            <PanelLeftOpen className="h-5 w-5" />
+          ) : (
+            <PanelLeftClose className="h-5 w-5" />
+          )}
         </button>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-foreground">{current ? t(current.title) : t('layout.appFallbackTitle')}</p>
-          <p className="truncate text-xs text-secondary-text">{current ? t(current.description) : t('layout.appFallbackDescription')}</p>
+          <p className="truncate text-sm font-semibold text-foreground">
+            {current ? t(current.title) : t('layout.appFallbackTitle')}
+          </p>
+          <p className="truncate text-xs text-secondary-text">
+            {current ? t(current.description) : t('layout.appFallbackDescription')}
+          </p>
         </div>
 
         <UiLanguageToggle />

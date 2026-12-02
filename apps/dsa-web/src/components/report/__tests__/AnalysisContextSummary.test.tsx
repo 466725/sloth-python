@@ -1,7 +1,11 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { historyApi } from '../../../api/history';
-import type { AnalysisContextPackOverview, AnalysisReport, AnalysisResult } from '../../../types/analysis';
+import type {
+  AnalysisContextPackOverview,
+  AnalysisReport,
+  AnalysisResult,
+} from '../../../types/analysis';
 import { AnalysisContextSummary } from '../AnalysisContextSummary';
 import { ReportSummary } from '../ReportSummary';
 
@@ -106,7 +110,9 @@ describe('AnalysisContextSummary', () => {
     expect(screen.getByText(/news_provider_timeout/)).toBeInTheDocument();
     expect(screen.getByText(/未进入分析输入 \(news_context_missing\)/)).toBeInTheDocument();
     expect(screen.getByText(/fundamental_pipeline_failed/)).toBeInTheDocument();
-    expect(screen.getAllByText('新闻结果数: 3').some((item) => item.textContent === '新闻结果数: 3')).toBe(true);
+    expect(
+      screen.getAllByText('新闻结果数: 3').some((item) => item.textContent === '新闻结果数: 3'),
+    ).toBe(true);
     expect(screen.getAllByText('本次分析输入')[0]).toBeVisible();
   });
 
@@ -116,7 +122,9 @@ describe('AnalysisContextSummary', () => {
     const panel = screen.getByTestId('analysis-context-summary');
     expect(panel).not.toHaveAttribute('open');
     expect(screen.getAllByText('Input Blocks')[0]).toBeVisible();
-    expect(screen.getByText('Shows inputs included in this LLM run, not provider run success')).toBeVisible();
+    expect(
+      screen.getByText('Shows inputs included in this LLM run, not provider run success'),
+    ).toBeVisible();
     expect(screen.getAllByText('Available 1')[0]).toBeVisible();
     expect(screen.getAllByText('Missing 1')[0]).toBeVisible();
     expect(screen.getAllByText('Fetch failed 1')[0]).toBeVisible();
@@ -289,8 +297,14 @@ describe('ReportSummary analysis context placement', () => {
     const traceability = screen.getByText('数据追溯');
 
     expect(strategy.compareDocumentPosition(news) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(news.compareDocumentPosition(contextSummary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(contextSummary.compareDocumentPosition(diagnostics) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(diagnostics.compareDocumentPosition(traceability) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      news.compareDocumentPosition(contextSummary) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      contextSummary.compareDocumentPosition(diagnostics) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      diagnostics.compareDocumentPosition(traceability) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 });

@@ -12,13 +12,7 @@ export type RunFlowStatus =
   | 'unknown';
 
 export type RunFlowNodeKind =
-  | 'entry'
-  | 'queue'
-  | 'data_source'
-  | 'analysis'
-  | 'model'
-  | 'artifact'
-  | 'notification';
+  'entry' | 'queue' | 'data_source' | 'analysis' | 'model' | 'artifact' | 'notification';
 
 export type RunFlowEdgeKind = 'data' | 'control' | 'fallback' | 'retry';
 
@@ -93,5 +87,4 @@ export interface RunFlowSnapshot {
 }
 
 export type RunFlowSnapshotSource =
-  | { type: 'task'; taskId: string }
-  | { type: 'history'; recordId: number };
+  { type: 'task'; taskId: string } | { type: 'history'; recordId: number };

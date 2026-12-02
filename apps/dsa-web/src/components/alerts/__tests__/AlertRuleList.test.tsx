@@ -77,11 +77,17 @@ describe('AlertRuleList', () => {
     expect(screen.queryByText('600519')).not.toBeInTheDocument();
     expect(screen.queryByText('上涨 3%')).not.toBeInTheDocument();
     expect(screen.queryByText('冷却中')).not.toBeInTheDocument();
-    expect(within(screen.getByLabelText('规则类型')).getAllByRole('option').filter((option) => !option.hasAttribute('disabled')).map((option) => option.getAttribute('value')))
-      .toEqual(['all', 'price_change_percent']);
+    expect(
+      within(screen.getByLabelText('规则类型'))
+        .getAllByRole('option')
+        .filter((option) => !option.hasAttribute('disabled'))
+        .map((option) => option.getAttribute('value')),
+    ).toEqual(['all', 'price_change_percent']);
 
     fireEvent.change(screen.getByLabelText('启停状态'), { target: { value: 'enabled' } });
-    fireEvent.change(screen.getByLabelText('规则类型'), { target: { value: 'price_change_percent' } });
+    fireEvent.change(screen.getByLabelText('规则类型'), {
+      target: { value: 'price_change_percent' },
+    });
     fireEvent.click(screen.getByRole('button', { name: '2' }));
 
     expect(onEnabledFilterChange).toHaveBeenCalledWith('enabled');

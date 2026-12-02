@@ -78,7 +78,10 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
   const isRailVariant = variant === 'rail';
 
   return (
-    <div className={cn('relative', isRailVariant ? 'w-full' : '', wrapperClassName)} ref={containerRef}>
+    <div
+      className={cn('relative', isRailVariant ? 'w-full' : '', wrapperClassName)}
+      ref={containerRef}
+    >
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -92,17 +95,27 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
                 ? 'group relative flex h-12 w-full select-none items-center gap-3 rounded-[1.35rem] border border-transparent px-4 text-sm text-secondary-text transition-all duration-300 hover:bg-hover hover:text-foreground data-[state=open]:border-subtle data-[state=open]:bg-subtle data-[state=open]:text-foreground'
                 : 'inline-flex h-10 items-center gap-2 rounded-xl border border-border/70 bg-card/80 px-3 text-sm text-secondary-text shadow-soft-card transition-colors hover:bg-hover hover:text-foreground',
           triggerClassName && open ? triggerActiveClassName : '',
-          isNavVariant && collapsed ? 'justify-center px-2' : ''
+          isNavVariant && collapsed ? 'justify-center px-2' : '',
         )}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t('theme.toggle')}
       >
-        <TriggerIcon className={iconClassName ?? cn('shrink-0', isRailVariant ? 'h-[18px] w-[18px]' : isNavVariant ? 'h-5 w-5' : 'h-4 w-4')} />
+        <TriggerIcon
+          className={
+            iconClassName ??
+            cn(
+              'shrink-0',
+              isRailVariant ? 'h-[18px] w-[18px]' : isNavVariant ? 'h-5 w-5' : 'h-4 w-4',
+            )
+          }
+        />
         {isRailVariant ? (
           <span className={labelClassName}>{t('theme.theme')}</span>
         ) : isNavVariant ? (
-          collapsed ? null : <span className="truncate text-[1.02rem] font-medium">{t('theme.theme')}</span>
+          collapsed ? null : (
+            <span className="truncate text-[1.02rem] font-medium">{t('theme.theme')}</span>
+          )
         ) : (
           <span className="hidden sm:inline">{resolveThemeLabel(activeTheme, t)}</span>
         )}
@@ -116,7 +129,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
             'z-[100] min-w-[8rem] overflow-hidden rounded-2xl border border-border/70 bg-elevated p-1.5 shadow-[0_24px_48px_rgba(3,8,20,0.32)] backdrop-blur-xl',
             isNavVariant || isRailVariant
               ? 'absolute bottom-full left-0 mb-2 w-max min-w-[9rem]'
-              : 'absolute right-0 mt-2'
+              : 'absolute right-0 mt-2',
           )}
         >
           {THEME_OPTIONS.map(({ value, labelKey, icon: Icon }) => {
@@ -135,7 +148,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
                   'flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors',
                   isActive
                     ? 'bg-cyan/10 text-foreground'
-                    : 'text-secondary-text hover:bg-hover hover:text-foreground'
+                    : 'text-secondary-text hover:bg-hover hover:text-foreground',
                 )}
               >
                 <span className="flex items-center gap-2">

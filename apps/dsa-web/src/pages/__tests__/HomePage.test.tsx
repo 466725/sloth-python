@@ -235,7 +235,9 @@ describe('HomePage', () => {
     expect(dashboard.firstElementChild?.className).toContain('min-h-0');
     expect(dashboard.querySelector('.flex-1.flex.min-h-0.overflow-hidden')).toBeTruthy();
     expect(screen.getByTestId('home-dashboard-scroll')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('输入股票代码或名称，如 600519、贵州茅台、AAPL')).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText('输入股票代码或名称，如 600519、贵州茅台、AAPL'),
+    ).toBeInTheDocument();
     expect(await screen.findByText('趋势维持强势')).toBeInTheDocument();
     expect(
       screen.getByRole('button', {
@@ -248,39 +250,57 @@ describe('HomePage', () => {
   it('shows report sentiment without the Watchlist card or its actions', async () => {
     window.localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'en');
     vi.mocked(historyApi.getList).mockResolvedValue({
-      total: 1, page: 1, limit: 20, items: [historyItem],
+      total: 1,
+      page: 1,
+      limit: 20,
+      items: [historyItem],
     });
     vi.mocked(historyApi.getDetail).mockResolvedValue(historyReport);
     vi.mocked(systemConfigApi.getWatchlist).mockResolvedValue(['600519']);
 
     render(
-      <MemoryRouter><UiLanguageProvider><HomePage /></UiLanguageProvider></MemoryRouter>,
+      <MemoryRouter>
+        <UiLanguageProvider>
+          <HomePage />
+        </UiLanguageProvider>
+      </MemoryRouter>,
     );
 
     expect(await screen.findByText(historyReport.summary.analysisSummary)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '市场情绪' })).toBeInTheDocument();
     expect(screen.queryByText('Watchlist')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /(?:Add to|Remove from) watchlist/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /(?:Add to|Remove from) watchlist/i }),
+    ).not.toBeInTheDocument();
     expect(systemConfigApi.getWatchlist).not.toHaveBeenCalled();
   });
 
   it('opens the top stock-bar report even when recent history is empty', async () => {
     vi.mocked(historyApi.getList).mockResolvedValue({
-      total: 0, page: 1, limit: 20, items: [],
+      total: 0,
+      page: 1,
+      limit: 20,
+      items: [],
     });
     vi.mocked(historyApi.getStockBarList).mockResolvedValue({
       total: 1,
-      items: [{
-        id: historyItem.id,
-        stockCode: historyItem.stockCode,
-        stockName: historyItem.stockName,
-        analysisCount: 1,
-        lastAnalysisTime: '2026-01-18T08:00:00Z',
-      }],
+      items: [
+        {
+          id: historyItem.id,
+          stockCode: historyItem.stockCode,
+          stockName: historyItem.stockName,
+          analysisCount: 1,
+          lastAnalysisTime: '2026-01-18T08:00:00Z',
+        },
+      ],
     });
     vi.mocked(historyApi.getDetail).mockResolvedValue(historyReport);
 
-    render(<MemoryRouter><HomePage /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>,
+    );
 
     expect(await screen.findByText(historyReport.summary.analysisSummary)).toBeInTheDocument();
     expect(historyApi.getDetail).toHaveBeenCalledWith(historyItem.id);
@@ -295,7 +315,9 @@ describe('HomePage', () => {
       if (params.reportType === 'market_review') {
         await marketHistoryReady;
         return {
-          total: 1, page: 1, limit: 10,
+          total: 1,
+          page: 1,
+          limit: 10,
           items: [{ ...marketReviewHistoryItem, createdAt: '2026-03-19T08:00:00Z' }],
         };
       }
@@ -303,17 +325,23 @@ describe('HomePage', () => {
     });
     vi.mocked(historyApi.getStockBarList).mockResolvedValue({
       total: 1,
-      items: [{
-        id: historyItem.id,
-        stockCode: historyItem.stockCode,
-        stockName: historyItem.stockName,
-        analysisCount: 1,
-        lastAnalysisTime: historyItem.createdAt,
-      }],
+      items: [
+        {
+          id: historyItem.id,
+          stockCode: historyItem.stockCode,
+          stockName: historyItem.stockName,
+          analysisCount: 1,
+          lastAnalysisTime: historyItem.createdAt,
+        },
+      ],
     });
     vi.mocked(historyApi.getDetail).mockResolvedValue(marketReviewHistoryReport);
 
-    render(<MemoryRouter><HomePage /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>,
+    );
     await screen.findByRole('button', { name: /600519/ });
     expect(historyApi.getDetail).not.toHaveBeenCalled();
     releaseMarketHistory();
@@ -326,12 +354,19 @@ describe('HomePage', () => {
   it('shows the stock-code instruction when all history is empty', async () => {
     window.localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'en');
     vi.mocked(historyApi.getList).mockResolvedValue({
-      total: 0, page: 1, limit: 20, items: [],
+      total: 0,
+      page: 1,
+      limit: 20,
+      items: [],
     });
     vi.mocked(historyApi.getStockBarList).mockResolvedValue({ total: 0, items: [] });
 
     render(
-      <MemoryRouter><UiLanguageProvider><HomePage /></UiLanguageProvider></MemoryRouter>,
+      <MemoryRouter>
+        <UiLanguageProvider>
+          <HomePage />
+        </UiLanguageProvider>
+      </MemoryRouter>,
     );
 
     expect(await screen.findByText('Enter a stock code to analyze.')).toBeInTheDocument();
@@ -365,7 +400,9 @@ describe('HomePage', () => {
     await waitFor(() => {
       expect(historyApi.getMarkdown).toHaveBeenCalledWith(historyReport.meta.id);
     });
-    expect(await screen.findByRole('heading', { name: 'Full Markdown Report' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Full Markdown Report' }),
+    ).toBeInTheDocument();
   });
 
   it('shows the empty report workspace when history is empty', async () => {
@@ -457,16 +494,18 @@ describe('HomePage', () => {
   it('shows market review history in the stock bar', async () => {
     vi.mocked(historyApi.getStockBarList).mockResolvedValue({
       total: 1,
-      items: [{
-        id: 11,
-        stockCode: 'AAPL',
-        stockName: 'Apple',
-        reportType: 'detailed',
-        sentimentScore: 72,
-        operationAdvice: '观察',
-        analysisCount: 2,
-        lastAnalysisTime: '2026-03-19T08:00:00Z',
-      }],
+      items: [
+        {
+          id: 11,
+          stockCode: 'AAPL',
+          stockName: 'Apple',
+          reportType: 'detailed',
+          sentimentScore: 72,
+          operationAdvice: '观察',
+          analysisCount: 2,
+          lastAnalysisTime: '2026-03-19T08:00:00Z',
+        },
+      ],
     });
     vi.mocked(historyApi.getList).mockImplementation((params: { reportType?: string } = {}) => {
       if (params.reportType === 'market_review') {
@@ -495,7 +534,9 @@ describe('HomePage', () => {
     expect(await screen.findByRole('button', { name: /MARKET/ })).toBeInTheDocument();
     const newerStockButton = await screen.findByRole('button', { name: /AAPL/ });
     const marketButton = await screen.findByRole('button', { name: /MARKET/ });
-    expect(newerStockButton.compareDocumentPosition(marketButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      newerStockButton.compareDocumentPosition(marketButton) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(screen.queryByText('大盘复盘历史')).not.toBeInTheDocument();
     expect(historyApi.getList).toHaveBeenCalledWith({
       stockCode: 'MARKET',
@@ -569,14 +610,18 @@ describe('HomePage', () => {
       </MemoryRouter>,
     );
 
-    const input = await screen.findByPlaceholderText('输入股票代码或名称，如 600519、贵州茅台、AAPL');
+    const input = await screen.findByPlaceholderText(
+      '输入股票代码或名称，如 600519、贵州茅台、AAPL',
+    );
     fireEvent.change(input, { target: { value: '600519' } });
     fireEvent.click(screen.getByRole('button', { name: '分析' }));
 
     await waitFor(() => {
       expect(screen.getByText(/股票 600519 正在分析中/)).toBeInTheDocument();
     });
-    expect(screen.getByText(/股票 600519 正在分析中/).closest('[role="alert"]')).toBeInTheDocument();
+    expect(
+      screen.getByText(/股票 600519 正在分析中/).closest('[role="alert"]'),
+    ).toBeInTheDocument();
   });
 
   it('submits market review from the home toolbar', async () => {
@@ -652,9 +697,14 @@ describe('HomePage', () => {
       </UiLanguageProvider>,
     );
 
-    fireEvent.change(await screen.findByPlaceholderText('Enter a stock code or name, e.g. 600519, Kweichow Moutai, AAPL'), {
-      target: { value: 'AAPL' },
-    });
+    fireEvent.change(
+      await screen.findByPlaceholderText(
+        'Enter a stock code or name, e.g. 600519, Kweichow Moutai, AAPL',
+      ),
+      {
+        target: { value: 'AAPL' },
+      },
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Analyze' }));
     fireEvent.click(screen.getByRole('button', { name: 'Market review' }));
 
@@ -662,7 +712,9 @@ describe('HomePage', () => {
       expect(analysisApi.analyzeAsync).toHaveBeenCalled();
       expect(analysisApi.triggerMarketReview).toHaveBeenCalledWith({ sendNotification: true });
     });
-    expect(vi.mocked(analysisApi.analyzeAsync).mock.calls[0]?.[0]).not.toHaveProperty('reportLanguage');
+    expect(vi.mocked(analysisApi.analyzeAsync).mock.calls[0]?.[0]).not.toHaveProperty(
+      'reportLanguage',
+    );
   });
 
   it('uses the payload language for live market review controls', async () => {
@@ -1013,12 +1065,16 @@ describe('HomePage', () => {
     fireEvent.click(reanalyzeButton);
 
     // Verify that analyzeAsync is called with the report's stock code, not the search box text
-    expect(analysisApi.analyzeAsync).toHaveBeenCalledWith(expect.objectContaining({
-      stockCode: '600519',
-      originalQuery: '600519',
-      forceRefresh: true,
-    }));
-    expect(vi.mocked(analysisApi.analyzeAsync).mock.calls[0]?.[0]).not.toHaveProperty('reportLanguage');
+    expect(analysisApi.analyzeAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        stockCode: '600519',
+        originalQuery: '600519',
+        forceRefresh: true,
+      }),
+    );
+    expect(vi.mocked(analysisApi.analyzeAsync).mock.calls[0]?.[0]).not.toHaveProperty(
+      'reportLanguage',
+    );
   });
 
   it('passes the selected strategy when submitting stock analysis', async () => {
@@ -1054,10 +1110,12 @@ describe('HomePage', () => {
     fireEvent.click(screen.getByRole('button', { name: '分析' }));
 
     await waitFor(() => {
-      expect(analysisApi.analyzeAsync).toHaveBeenCalledWith(expect.objectContaining({
-        stockCode: '600519',
-        skills: ['growth_quality'],
-      }));
+      expect(analysisApi.analyzeAsync).toHaveBeenCalledWith(
+        expect.objectContaining({
+          stockCode: '600519',
+          skills: ['growth_quality'],
+        }),
+      );
     });
   });
 
@@ -1112,19 +1170,21 @@ describe('HomePage', () => {
       items: [marketReviewHistoryItem],
     });
     vi.mocked(historyApi.getDetail).mockResolvedValue(marketReviewHistoryReport);
-    vi.mocked(historyApi.getMarkdown).mockResolvedValue([
-      '# 大盘复盘详情',
-      '',
-      '## 市场情绪与赚钱效应',
-      '',
-      '**赚钱效应** 改善',
-      '',
-      '## 行业/主题轮动',
-      '',
-      '| 方向 | 状态 |',
-      '| --- | --- |',
-      '| 半导体 | 轮动增强 |',
-    ].join('\n'));
+    vi.mocked(historyApi.getMarkdown).mockResolvedValue(
+      [
+        '# 大盘复盘详情',
+        '',
+        '## 市场情绪与赚钱效应',
+        '',
+        '**赚钱效应** 改善',
+        '',
+        '## 行业/主题轮动',
+        '',
+        '| 方向 | 状态 |',
+        '| --- | --- |',
+        '| 半导体 | 轮动增强 |',
+      ].join('\n'),
+    );
 
     render(
       <MemoryRouter>
@@ -1186,19 +1246,21 @@ describe('HomePage', () => {
       }
       return Promise.resolve(historyReport);
     });
-    vi.mocked(historyApi.getMarkdown).mockResolvedValue([
-      '# 大盘复盘详情',
-      '',
-      '## 市场情绪与赚钱效应',
-      '',
-      '**赚钱效应** 改善',
-      '',
-      '## 行业/主题轮动',
-      '',
-      '| 方向 | 状态 |',
-      '| --- | --- |',
-      '| 半导体 | 轮动增强 |',
-    ].join('\n'));
+    vi.mocked(historyApi.getMarkdown).mockResolvedValue(
+      [
+        '# 大盘复盘详情',
+        '',
+        '## 市场情绪与赚钱效应',
+        '',
+        '**赚钱效应** 改善',
+        '',
+        '## 行业/主题轮动',
+        '',
+        '| 方向 | 状态 |',
+        '| --- | --- |',
+        '| 半导体 | 轮动增强 |',
+      ].join('\n'),
+    );
     vi.mocked(analysisApi.triggerMarketReview).mockResolvedValue({
       status: 'accepted',
       sendNotification: true,

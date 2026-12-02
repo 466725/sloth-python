@@ -211,7 +211,15 @@ Other scripts (run from `apps/dsa-web`):
 npm run build       # type-check (tsc -b) and production build
 npm run preview      # preview the production build
 npm run lint         # ESLint
+npm run format:check # check frontend formatting without modifying files
+npm run format       # apply frontend formatting
 ```
+
+Prettier covers JS, TS, and CSS in `src/` and `tests/`, root JS/TS
+configuration, and `index.html`. Generated assets, `public/`, `temps/`,
+lockfiles, Markdown, and Python are outside this scope. The frontend Git
+attributes enforce LF line endings for the formatted file types. CI checks the
+same scope in both GitHub and GitLab.
 
 ## Maintaining Tests
 

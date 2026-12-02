@@ -30,8 +30,7 @@ type BoardSignal = {
   changePct?: number;
 };
 
-const normalizeBoardName = (value?: string): string =>
-  (value || '').trim().replace(/\s+/g, ' ');
+const normalizeBoardName = (value?: string): string => (value || '').trim().replace(/\s+/g, ' ');
 
 const coerceFiniteNumber = (value: unknown): number | undefined => {
   if (typeof value === 'number') {
@@ -51,7 +50,9 @@ const coerceFiniteNumber = (value: unknown): number | undefined => {
 const buildBoardSignalMap = (details?: ReportDetailsType): Map<string, BoardSignal> => {
   const signalMap = new Map<string, BoardSignal>();
   const topBoards = Array.isArray(details?.sectorRankings?.top) ? details.sectorRankings.top : [];
-  const bottomBoards = Array.isArray(details?.sectorRankings?.bottom) ? details.sectorRankings.bottom : [];
+  const bottomBoards = Array.isArray(details?.sectorRankings?.bottom)
+    ? details.sectorRankings.bottom
+    : [];
 
   topBoards.forEach((item) => {
     const normalizedName = normalizeBoardName(item?.name);
@@ -91,11 +92,11 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
   const reportLanguage = normalizeReportLanguage(meta.reportLanguage);
   const text = getReportText(reportLanguage);
   const marketPhaseLabel = getMarketPhaseSummaryLabel(meta.marketPhaseSummary, reportLanguage);
-  const partialBarLabel = meta.marketPhaseSummary?.isPartialBar === true
-    ? getPartialBarLabel(reportLanguage)
-    : null;
-  const relatedBoards = (Array.isArray(details?.belongBoards) ? details.belongBoards : [])
-    .filter((board) => normalizeBoardName(board?.name).length > 0);
+  const partialBarLabel =
+    meta.marketPhaseSummary?.isPartialBar === true ? getPartialBarLabel(reportLanguage) : null;
+  const relatedBoards = (Array.isArray(details?.belongBoards) ? details.belongBoards : []).filter(
+    (board) => normalizeBoardName(board?.name).length > 0,
+  );
   const boardSignals = buildBoardSignalMap(details);
 
   const getPriceChangeStyle = (changePct: number | undefined): React.CSSProperties | undefined => {
@@ -151,10 +152,16 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
                   {/* 价格和涨跌幅 */}
                   {meta.currentPrice != null && (
                     <div className="flex items-baseline gap-2">
-                      <span className="text-xl font-bold font-mono" style={getPriceChangeStyle(meta.changePct)}>
+                      <span
+                        className="text-xl font-bold font-mono"
+                        style={getPriceChangeStyle(meta.changePct)}
+                      >
                         {meta.currentPrice.toFixed(2)}
                       </span>
-                      <span className="text-sm font-semibold font-mono" style={getPriceChangeStyle(meta.changePct)}>
+                      <span
+                        className="text-sm font-semibold font-mono"
+                        style={getPriceChangeStyle(meta.changePct)}
+                      >
                         {formatChangePct(meta.changePct)}
                       </span>
                     </div>
@@ -165,18 +172,36 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
                     {meta.stockCode}
                   </span>
                   {marketPhaseLabel ? (
-                    <Badge variant="info" className="shrink-0 gap-1.5 shadow-none" aria-label={marketPhaseLabel}>
+                    <Badge
+                      variant="info"
+                      className="shrink-0 gap-1.5 shadow-none"
+                      aria-label={marketPhaseLabel}
+                    >
                       {marketPhaseLabel}
                     </Badge>
                   ) : null}
                   {partialBarLabel ? (
-                    <Badge variant="warning" className="shrink-0 shadow-none" aria-label={partialBarLabel}>
+                    <Badge
+                      variant="warning"
+                      className="shrink-0 shadow-none"
+                      aria-label={partialBarLabel}
+                    >
                       {partialBarLabel}
                     </Badge>
                   ) : null}
                   <span className="text-xs text-muted-text flex items-center gap-1">
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    <svg
+                      className="w-3.5 h-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                      />
                     </svg>
                     {formatDateTime(meta.createdAt)}
                   </span>
@@ -205,12 +230,24 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
               >
                 <div className="flex items-start gap-3">
                   <div className="home-insight-icon w-8 h-8 rounded-lg bg-success/10 flex items-center justify-center flex-shrink-0">
-                    <svg className="w-4 h-4 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                    <svg
+                      className="w-4 h-4 text-success"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={1.5}
+                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+                      />
                     </svg>
                   </div>
                   <div className="space-y-1.5">
-                    <h4 className="home-insight-title text-[11px] font-medium uppercase tracking-[0.16em]">{text.actionAdvice}</h4>
+                    <h4 className="home-insight-title text-[11px] font-medium uppercase tracking-[0.16em]">
+                      {text.actionAdvice}
+                    </h4>
                     <p className="home-insight-body text-sm leading-6">
                       {summary.operationAdvice || text.noAdvice}
                     </p>
@@ -223,7 +260,9 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
                   <section aria-label={text.relatedBoards}>
                     <div className="mb-3 flex items-baseline gap-2">
                       <span className="label-uppercase">{text.boardLinkage}</span>
-                      <h3 className="mt-0.5 text-base font-semibold text-foreground">{text.relatedBoards}</h3>
+                      <h3 className="mt-0.5 text-base font-semibold text-foreground">
+                        {text.relatedBoards}
+                      </h3>
                     </div>
 
                     <div className="home-related-board-list flex flex-nowrap items-center gap-2 overflow-x-auto pb-1">
@@ -251,14 +290,16 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
                                 {getBoardStatusLabel(signal.status)}
                               </Badge>
                             )}
-                            {signal && signal.changePct !== undefined && signal.changePct !== null && (
-                              <span
-                                className="text-xs font-mono"
-                                style={getPriceChangeStyle(signal.changePct)}
-                              >
-                                {formatChangePct(signal.changePct)}
-                              </span>
-                            )}
+                            {signal &&
+                              signal.changePct !== undefined &&
+                              signal.changePct !== null && (
+                                <span
+                                  className="text-xs font-mono"
+                                  style={getPriceChangeStyle(signal.changePct)}
+                                >
+                                  {formatChangePct(signal.changePct)}
+                                </span>
+                              )}
                           </div>
                         );
                       })}
@@ -278,12 +319,24 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
             >
               <div className="flex items-start gap-3">
                 <div className="home-insight-icon w-8 h-8 rounded-lg bg-warning/10 flex items-center justify-center flex-shrink-0">
-                  <svg className="w-4 h-4 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                  <svg
+                    className="w-4 h-4 text-warning"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={1.5}
+                      d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+                    />
                   </svg>
                 </div>
                 <div className="space-y-1.5">
-                  <h4 className="home-insight-title text-[11px] font-medium uppercase tracking-[0.16em]">{text.trendPrediction}</h4>
+                  <h4 className="home-insight-title text-[11px] font-medium uppercase tracking-[0.16em]">
+                    {text.trendPrediction}
+                  </h4>
                   <p className="home-insight-body text-sm leading-6">
                     {summary.trendPrediction || text.noPrediction}
                   </p>
@@ -307,17 +360,27 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
                   onClick={() => watchlist.onToggle(meta.stockCode)}
                   className="w-full text-xs"
                 >
-                  {watchlist.isInWatchlist(meta.stockCode) ? t('report.removeFromWatchlist') : t('report.addToWatchlist')}
+                  {watchlist.isInWatchlist(meta.stockCode)
+                    ? t('report.removeFromWatchlist')
+                    : t('report.addToWatchlist')}
                 </Button>
                 {watchlist.actionMessage && (
-                  <p className="text-[11px] text-secondary-text animate-in fade-in">{watchlist.actionMessage}</p>
+                  <p className="text-[11px] text-secondary-text animate-in fade-in">
+                    {watchlist.actionMessage}
+                  </p>
                 )}
               </div>
             </Card>
           )}
-          <Card variant="bordered" padding="md" className="home-panel-card home-rail-card !overflow-visible">
+          <Card
+            variant="bordered"
+            padding="md"
+            className="home-panel-card home-rail-card !overflow-visible"
+          >
             <div className="text-center">
-              <h3 className="mb-5 text-sm font-medium tracking-wide text-foreground">{text.marketSentiment}</h3>
+              <h3 className="mb-5 text-sm font-medium tracking-wide text-foreground">
+                {text.marketSentiment}
+              </h3>
               <ScoreGauge score={summary.sentimentScore} size="lg" language={reportLanguage} />
             </div>
           </Card>

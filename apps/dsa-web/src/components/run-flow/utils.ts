@@ -9,11 +9,14 @@ import type {
 
 export type RunFlowT = (key: UiTextKey, params?: Record<string, string | number>) => string;
 
-export const RUN_FLOW_STATUS_STYLE: Record<RunFlowStatus, {
-  badge: 'default' | 'success' | 'warning' | 'danger' | 'info';
-  tone: 'success' | 'warning' | 'danger' | 'info' | 'neutral';
-  pulse?: boolean;
-}> = {
+export const RUN_FLOW_STATUS_STYLE: Record<
+  RunFlowStatus,
+  {
+    badge: 'default' | 'success' | 'warning' | 'danger' | 'info';
+    tone: 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+    pulse?: boolean;
+  }
+> = {
   pending: { badge: 'default', tone: 'neutral' },
   running: { badge: 'info', tone: 'info', pulse: true },
   success: { badge: 'success', tone: 'success' },
@@ -27,10 +30,13 @@ export const RUN_FLOW_STATUS_STYLE: Record<RunFlowStatus, {
   unknown: { badge: 'default', tone: 'neutral' },
 };
 
-export const RUN_FLOW_SEVERITY_STYLE: Record<RunFlowEventSeverity, {
-  badge: 'default' | 'success' | 'warning' | 'danger' | 'info';
-  tone: 'success' | 'warning' | 'danger' | 'info' | 'neutral';
-}> = {
+export const RUN_FLOW_SEVERITY_STYLE: Record<
+  RunFlowEventSeverity,
+  {
+    badge: 'default' | 'success' | 'warning' | 'danger' | 'info';
+    tone: 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+  }
+> = {
   info: { badge: 'info', tone: 'info' },
   success: { badge: 'success', tone: 'success' },
   warning: { badge: 'warning', tone: 'warning' },

@@ -33,16 +33,26 @@ export const backtestApi = {
   /**
    * Get paginated backtest results
    */
-  getResults: async (params: {
-    code?: string;
-    evalWindowDays?: number;
-    analysisDateFrom?: string;
-    analysisDateTo?: string;
-    analysisPhase?: BacktestPhaseFilter;
-    page?: number;
-    limit?: number;
-  } = {}): Promise<BacktestResultsResponse> => {
-    const { code, evalWindowDays, analysisDateFrom, analysisDateTo, analysisPhase, page = 1, limit = 20 } = params;
+  getResults: async (
+    params: {
+      code?: string;
+      evalWindowDays?: number;
+      analysisDateFrom?: string;
+      analysisDateTo?: string;
+      analysisPhase?: BacktestPhaseFilter;
+      page?: number;
+      limit?: number;
+    } = {},
+  ): Promise<BacktestResultsResponse> => {
+    const {
+      code,
+      evalWindowDays,
+      analysisDateFrom,
+      analysisDateTo,
+      analysisPhase,
+      page = 1,
+      limit = 20,
+    } = params;
 
     const queryParams: Record<string, string | number> = { page, limit };
     if (code) queryParams.code = code;
@@ -51,35 +61,37 @@ export const backtestApi = {
     if (analysisDateTo) queryParams.analysis_date_to = analysisDateTo;
     if (analysisPhase && analysisPhase !== 'all') queryParams.analysis_phase = analysisPhase;
 
-    const response = await apiClient.get<Record<string, unknown>>(
-      '/api/v1/backtest/results',
-      { params: queryParams },
-    );
+    const response = await apiClient.get<Record<string, unknown>>('/api/v1/backtest/results', {
+      params: queryParams,
+    });
 
     const data = toCamelCase<BacktestResultsResponse>(response.data);
     return {
       total: data.total,
       page: data.page,
       limit: data.limit,
-      items: (data.items || []).map(item => toCamelCase<BacktestResultItem>(item)),
+      items: (data.items || []).map((item) => toCamelCase<BacktestResultItem>(item)),
     };
   },
 
   /**
    * Get overall performance metrics
    */
-  getOverallPerformance: async (params: {
-    evalWindowDays?: number;
-    analysisDateFrom?: string;
-    analysisDateTo?: string;
-    analysisPhase?: BacktestPhaseFilter;
-  } = {}): Promise<PerformanceMetrics | null> => {
+  getOverallPerformance: async (
+    params: {
+      evalWindowDays?: number;
+      analysisDateFrom?: string;
+      analysisDateTo?: string;
+      analysisPhase?: BacktestPhaseFilter;
+    } = {},
+  ): Promise<PerformanceMetrics | null> => {
     try {
       const queryParams: Record<string, string | number> = {};
       if (params.evalWindowDays) queryParams.eval_window_days = params.evalWindowDays;
       if (params.analysisDateFrom) queryParams.analysis_date_from = params.analysisDateFrom;
       if (params.analysisDateTo) queryParams.analysis_date_to = params.analysisDateTo;
-      if (params.analysisPhase && params.analysisPhase !== 'all') queryParams.analysis_phase = params.analysisPhase;
+      if (params.analysisPhase && params.analysisPhase !== 'all')
+        queryParams.analysis_phase = params.analysisPhase;
       const response = await apiClient.get<Record<string, unknown>>(
         '/api/v1/backtest/performance',
         { params: queryParams },
@@ -97,18 +109,22 @@ export const backtestApi = {
   /**
    * Get per-stock performance metrics
    */
-  getStockPerformance: async (code: string, params: {
-    evalWindowDays?: number;
-    analysisDateFrom?: string;
-    analysisDateTo?: string;
-    analysisPhase?: BacktestPhaseFilter;
-  } = {}): Promise<PerformanceMetrics | null> => {
+  getStockPerformance: async (
+    code: string,
+    params: {
+      evalWindowDays?: number;
+      analysisDateFrom?: string;
+      analysisDateTo?: string;
+      analysisPhase?: BacktestPhaseFilter;
+    } = {},
+  ): Promise<PerformanceMetrics | null> => {
     try {
       const queryParams: Record<string, string | number> = {};
       if (params.evalWindowDays) queryParams.eval_window_days = params.evalWindowDays;
       if (params.analysisDateFrom) queryParams.analysis_date_from = params.analysisDateFrom;
       if (params.analysisDateTo) queryParams.analysis_date_to = params.analysisDateTo;
-      if (params.analysisPhase && params.analysisPhase !== 'all') queryParams.analysis_phase = params.analysisPhase;
+      if (params.analysisPhase && params.analysisPhase !== 'all')
+        queryParams.analysis_phase = params.analysisPhase;
       const response = await apiClient.get<Record<string, unknown>>(
         `/api/v1/backtest/performance/${encodeURIComponent(code)}`,
         { params: queryParams },

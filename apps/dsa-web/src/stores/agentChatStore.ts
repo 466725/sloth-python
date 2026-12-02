@@ -48,12 +48,13 @@ type StreamFailureEvent = {
   message?: unknown;
 };
 
-type ChatStreamEvent = ProgressStep & StreamFailureEvent & {
-  messages?: ChatSessionMessage[];
-  session_id?: string;
-  ai_model?: string | null;
-  temperature?: number | null;
-};
+type ChatStreamEvent = ProgressStep &
+  StreamFailureEvent & {
+    messages?: ChatSessionMessage[];
+    session_id?: string;
+    ai_model?: string | null;
+    temperature?: number | null;
+  };
 
 function restoreMessages(saved: ChatSessionMessage[], current: Message[]): Message[] {
   const byId = new Map(current.map((message) => [message.id, message]));
@@ -84,17 +85,9 @@ function getFirstMeaningfulStreamError(...candidates: Array<unknown>): unknown {
   return undefined;
 }
 
-function getStreamFailureError(
-  event: StreamFailureEvent,
-  fallbackMessage: string,
-): ParsedApiError {
+function getStreamFailureError(event: StreamFailureEvent, fallbackMessage: string): ParsedApiError {
   return getParsedApiError(
-    getFirstMeaningfulStreamError(
-      event.error,
-      event.message,
-      event.content,
-      fallbackMessage,
-    ),
+    getFirstMeaningfulStreamError(event.error, event.message, event.content, fallbackMessage),
   );
 }
 
@@ -242,9 +235,7 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
     set({ abortController: ac, loading: true, progressSteps: [], chatError: null });
 
     let streamSessionId = payload.session_id || storeSessionId;
-    const skillNames = meta?.skillNames?.length
-      ? meta.skillNames
-      : [meta?.skillName ?? '通用'];
+    const skillNames = meta?.skillNames?.length ? meta.skillNames : [meta?.skillName ?? '通用'];
     const skillName = skillNames.join('、');
 
     const userMessage: Message = {
@@ -261,7 +252,9 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
     const currentProgressSteps: ProgressStep[] = [];
     try {
       if (payload.analysis_topic) {
-        const history = await agentApi.resolveAnalysisSession(payload.analysis_topic, { signal: ac.signal });
+        const history = await agentApi.resolveAnalysisSession(payload.analysis_topic, {
+          signal: ac.signal,
+        });
         if (ac.signal.aborted || get().abortController !== ac) return;
         streamSessionId = history.session_id;
         set((s) => ({
@@ -287,7 +280,8 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
       }));
 
       const response = await agentApi.chatStream(
-        { ...payload, session_id: streamSessionId }, { signal: ac.signal },
+        { ...payload, session_id: streamSessionId },
+        { signal: ac.signal },
       );
       const reader = response.body!.getReader();
       const decoder = new TextDecoder();
@@ -300,13 +294,17 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
 
         const event = JSON.parse(line.slice(6)) as ChatStreamEvent;
         if (event.type === 'done') {
-          if (payload.analysis_topic && event.session_id
-            && !ac.signal.aborted && get().sessionId === streamSessionId) {
+          if (
+            payload.analysis_topic &&
+            event.session_id &&
+            !ac.signal.aborted &&
+            get().sessionId === streamSessionId
+          ) {
             streamSessionId = event.session_id;
             set({ sessionId: streamSessionId });
             localStorage.setItem(STORAGE_KEY_SESSION, streamSessionId);
           }
-          retainedMessages = payload.analysis_topic ? event.messages ?? null : null;
+          retainedMessages = payload.analysis_topic ? (event.messages ?? null) : null;
           if (event.success === false) {
             throw getStreamFailureError(event, '大模型调用出错，请检查 API Key 配置');
           }
@@ -361,8 +359,7 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
       }
 
       const { sessionId: currentSessionId, currentRoute } = get();
-      const shouldAppend =
-        currentSessionId === streamSessionId && !ac.signal.aborted;
+      const shouldAppend = currentSessionId === streamSessionId && !ac.signal.aborted;
 
       if (shouldAppend && retainedMessages === null) {
         set((s) => ({
@@ -388,8 +385,11 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
         set({ completionBadge: true });
       }
     } catch (error: unknown) {
-      if (ac.signal.aborted || get().abortController !== ac
-        || (error instanceof Error && error.name === 'AbortError')) {
+      if (
+        ac.signal.aborted ||
+        get().abortController !== ac ||
+        (error instanceof Error && error.name === 'AbortError')
+      ) {
         // User-initiated abort: silent, no badge
       } else {
         set({ chatError: getParsedApiError(error) });
@@ -401,13 +401,19 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
     } finally {
       const { abortController: currentAc } = get();
       if (currentAc === ac) {
-        if (retainedMessages !== null && get().sessionId === streamSessionId && !ac.signal.aborted) {
+        if (
+          retainedMessages !== null &&
+          get().sessionId === streamSessionId &&
+          !ac.signal.aborted
+        ) {
           const saved = restoreMessages(retainedMessages, get().messages);
           const last = saved.at(-1);
           if (last?.role === 'assistant') {
             const messageMeta = {
-              skills: payload.skills, skill: payload.skills?.[0],
-              skillNames, skillName,
+              skills: payload.skills,
+              skill: payload.skills?.[0],
+              skillNames,
+              skillName,
             };
             Object.assign(last, messageMeta, { thinkingSteps: [...currentProgressSteps] });
             const lastUser = saved.at(-2);

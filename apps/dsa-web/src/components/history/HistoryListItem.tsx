@@ -26,7 +26,8 @@ export const HistoryListItem: React.FC<HistoryListItemProps> = ({
   onClick,
 }) => {
   const { language, t } = useUiLanguage();
-  const sentimentColor = item.sentimentScore !== undefined ? getSentimentColor(item.sentimentScore) : null;
+  const sentimentColor =
+    item.sentimentScore !== undefined ? getSentimentColor(item.sentimentScore) : null;
   const stockName = item.stockName || item.stockCode;
   const actionLabels = buildDecisionActionLabelMap(t);
   const operationLabel = getDecisionActionLabel(
@@ -95,17 +96,17 @@ export const HistoryListItem: React.FC<HistoryListItemProps> = ({
               </div>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-2" data-testid="history-card-meta">
-              <span className="text-[11px] text-secondary-text font-mono">
-                {item.stockCode}
-              </span>
+              <span className="text-[11px] text-secondary-text font-mono">{item.stockCode}</span>
               <span className="w-1 h-1 rounded-full bg-subtle-hover" />
-              <span className="text-[11px] text-muted-text">
-                {formatDateTime(item.createdAt)}
-              </span>
+              <span className="text-[11px] text-muted-text">{formatDateTime(item.createdAt)}</span>
               {phaseLabel ? (
                 <>
                   <span className="w-1 h-1 rounded-full bg-subtle-hover" />
-                  <Badge variant="default" size="sm" className="shrink-0 shadow-none text-[10px] leading-none">
+                  <Badge
+                    variant="default"
+                    size="sm"
+                    className="shrink-0 shadow-none text-[10px] leading-none"
+                  >
                     {phaseLabel}
                   </Badge>
                 </>

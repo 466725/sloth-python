@@ -82,7 +82,8 @@ function createTaskListResponse(
   counts: Partial<Pick<TaskListResponse, 'pending' | 'processing' | 'total'>> = {},
 ): TaskListResponse {
   const pending = counts.pending ?? tasks.filter((task) => task.status === 'pending').length;
-  const processing = counts.processing ?? tasks.filter((task) => task.status === 'processing').length;
+  const processing =
+    counts.processing ?? tasks.filter((task) => task.status === 'processing').length;
   return {
     total: counts.total ?? tasks.length,
     pending,
@@ -553,7 +554,7 @@ describe('stockPoolStore', () => {
       total: number;
       page: number;
       limit: number;
-      items: typeof historyItem[];
+      items: (typeof historyItem)[];
     }>();
 
     vi.mocked(historyApi.getList).mockImplementation(() => deferred.promise);
@@ -734,7 +735,11 @@ describe('stockPoolStore', () => {
 
   it('upserts pending and processing tasks from the backend snapshot', async () => {
     const existingTask = createTask({ taskId: 'task-existing', progress: 30 });
-    const updatedTask = createTask({ taskId: 'task-existing', progress: 80, message: 'LLM 正在生成分析结果' });
+    const updatedTask = createTask({
+      taskId: 'task-existing',
+      progress: 80,
+      message: 'LLM 正在生成分析结果',
+    });
     const newTask = createTask({
       taskId: 'task-new',
       stockCode: '000001',
@@ -756,9 +761,7 @@ describe('stockPoolStore', () => {
     const dismissedTask = createTask();
     useStockPoolStore.getState().syncTaskCreated(dismissedTask);
     useStockPoolStore.getState().removeTask(dismissedTask.taskId);
-    vi.mocked(analysisApi.getTasks).mockResolvedValue(
-      createTaskListResponse([dismissedTask]),
-    );
+    vi.mocked(analysisApi.getTasks).mockResolvedValue(createTaskListResponse([dismissedTask]));
 
     await useStockPoolStore.getState().refreshActiveTasks();
 
@@ -769,7 +772,11 @@ describe('stockPoolStore', () => {
     const staleSnapshot = createDeferred<TaskListResponse>();
     const freshSnapshot = createDeferred<TaskListResponse>();
     const staleTask = createTask({ taskId: 'task-stale' });
-    const freshTask = createTask({ taskId: 'task-fresh', stockCode: '000001', stockName: '平安银行' });
+    const freshTask = createTask({
+      taskId: 'task-fresh',
+      stockCode: '000001',
+      stockName: '平安银行',
+    });
     vi.mocked(analysisApi.getTasks)
       .mockReturnValueOnce(staleSnapshot.promise)
       .mockReturnValueOnce(freshSnapshot.promise);
@@ -788,7 +795,11 @@ describe('stockPoolStore', () => {
 
   it('does not prune local tasks when the backend active-task snapshot is incomplete', async () => {
     const localTask = createTask({ taskId: 'task-local' });
-    const remoteTask = createTask({ taskId: 'task-remote', stockCode: '000001', stockName: '平安银行' });
+    const remoteTask = createTask({
+      taskId: 'task-remote',
+      stockCode: '000001',
+      stockName: '平安银行',
+    });
     useStockPoolStore.getState().syncTaskCreated(localTask);
     vi.mocked(analysisApi.getTasks).mockResolvedValue(
       createTaskListResponse([remoteTask], { processing: 2, total: 2 }),
@@ -838,9 +849,11 @@ describe('stockPoolStore', () => {
       forceRefresh: true,
     });
 
-    expect(analysisApi.analyzeAsync).toHaveBeenCalledWith(expect.objectContaining({
-      stockCode: '600519',
-      forceRefresh: true,
-    }));
+    expect(analysisApi.analyzeAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        stockCode: '600519',
+        forceRefresh: true,
+      }),
+    );
   });
 });

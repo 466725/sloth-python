@@ -1,14 +1,14 @@
-import { readFileSync } from 'node:fs'
-import { defineConfig } from 'vite'
-import babel from '@rolldown/plugin-babel'
-import react, { reactCompilerPreset } from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
-import path from 'path'
+import { readFileSync } from 'node:fs';
+import { defineConfig } from 'vite';
+import babel from '@rolldown/plugin-babel';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+import path from 'path';
 
 const packageJson = JSON.parse(
   readFileSync(new URL('./package.json', import.meta.url), 'utf-8'),
-) as { version?: string }
-const buildTime = new Date().toISOString()
+) as { version?: string };
+const buildTime = new Date().toISOString();
 
 const vendorChunkByPackage: Record<string, string> = {
   react: 'vendor-react',
@@ -46,7 +46,7 @@ const vendorChunkByPackage: Record<string, string> = {
   'space-separated-tokens': 'vendor-markdown',
   'trim-lines': 'vendor-markdown',
   'vfile-message': 'vendor-markdown',
-}
+};
 
 const vendorChunkByPackagePrefix: Array<[string, string]> = [
   ['d3-', 'vendor-charts'],
@@ -55,41 +55,41 @@ const vendorChunkByPackagePrefix: Array<[string, string]> = [
   ['mdast-util-', 'vendor-markdown'],
   ['hast-util-', 'vendor-markdown'],
   ['unist-util-', 'vendor-markdown'],
-]
+];
 
 const getVendorPackageName = (id: string): string | undefined => {
-  const normalizedId = id.replace(/\\/g, '/')
-  const marker = '/node_modules/'
-  const markerIndex = normalizedId.lastIndexOf(marker)
+  const normalizedId = id.replace(/\\/g, '/');
+  const marker = '/node_modules/';
+  const markerIndex = normalizedId.lastIndexOf(marker);
   if (markerIndex === -1) {
-    return undefined
+    return undefined;
   }
 
-  const packagePath = normalizedId.slice(markerIndex + marker.length)
-  const [firstSegment, secondSegment] = packagePath.split('/')
+  const packagePath = normalizedId.slice(markerIndex + marker.length);
+  const [firstSegment, secondSegment] = packagePath.split('/');
   if (!firstSegment) {
-    return undefined
+    return undefined;
   }
 
   if (firstSegment.startsWith('@')) {
-    return secondSegment ? `${firstSegment}/${secondSegment}` : undefined
+    return secondSegment ? `${firstSegment}/${secondSegment}` : undefined;
   }
 
-  return firstSegment
-}
+  return firstSegment;
+};
 
 const getVendorChunkName = (id: string): string | undefined => {
-  const packageName = getVendorPackageName(id)
+  const packageName = getVendorPackageName(id);
   if (!packageName) {
-    return undefined
+    return undefined;
   }
 
   return (
-    vendorChunkByPackage[packageName]
-    ?? vendorChunkByPackagePrefix.find(([prefix]) => packageName.startsWith(prefix))?.[1]
-    ?? 'vendor'
-  )
-}
+    vendorChunkByPackage[packageName] ??
+    vendorChunkByPackagePrefix.find(([prefix]) => packageName.startsWith(prefix))?.[1] ??
+    'vendor'
+  );
+};
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -97,14 +97,10 @@ export default defineConfig({
     __APP_PACKAGE_VERSION__: JSON.stringify(packageJson.version ?? '0.0.0'),
     __APP_BUILD_TIME__: JSON.stringify(buildTime),
   },
-  plugins: [
-    tailwindcss(),
-    react(),
-    babel({ presets: [reactCompilerPreset()] }),
-  ],
+  plugins: [tailwindcss(), react(), babel({ presets: [reactCompilerPreset()] })],
   server: {
-    host: '0.0.0.0',  // 允许公网访问
-    port: 5173,       // 默认端口
+    host: '0.0.0.0', // 允许公网访问
+    port: 5173, // 默认端口
     proxy: {
       '/api': {
         target: process.env.DSA_WEB_API_PROXY_TARGET || 'http://127.0.0.1:8000',
@@ -122,4 +118,4 @@ export default defineConfig({
       },
     },
   },
-})
+});

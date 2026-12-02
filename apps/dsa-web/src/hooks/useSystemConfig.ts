@@ -1,6 +1,10 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { createParsedApiError, getParsedApiError, type ParsedApiError } from '../api/error';
-import { systemConfigApi, SystemConfigConflictError, SystemConfigValidationError } from '../api/systemConfig';
+import {
+  systemConfigApi,
+  SystemConfigConflictError,
+  SystemConfigValidationError,
+} from '../api/systemConfig';
 import type {
   ConfigValidationIssue,
   SystemConfigCategorySchema,
@@ -8,13 +12,16 @@ import type {
   SystemConfigUpdateItem,
 } from '../types/systemConfig';
 
-type ToastState = {
-  type: 'success';
-  message: string;
-} | {
-  type: 'error';
-  error: ParsedApiError;
-} | null;
+type ToastState =
+  | {
+      type: 'success';
+      message: string;
+    }
+  | {
+      type: 'error';
+      error: ParsedApiError;
+    }
+  | null;
 
 type RetryAction = 'load' | 'save' | null;
 
@@ -52,7 +59,10 @@ function isMultiValueSchema(schema: SystemConfigItem['schema'] | undefined): boo
   return Boolean(validation.multiValue ?? validation.multi_value);
 }
 
-function normalizeFieldValue(value: string, schema: SystemConfigItem['schema'] | undefined): string {
+function normalizeFieldValue(
+  value: string,
+  schema: SystemConfigItem['schema'] | undefined,
+): string {
   if (!isMultiValueSchema(schema)) {
     return value;
   }
@@ -228,7 +238,13 @@ export function useSystemConfig() {
 
     try {
       const config = await systemConfigApi.getConfig(true);
-      applyServerPayload(config.items, config.configVersion, config.maskToken, config.effectivePrimaryModel ?? '', config.effectivePrimaryProvider ?? '');
+      applyServerPayload(
+        config.items,
+        config.configVersion,
+        config.maskToken,
+        config.effectivePrimaryModel ?? '',
+        config.effectivePrimaryProvider ?? '',
+      );
       setToast(null);
       return true;
     } catch (error: unknown) {
@@ -263,10 +279,17 @@ export function useSystemConfig() {
   const refreshAfterExternalSave = useCallback(
     async (committedKeys: string[]) => {
       const config = await systemConfigApi.getConfig(true);
-      applyServerPayload(config.items, config.configVersion, config.maskToken, config.effectivePrimaryModel ?? '', config.effectivePrimaryProvider ?? '', {
-        preserveDirty: true,
-        committedKeys,
-      });
+      applyServerPayload(
+        config.items,
+        config.configVersion,
+        config.maskToken,
+        config.effectivePrimaryModel ?? '',
+        config.effectivePrimaryProvider ?? '',
+        {
+          preserveDirty: true,
+          committedKeys,
+        },
+      );
     },
     [applyServerPayload],
   );
@@ -295,97 +318,110 @@ export function useSystemConfig() {
       });
   }, [dirtyKeys, draftValues, serverItemByKey]);
 
-  const save = useCallback(async (specificItems?: SystemConfigUpdateItem[]): Promise<SaveResult> => {
-    if (!specificItems && !hasDirty) {
-      setToast({ type: 'success', message: '当前没有可保存的修改。' });
-      return { success: true, message: '当前没有可保存的修改' };
-    }
+  const save = useCallback(
+    async (specificItems?: SystemConfigUpdateItem[]): Promise<SaveResult> => {
+      if (!specificItems && !hasDirty) {
+        setToast({ type: 'success', message: '当前没有可保存的修改。' });
+        return { success: true, message: '当前没有可保存的修改' };
+      }
 
-    setIsSaving(true);
-    setSaveError(null);
-    setToast(null);
-    setRetryAction(null);
+      setIsSaving(true);
+      setSaveError(null);
+      setToast(null);
+      setRetryAction(null);
 
-    const changedItems = specificItems ?? getChangedItems();
-    let updateCompleted = false;
+      const changedItems = specificItems ?? getChangedItems();
+      let updateCompleted = false;
 
-    try {
-      const validateResult = await systemConfigApi.validate({ items: changedItems });
-      setValidationIssues(validateResult.issues || []);
+      try {
+        const validateResult = await systemConfigApi.validate({ items: changedItems });
+        setValidationIssues(validateResult.issues || []);
 
-      if (!validateResult.valid) {
-        setSaveError(createParsedApiError({
-          title: '配置校验未通过',
-          message: '请先修正表单错误后再保存。',
-          rawMessage: '配置校验未通过，请先修正表单错误。',
-          category: 'http_error',
-        }));
+        if (!validateResult.valid) {
+          setSaveError(
+            createParsedApiError({
+              title: '配置校验未通过',
+              message: '请先修正表单错误后再保存。',
+              rawMessage: '配置校验未通过，请先修正表单错误。',
+              category: 'http_error',
+            }),
+          );
+          setRetryAction(specificItems ? null : 'save');
+          return {
+            success: false,
+            message: '配置校验未通过',
+            issues: validateResult.issues,
+          };
+        }
+
+        const updateResult = await systemConfigApi.update({
+          configVersion,
+          maskToken,
+          reloadNow: true,
+          items: changedItems,
+        });
+        updateCompleted = true;
+
+        const refreshed = await systemConfigApi.getConfig(true);
+        applyServerPayload(
+          refreshed.items,
+          refreshed.configVersion,
+          refreshed.maskToken,
+          refreshed.effectivePrimaryModel ?? '',
+          refreshed.effectivePrimaryProvider ?? '',
+          specificItems
+            ? { preserveDirty: true, committedKeys: changedItems.map((item) => item.key) }
+            : undefined,
+        );
+        const requestedProvider = specificItems?.find(
+          (item) => item.key === 'LLM_ACTIVE_PROVIDER',
+        )?.value;
+        const requestedModel = specificItems?.find((item) => item.key === 'LITELLM_MODEL')?.value;
+        if (
+          requestedProvider &&
+          (!updateResult.reloadTriggered ||
+            refreshed.effectivePrimaryProvider !== requestedProvider ||
+            refreshed.effectivePrimaryModel !== requestedModel)
+        ) {
+          return { success: false, activationFailed: true };
+        }
+
+        const warningText = updateResult.warnings?.length
+          ? `；警告：${updateResult.warnings.join('；')}`
+          : '';
+        setToast({ type: 'success', message: `配置已更新${warningText}` });
+        return { success: true };
+      } catch (error: unknown) {
+        if (error instanceof SystemConfigValidationError) {
+          setValidationIssues(error.issues);
+          setSaveError(error.parsedError);
+        } else if (error instanceof SystemConfigConflictError) {
+          setSaveError(
+            createParsedApiError({
+              title: '配置版本冲突',
+              message: `${error.message}，请先重新加载配置。`,
+              rawMessage: error.parsedError.rawMessage,
+              status: error.parsedError.status,
+              category: error.parsedError.category,
+            }),
+          );
+        } else {
+          setSaveError(getParsedApiError(error));
+        }
+
+        setToast({ type: 'error', error: getParsedApiError(error) });
         setRetryAction(specificItems ? null : 'save');
         return {
           success: false,
-          message: '配置校验未通过',
-          issues: validateResult.issues,
+          message: '保存失败',
+          activationFailed: Boolean(specificItems && updateCompleted),
         };
+      } finally {
+        setIsSaving(false);
       }
-
-      const updateResult = await systemConfigApi.update({
-        configVersion,
-        maskToken,
-        reloadNow: true,
-        items: changedItems,
-      });
-      updateCompleted = true;
-
-      const refreshed = await systemConfigApi.getConfig(true);
-      applyServerPayload(
-        refreshed.items, refreshed.configVersion, refreshed.maskToken,
-        refreshed.effectivePrimaryModel ?? '', refreshed.effectivePrimaryProvider ?? '',
-        specificItems ? { preserveDirty: true, committedKeys: changedItems.map((item) => item.key) } : undefined,
-      );
-      const requestedProvider = specificItems?.find((item) => item.key === 'LLM_ACTIVE_PROVIDER')?.value;
-      const requestedModel = specificItems?.find((item) => item.key === 'LITELLM_MODEL')?.value;
-      if (requestedProvider && (
-        !updateResult.reloadTriggered ||
-        refreshed.effectivePrimaryProvider !== requestedProvider ||
-        refreshed.effectivePrimaryModel !== requestedModel
-      )) {
-        return { success: false, activationFailed: true };
-      }
-
-      const warningText = updateResult.warnings?.length
-        ? `；警告：${updateResult.warnings.join('；')}`
-        : '';
-      setToast({ type: 'success', message: `配置已更新${warningText}` });
-      return { success: true };
-    } catch (error: unknown) {
-      if (error instanceof SystemConfigValidationError) {
-        setValidationIssues(error.issues);
-        setSaveError(error.parsedError);
-      } else if (error instanceof SystemConfigConflictError) {
-        setSaveError(createParsedApiError({
-          title: '配置版本冲突',
-          message: `${error.message}，请先重新加载配置。`,
-          rawMessage: error.parsedError.rawMessage,
-          status: error.parsedError.status,
-          category: error.parsedError.category,
-        }));
-      } else {
-        setSaveError(getParsedApiError(error));
-      }
-
-      setToast({ type: 'error', error: getParsedApiError(error) });
-      setRetryAction(specificItems ? null : 'save');
-      return { success: false, message: '保存失败', activationFailed: Boolean(specificItems && updateCompleted) };
-    } finally {
-      setIsSaving(false);
-    }
-  }, [
-    applyServerPayload,
-    configVersion,
-    getChangedItems,
-    hasDirty,
-    maskToken,
-  ]);
+    },
+    [applyServerPayload, configVersion, getChangedItems, hasDirty, maskToken],
+  );
 
   const retry = useCallback(async () => {
     if (retryAction === 'load') {

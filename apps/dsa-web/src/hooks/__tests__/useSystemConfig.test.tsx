@@ -167,11 +167,15 @@ describe('useSystemConfig', () => {
       effectivePrimaryModel: 'gemini/next-model',
     });
     const { result } = renderHook(() => useSystemConfig());
-    await act(async () => { await result.current.load(); });
+    await act(async () => {
+      await result.current.load();
+    });
     expect(result.current.effectivePrimaryModel).toBe('openai/Doubao-Seed-2.0-lite');
     expect(result.current.hasDirty).toBe(false);
     act(() => result.current.setDraftValue('LLM_TEMPERATURE', '0.5'));
-    await act(async () => { await result.current.save(); });
+    await act(async () => {
+      await result.current.save();
+    });
     expect(update.mock.calls[0][0].items).toEqual([{ key: 'LLM_TEMPERATURE', value: '0.5' }]);
     expect(result.current.effectivePrimaryModel).toBe('gemini/next-model');
   });
@@ -189,13 +193,17 @@ describe('useSystemConfig', () => {
     };
     getConfig.mockResolvedValueOnce(sampleLlmConfig).mockResolvedValueOnce(refreshed);
     const { result } = renderHook(() => useSystemConfig());
-    await act(async () => { await result.current.load(); });
+    await act(async () => {
+      await result.current.load();
+    });
     act(() => result.current.setDraftValue('LLM_TEMPERATURE', '0.4'));
     const switchItems = [
       { key: 'LLM_ACTIVE_PROVIDER', value: 'gemini' },
       { key: 'LITELLM_MODEL', value: 'gemini/model' },
     ];
-    await act(async () => { await result.current.save(switchItems); });
+    await act(async () => {
+      await result.current.save(switchItems);
+    });
     expect(update.mock.calls[0][0].items).toEqual(switchItems);
     expect(result.current.getChangedItems()).toEqual([{ key: 'LLM_TEMPERATURE', value: '0.4' }]);
     expect(result.current.effectivePrimaryProvider).toBe('gemini');
@@ -206,7 +214,9 @@ describe('useSystemConfig', () => {
     getConfig.mockResolvedValue(sampleLlmConfig);
     update.mockResolvedValue({ reloadTriggered: false, warnings: [] });
     const { result } = renderHook(() => useSystemConfig());
-    await act(async () => { await result.current.load(); });
+    await act(async () => {
+      await result.current.load();
+    });
     let outcome: Awaited<ReturnType<typeof result.current.save>> | undefined;
     await act(async () => {
       outcome = await result.current.save([
@@ -220,14 +230,22 @@ describe('useSystemConfig', () => {
 
   it('allows a failed switch to be retried without saving unrelated drafts', async () => {
     getConfig.mockResolvedValue(sampleLlmConfig);
-    validate.mockResolvedValueOnce({ valid: false, issues: [] }).mockResolvedValueOnce({ valid: true, issues: [] });
+    validate
+      .mockResolvedValueOnce({ valid: false, issues: [] })
+      .mockResolvedValueOnce({ valid: true, issues: [] });
     const { result } = renderHook(() => useSystemConfig());
-    await act(async () => { await result.current.load(); });
+    await act(async () => {
+      await result.current.load();
+    });
     act(() => result.current.setDraftValue('LLM_TEMPERATURE', '0.4'));
     const switchItems = [{ key: 'LITELLM_MODEL', value: 'gemini/model' }];
-    await act(async () => { await result.current.save(switchItems); });
+    await act(async () => {
+      await result.current.save(switchItems);
+    });
     expect(result.current.retryAction).toBeNull();
-    await act(async () => { await result.current.save(switchItems); });
+    await act(async () => {
+      await result.current.save(switchItems);
+    });
     expect(update.mock.calls[0][0].items).toEqual(switchItems);
     expect(result.current.getChangedItems()).toEqual([{ key: 'LLM_TEMPERATURE', value: '0.4' }]);
   });
@@ -293,8 +311,12 @@ describe('useSystemConfig', () => {
         { key: 'OPENAI_MODEL', value: 'gpt-4o-mini' },
       ],
     });
-    expect(result.current.serverItems.find((item) => item.key === 'OPENAI_BASE_URL')?.value).toBe('https://api.example.org/v1');
-    expect(result.current.serverItems.find((item) => item.key === 'OPENAI_MODEL')?.value).toBe('gpt-4o-mini');
+    expect(result.current.serverItems.find((item) => item.key === 'OPENAI_BASE_URL')?.value).toBe(
+      'https://api.example.org/v1',
+    );
+    expect(result.current.serverItems.find((item) => item.key === 'OPENAI_MODEL')?.value).toBe(
+      'gpt-4o-mini',
+    );
     expect(result.current.hasDirty).toBe(false);
     expect(result.current.dirtyCount).toBe(0);
   });
@@ -379,9 +401,15 @@ describe('useSystemConfig', () => {
       items: [{ key: 'LOG_LEVEL', value: 'DEBUG' }],
     });
 
-    expect(result.current.serverItems.find((item) => item.key === 'LITELLM_MODEL')?.value).toBe('gpt-5.0');
-    expect(result.current.serverItems.find((item) => item.key === 'OPENAI_BASE_URL')?.value).toBe('https://api.openai.com/v1');
-    expect(result.current.serverItems.find((item) => item.key === 'OPENAI_MODEL')?.value).toBe('gpt-4o');
+    expect(result.current.serverItems.find((item) => item.key === 'LITELLM_MODEL')?.value).toBe(
+      'gpt-5.0',
+    );
+    expect(result.current.serverItems.find((item) => item.key === 'OPENAI_BASE_URL')?.value).toBe(
+      'https://api.openai.com/v1',
+    );
+    expect(result.current.serverItems.find((item) => item.key === 'OPENAI_MODEL')?.value).toBe(
+      'gpt-4o',
+    );
     expect(result.current.hasDirty).toBe(false);
     expect(result.current.dirtyCount).toBe(0);
   });

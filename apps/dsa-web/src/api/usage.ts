@@ -45,7 +45,9 @@ export type UsageDashboard = {
 };
 
 export const usageApi = {
-  getDashboard: async (params: { period?: UsagePeriod; limit?: number } = {}): Promise<UsageDashboard> => {
+  getDashboard: async (
+    params: { period?: UsagePeriod; limit?: number } = {},
+  ): Promise<UsageDashboard> => {
     const response = await apiClient.get<Record<string, unknown>>('/api/v1/usage/dashboard', {
       params: {
         period: params.period ?? 'month',

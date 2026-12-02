@@ -28,7 +28,7 @@ export const DashboardPanelHeader: React.FC<DashboardPanelHeaderProps> = ({
 
   return (
     <div className={cn('mb-4 flex items-center justify-between gap-3', className)}>
-      {(eyebrow || title) ? (
+      {eyebrow || title ? (
         <div className={cn('flex items-baseline gap-2', headingClassName)}>
           {leading ? <span className="shrink-0">{leading}</span> : null}
           {eyebrow ? (
@@ -36,7 +36,11 @@ export const DashboardPanelHeader: React.FC<DashboardPanelHeaderProps> = ({
               {eyebrow}
             </span>
           ) : null}
-          {title ? <h3 className={cn('text-base font-semibold text-foreground', titleClassName)}>{title}</h3> : null}
+          {title ? (
+            <h3 className={cn('text-base font-semibold text-foreground', titleClassName)}>
+              {title}
+            </h3>
+          ) : null}
         </div>
       ) : null}
       {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}

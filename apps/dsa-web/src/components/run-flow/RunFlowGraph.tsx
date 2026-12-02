@@ -81,7 +81,8 @@ const BOTTOM_PADDING = 30;
 
 const getEdgeStroke = (status: RunFlowStatus): string => {
   if (status === 'failed' || status === 'timeout') return 'hsl(var(--destructive))';
-  if (status === 'fallback' || status === 'degraded' || status === 'cancel_requested') return 'hsl(var(--warning))';
+  if (status === 'fallback' || status === 'degraded' || status === 'cancel_requested')
+    return 'hsl(var(--warning))';
   if (status === 'success') return 'hsl(var(--success))';
   if (status === 'running') return 'hsl(var(--primary))';
   return 'hsl(var(--muted-text))';
@@ -104,7 +105,10 @@ const getEdgeStrokeWidth = (edge: RunFlowEdge, focusLevel: EdgeFocusLevel): numb
   return isFallbackPath ? 2.5 : 1.75;
 };
 
-const getEdgeOpacity = (selectedNodeId: string | null | undefined, focusLevel: EdgeFocusLevel): number => {
+const getEdgeOpacity = (
+  selectedNodeId: string | null | undefined,
+  focusLevel: EdgeFocusLevel,
+): number => {
   if (!selectedNodeId) return 0.68;
   if (focusLevel === 'internal') return 0.95;
   if (focusLevel === 'direct') return 0.82;
@@ -134,19 +138,17 @@ const getAnchorOffset = (total: number, index: number, height: number): number =
   return step * (index + 1);
 };
 
-const getCenteredTrackOffset = (total: number, index: number, step = 12): number => (
-  (index - (total - 1) / 2) * step
-);
+const getCenteredTrackOffset = (total: number, index: number, step = 12): number =>
+  (index - (total - 1) / 2) * step;
 
-const getLaneMetrics = (laneId: string): LaneMetrics => (
-  LANE_METRICS[laneId] || { laneWidth: DEFAULT_LANE_WIDTH, nodeWidth: DEFAULT_NODE_WIDTH }
-);
+const getLaneMetrics = (laneId: string): LaneMetrics =>
+  LANE_METRICS[laneId] || { laneWidth: DEFAULT_LANE_WIDTH, nodeWidth: DEFAULT_NODE_WIDTH };
 
-const getLaneRowHeight = (laneId: string): number => (
-  laneId === 'entry' ? ENTRY_ROW_HEIGHT : (laneId === 'artifact' ? ARTIFACT_ROW_HEIGHT : ROW_HEIGHT)
-);
+const getLaneRowHeight = (laneId: string): number =>
+  laneId === 'entry' ? ENTRY_ROW_HEIGHT : laneId === 'artifact' ? ARTIFACT_ROW_HEIGHT : ROW_HEIGHT;
 
-const isExpandableNode = (node: RunFlowNode): boolean => node.metadata?.topologyGroup === 'provider_attempts';
+const isExpandableNode = (node: RunFlowNode): boolean =>
+  node.metadata?.topologyGroup === 'provider_attempts';
 
 const getEdgeLabel = (label: string | null | undefined, t: RunFlowT): string | null => {
   if (!label) return null;
@@ -162,18 +164,19 @@ const metadataString = (node: RunFlowNode, key: string): string | null => {
 
 const dataTypeFromNode = (node: RunFlowNode): string | null => metadataString(node, 'data_type');
 
-const topologyParentIdFromNode = (node: RunFlowNode): string | null => metadataString(node, 'topologyParentId');
+const topologyParentIdFromNode = (node: RunFlowNode): string | null =>
+  metadataString(node, 'topologyParentId');
 
-const topologyRoleFromNode = (node: RunFlowNode): string | null => metadataString(node, 'topologyRole');
+const topologyRoleFromNode = (node: RunFlowNode): string | null =>
+  metadataString(node, 'topologyRole');
 
 const topologyOrderFromNode = (node: RunFlowNode): number | null => {
   const value = node.metadata?.topologyOrder;
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 };
 
-const isExpandedProviderGroup = (node: RunFlowNode, expandedNodeIds?: Set<string>): boolean => (
-  isExpandableNode(node) && (expandedNodeIds?.has(node.id) || node.metadata?.expanded === true)
-);
+const isExpandedProviderGroup = (node: RunFlowNode, expandedNodeIds?: Set<string>): boolean =>
+  isExpandableNode(node) && (expandedNodeIds?.has(node.id) || node.metadata?.expanded === true);
 
 const portPoint = (node: PositionedNode, side: EdgePort, offset = 0): PortPoint => {
   if (side === 'top') {
@@ -203,7 +206,11 @@ const chooseEdgePorts = (
       : { startSide: 'top', endSide: 'bottom', vertical: true };
   }
 
-  if ((edge.kind === 'fallback' || edge.kind === 'retry') && isVerticalRelation && Math.abs(to.x - from.x) < DEFAULT_LANE_WIDTH * 1.25) {
+  if (
+    (edge.kind === 'fallback' || edge.kind === 'retry') &&
+    isVerticalRelation &&
+    Math.abs(to.x - from.x) < DEFAULT_LANE_WIDTH * 1.25
+  ) {
     return to.y >= from.y
       ? { startSide: 'bottom', endSide: 'top', vertical: true }
       : { startSide: 'top', endSide: 'bottom', vertical: true };
@@ -215,7 +222,10 @@ const chooseEdgePorts = (
 };
 
 const orthogonalPath = (start: PortPoint, end: PortPoint): string => {
-  if ((start.side === 'top' || start.side === 'bottom') && (end.side === 'top' || end.side === 'bottom')) {
+  if (
+    (start.side === 'top' || start.side === 'bottom') &&
+    (end.side === 'top' || end.side === 'bottom')
+  ) {
     if (Math.abs(start.x - end.x) < 1) {
       return `M ${start.x} ${start.y} V ${end.y}`;
     }
@@ -248,8 +258,10 @@ const compareLaneNodes = (
     const leftTime = nodeTimeOrder(left);
     const rightTime = nodeTimeOrder(right);
     if (leftTime !== null || rightTime !== null) {
-      return (leftTime ?? Number.MAX_SAFE_INTEGER) - (rightTime ?? Number.MAX_SAFE_INTEGER)
-        || getNodeDisplayOrder(left, leftOriginal) - getNodeDisplayOrder(right, rightOriginal);
+      return (
+        (leftTime ?? Number.MAX_SAFE_INTEGER) - (rightTime ?? Number.MAX_SAFE_INTEGER) ||
+        getNodeDisplayOrder(left, leftOriginal) - getNodeDisplayOrder(right, rightOriginal)
+      );
     }
   }
   return getNodeDisplayOrder(left, leftOriginal) - getNodeDisplayOrder(right, rightOriginal);
@@ -277,14 +289,18 @@ const buildDataSourceBlocks = (
       return;
     }
     const explicitParentId = topologyParentIdFromNode(node);
-    const providerAttemptLike = topologyRoleFromNode(node) === 'provider_attempt'
-      || Boolean(explicitParentId)
-      || node.id.startsWith('provider_');
+    const providerAttemptLike =
+      topologyRoleFromNode(node) === 'provider_attempt' ||
+      Boolean(explicitParentId) ||
+      node.id.startsWith('provider_');
     const dataType = dataTypeFromNode(node);
     const fallbackGroup = dataType ? expandedGroupByDataType.get(dataType) : null;
-    const groupId = explicitParentId && expandedGroupById.has(explicitParentId)
-      ? explicitParentId
-      : (providerAttemptLike ? fallbackGroup?.id : undefined);
+    const groupId =
+      explicitParentId && expandedGroupById.has(explicitParentId)
+        ? explicitParentId
+        : providerAttemptLike
+          ? fallbackGroup?.id
+          : undefined;
     if (!groupId || !expandedGroupById.has(groupId)) {
       return;
     }
@@ -302,11 +318,15 @@ const buildDataSourceBlocks = (
     if (!isExpandedProviderGroup(node, expandedNodeIds)) {
       return { id: node.id, nodes: [node] };
     }
-    const attempts = [...(attemptsByGroupId.get(node.id) || [])].sort((left, right) => (
-      (topologyOrderFromNode(left) ?? Number.MAX_SAFE_INTEGER) - (topologyOrderFromNode(right) ?? Number.MAX_SAFE_INTEGER)
-      || (nodeTimeOrder(left) ?? Number.MAX_SAFE_INTEGER) - (nodeTimeOrder(right) ?? Number.MAX_SAFE_INTEGER)
-      || getNodeDisplayOrder(left, originalIndex.get(left.id) ?? 0) - getNodeDisplayOrder(right, originalIndex.get(right.id) ?? 0)
-    ));
+    const attempts = [...(attemptsByGroupId.get(node.id) || [])].sort(
+      (left, right) =>
+        (topologyOrderFromNode(left) ?? Number.MAX_SAFE_INTEGER) -
+          (topologyOrderFromNode(right) ?? Number.MAX_SAFE_INTEGER) ||
+        (nodeTimeOrder(left) ?? Number.MAX_SAFE_INTEGER) -
+          (nodeTimeOrder(right) ?? Number.MAX_SAFE_INTEGER) ||
+        getNodeDisplayOrder(left, originalIndex.get(left.id) ?? 0) -
+          getNodeDisplayOrder(right, originalIndex.get(right.id) ?? 0),
+    );
     return { id: node.id, nodes: [node, ...attempts] };
   });
 };
@@ -327,7 +347,9 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
     const knownLaneIds = new Set(sortedLanes.map((lane) => lane.id));
     const extraLanes = nodes
       .map((node) => node.lane)
-      .filter((laneId, index, values) => !knownLaneIds.has(laneId) && values.indexOf(laneId) === index)
+      .filter(
+        (laneId, index, values) => !knownLaneIds.has(laneId) && values.indexOf(laneId) === index,
+      )
       .map((laneId, index) => ({
         id: laneId,
         label: laneId,
@@ -355,7 +377,11 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
       nodeById.set(node.id, node);
     });
 
-    const dataSourceBlocks = buildDataSourceBlocks(grouped.get('data_source') || [], originalIndex, expandedNodeIds);
+    const dataSourceBlocks = buildDataSourceBlocks(
+      grouped.get('data_source') || [],
+      originalIndex,
+      expandedNodeIds,
+    );
     const dataSourceNodeSequence = dataSourceBlocks.flatMap((block) => block.nodes);
     const expandedGroupIdByAttemptId = new Map<string, string>();
     dataSourceBlocks.forEach((block) => {
@@ -377,11 +403,12 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
 
     const laneOrderByNode = new Map<string, number>();
     laneList.forEach((lane) => {
-      const laneNodes = lane.id === 'data_source'
-        ? dataSourceNodeSequence
-        : [...(grouped.get(lane.id) || [])].sort((left, right) => (
-          compareLaneNodes(lane.id, left, right, originalIndex)
-        ));
+      const laneNodes =
+        lane.id === 'data_source'
+          ? dataSourceNodeSequence
+          : [...(grouped.get(lane.id) || [])].sort((left, right) =>
+              compareLaneNodes(lane.id, left, right, originalIndex),
+            );
       laneNodes.forEach((node, index) => {
         laneOrderByNode.set(node.id, index);
       });
@@ -412,9 +439,13 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
           const parentRow = resolvePreferredRow(parent.id);
           return parent.lane === node.lane ? parentRow + 1 : parentRow;
         });
-      const preferredRow = parentRows.length > 0
-        ? Math.max(0, Math.round(parentRows.reduce((sum, row) => sum + row, 0) / parentRows.length))
-        : baseRow;
+      const preferredRow =
+        parentRows.length > 0
+          ? Math.max(
+              0,
+              Math.round(parentRows.reduce((sum, row) => sum + row, 0) / parentRows.length),
+            )
+          : baseRow;
       const resolvedRow = Math.max(0, Math.max(baseRow - 1, preferredRow));
       preferredRows.set(nodeId, resolvedRow);
       visiting.delete(nodeId);
@@ -445,9 +476,12 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
             });
             maxY = Math.max(maxY, yCursor + height);
             yCursor += height;
-            yCursor += nodeIndex < block.nodes.length - 1
-              ? DATA_SOURCE_ATTEMPT_GAP
-              : (blockIndex < dataSourceBlocks.length - 1 ? DATA_SOURCE_BLOCK_GAP : 0);
+            yCursor +=
+              nodeIndex < block.nodes.length - 1
+                ? DATA_SOURCE_ATTEMPT_GAP
+                : blockIndex < dataSourceBlocks.length - 1
+                  ? DATA_SOURCE_BLOCK_GAP
+                  : 0;
             row += 1;
           });
         });
@@ -455,10 +489,11 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
         return;
       }
 
-      const laneNodes = [...(grouped.get(lane.id) || [])].sort((left, right) => (
-        resolvePreferredRow(left.id) - resolvePreferredRow(right.id)
-        || compareLaneNodes(lane.id, left, right, originalIndex)
-      ));
+      const laneNodes = [...(grouped.get(lane.id) || [])].sort(
+        (left, right) =>
+          resolvePreferredRow(left.id) - resolvePreferredRow(right.id) ||
+          compareLaneNodes(lane.id, left, right, originalIndex),
+      );
       const occupiedRows = new Set<number>();
       const rowHeight = getLaneRowHeight(lane.id);
       laneNodes.forEach((node) => {
@@ -491,27 +526,36 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
           x: groupNode.x - DATA_SOURCE_GROUP_X_PADDING,
           y: groupNode.y - DATA_SOURCE_GROUP_TOP_PADDING,
           width: groupNode.width + DATA_SOURCE_GROUP_X_PADDING * 2,
-          height: lastNode.y + lastNode.height - groupNode.y + DATA_SOURCE_GROUP_TOP_PADDING + DATA_SOURCE_GROUP_BOTTOM_PADDING,
+          height:
+            lastNode.y +
+            lastNode.height -
+            groupNode.y +
+            DATA_SOURCE_GROUP_TOP_PADDING +
+            DATA_SOURCE_GROUP_BOTTOM_PADDING,
         };
       })
       .filter((item): item is NonNullable<typeof item> => Boolean(item));
-    const expandedGroupBottom = expandedGroups.reduce((bottom, group) => (
-      Math.max(bottom, group.y + group.height)
-    ), 0);
+    const expandedGroupBottom = expandedGroups.reduce(
+      (bottom, group) => Math.max(bottom, group.y + group.height),
+      0,
+    );
 
-    const sortEdgesForAnchors = (edgeItems: RunFlowEdge[], fromNodeId: string) => [...edgeItems].sort((left, right) => {
-      const leftTarget = nodeById.get(left.to);
-      const rightTarget = nodeById.get(right.to);
-      const leftSource = nodeById.get(left.from);
-      const rightSource = nodeById.get(right.from);
-      const leftOther = left.from === fromNodeId ? leftTarget : leftSource;
-      const rightOther = right.from === fromNodeId ? rightTarget : rightSource;
-      const leftPosition = leftOther ? positioned.get(leftOther.id) : null;
-      const rightPosition = rightOther ? positioned.get(rightOther.id) : null;
-      return (leftPosition?.laneIndex ?? 0) - (rightPosition?.laneIndex ?? 0)
-        || (leftPosition?.row ?? 0) - (rightPosition?.row ?? 0)
-        || left.id.localeCompare(right.id);
-    });
+    const sortEdgesForAnchors = (edgeItems: RunFlowEdge[], fromNodeId: string) =>
+      [...edgeItems].sort((left, right) => {
+        const leftTarget = nodeById.get(left.to);
+        const rightTarget = nodeById.get(right.to);
+        const leftSource = nodeById.get(left.from);
+        const rightSource = nodeById.get(right.from);
+        const leftOther = left.from === fromNodeId ? leftTarget : leftSource;
+        const rightOther = right.from === fromNodeId ? rightTarget : rightSource;
+        const leftPosition = leftOther ? positioned.get(leftOther.id) : null;
+        const rightPosition = rightOther ? positioned.get(rightOther.id) : null;
+        return (
+          (leftPosition?.laneIndex ?? 0) - (rightPosition?.laneIndex ?? 0) ||
+          (leftPosition?.row ?? 0) - (rightPosition?.row ?? 0) ||
+          left.id.localeCompare(right.id)
+        );
+      });
 
     const outgoingAnchors = new Map<string, number>();
     outgoingByNode.forEach((nodeEdges, nodeId) => {
@@ -519,7 +563,10 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
       if (!node) return;
       const sortedEdges = sortEdgesForAnchors(nodeEdges, nodeId);
       sortedEdges.forEach((edge, index) => {
-        outgoingAnchors.set(edge.id, node.y + getAnchorOffset(sortedEdges.length, index, node.height));
+        outgoingAnchors.set(
+          edge.id,
+          node.y + getAnchorOffset(sortedEdges.length, index, node.height),
+        );
       });
     });
 
@@ -529,7 +576,10 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
       if (!node) return;
       const sortedEdges = sortEdgesForAnchors(nodeEdges, nodeId);
       sortedEdges.forEach((edge, index) => {
-        incomingAnchors.set(edge.id, node.y + getAnchorOffset(sortedEdges.length, index, node.height));
+        incomingAnchors.set(
+          edge.id,
+          node.y + getAnchorOffset(sortedEdges.length, index, node.height),
+        );
       });
     });
 
@@ -547,9 +597,11 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
   const selectedNode = selectedNodeId ? layout.positioned.get(selectedNodeId) : null;
   const selectedDataType = selectedNode ? dataTypeFromNode(selectedNode) : null;
   const selectedProviderGroup = selectedDataType
-    ? Array.from(layout.positioned.values()).find((node) => (
-      isExpandedProviderGroup(node, expandedNodeIds) && dataTypeFromNode(node) === selectedDataType
-    ))
+    ? Array.from(layout.positioned.values()).find(
+        (node) =>
+          isExpandedProviderGroup(node, expandedNodeIds) &&
+          dataTypeFromNode(node) === selectedDataType,
+      )
     : null;
   const selectedRelatedNodeIds = new Set<string>();
   if (selectedNodeId) {
@@ -558,7 +610,10 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
   if (selectedProviderGroup) {
     selectedRelatedNodeIds.add(selectedProviderGroup.id);
     Array.from(layout.positioned.values()).forEach((node) => {
-      if (dataTypeFromNode(node) === selectedDataType && (node.id === selectedProviderGroup.id || node.expandedGroupId === selectedProviderGroup.id)) {
+      if (
+        dataTypeFromNode(node) === selectedDataType &&
+        (node.id === selectedProviderGroup.id || node.expandedGroupId === selectedProviderGroup.id)
+      ) {
         selectedRelatedNodeIds.add(node.id);
       }
     });
@@ -573,25 +628,34 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
       }
       const trackOffset = getCenteredTrackOffset(edges.length, edgeIndex, 2);
       const ports = chooseEdgePorts(edge, from, to);
-      const startOffset = ports.startSide === 'left' || ports.startSide === 'right'
-        ? (layout.outgoingAnchors.get(edge.id) ?? from.y + from.height / 2) - (from.y + from.height / 2)
-        : trackOffset;
-      const endOffset = ports.endSide === 'left' || ports.endSide === 'right'
-        ? (layout.incomingAnchors.get(edge.id) ?? to.y + to.height / 2) - (to.y + to.height / 2)
-        : trackOffset;
+      const startOffset =
+        ports.startSide === 'left' || ports.startSide === 'right'
+          ? (layout.outgoingAnchors.get(edge.id) ?? from.y + from.height / 2) -
+            (from.y + from.height / 2)
+          : trackOffset;
+      const endOffset =
+        ports.endSide === 'left' || ports.endSide === 'right'
+          ? (layout.incomingAnchors.get(edge.id) ?? to.y + to.height / 2) - (to.y + to.height / 2)
+          : trackOffset;
       const start = portPoint(from, ports.startSide, startOffset);
       const end = portPoint(to, ports.endSide, endOffset);
       const path = orthogonalPath(start, end);
       const fromInSelectedGroup = selectedRelatedNodeIds.has(edge.from);
       const toInSelectedGroup = selectedRelatedNodeIds.has(edge.to);
-      const internallyRelated = Boolean(selectedProviderGroup && fromInSelectedGroup && toInSelectedGroup);
+      const internallyRelated = Boolean(
+        selectedProviderGroup && fromInSelectedGroup && toInSelectedGroup,
+      );
       const directlyRelated = Boolean(
-        edge.from === selectedNodeId
-        || edge.to === selectedNodeId
-        || (selectedProviderGroup && (fromInSelectedGroup || toInSelectedGroup)),
+        edge.from === selectedNodeId ||
+        edge.to === selectedNodeId ||
+        (selectedProviderGroup && (fromInSelectedGroup || toInSelectedGroup)),
       );
       const focusLevel: EdgeFocusLevel = selectedNodeId
-        ? (internallyRelated ? 'internal' : (directlyRelated ? 'direct' : 'none'))
+        ? internallyRelated
+          ? 'internal'
+          : directlyRelated
+            ? 'direct'
+            : 'none'
         : 'none';
       return {
         edge,
@@ -605,28 +669,38 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
     })
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
-  const edgePathViews = edgePaths.reduce<Array<typeof edgePaths[number] & {
-    displayLabel: string | null;
-    showLabel: boolean;
-  }>>((items, item) => {
-    const displayLabel = getEdgeLabel(item.edge.label, t);
-    const labelKey = `${item.edge.to}:${displayLabel || ''}`;
-    const duplicateLabel = items.some((existing) => (
-      existing.relatedToSelected
-      && getEdgeLabel(existing.edge.label, t)
-      && `${existing.edge.to}:${getEdgeLabel(existing.edge.label, t)}` === labelKey
-    ));
-    items.push({
-      ...item,
-      displayLabel,
-      showLabel: Boolean(
-        displayLabel
-        && (!selectedNodeId || item.relatedToSelected || item.edge.kind === 'fallback' || item.edge.kind === 'retry')
-        && !duplicateLabel,
-      ),
-    });
-    return items;
-  }, []).sort((left, right) => getEdgeFocusRank(left.focusLevel) - getEdgeFocusRank(right.focusLevel));
+  const edgePathViews = edgePaths
+    .reduce<
+      Array<
+        (typeof edgePaths)[number] & {
+          displayLabel: string | null;
+          showLabel: boolean;
+        }
+      >
+    >((items, item) => {
+      const displayLabel = getEdgeLabel(item.edge.label, t);
+      const labelKey = `${item.edge.to}:${displayLabel || ''}`;
+      const duplicateLabel = items.some(
+        (existing) =>
+          existing.relatedToSelected &&
+          getEdgeLabel(existing.edge.label, t) &&
+          `${existing.edge.to}:${getEdgeLabel(existing.edge.label, t)}` === labelKey,
+      );
+      items.push({
+        ...item,
+        displayLabel,
+        showLabel: Boolean(
+          displayLabel &&
+          (!selectedNodeId ||
+            item.relatedToSelected ||
+            item.edge.kind === 'fallback' ||
+            item.edge.kind === 'retry') &&
+          !duplicateLabel,
+        ),
+      });
+      return items;
+    }, [])
+    .sort((left, right) => getEdgeFocusRank(left.focusLevel) - getEdgeFocusRank(right.focusLevel));
 
   return (
     <div className="home-subpanel overflow-hidden p-3" data-testid="run-flow-graph">
@@ -637,7 +711,11 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {(['data', 'control', 'fallback', 'retry'] as const).map((kind) => (
-            <Badge key={kind} variant={kind === 'fallback' || kind === 'retry' ? 'warning' : 'default'} className="shadow-none">
+            <Badge
+              key={kind}
+              variant={kind === 'fallback' || kind === 'retry' ? 'warning' : 'default'}
+              className="shadow-none"
+            >
               {getRunFlowEdgeKindLabel(kind, t)}
             </Badge>
           ))}
@@ -645,10 +723,7 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
       </div>
 
       <div className="overflow-x-auto pb-2">
-        <div
-          className="relative"
-          style={{ width: layout.width, minHeight: layout.height }}
-        >
+        <div className="relative" style={{ width: layout.width, minHeight: layout.height }}>
           <svg
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-10"
@@ -669,47 +744,60 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
                 <path d="M 0 0 L 4 2 L 0 4 z" fill="currentColor" />
               </marker>
             </defs>
-            {edgePathViews.map(({ edge, path, labelX, labelY, labelAnchor, focusLevel, showLabel, displayLabel }) => (
-              <g key={edge.id} style={{ color: getEdgeStroke(edge.status) }}>
-                <path
-                  data-testid={`run-flow-edge-${edge.id}`}
-                  d={path}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={getEdgeStrokeWidth(edge, focusLevel)}
-                  strokeDasharray={edge.kind === 'retry' ? '7 5' : edge.kind === 'fallback' ? '4 4' : undefined}
-                  markerEnd={`url(#${arrowId}-arrow)`}
-                  opacity={getEdgeOpacity(selectedNodeId, focusLevel)}
-                />
-                {showLabel ? (
-                  <text
-                    x={labelX}
-                    y={labelY}
-                    textAnchor={labelAnchor}
-                    className="fill-muted-text text-[10px]"
-                    style={{ paintOrder: 'stroke', stroke: 'hsl(var(--card))', strokeWidth: 4 }}
-                  >
-                    {compactText(displayLabel, 22)}
-                  </text>
-                ) : null}
-              </g>
-            ))}
+            {edgePathViews.map(
+              ({
+                edge,
+                path,
+                labelX,
+                labelY,
+                labelAnchor,
+                focusLevel,
+                showLabel,
+                displayLabel,
+              }) => (
+                <g key={edge.id} style={{ color: getEdgeStroke(edge.status) }}>
+                  <path
+                    data-testid={`run-flow-edge-${edge.id}`}
+                    d={path}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={getEdgeStrokeWidth(edge, focusLevel)}
+                    strokeDasharray={
+                      edge.kind === 'retry' ? '7 5' : edge.kind === 'fallback' ? '4 4' : undefined
+                    }
+                    markerEnd={`url(#${arrowId}-arrow)`}
+                    opacity={getEdgeOpacity(selectedNodeId, focusLevel)}
+                  />
+                  {showLabel ? (
+                    <text
+                      x={labelX}
+                      y={labelY}
+                      textAnchor={labelAnchor}
+                      className="fill-muted-text text-[10px]"
+                      style={{ paintOrder: 'stroke', stroke: 'hsl(var(--card))', strokeWidth: 4 }}
+                    >
+                      {compactText(displayLabel, 22)}
+                    </text>
+                  ) : null}
+                </g>
+              ),
+            )}
           </svg>
 
           {laneList.map((lane) => {
             const metrics = getLaneMetrics(lane.id);
             const left = layout.laneOffsets.get(lane.id) ?? LEFT_PADDING;
             return (
-            <div
-              key={`${lane.id}-band`}
-              aria-hidden="true"
-              className="absolute top-0 z-0 rounded-lg border border-subtle/70 bg-base/20"
-              style={{
-                left: left - 8,
-                width: metrics.nodeWidth + 16,
-                height: layout.height,
-              }}
-            />
+              <div
+                key={`${lane.id}-band`}
+                aria-hidden="true"
+                className="absolute top-0 z-0 rounded-lg border border-subtle/70 bg-base/20"
+                style={{
+                  left: left - 8,
+                  width: metrics.nodeWidth + 16,
+                  height: layout.height,
+                }}
+              />
             );
           })}
 
@@ -733,13 +821,13 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
             const metrics = getLaneMetrics(lane.id);
             const left = layout.laneOffsets.get(lane.id) ?? LEFT_PADDING;
             return (
-            <div
-              key={lane.id}
-              className="absolute top-0 z-20 rounded-lg border border-subtle bg-base/75 px-3 py-2 text-xs font-medium text-secondary-text backdrop-blur-sm"
-              style={{ left, width: metrics.nodeWidth }}
-            >
-              {lane.label}
-            </div>
+              <div
+                key={lane.id}
+                className="absolute top-0 z-20 rounded-lg border border-subtle bg-base/75 px-3 py-2 text-xs font-medium text-secondary-text backdrop-blur-sm"
+                style={{ left, width: metrics.nodeWidth }}
+              >
+                {lane.label}
+              </div>
             );
           })}
 
@@ -770,7 +858,10 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
                   data-testid={`run-flow-node-${node.id}`}
                   onClick={() => onSelectNode?.(node)}
                   aria-pressed={selected}
-                  aria-label={t('runFlow.graph.nodeAria', { label: node.label, status: statusLabel })}
+                  aria-label={t('runFlow.graph.nodeAria', {
+                    label: node.label,
+                    status: statusLabel,
+                  })}
                   data-layout-lane={node.laneIndex}
                   data-layout-row={node.row}
                   className={`box-border flex max-w-full min-w-0 flex-col items-start overflow-hidden rounded-lg border-2 text-left backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-primary/60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan/15 ${nodeDensityClass} ${nodeStateClass} ${
@@ -780,9 +871,13 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
                 >
                   <span className="flex w-full min-w-0 items-start justify-between gap-2">
                     <span className="min-w-0 max-w-full overflow-hidden">
-                      <span className="block max-w-full truncate text-sm font-semibold text-foreground">{node.label}</span>
+                      <span className="block max-w-full truncate text-sm font-semibold text-foreground">
+                        {node.label}
+                      </span>
                       {node.provider ? (
-                        <span className="mt-0.5 block max-w-full truncate text-xs text-muted-text">{node.provider}</span>
+                        <span className="mt-0.5 block max-w-full truncate text-xs text-muted-text">
+                          {node.provider}
+                        </span>
                       ) : null}
                     </span>
                     <StatusDot tone={style.tone} pulse={style.pulse} className="mt-1 h-2 w-2" />
@@ -792,7 +887,9 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
                       {statusLabel}
                     </Badge>
                     {typeof node.durationMs === 'number' ? (
-                      <span className="min-w-0 truncate text-[11px] text-muted-text">{formatDuration(node.durationMs, t)}</span>
+                      <span className="min-w-0 truncate text-[11px] text-muted-text">
+                        {formatDuration(node.durationMs, t)}
+                      </span>
                     ) : null}
                   </span>
                   {node.startedAt ? (
@@ -805,7 +902,11 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
                   <button
                     type="button"
                     data-testid={`run-flow-node-${node.id}-toggle`}
-                    aria-label={expanded ? t('runFlow.graph.collapseNode', { label: node.label }) : t('runFlow.graph.expandNode', { label: node.label })}
+                    aria-label={
+                      expanded
+                        ? t('runFlow.graph.collapseNode', { label: node.label })
+                        : t('runFlow.graph.expandNode', { label: node.label })
+                    }
                     aria-expanded={expanded}
                     onClick={(event) => {
                       event.stopPropagation();

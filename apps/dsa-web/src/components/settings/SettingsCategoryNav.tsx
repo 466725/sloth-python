@@ -23,7 +23,9 @@ export const SettingsCategoryNav: React.FC<SettingsCategoryNavProps> = ({
   return (
     <div className="h-full rounded-[1.5rem] border settings-border bg-card/94 p-4 shadow-soft-card-strong backdrop-blur-sm">
       <div className="mb-4">
-        <p className="settings-accent-text text-xs font-semibold uppercase tracking-[0.3em]">{t('settings.categoryNavTitle')}</p>
+        <p className="settings-accent-text text-xs font-semibold uppercase tracking-[0.3em]">
+          {t('settings.categoryNavTitle')}
+        </p>
       </div>
 
       <div className="space-y-2.5">
@@ -31,7 +33,11 @@ export const SettingsCategoryNav: React.FC<SettingsCategoryNavProps> = ({
           const isActive = category.category === activeCategory;
           const count = (itemsByCategory[category.category] || []).length;
           const title = getCategoryTitle(category.category, category.title, language);
-          const description = getCategoryDescription(category.category, category.description, language);
+          const description = getCategoryDescription(
+            category.category,
+            category.description,
+            language,
+          );
 
           return (
             <button
@@ -47,17 +53,33 @@ export const SettingsCategoryNav: React.FC<SettingsCategoryNavProps> = ({
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className={cn('text-sm font-semibold tracking-tight', isActive ? 'text-foreground' : 'text-secondary-text')}>
+                  <p
+                    className={cn(
+                      'text-sm font-semibold tracking-tight',
+                      isActive ? 'text-foreground' : 'text-secondary-text',
+                    )}
+                  >
                     {title}
                   </p>
                   {description ? (
-                    <p className={cn('mt-1 line-clamp-2 text-xs leading-5', isActive ? 'text-secondary-text' : 'text-muted-text')}>{description}</p>
+                    <p
+                      className={cn(
+                        'mt-1 line-clamp-2 text-xs leading-5',
+                        isActive ? 'text-secondary-text' : 'text-muted-text',
+                      )}
+                    >
+                      {description}
+                    </p>
                   ) : null}
                 </div>
                 <Badge
                   variant={isActive ? 'info' : 'default'}
                   size="sm"
-                  className={isActive ? 'settings-accent-badge border-[hsl(var(--primary)/0.36)]' : 'border-[var(--settings-border)] bg-[var(--settings-surface-hover)] text-muted-text'}
+                  className={
+                    isActive
+                      ? 'settings-accent-badge border-[hsl(var(--primary)/0.36)]'
+                      : 'border-[var(--settings-border)] bg-[var(--settings-surface-hover)] text-muted-text'
+                  }
                 >
                   {count}
                 </Badge>

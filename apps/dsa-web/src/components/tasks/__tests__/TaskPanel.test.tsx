@@ -106,12 +106,7 @@ describe('TaskPanel', () => {
 
   it('opens the run-flow view from an active task icon button', () => {
     const onOpenRunFlow = vi.fn();
-    render(
-      <TaskPanel
-        tasks={[baseTask]}
-        onOpenRunFlow={onOpenRunFlow}
-      />,
-    );
+    render(<TaskPanel tasks={[baseTask]} onOpenRunFlow={onOpenRunFlow} />);
 
     fireEvent.click(screen.getByRole('button', { name: '查看 贵州茅台 运行流' }));
 

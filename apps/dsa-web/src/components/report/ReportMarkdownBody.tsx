@@ -33,8 +33,6 @@ export const ReportMarkdownBody: React.FC<ReportMarkdownBodyProps> = ({
       ${className}
     `}
   >
-    <Markdown remarkPlugins={[remarkGfm]}>
-      {content}
-    </Markdown>
+    <Markdown remarkPlugins={[remarkGfm]}>{content}</Markdown>
   </div>
 );

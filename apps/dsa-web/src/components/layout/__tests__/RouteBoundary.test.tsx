@@ -10,29 +10,29 @@ vi.mock('../../../stores/agentChatStore', () => {
   const state = { completionBadge: false };
 
   return {
-    useAgentChatStore: (selector?: (value: typeof state) => unknown) => (
-      selector ? selector(state) : state
-    ),
+    useAgentChatStore: (selector?: (value: typeof state) => unknown) =>
+      selector ? selector(state) : state,
   };
 });
 
 describe('RouteOutletBoundary', () => {
   it('catches rejected lazy route imports inside the shell and resets on navigation', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const BrokenLazyRoute = lazy(() => (
-      Promise.reject(new Error('chunk load failed')) as Promise<{ default: React.ComponentType }>
-    ));
+    const BrokenLazyRoute = lazy(
+      () =>
+        Promise.reject(new Error('chunk load failed')) as Promise<{ default: React.ComponentType }>,
+    );
 
     try {
       render(
         <MemoryRouter initialEntries={['/chat']}>
           <Routes>
             <Route
-              element={(
+              element={
                 <Shell>
                   <RouteOutletBoundary />
                 </Shell>
-              )}
+              }
             >
               <Route path="/chat" element={<BrokenLazyRoute />} />
               <Route path="/" element={<div data-testid="home-page">Home</div>} />

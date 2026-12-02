@@ -61,11 +61,13 @@ const maxTime = (nodes: RunFlowNode[]): string | null => {
 };
 
 const sumDuration = (nodes: RunFlowNode[]): number | null => {
-  const total = nodes.reduce((sum, node) => (
-    typeof node.durationMs === 'number' && Number.isFinite(node.durationMs)
-      ? sum + node.durationMs
-      : sum
-  ), 0);
+  const total = nodes.reduce(
+    (sum, node) =>
+      typeof node.durationMs === 'number' && Number.isFinite(node.durationMs)
+        ? sum + node.durationMs
+        : sum,
+    0,
+  );
   return total > 0 ? total : null;
 };
 
@@ -75,7 +77,9 @@ const firstDefinedRecordCount = (nodes: RunFlowNode[]): number | null => {
 };
 
 const metadataString = (node: RunFlowNode, ...keys: string[]): string | null => {
-  const value = keys.map((key) => node.metadata?.[key]).find((item) => typeof item === 'string' && item.trim());
+  const value = keys
+    .map((key) => node.metadata?.[key])
+    .find((item) => typeof item === 'string' && item.trim());
   return typeof value === 'string' ? value.trim() : null;
 };
 
@@ -89,14 +93,12 @@ const contextBlockKeyFromNode = (node: RunFlowNode): string | null => {
   return typeof value === 'string' && value.trim() ? value.trim() : null;
 };
 
-const isProviderAttemptNode = (node: RunFlowNode): boolean => (
-  node.lane === 'data_source'
-  && (node.id.startsWith('provider_') || Boolean(dataTypeFromNode(node)))
-);
+const isProviderAttemptNode = (node: RunFlowNode): boolean =>
+  node.lane === 'data_source' &&
+  (node.id.startsWith('provider_') || Boolean(dataTypeFromNode(node)));
 
-const isContextBlockNode = (node: RunFlowNode): boolean => (
-  node.id.startsWith('context_block_') || Boolean(contextBlockKeyFromNode(node))
-);
+const isContextBlockNode = (node: RunFlowNode): boolean =>
+  node.id.startsWith('context_block_') || Boolean(contextBlockKeyFromNode(node));
 
 const labelForDataType = (dataType: string, nodes: RunFlowNode[]): string => {
   const firstLabel = nodes.find((node) => node.label)?.label || dataType;
@@ -113,12 +115,20 @@ const groupStatus = (nodes: RunFlowNode[], edges: RunFlowEdge[]): RunFlowStatus 
   const hasSuccess = statuses.includes('success');
   const hasFailedOrTimeout = statuses.some((status) => status === 'failed' || status === 'timeout');
   const hasFallbackAttempt = statuses.includes('fallback');
-  const hasRecoveryTransition = edges.some((edge) => edge.kind === 'fallback' || edge.kind === 'retry');
-  if (hasSuccess && (hasFailedOrTimeout || hasFallbackAttempt) && hasRecoveryTransition) return 'fallback';
-  if (hasSuccess && statuses.some((status) => ['failed', 'timeout', 'degraded', 'fallback'].includes(status))) return 'degraded';
-  return statuses.reduce<RunFlowStatus>((winner, status) => (
-    statusRank(status) > statusRank(winner) ? status : winner
-  ), 'unknown');
+  const hasRecoveryTransition = edges.some(
+    (edge) => edge.kind === 'fallback' || edge.kind === 'retry',
+  );
+  if (hasSuccess && (hasFailedOrTimeout || hasFallbackAttempt) && hasRecoveryTransition)
+    return 'fallback';
+  if (
+    hasSuccess &&
+    statuses.some((status) => ['failed', 'timeout', 'degraded', 'fallback'].includes(status))
+  )
+    return 'degraded';
+  return statuses.reduce<RunFlowStatus>(
+    (winner, status) => (statusRank(status) > statusRank(winner) ? status : winner),
+    'unknown',
+  );
 };
 
 const countByStatus = (nodes: RunFlowNode[], status: RunFlowStatus): number =>
@@ -141,13 +151,16 @@ const buildProviderGroupNode = (
   attemptEdges: RunFlowEdge[],
   expanded: boolean,
 ): RunFlowNode => {
-  const sortedAttempts = [...attempts].sort((left, right) => (
-    (nodeTime(left) ?? Number.MAX_SAFE_INTEGER) - (nodeTime(right) ?? Number.MAX_SAFE_INTEGER)
-  ));
+  const sortedAttempts = [...attempts].sort(
+    (left, right) =>
+      (nodeTime(left) ?? Number.MAX_SAFE_INTEGER) - (nodeTime(right) ?? Number.MAX_SAFE_INTEGER),
+  );
   const fallbackCount = transitionCount(attemptEdges, 'fallback');
   const retryCount = transitionCount(attemptEdges, 'retry');
   const successCount = countByStatus(sortedAttempts, 'success');
-  const failedCount = sortedAttempts.filter((node) => ['failed', 'timeout'].includes(node.status)).length;
+  const failedCount = sortedAttempts.filter((node) =>
+    ['failed', 'timeout'].includes(node.status),
+  ).length;
   const providerChain = compactProviderChain(sortedAttempts);
   const label = labelForDataType(dataType, sortedAttempts);
   return {
@@ -188,7 +201,10 @@ const buildProviderGroupNode = (
   };
 };
 
-const attachContextBlocksToPack = (node: RunFlowNode, contextBlocks: RunFlowNode[]): RunFlowNode => {
+const attachContextBlocksToPack = (
+  node: RunFlowNode,
+  contextBlocks: RunFlowNode[],
+): RunFlowNode => {
   if (node.id !== 'context_pack' || contextBlocks.length === 0) return node;
   const statusCounts = contextBlocks.reduce<Record<string, number>>((counts, block) => {
     counts[block.status] = (counts[block.status] || 0) + 1;
@@ -220,7 +236,9 @@ export const buildRunFlowTopologyModel = (
   options: RunFlowTopologyOptions = {},
 ): RunFlowTopologyModel => {
   const providerAttempts = snapshot.nodes.filter(isProviderAttemptNode);
-  const contextBlocks = snapshot.nodes.filter((node) => isContextBlockNode(node) && !isProviderAttemptNode(node));
+  const contextBlocks = snapshot.nodes.filter(
+    (node) => isContextBlockNode(node) && !isProviderAttemptNode(node),
+  );
   const nodeIdMap = new Map<string, string>();
 
   snapshot.nodes.forEach((node) => {
@@ -233,7 +251,14 @@ export const buildRunFlowTopologyModel = (
   const attemptsByDataType = new Map<string, RunFlowNode[]>();
   const attemptDataTypeById = new Map<string, string>();
   providerAttempts.forEach((node) => {
-    const dataType = dataTypeFromNode(node) || node.id.replace(/^provider_/, '').split('_').slice(0, -2).join('_') || 'provider';
+    const dataType =
+      dataTypeFromNode(node) ||
+      node.id
+        .replace(/^provider_/, '')
+        .split('_')
+        .slice(0, -2)
+        .join('_') ||
+      'provider';
     const group = attemptsByDataType.get(dataType) || [];
     group.push(node);
     attemptsByDataType.set(dataType, group);
@@ -242,16 +267,21 @@ export const buildRunFlowTopologyModel = (
     nodeIdMap.set(node.id, options.expandedGroupIds?.has(groupId) ? node.id : groupId);
   });
 
-  const attemptTopologyById = new Map<string, {
-    dataType: string;
-    groupId: string;
-    order: number;
-  }>();
+  const attemptTopologyById = new Map<
+    string,
+    {
+      dataType: string;
+      groupId: string;
+      order: number;
+    }
+  >();
   attemptsByDataType.forEach((attempts, dataType) => {
     [...attempts]
-      .sort((left, right) => (
-        (nodeTime(left) ?? Number.MAX_SAFE_INTEGER) - (nodeTime(right) ?? Number.MAX_SAFE_INTEGER)
-      ))
+      .sort(
+        (left, right) =>
+          (nodeTime(left) ?? Number.MAX_SAFE_INTEGER) -
+          (nodeTime(right) ?? Number.MAX_SAFE_INTEGER),
+      )
       .forEach((node, index) => {
         attemptTopologyById.set(node.id, {
           dataType,
@@ -261,12 +291,21 @@ export const buildRunFlowTopologyModel = (
       });
   });
 
-  const providerGroupNodes = Array.from(attemptsByDataType.entries()).map(([dataType, attempts]) => {
-    const attemptIds = new Set(attempts.map((node) => node.id));
-    const attemptEdges = snapshot.edges.filter((edge) => attemptIds.has(edge.from) && attemptIds.has(edge.to));
-    const groupId = `${PROVIDER_GROUP_PREFIX}${dataType}`;
-    return buildProviderGroupNode(dataType, attempts, attemptEdges, Boolean(options.expandedGroupIds?.has(groupId)));
-  });
+  const providerGroupNodes = Array.from(attemptsByDataType.entries()).map(
+    ([dataType, attempts]) => {
+      const attemptIds = new Set(attempts.map((node) => node.id));
+      const attemptEdges = snapshot.edges.filter(
+        (edge) => attemptIds.has(edge.from) && attemptIds.has(edge.to),
+      );
+      const groupId = `${PROVIDER_GROUP_PREFIX}${dataType}`;
+      return buildProviderGroupNode(
+        dataType,
+        attempts,
+        attemptEdges,
+        Boolean(options.expandedGroupIds?.has(groupId)),
+      );
+    },
+  );
 
   const collapsedProviderIds = providerAttempts
     .filter((node) => {
@@ -306,7 +345,11 @@ export const buildRunFlowTopologyModel = (
   snapshot.edges.forEach((edge) => {
     const fromDataType = attemptDataTypeById.get(edge.from);
     const toDataType = attemptDataTypeById.get(edge.to);
-    if (toDataType && options.expandedGroupIds?.has(`${PROVIDER_GROUP_PREFIX}${toDataType}`) && !fromDataType) {
+    if (
+      toDataType &&
+      options.expandedGroupIds?.has(`${PROVIDER_GROUP_PREFIX}${toDataType}`) &&
+      !fromDataType
+    ) {
       return;
     }
     const from = nodeIdMap.get(edge.from) || edge.from;
@@ -319,7 +362,10 @@ export const buildRunFlowTopologyModel = (
       id: existing?.id || `topology_${edgeByKey.size + 1}_${from}_${to}_${edge.kind}`,
       from,
       to,
-      status: existing && statusRank(existing.status) > statusRank(edge.status) ? existing.status : edge.status,
+      status:
+        existing && statusRank(existing.status) > statusRank(edge.status)
+          ? existing.status
+          : edge.status,
       label: existing?.label || edge.label,
       message: existing?.message || edge.message,
     };
@@ -329,9 +375,10 @@ export const buildRunFlowTopologyModel = (
   attemptsByDataType.forEach((attempts, dataType) => {
     const groupId = `${PROVIDER_GROUP_PREFIX}${dataType}`;
     if (!visibleNodeIds.has(groupId)) return;
-    const sortedAttempts = [...attempts].sort((left, right) => (
-      (nodeTime(left) ?? Number.MAX_SAFE_INTEGER) - (nodeTime(right) ?? Number.MAX_SAFE_INTEGER)
-    ));
+    const sortedAttempts = [...attempts].sort(
+      (left, right) =>
+        (nodeTime(left) ?? Number.MAX_SAFE_INTEGER) - (nodeTime(right) ?? Number.MAX_SAFE_INTEGER),
+    );
     const groupNode = providerGroupNodes.find((node) => node.id === groupId);
     if (!edgeByKey.has(`task_queue->${groupId}:control`) && visibleNodeIds.has('task_queue')) {
       edgeByKey.set(`task_queue->${groupId}:control`, {

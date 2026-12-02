@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 @config "../tailwind.config.js";
 /* Tailwind v4 strategy: keep theme extensions in tailwind.config.js via @config until a dedicated @theme/@utility migration. */
 
@@ -8,9 +8,9 @@
 :root {
   /* Typography */
   font-family:
-    "Inter",
-    "SF Pro Display",
-    "Segoe UI",
+    'Inter',
+    'SF Pro Display',
+    'Segoe UI',
     system-ui,
     -apple-system,
     sans-serif;
@@ -168,14 +168,16 @@
   --home-panel-gradient-mid: hsl(247 84% 66% / 0.08);
   --home-panel-gradient-end: hsl(218 22% 78% / 0.08);
   --home-panel-selected-shadow:
-    0 0 0 1px hsl(193 100% 43% / 0.08),
-    0 10px 24px hsl(220 24% 36% / 0.1);
+    0 0 0 1px hsl(193 100% 43% / 0.08), 0 10px 24px hsl(220 24% 36% / 0.1);
   --home-panel-subtle-bg: hsl(214 32% 98% / 0.98);
   --home-panel-subtle-bg-hover: hsl(214 36% 96% / 0.99);
   --home-history-item-bg: hsl(0 0% 100% / 0.82);
   --home-history-item-hover-bg: hsl(214 34% 96% / 0.99);
-  --home-history-item-selected-bg:
-    linear-gradient(180deg, hsl(193 100% 43% / 0.08), hsl(214 42% 96% / 0.98));
+  --home-history-item-selected-bg: linear-gradient(
+    180deg,
+    hsl(193 100% 43% / 0.08),
+    hsl(214 42% 96% / 0.98)
+  );
   --home-divider-border: hsl(218 24% 84% / 0.9);
   --home-surface-button-bg: hsl(214 36% 97% / 0.98);
   --home-surface-button-bg-hover: hsl(214 40% 95% / 0.99);
@@ -187,7 +189,8 @@
   --home-prose-blockquote-border: hsl(247 84% 66% / 0.28);
   --home-prose-blockquote-bg: hsl(247 84% 66% / 0.08);
   --home-panel-shadow: 0 14px 32px hsl(220 22% 34% / 0.08), 0 4px 10px hsl(220 18% 28% / 0.04);
-  --home-panel-shadow-hover: 0 18px 40px hsl(220 24% 32% / 0.12), 0 6px 16px hsl(220 20% 28% / 0.06);
+  --home-panel-shadow-hover:
+    0 18px 40px hsl(220 24% 32% / 0.12), 0 6px 16px hsl(220 20% 28% / 0.06);
   --home-hero-border: hsl(193 100% 43% / 0.32);
   --home-hero-gradient-start: hsl(193 100% 43% / 0.24);
   --home-hero-gradient-mid: hsl(247 84% 66% / 0.14);
@@ -201,7 +204,8 @@
 
   /* Shadows (using HSL format) */
   --shadow-soft-card: 0 12px 24px hsl(220 20% 34% / 0.09), 0 3px 8px hsl(220 16% 28% / 0.05);
-  --shadow-soft-card-strong: 0 18px 34px hsl(220 20% 32% / 0.12), 0 6px 16px hsl(220 16% 28% / 0.07);
+  --shadow-soft-card-strong:
+    0 18px 34px hsl(220 20% 32% / 0.12), 0 6px 16px hsl(220 16% 28% / 0.07);
   --settings-surface: hsl(0 0% 100% / 0.97);
   --settings-surface-hover: hsl(214 44% 95% / 0.99);
   --settings-surface-strong: hsl(0 0% 100% / 0.99);
@@ -215,8 +219,11 @@
   --settings-border-overlay: hsl(218 22% 72% / 0.92);
   --settings-accent-shadow: hsl(190 100% 50% / 0.08);
   --settings-primary-border: hsl(190 100% 50% / 0.26);
-  --settings-primary-gradient:
-    linear-gradient(135deg, hsl(190 100% 50% / 0.96), hsl(191 100% 40% / 0.96));
+  --settings-primary-gradient: linear-gradient(
+    135deg,
+    hsl(190 100% 50% / 0.96),
+    hsl(191 100% 40% / 0.96)
+  );
   --settings-primary-text: hsl(205 71% 6%);
   --settings-primary-shadow: hsl(190 100% 50% / 0.2);
   --settings-primary-shadow-hover: hsl(190 100% 50% / 0.22);
@@ -233,17 +240,16 @@
   --input-surface-border-focus: hsl(var(--primary) / 0.38);
   --input-surface-focus-ring: 0 0 0 4px hsl(var(--primary) / 0.15);
   --settings-input-rest-border: hsl(218 22% 82% / 0.72);
-  --gradient-primary:
-    linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.74));
+  --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.74));
 
   /* Chat UI Tokens (Light) */
-  --chat-avatar-user-bg: hsl(var(--primary) / 0.5 );
+  --chat-avatar-user-bg: hsl(var(--primary) / 0.5);
   --chat-avatar-user-fg: #041118;
   --chat-avatar-user-border: hsl(var(--primary) / 0.3);
   --chat-avatar-ai-bg: hsl(var(--primary) / 0.1);
-  --chat-avatar-ai-fg: hsl(var(--foreground)/ 0.8 );
+  --chat-avatar-ai-fg: hsl(var(--foreground)/0.8);
   --chat-avatar-ai-border: hsl(var(--primary) / 0.2);
-  
+
   --chat-bubble-user-bg: hsl(var(--primary) / 0.1);
   --chat-bubble-user-border: hsl(var(--primary) / 0.2);
   --chat-bubble-ai-bg: hsl(var(--card) / 0.85);
@@ -252,15 +258,14 @@
   /* Backtest专用 */
   --backtest-border-dim: hsl(var(--foreground) / 0.05);
   --backtest-border-subtle: hsl(var(--foreground) / 0.06);
-  --backtest-border-light: hsl(var(--foreground) / 0.10);
-  --backtest-border-cyan-soft: hsl(var(--primary) / 0.40);
-  --backtest-bg-cyan-subtle: hsl(var(--primary) / 0.10);
+  --backtest-border-light: hsl(var(--foreground) / 0.1);
+  --backtest-border-cyan-soft: hsl(var(--primary) / 0.4);
+  --backtest-bg-cyan-subtle: hsl(var(--primary) / 0.1);
   --backtest-shadow-cyan-glow: 0 0 8px hsl(var(--primary) / 0.15);
-  --backtest-shadow-cyan-glow-strong: 0 0 4px hsl(var(--primary) / 0.60);
-  --backtest-spinner-track: hsl(var(--primary) / 0.20);
+  --backtest-shadow-cyan-glow-strong: 0 0 4px hsl(var(--primary) / 0.6);
+  --backtest-spinner-track: hsl(var(--primary) / 0.2);
   --backtest-spinner-head: hsl(var(--primary));
   --backtest-table-bg: hsl(var(--card) / 0.72);
-
 }
 
 .dark {
@@ -405,14 +410,16 @@
   --home-panel-gradient-mid: hsl(247 84% 72% / 0.24);
   --home-panel-gradient-end: hsl(var(--foreground) / 0.08);
   --home-panel-selected-shadow:
-    0 0 0 1px hsl(var(--primary) / 0.14),
-    0 4px 16px hsl(var(--primary) / 0.16);
+    0 0 0 1px hsl(var(--primary) / 0.14), 0 4px 16px hsl(var(--primary) / 0.16);
   --home-panel-subtle-bg: hsl(var(--foreground) / 0.03);
   --home-panel-subtle-bg-hover: hsl(var(--foreground) / 0.05);
   --home-history-item-bg: hsl(var(--foreground) / 0.03);
   --home-history-item-hover-bg: hsl(var(--foreground) / 0.06);
-  --home-history-item-selected-bg:
-    linear-gradient(180deg, hsl(247 84% 72% / 0.14), hsl(var(--primary) / 0.1));
+  --home-history-item-selected-bg: linear-gradient(
+    180deg,
+    hsl(247 84% 72% / 0.14),
+    hsl(var(--primary) / 0.1)
+  );
   --home-divider-border: hsl(var(--foreground) / 0.1);
   --home-surface-button-bg: hsl(var(--foreground) / 0.03);
   --home-surface-button-bg-hover: hsl(var(--foreground) / 0.06);
@@ -440,8 +447,11 @@
   --settings-border-overlay: hsl(0 0% 100% / 0.45);
   --settings-accent-shadow: hsl(190 100% 50% / 0.1);
   --settings-primary-border: hsl(190 100% 50% / 0.26);
-  --settings-primary-gradient:
-    linear-gradient(135deg, hsl(190 100% 50% / 0.96), hsl(191 100% 40% / 0.96));
+  --settings-primary-gradient: linear-gradient(
+    135deg,
+    hsl(190 100% 50% / 0.96),
+    hsl(191 100% 40% / 0.96)
+  );
   --settings-primary-text: hsl(205 71% 6%);
   --settings-primary-shadow: hsl(190 100% 50% / 0.2);
   --settings-primary-shadow-hover: hsl(190 100% 50% / 0.22);
@@ -458,17 +468,18 @@
   --input-surface-border-focus: hsl(var(--primary) / 0.45);
   --input-surface-focus-ring: 0 0 0 4px hsl(var(--primary) / 0.18);
   --settings-input-rest-border: hsl(var(--border) / 0.58);
-  --gradient-primary:
-    linear-gradient(135deg, rgba(0, 212, 255, 0.96), rgba(0, 168, 204, 0.96));
+  --gradient-primary: linear-gradient(135deg, rgba(0, 212, 255, 0.96), rgba(0, 168, 204, 0.96));
 
   /* Chat UI Tokens (Dark) */
   --chat-avatar-user-bg: hsl(var(--primary) / 0.8);
   --chat-avatar-user-fg: hsl(var(--foreground) / 0.9);
-  --chat-avatar-user-border: hsl(var(--primary) / 0.15); /* Lower brightness/opacity for dark mode */
+  --chat-avatar-user-border: hsl(
+    var(--primary) / 0.15
+  ); /* Lower brightness/opacity for dark mode */
   --chat-avatar-ai-bg: hsl(var(--primary) / 0.8);
   --chat-avatar-ai-fg: hsl(var(--foreground) / 0.9);
   --chat-avatar-ai-border: hsl(0 0% 100% / 0.1); /* Low opacity white for dark mode */
-  
+
   --chat-bubble-user-bg: hsl(var(--primary) / 0.1);
   --chat-bubble-user-border: hsl(var(--primary) / 0.2);
   --chat-bubble-ai-bg: hsl(var(--card) / 0.72);
@@ -478,14 +489,13 @@
   --backtest-border-dim: hsl(var(--foreground) / 0.06);
   --backtest-border-subtle: hsl(var(--foreground) / 0.08);
   --backtest-border-light: hsl(var(--foreground) / 0.12);
-  --backtest-border-cyan-soft: hsl(var(--primary) / 0.40);
-  --backtest-bg-cyan-subtle: hsl(var(--primary) / 0.10);
+  --backtest-border-cyan-soft: hsl(var(--primary) / 0.4);
+  --backtest-bg-cyan-subtle: hsl(var(--primary) / 0.1);
   --backtest-shadow-cyan-glow: 0 0 8px hsl(var(--primary) / 0.25);
   --backtest-shadow-cyan-glow-strong: 0 0 4px hsl(var(--primary) / 0.75);
   --backtest-spinner-track: hsl(var(--primary) / 0.25);
   --backtest-spinner-head: hsl(var(--primary));
   --backtest-table-bg: hsl(var(--card) / 0.82);
-
 }
 
 /* =========================================
@@ -513,7 +523,6 @@
 }
 
 @layer components {
-
   /* ============ Title Styles ============ */
   .title-gradient {
     background: linear-gradient(90deg, #ffffff 0%, #a0a0b0 100%);
@@ -549,86 +558,86 @@
 /* Data attribute selectors for theme-aware sentiment colors */
 
 /* Greed sentiment (score >= 60) */
-[data-sentiment="greed"] {
+[data-sentiment='greed'] {
   --current-sentiment: var(--sentiment-greed);
   --current-sentiment-glow: var(--sentiment-greed-glow);
 }
 
 /* Neutral sentiment (40 <= score < 60) */
-[data-sentiment="neutral"] {
+[data-sentiment='neutral'] {
   --current-sentiment: var(--sentiment-neutral);
   --current-sentiment-glow: var(--sentiment-neutral-glow);
 }
 
 /* Fear sentiment (score < 40) */
-[data-sentiment="fear"] {
+[data-sentiment='fear'] {
   --current-sentiment: var(--sentiment-fear);
   --current-sentiment-glow: var(--sentiment-fear-glow);
 }
 
 /* Apply sentiment colors to gauge elements */
-[data-sentiment-glow="greed"] {
+[data-sentiment-glow='greed'] {
   filter: drop-shadow(0 0 var(--glow-spread) var(--sentiment-greed-glow)) !important;
 }
 
-[data-sentiment-glow="neutral"] {
+[data-sentiment-glow='neutral'] {
   filter: drop-shadow(0 0 var(--glow-spread) var(--sentiment-neutral-glow)) !important;
 }
 
-[data-sentiment-glow="fear"] {
+[data-sentiment-glow='fear'] {
   filter: drop-shadow(0 0 var(--glow-spread) var(--sentiment-fear-glow)) !important;
 }
 
-[data-sentiment-stroke="greed"] {
+[data-sentiment-stroke='greed'] {
   stroke: var(--sentiment-greed) !important;
 }
 
-[data-sentiment-stroke="neutral"] {
+[data-sentiment-stroke='neutral'] {
   stroke: var(--sentiment-neutral) !important;
 }
 
-[data-sentiment-stroke="fear"] {
+[data-sentiment-stroke='fear'] {
   stroke: var(--sentiment-fear) !important;
 }
 
 /* Apply to gradient stops */
-[data-sentiment-gradient="greed"] stop {
+[data-sentiment-gradient='greed'] stop {
   stop-color: var(--sentiment-greed);
 }
 
-[data-sentiment-gradient="neutral"] stop {
+[data-sentiment-gradient='neutral'] stop {
   stop-color: var(--sentiment-neutral);
 }
 
-[data-sentiment-gradient="fear"] stop {
+[data-sentiment-gradient='fear'] stop {
   stop-color: var(--sentiment-fear);
 }
 
 /* Apply to text elements */
-[data-sentiment-text="greed"] {
+[data-sentiment-text='greed'] {
   color: var(--sentiment-greed) !important;
   text-shadow: 0 0 var(--glow-spread) var(--sentiment-greed-glow) !important;
 }
 
-[data-sentiment-text="neutral"] {
+[data-sentiment-text='neutral'] {
   color: var(--sentiment-neutral) !important;
   text-shadow: 0 0 var(--glow-spread) var(--sentiment-neutral-glow) !important;
 }
 
-[data-sentiment-text="fear"] {
+[data-sentiment-text='fear'] {
   color: var(--sentiment-fear) !important;
   text-shadow: 0 0 var(--glow-spread) var(--sentiment-fear-glow) !important;
 }
 
-[data-sentiment-label="greed"] {
+[data-sentiment-label='greed'] {
   color: var(--sentiment-greed) !important;
 }
 
-[data-sentiment-label="neutral"] {
+[data-sentiment-label='neutral'] {
   color: var(--sentiment-neutral) !important;
 }
 
-[data-sentiment-label="fear"] {
+[data-sentiment-label='fear'] {
   color: var(--sentiment-fear) !important;
 }
 
@@ -638,7 +647,10 @@
   border-color: var(--input-surface-border);
   color: var(--input-surface-text, var(--text-primary));
   caret-color: var(--input-surface-caret, var(--input-surface-text, var(--text-primary)));
-  -webkit-text-fill-color: var(--input-surface-fill, var(--input-surface-text, var(--text-primary)));
+  -webkit-text-fill-color: var(
+    --input-surface-fill,
+    var(--input-surface-text, var(--text-primary))
+  );
   box-shadow: var(--input-surface-shadow, var(--shadow-soft-card));
   transition:
     border-color 0.2s ease,
@@ -652,26 +664,29 @@
   -webkit-text-fill-color: var(--input-surface-placeholder, var(--text-muted-text));
 }
 
-[data-testid="home-dashboard"] .stock-autocomplete .input-surface::placeholder {
+[data-testid='home-dashboard'] .stock-autocomplete .input-surface::placeholder {
   color: hsl(var(--muted-text) / 0.6);
   -webkit-text-fill-color: hsl(var(--muted-text) / 0.6);
 }
 
-.dark [data-testid="home-dashboard"] .stock-autocomplete .input-surface::placeholder {
+.dark [data-testid='home-dashboard'] .stock-autocomplete .input-surface::placeholder {
   color: var(--text-muted-text);
   -webkit-text-fill-color: var(--text-muted-text);
 }
 
-[data-testid="chat-workspace"] textarea.input-surface::placeholder {
+[data-testid='chat-workspace'] textarea.input-surface::placeholder {
   color: hsl(var(--muted-text) / 0.62);
   -webkit-text-fill-color: hsl(var(--muted-text) / 0.62);
 }
 
-.dark [data-testid="home-dashboard"] .stock-autocomplete .input-surface:not(:hover):not(:focus):not(:disabled) {
+.dark
+  [data-testid='home-dashboard']
+  .stock-autocomplete
+  .input-surface:not(:hover):not(:focus):not(:disabled) {
   border-color: hsl(var(--foreground) / 0.2);
 }
 
-.dark [data-testid="chat-workspace"] textarea.input-surface:not(:hover):not(:focus):not(:disabled) {
+.dark [data-testid='chat-workspace'] textarea.input-surface:not(:hover):not(:focus):not(:disabled) {
   border-color: hsl(var(--foreground) / 0.2);
 }
 
@@ -1026,16 +1041,12 @@ textarea {
   overflow: hidden;
   border-radius: 1rem;
   border: 1px solid var(--terminal-card-border);
-  background: linear-gradient(
-    180deg,
-    hsl(var(--card) / 0.96),
-    hsl(var(--background) / 0.96)
-  );
+  background: linear-gradient(180deg, hsl(var(--card) / 0.96), hsl(var(--background) / 0.96));
   box-shadow: var(--terminal-card-shadow);
 }
 
 .terminal-card::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   border-radius: 1rem;
@@ -1087,11 +1098,7 @@ textarea {
 .gradient-border-card-inner {
   height: 100%;
   border-radius: calc(1rem - 1px);
-  background: linear-gradient(
-    180deg,
-    hsl(var(--elevated) / 0.98),
-    hsl(var(--card) / 0.98)
-  );
+  background: linear-gradient(180deg, hsl(var(--elevated) / 0.98), hsl(var(--card) / 0.98));
 }
 
 .glass-card {
@@ -1106,7 +1113,7 @@ textarea {
 }
 
 .glass-card::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   border-radius: 1rem;
@@ -1129,7 +1136,7 @@ textarea {
 }
 
 .glass-card::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: 14%;
@@ -1179,7 +1186,7 @@ textarea {
 }
 
 .dashboard-card::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   border-radius: 1rem;
@@ -1202,7 +1209,7 @@ textarea {
 }
 
 .dashboard-card::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: 14%;
@@ -1267,7 +1274,7 @@ textarea {
 }
 
 .home-history-item::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -1389,7 +1396,9 @@ textarea {
   background: var(--home-action-ai-bg);
   border: 1px solid var(--home-action-ai-border);
   border-radius: 0.375rem;
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .chat-message-actions {
@@ -1480,7 +1489,8 @@ textarea {
 
 .chat-skill-radio:checked {
   border-color: hsl(var(--primary) / 0.72);
-  background: radial-gradient(circle, hsl(var(--primary)) 0 42%, transparent 46%), hsl(var(--card) / 0.98);
+  background:
+    radial-gradient(circle, hsl(var(--primary)) 0 42%, transparent 46%), hsl(var(--card) / 0.98);
 }
 
 .chat-skill-checkbox:focus-visible,
@@ -1519,7 +1529,8 @@ textarea {
 
 .dark .chat-skill-radio:checked {
   border-color: hsl(var(--primary) / 0.68);
-  background: radial-gradient(circle, hsl(var(--primary)) 0 42%, transparent 46%), hsl(var(--card) / 0.88);
+  background:
+    radial-gradient(circle, hsl(var(--primary)) 0 42%, transparent 46%), hsl(var(--card) / 0.88);
 }
 
 .dark .chat-skill-checkbox:focus-visible,
@@ -1642,7 +1653,7 @@ textarea {
 
 .home-report-hero::after,
 .home-rail-card::after {
-  content: "";
+  content: '';
   position: absolute;
   left: 1.25rem;
   right: 1.25rem;
@@ -1710,7 +1721,7 @@ textarea {
 }
 
 .home-strategy-card::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -1931,11 +1942,7 @@ textarea {
 
 .btn-primary {
   border: 1px solid rgba(0, 212, 255, 0.26);
-  background: linear-gradient(
-    135deg,
-    rgba(0, 212, 255, 0.96),
-    rgba(0, 168, 204, 0.96)
-  );
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.96), rgba(0, 168, 204, 0.96));
   color: #041118;
   box-shadow: 0 12px 28px rgba(0, 212, 255, 0.2);
 }
@@ -2136,7 +2143,7 @@ textarea {
 }
 
 .shell-page-frame::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -2267,10 +2274,19 @@ textarea {
   font-weight: 600;
 }
 
-.chat-prose h1 { font-size: 1.125rem; }
-.chat-prose h2 { font-size: 1rem; color: hsl(var(--foreground) / 0.92); }
-.chat-prose h3 { font-size: 0.9375rem; }
-.chat-prose h4 { font-size: 0.875rem; }
+.chat-prose h1 {
+  font-size: 1.125rem;
+}
+.chat-prose h2 {
+  font-size: 1rem;
+  color: hsl(var(--foreground) / 0.92);
+}
+.chat-prose h3 {
+  font-size: 0.9375rem;
+}
+.chat-prose h4 {
+  font-size: 0.875rem;
+}
 
 .chat-prose p {
   margin-bottom: 0.5rem;
@@ -2577,7 +2593,7 @@ textarea {
   justify-content: space-between;
   padding-top: 0.5rem;
   margin-top: 0.5rem;
-  border-top: 1px solid hsl(var(--border) / 0.40);
+  border-top: 1px solid hsl(var(--border) / 0.4);
 }
 
 .backtest-summary {
@@ -2625,7 +2641,7 @@ textarea {
   color: var(--text-muted-text);
 }
 .backtest-force-btn:hover:not(:disabled) {
-  border-color: hsl(var(--foreground) / 0.20);
+  border-color: hsl(var(--foreground) / 0.2);
   color: var(--text-secondary-text);
 }
 .backtest-force-btn.active {
@@ -2643,7 +2659,9 @@ textarea {
   height: 0.375rem;
   border-radius: 9999px;
   background: hsl(var(--border));
-  transition: background 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease;
 }
 .backtest-force-btn.active .dot {
   background: hsl(var(--primary));

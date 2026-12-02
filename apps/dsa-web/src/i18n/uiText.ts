@@ -109,14 +109,14 @@ const zh = {
   'usage.totalTokens': '总 tokens',
 
   'routeError.backHome': '返回首页',
-  'routeError.description': '当前页面资源或组件未能正常加载，可能是网络中断或页面版本已更新。请重新加载页面，或返回首页后再试。',
+  'routeError.description':
+    '当前页面资源或组件未能正常加载，可能是网络中断或页面版本已更新。请重新加载页面，或返回首页后再试。',
   'routeError.reload': '重新加载页面',
   'routeError.title': '页面加载失败',
   'notFound.backHome': '返回首页',
   'notFound.description': '抱歉，您访问的页面不存在或已被移动',
   'notFound.pageTitle': '页面未找到 - DSA',
   'notFound.title': '页面未找到',
-
 
   'home.analyze': '分析',
   'home.analyzing': '分析中',
@@ -178,10 +178,12 @@ const zh = {
   'decisionSignals.createdAt': '创建时间',
   'decisionSignals.catalystSummary': '催化',
   'decisionSignals.dataQuality': '数据质量',
-  'decisionSignals.description': '按股票、阶段、来源和状态查询结构化 AI 建议，并保留风险与数据质量上下文。',
+  'decisionSignals.description':
+    '按股票、阶段、来源和状态查询结构化 AI 建议，并保留风险与数据质量上下文。',
   'decisionSignals.detailTitle': '信号详情',
   'decisionSignals.directionExpected': '预期方向',
-  'decisionSignals.emptyDescription': '完成一次普通个股分析后，系统会从报告中沉淀可查询的结构化建议。',
+  'decisionSignals.emptyDescription':
+    '完成一次普通个股分析后，系统会从报告中沉淀可查询的结构化建议。',
   'decisionSignals.emptyTitle': '暂无决策信号',
   'decisionSignals.entryRange': '入场区间',
   'decisionSignals.errorTitle': '决策信号加载失败',
@@ -202,7 +204,8 @@ const zh = {
   'decisionSignals.horizon.swing': '波段',
   'decisionSignals.invalidation': '失效条件',
   'decisionSignals.invalidate': '标记失效',
-  'decisionSignals.invalidateConfirm': '确认将这条信号标记为失效吗？失效后不会再作为当前 active 建议展示。',
+  'decisionSignals.invalidateConfirm':
+    '确认将这条信号标记为失效吗？失效后不会再作为当前 active 建议展示。',
   'decisionSignals.invalidated': '已失效',
   'decisionSignals.market': '市场',
   'decisionSignals.market.cn': 'A 股',
@@ -217,7 +220,8 @@ const zh = {
   'decisionSignals.marketPhase.unknown': '未知阶段',
   'decisionSignals.metadata': '元数据',
   'decisionSignals.noOutcomes': '暂无后验结果',
-  'decisionSignals.noStatsDescription': '触发一次信号后验计算后，这里会显示命中、未命中和无法评估统计。',
+  'decisionSignals.noStatsDescription':
+    '触发一次信号后验计算后，这里会显示命中、未命中和无法评估统计。',
   'decisionSignals.noStatsTitle': '暂无后验统计',
   'decisionSignals.outcome.hit': '命中',
   'decisionSignals.outcome.miss': '未命中',
@@ -233,7 +237,8 @@ const zh = {
   'decisionSignals.pricePlan': '价格计划',
   'decisionSignals.reason': '理由',
   'decisionSignals.refresh': '刷新',
-  'decisionSignals.reportEmptyDescription': '该报告没有沉淀出结构化信号，可能是建议不明确或不属于普通个股分析。',
+  'decisionSignals.reportEmptyDescription':
+    '该报告没有沉淀出结构化信号，可能是建议不明确或不属于普通个股分析。',
   'decisionSignals.reportEmptyTitle': '本报告暂无决策信号',
   'decisionSignals.reportErrorTitle': '报告信号加载失败',
   'decisionSignals.reportSectionDescription': '这些信号来自当前历史报告的结构化提取结果。',
@@ -352,7 +357,8 @@ const zh = {
   'runFlow.emptyTitle': '暂无运行流',
   'runFlow.emptyDescription': '请选择一个活跃任务或历史报告查看运行流。',
   'runFlow.emptySnapshotTitle': '暂无运行流细节',
-  'runFlow.emptySnapshotDescription': '当前快照没有节点或事件；缺少 diagnostics 时会显示骨架或空状态。',
+  'runFlow.emptySnapshotDescription':
+    '当前快照没有节点或事件；缺少 diagnostics 时会显示骨架或空状态。',
   'runFlow.valueUnavailable': '未记录',
   'runFlow.durationMs': '{value} ms',
   'runFlow.durationSeconds': '{value} 秒',
@@ -448,7 +454,8 @@ const zh = {
   'report.watchlist': '自选',
 
   'settings.actionSuccess': '操作成功',
-  'settings.anspireKeyRequired': '请填写 Anspire API Key，或先在数据源设置中移除其余 Anspire 搜索密钥。',
+  'settings.anspireKeyRequired':
+    '请填写 Anspire API Key，或先在数据源设置中移除其余 Anspire 搜索密钥。',
   'settings.anspireSingleKey': 'AI 模型只能填写一个 Anspire API Key。',
   'settings.primaryModelAutomatic': '显示当前使用的模型；留空并保存可根据 API Key 自动选择。',
   'settings.activePanelDescription': '使用统一字段卡片维护当前分类的系统配置。',
@@ -459,14 +466,17 @@ const zh = {
   'settings.providerEnableLabel': '启用 {provider}',
   'settings.providerEnabledLabel': '{provider} 已启用',
   'settings.providerKeyRequired': '请先填写 {provider} API Key。',
-  'settings.providerActivationFailed': '配置已保存，但无法确认 {provider} 已启用。请检查配置并重新加载。',
+  'settings.providerActivationFailed':
+    '配置已保存，但无法确认 {provider} 已启用。请检查配置并重新加载。',
   'settings.agentSettings': 'Agent 设置',
   'settings.categoryNavTitle': '配置',
   'settings.checkDesktopUpdate': '检查更新',
   'settings.checkingDesktopUpdate': '检查中...',
   'settings.configBackup': '配置备份',
-  'settings.configBackupDescription': '导出当前已保存的 .env 备份，或从备份文件恢复配置。导入会覆盖备份中出现的键并立即重载。',
-  'settings.currentCategoryEmptyDescription': '当前分类没有可编辑字段；可切换左侧分类继续查看其它系统配置。',
+  'settings.configBackupDescription':
+    '导出当前已保存的 .env 备份，或从备份文件恢复配置。导入会覆盖备份中出现的键并立即重载。',
+  'settings.currentCategoryEmptyDescription':
+    '当前分类没有可编辑字段；可切换左侧分类继续查看其它系统配置。',
   'settings.currentCategoryEmptyTitle': '当前分类下暂无配置项',
   'settings.desktopCheckError': '检查更新失败',
   'settings.desktopChecking': '正在检查更新',
@@ -480,7 +490,8 @@ const zh = {
   'settings.desktopManualUnsupported': '当前桌面端不支持自动安装更新，请前往发布页手动更新。',
   'settings.desktopUpdate': '桌面端更新',
   'settings.desktopUpdateAvailable': '发现新版本',
-  'settings.desktopUpdateDescription': '启动后会自动检查 GitHub Releases 最新正式版；Windows 安装版会后台下载更新，确认后静默重启安装。',
+  'settings.desktopUpdateDescription':
+    '启动后会自动检查 GitHub Releases 最新正式版；Windows 安装版会后台下载更新，确认后静默重启安装。',
   'settings.desktopUpdateDownloadedMessage': '新版本已下载，可重启应用完成安装。',
   'settings.desktopUpdateDownloadingMessage': '正在后台下载桌面端更新{percent}。',
   'settings.desktopUpdateErrorMessage': '无法完成更新检查，请稍后重试。',
@@ -490,8 +501,10 @@ const zh = {
   'settings.desktopUpdateCheckingMessage': '正在检查 GitHub Releases 中是否有可用新版本。',
   'settings.desktopUpToDate': '已是最新版本',
   'settings.desktopUpToDateMessage': '当前桌面端已是最新版本。',
-  'settings.diagnosticHintDesktop': '请查看并提供桌面端日志 desktop.log，同时补充 release 版本、Windows 版本和触发入口。',
-  'settings.diagnosticHintWeb': '请查看浏览器开发者工具控制台与后端日志，并补充 release 版本、浏览器版本和触发入口。',
+  'settings.diagnosticHintDesktop':
+    '请查看并提供桌面端日志 desktop.log，同时补充 release 版本、Windows 版本和触发入口。',
+  'settings.diagnosticHintWeb':
+    '请查看浏览器开发者工具控制台与后端日志，并补充 release 版本、浏览器版本和触发入口。',
   'settings.webEnvBackupUnavailable': 'Web 端不支持原始 `.env` 导出/导入；请使用桌面端配置备份。',
   'settings.envExported': '已导出当前已保存的 .env 备份。',
   'settings.envImported': '已导入 .env 备份并重新加载配置。',
@@ -500,7 +513,8 @@ const zh = {
   'settings.envImportedRefreshFailedTitle': '配置已导入但刷新失败',
   'settings.exportEnv': '导出 .env',
   'settings.exportingEnv': '导出中...',
-  'settings.fallbackVersionWarning': '当前 package.json 仍为占位版本 0.0.0，页面已自动回退展示构建标识，避免误判旧资源仍在生效。',
+  'settings.fallbackVersionWarning':
+    '当前 package.json 仍为占位版本 0.0.0，页面已自动回退展示构建标识，避免误判旧资源仍在生效。',
   'settings.fieldAddKey': '添加 Key',
   'settings.fieldDelete': '删除',
   'settings.fieldSensitiveHint': '敏感内容默认隐藏，可点击眼睛图标查看明文。',
@@ -515,7 +529,8 @@ const zh = {
   'settings.helpTooltip': '查看配置说明',
   'settings.helpValueNotes': '取值说明',
   'settings.importConfirmContinue': '继续导入',
-  'settings.importConfirmMessage': '当前页面还有未保存修改。继续导入会丢弃这些本地草稿，并立即用备份文件中的键值更新已保存配置。',
+  'settings.importConfirmMessage':
+    '当前页面还有未保存修改。继续导入会丢弃这些本地草稿，并立即用备份文件中的键值更新已保存配置。',
   'settings.importConfirmTitle': '导入会覆盖当前草稿',
   'settings.importEnv': '导入 .env',
   'settings.importingEnv': '导入中...',
@@ -526,7 +541,8 @@ const zh = {
   'settings.notificationTestBody': '正文',
   'settings.notificationTestChannel': '渠道',
   'settings.notificationTestContent': '这是一条来自 DSA Web 设置页的通知测试消息。',
-  'settings.notificationTestDescription': '使用当前页面草稿发送一封真实测试邮件；测试不会保存配置。',
+  'settings.notificationTestDescription':
+    '使用当前页面草稿发送一封真实测试邮件；测试不会保存配置。',
   'settings.notificationTestFailure': '测试失败',
   'settings.notificationTestSend': '发送测试',
   'settings.notificationTestSuccess': '测试成功',
@@ -545,7 +561,8 @@ const zh = {
   'settings.saveConfigWithCount': '保存配置 ({count})',
   'settings.saveRetry': '重试保存',
   'settings.saving': '保存中...',
-  'settings.updateBuildDescription': '重新执行前端构建或 Docker 镜像构建后，此处的构建标识和构建时间会更新，可用来确认当前页面资源是否已切换。',
+  'settings.updateBuildDescription':
+    '重新执行前端构建或 Docker 镜像构建后，此处的构建标识和构建时间会更新，可用来确认当前页面资源是否已切换。',
   'settings.versionBuildId': '构建标识',
   'settings.versionBuildTime': '构建时间',
   'settings.versionDesktop': '桌面端版本',
@@ -554,7 +571,8 @@ const zh = {
   'settings.versionWebui': 'WebUI 版本',
   'settings.viewConfigItems': '查看配置项',
   'settings.envExportNote': '导出内容仅包含当前已保存配置，不包含页面上尚未保存的本地草稿。',
-  'settings.envDockerNote': 'Docker 部署中，`--env-file` / Compose `env_file` 只会在启动时注入环境变量；此处导出/导入的是后端当前活跃的 `.env` 文件。若需要让 WebUI 保存值随容器重建保留，请将 `ENV_FILE` 指向 `/app/data/runtime.env` 等可写数据卷文件，并避免启动环境里继续保留同名旧值。',
+  'settings.envDockerNote':
+    'Docker 部署中，`--env-file` / Compose `env_file` 只会在启动时注入环境变量；此处导出/导入的是后端当前活跃的 `.env` 文件。若需要让 WebUI 保存值随容器重建保留，请将 `ENV_FILE` 指向 `/app/data/runtime.env` 等可写数据卷文件，并避免启动环境里继续保留同名旧值。',
 } as const;
 
 export type UiTextKey = keyof typeof zh;
@@ -642,14 +660,17 @@ const en: Record<UiTextKey, string> = {
   'usage.completionTokens': 'Completion tokens',
   'usage.completionTokensHint': 'Model output consumption',
   'usage.dateRange': '{from} to {to}',
-  'usage.description': 'Inspect LLM call count, Prompt/Completion token consumption, model usage, and recent call details.',
-  'usage.emptyDescription': 'After an analysis, market review, or Ask call completes, model usage will appear here.',
+  'usage.description':
+    'Inspect LLM call count, Prompt/Completion token consumption, model usage, and recent call details.',
+  'usage.emptyDescription':
+    'After an analysis, market review, or Ask call completes, model usage will appear here.',
   'usage.emptyTitle': 'No token usage records',
   'usage.error.message': 'Failed to load token usage data',
   'usage.error.title': 'Failed to load token usage',
   'usage.maxSingleCall': 'Single-call peak',
   'usage.modelUsage': 'Model usage',
-  'usage.modelUsageDescription': 'Token consumption, call count, and single-call peaks grouped by model.',
+  'usage.modelUsageDescription':
+    'Token consumption, call count, and single-call peaks grouped by model.',
   'usage.noRecentCalls': 'No recent call records',
   'usage.period.all': 'All',
   'usage.period.month': 'This month',
@@ -668,14 +689,14 @@ const en: Record<UiTextKey, string> = {
   'usage.totalTokens': 'Total tokens',
 
   'routeError.backHome': 'Back home',
-  'routeError.description': 'This page or component could not load. The network may be unavailable, or the page version may have changed. Reload the page or return home and try again.',
+  'routeError.description':
+    'This page or component could not load. The network may be unavailable, or the page version may have changed. Reload the page or return home and try again.',
   'routeError.reload': 'Reload page',
   'routeError.title': 'Page failed to load',
   'notFound.backHome': 'Back home',
   'notFound.description': 'The page you requested does not exist or has moved.',
   'notFound.pageTitle': 'Page not found - DSA',
   'notFound.title': 'Page not found',
-
 
   'home.analyze': 'Analyze',
   'home.analyzing': 'Analyzing',
@@ -691,15 +712,18 @@ const en: Record<UiTextKey, string> = {
   'home.marketReview': 'Market review',
   'home.marketReviewCompleted': 'Market review completed',
   'home.marketReviewCompletedWithReport': 'Market review completed. Result:',
-  'home.marketReviewCompletedWithoutReport': 'Market review completed. The result was generated and sent according to your configuration.',
+  'home.marketReviewCompletedWithoutReport':
+    'Market review completed. The result was generated and sent according to your configuration.',
   'home.marketReviewFailed': 'Market review failed.',
-  'home.marketReviewHistoryEmptyDescription': 'Market review records will appear here after you run one.',
+  'home.marketReviewHistoryEmptyDescription':
+    'Market review records will appear here after you run one.',
   'home.marketReviewHistoryEmptyTitle': 'No market reviews',
   'home.marketReviewHistoryTitle': 'Market review history',
   'home.marketReviewInProgress': 'Market review in progress',
   'home.marketReviewSubmitted': 'Market review submitted',
   'home.marketReviewTimeout': 'Market review timed out',
-  'home.marketReviewTimeoutMessage': 'The task did not return a final result in time. Check the task list or history.',
+  'home.marketReviewTimeoutMessage':
+    'The task did not return a final result in time. Check the task list or history.',
   'home.marketReviewUnknownStatus': 'Unexpected market review status',
   'home.notify': 'Send notification',
   'home.pageTitle': 'Daily Stock Analysis - DSA',
@@ -709,8 +733,10 @@ const en: Record<UiTextKey, string> = {
   'home.rerunMarketReview': 'Rerun market review',
   'home.fullReport': 'Full analysis report',
   'home.setupIncomplete': 'Base configuration incomplete',
-  'home.setupMissingGeneric': 'Base configuration is still incomplete. Complete it before running the minimal analysis flow.',
-  'home.setupMissingWithLabels': 'Missing {labels}. Complete them before running the minimal analysis flow.',
+  'home.setupMissingGeneric':
+    'Base configuration is still incomplete. Complete it before running the minimal analysis flow.',
+  'home.setupMissingWithLabels':
+    'Missing {labels}. Complete them before running the minimal analysis flow.',
   'home.startAnalysisDescription': 'Enter a stock code to analyze.',
   'home.startAnalysisTitle': 'Start analysis',
   'home.strategy': 'Strategy',
@@ -727,20 +753,24 @@ const en: Record<UiTextKey, string> = {
   'decisionSignals.allSources': 'All sources',
   'decisionSignals.allStatuses': 'All statuses',
   'decisionSignals.archive': 'Archive',
-  'decisionSignals.archiveConfirm': 'Archive this signal? Archived signals are no longer shown as current active recommendations.',
+  'decisionSignals.archiveConfirm':
+    'Archive this signal? Archived signals are no longer shown as current active recommendations.',
   'decisionSignals.archived': 'Archived',
   'decisionSignals.close': 'Close signal',
-  'decisionSignals.closeConfirm': 'Close this signal? Closed signals are no longer tracked as current recommendations.',
+  'decisionSignals.closeConfirm':
+    'Close this signal? Closed signals are no longer tracked as current recommendations.',
   'decisionSignals.closed': 'Closed',
   'decisionSignals.confidence': 'Confidence',
   'decisionSignals.confirmStatusTitle': 'Update signal status',
   'decisionSignals.createdAt': 'Created',
   'decisionSignals.catalystSummary': 'Catalyst',
   'decisionSignals.dataQuality': 'Data quality',
-  'decisionSignals.description': 'Query structured AI recommendations by stock, phase, source, and status while keeping risk and data-quality context visible.',
+  'decisionSignals.description':
+    'Query structured AI recommendations by stock, phase, source, and status while keeping risk and data-quality context visible.',
   'decisionSignals.detailTitle': 'Signal details',
   'decisionSignals.directionExpected': 'Expected direction',
-  'decisionSignals.emptyDescription': 'After a regular stock analysis completes, extracted structured recommendations appear here.',
+  'decisionSignals.emptyDescription':
+    'After a regular stock analysis completes, extracted structured recommendations appear here.',
   'decisionSignals.emptyTitle': 'No decision signals',
   'decisionSignals.entryRange': 'Entry range',
   'decisionSignals.errorTitle': 'Failed to load decision signals',
@@ -761,7 +791,8 @@ const en: Record<UiTextKey, string> = {
   'decisionSignals.horizon.swing': 'Swing',
   'decisionSignals.invalidation': 'Invalidation',
   'decisionSignals.invalidate': 'Mark invalid',
-  'decisionSignals.invalidateConfirm': 'Mark this signal invalid? Invalidated signals are no longer shown as current active recommendations.',
+  'decisionSignals.invalidateConfirm':
+    'Mark this signal invalid? Invalidated signals are no longer shown as current active recommendations.',
   'decisionSignals.invalidated': 'Invalidated',
   'decisionSignals.market': 'Market',
   'decisionSignals.market.cn': 'A-shares',
@@ -776,7 +807,8 @@ const en: Record<UiTextKey, string> = {
   'decisionSignals.marketPhase.unknown': 'Unknown phase',
   'decisionSignals.metadata': 'Metadata',
   'decisionSignals.noOutcomes': 'No outcome results yet',
-  'decisionSignals.noStatsDescription': 'After signal outcome evaluation runs, hit, miss, neutral, and unable counts appear here.',
+  'decisionSignals.noStatsDescription':
+    'After signal outcome evaluation runs, hit, miss, neutral, and unable counts appear here.',
   'decisionSignals.noStatsTitle': 'No outcome stats yet',
   'decisionSignals.outcome.hit': 'Hit',
   'decisionSignals.outcome.miss': 'Miss',
@@ -792,10 +824,12 @@ const en: Record<UiTextKey, string> = {
   'decisionSignals.pricePlan': 'Price plan',
   'decisionSignals.reason': 'Reason',
   'decisionSignals.refresh': 'Refresh',
-  'decisionSignals.reportEmptyDescription': 'This report did not produce a structured signal, possibly because the recommendation was unclear or the report was not a regular stock analysis.',
+  'decisionSignals.reportEmptyDescription':
+    'This report did not produce a structured signal, possibly because the recommendation was unclear or the report was not a regular stock analysis.',
   'decisionSignals.reportEmptyTitle': 'No decision signals for this report',
   'decisionSignals.reportErrorTitle': 'Failed to load report signals',
-  'decisionSignals.reportSectionDescription': 'These signals were extracted from the current historical report.',
+  'decisionSignals.reportSectionDescription':
+    'These signals were extracted from the current historical report.',
   'decisionSignals.reportSectionTitle': 'AI recommendations / decision signals',
   'decisionSignals.returnPct': 'Window return',
   'decisionSignals.riskSummary': 'Risk',
@@ -807,7 +841,8 @@ const en: Record<UiTextKey, string> = {
   'decisionSignals.sourceType.manual': 'Manual',
   'decisionSignals.sourceType.market_review': 'Market review',
   'decisionSignals.sourceReport': 'Source report',
-  'decisionSignals.statsDescription': 'Signal performance from the current outcome engine version, excluding archived signals by default.',
+  'decisionSignals.statsDescription':
+    'Signal performance from the current outcome engine version, excluding archived signals by default.',
   'decisionSignals.statsErrorTitle': 'Failed to load outcome stats',
   'decisionSignals.statsHitRate': 'Hit rate',
   'decisionSignals.statsTitle': 'Signal performance',
@@ -841,7 +876,8 @@ const en: Record<UiTextKey, string> = {
   'history.sentiment': 'Sentiment',
   'history.selectAllHistoryAria': 'Select all loaded history records',
   'history.selectAllStockAria': 'Select all current stocks',
-  'stockBar.emptyDescription': 'Latest analysis results will be grouped by stock here after the first analysis.',
+  'stockBar.emptyDescription':
+    'Latest analysis results will be grouped by stock here after the first analysis.',
   'stockBar.emptyTitle': 'No stock records',
   'stockBar.loading': 'Loading stocks...',
   'stockBar.market': 'Market',
@@ -861,7 +897,8 @@ const en: Record<UiTextKey, string> = {
   'stockTrend.latestTime': 'Latest {time}',
   'stockTrend.model': 'Model',
   'stockTrend.modelCountSuffix': '{count} runs',
-  'stockTrend.moreEmptyDescription': 'After multiple analyses, this view shows changes in opinions, score trends, and model records.',
+  'stockTrend.moreEmptyDescription':
+    'After multiple analyses, this view shows changes in opinions, score trends, and model records.',
   'stockTrend.moreEmptyTitle': 'No more same-stock history',
   'stockTrend.neverRecorded': 'Not recorded',
   'stockTrend.noModelTitle': 'No recorded model',
@@ -911,7 +948,8 @@ const en: Record<UiTextKey, string> = {
   'runFlow.emptyTitle': 'No run flow',
   'runFlow.emptyDescription': 'Select an active task or historical report to inspect its run flow.',
   'runFlow.emptySnapshotTitle': 'No run-flow details yet',
-  'runFlow.emptySnapshotDescription': 'This snapshot has no nodes or events; missing diagnostics show as a skeleton or empty state.',
+  'runFlow.emptySnapshotDescription':
+    'This snapshot has no nodes or events; missing diagnostics show as a skeleton or empty state.',
   'runFlow.valueUnavailable': 'Not recorded',
   'runFlow.durationMs': '{value} ms',
   'runFlow.durationSeconds': '{value} sec',
@@ -953,7 +991,8 @@ const en: Record<UiTextKey, string> = {
   'runFlow.summary.model': 'Model',
   'runFlow.summary.generatedAt': 'Generated',
   'runFlow.graph.title': 'Run topology',
-  'runFlow.graph.description': 'Auto-layered lanes show entry, data sources, analysis engines, and artifact paths.',
+  'runFlow.graph.description':
+    'Auto-layered lanes show entry, data sources, analysis engines, and artifact paths.',
   'runFlow.graph.nodeAria': '{label} node, status {status}',
   'runFlow.graph.startedAt': 'Start',
   'runFlow.graph.expand': 'Expand',
@@ -1007,10 +1046,13 @@ const en: Record<UiTextKey, string> = {
   'report.watchlist': 'Watchlist',
 
   'settings.actionSuccess': 'Success',
-  'settings.anspireKeyRequired': 'Enter an Anspire API key, or first remove the remaining Anspire search keys in Data sources.',
+  'settings.anspireKeyRequired':
+    'Enter an Anspire API key, or first remove the remaining Anspire search keys in Data sources.',
   'settings.anspireSingleKey': 'Enter only one Anspire API key for AI.',
-  'settings.primaryModelAutomatic': 'Showing the current model. Leave blank and save to select automatically from API keys.',
-  'settings.activePanelDescription': 'Use unified field cards to maintain this configuration category.',
+  'settings.primaryModelAutomatic':
+    'Showing the current model. Leave blank and save to select automatically from API keys.',
+  'settings.activePanelDescription':
+    'Use unified field cards to maintain this configuration category.',
   'settings.activePanelTitle': 'Current category fields',
   'settings.aiModelCurrentGroup': 'Current',
   'settings.providerEnable': 'Enable',
@@ -1018,30 +1060,38 @@ const en: Record<UiTextKey, string> = {
   'settings.providerEnableLabel': 'Enable {provider}',
   'settings.providerEnabledLabel': '{provider} enabled',
   'settings.providerKeyRequired': 'Enter an API key for {provider} first.',
-  'settings.providerActivationFailed': 'Settings were saved, but {provider} activation could not be confirmed. Check the configuration and reload.',
+  'settings.providerActivationFailed':
+    'Settings were saved, but {provider} activation could not be confirmed. Check the configuration and reload.',
   'settings.agentSettings': 'Agent settings',
   'settings.categoryNavTitle': 'Configurations',
   'settings.checkDesktopUpdate': 'Check for updates',
   'settings.checkingDesktopUpdate': 'Checking...',
   'settings.configBackup': 'Configuration backup',
-  'settings.configBackupDescription': 'Export the saved .env backup or restore configuration from a backup file. Importing overwrites keys present in the backup and reloads immediately.',
-  'settings.currentCategoryEmptyDescription': 'This category has no editable fields. Switch categories on the left to view other system settings.',
+  'settings.configBackupDescription':
+    'Export the saved .env backup or restore configuration from a backup file. Importing overwrites keys present in the backup and reloads immediately.',
+  'settings.currentCategoryEmptyDescription':
+    'This category has no editable fields. Switch categories on the left to view other system settings.',
   'settings.currentCategoryEmptyTitle': 'No fields in this category',
   'settings.desktopCheckError': 'Update check failed',
   'settings.desktopChecking': 'Checking for updates',
-  'settings.desktopCurrentNoStatus': 'No update status yet. The app checks in the background after startup.',
+  'settings.desktopCurrentNoStatus':
+    'No update status yet. The app checks in the background after startup.',
   'settings.desktopDownload': 'Open release',
   'settings.desktopDownloaded': 'Update downloaded',
   'settings.desktopDownloading': 'Downloading update',
   'settings.desktopInstall': 'Restart to install',
   'settings.desktopInstalling': 'Installing update',
   'settings.desktopLatest': 'latest version',
-  'settings.desktopManualUnsupported': 'This desktop runtime does not support automatic update installation. Open the release page to update manually.',
+  'settings.desktopManualUnsupported':
+    'This desktop runtime does not support automatic update installation. Open the release page to update manually.',
   'settings.desktopUpdate': 'Desktop update',
   'settings.desktopUpdateAvailable': 'New version available',
-  'settings.desktopUpdateDescription': 'After startup, the app checks GitHub Releases for the latest stable version. The Windows installer build downloads updates in the background and silently restarts to install after confirmation.',
-  'settings.desktopUpdateDownloadedMessage': 'The new version has been downloaded. Restart the app to finish installation.',
-  'settings.desktopUpdateDownloadingMessage': 'Downloading the desktop update in the background{percent}.',
+  'settings.desktopUpdateDescription':
+    'After startup, the app checks GitHub Releases for the latest stable version. The Windows installer build downloads updates in the background and silently restarts to install after confirmation.',
+  'settings.desktopUpdateDownloadedMessage':
+    'The new version has been downloaded. Restart the app to finish installation.',
+  'settings.desktopUpdateDownloadingMessage':
+    'Downloading the desktop update in the background{percent}.',
   'settings.desktopUpdateErrorMessage': 'Unable to complete the update check. Try again later.',
   'settings.desktopUpdateInstallingMessage': 'Restarting and installing the update.',
   'settings.desktopUpdateMessage': 'Current {current}, latest {latest}. {message}',
@@ -1049,20 +1099,26 @@ const en: Record<UiTextKey, string> = {
   'settings.desktopUpdateCheckingMessage': 'Checking GitHub Releases for available versions.',
   'settings.desktopUpToDate': 'Up to date',
   'settings.desktopUpToDateMessage': 'The desktop app is already up to date.',
-  'settings.diagnosticHintDesktop': 'Check and provide the desktop log desktop.log, plus the release version, Windows version, and trigger path.',
-  'settings.diagnosticHintWeb': 'Check the browser developer console and backend logs, and provide the release version, browser version, and trigger path.',
-  'settings.webEnvBackupUnavailable': 'Raw `.env` export/import is not available in the Web app. Use the desktop app to back up configuration.',
+  'settings.diagnosticHintDesktop':
+    'Check and provide the desktop log desktop.log, plus the release version, Windows version, and trigger path.',
+  'settings.diagnosticHintWeb':
+    'Check the browser developer console and backend logs, and provide the release version, browser version, and trigger path.',
+  'settings.webEnvBackupUnavailable':
+    'Raw `.env` export/import is not available in the Web app. Use the desktop app to back up configuration.',
   'settings.envExported': 'Saved .env backup exported.',
   'settings.envImported': '.env backup imported and configuration reloaded.',
-  'settings.envImportedRefreshFailedMessage': 'The backup was imported, but configuration reload failed. Reload the page manually.',
+  'settings.envImportedRefreshFailedMessage':
+    'The backup was imported, but configuration reload failed. Reload the page manually.',
   'settings.envImportedRefreshFailedRaw': 'Env import succeeded but config refresh failed',
   'settings.envImportedRefreshFailedTitle': 'Config imported but refresh failed',
   'settings.exportEnv': 'Export .env',
   'settings.exportingEnv': 'Exporting...',
-  'settings.fallbackVersionWarning': 'package.json is still the placeholder version 0.0.0. The page falls back to the build ID so old static assets are not misread as current.',
+  'settings.fallbackVersionWarning':
+    'package.json is still the placeholder version 0.0.0. The page falls back to the build ID so old static assets are not misread as current.',
   'settings.fieldAddKey': 'Add key',
   'settings.fieldDelete': 'Delete',
-  'settings.fieldSensitiveHint': 'Sensitive content is hidden by default. Click the eye icon to reveal plaintext.',
+  'settings.fieldSensitiveHint':
+    'Sensitive content is hidden by default. Click the eye icon to reveal plaintext.',
   'settings.fieldSensitiveMultiHint': ' Multiple inputs can be added or removed.',
   'settings.helpClose': 'Close configuration help',
   'settings.helpExamples': 'Examples',
@@ -1074,7 +1130,8 @@ const en: Record<UiTextKey, string> = {
   'settings.helpTooltip': 'View configuration help',
   'settings.helpValueNotes': 'Values',
   'settings.importConfirmContinue': 'Continue import',
-  'settings.importConfirmMessage': 'This page has unsaved local edits. Continuing will discard those drafts and immediately update saved configuration with keys from the backup.',
+  'settings.importConfirmMessage':
+    'This page has unsaved local edits. Continuing will discard those drafts and immediately update saved configuration with keys from the backup.',
   'settings.importConfirmTitle': 'Import overwrites current drafts',
   'settings.importEnv': 'Import .env',
   'settings.importingEnv': 'Importing...',
@@ -1085,7 +1142,8 @@ const en: Record<UiTextKey, string> = {
   'settings.notificationTestBody': 'Body',
   'settings.notificationTestChannel': 'Channel',
   'settings.notificationTestContent': 'This is a test notification from the DSA Web settings page.',
-  'settings.notificationTestDescription': 'Send a real test email using the current page draft. This test does not save configuration.',
+  'settings.notificationTestDescription':
+    'Send a real test email using the current page draft. This test does not save configuration.',
   'settings.notificationTestFailure': 'Test failed',
   'settings.notificationTestSend': 'Send test',
   'settings.notificationTestSuccess': 'Test succeeded',
@@ -1094,7 +1152,8 @@ const en: Record<UiTextKey, string> = {
   'settings.notificationTestTitleValue': 'DSA notification test',
   'settings.notificationTesting': 'Testing...',
   'settings.openConfigItems': 'View fields',
-  'settings.pageDescription': 'Manage models, data sources, notifications, and import capabilities.',
+  'settings.pageDescription':
+    'Manage models, data sources, notifications, and import capabilities.',
   'settings.pageTitle': 'System settings',
   'settings.pageTitleDocument': 'System settings - DSA',
   'settings.reload': 'Reload',
@@ -1104,16 +1163,20 @@ const en: Record<UiTextKey, string> = {
   'settings.saveConfigWithCount': 'Save configuration ({count})',
   'settings.saveRetry': 'Retry save',
   'settings.saving': 'Saving...',
-  'settings.updateBuildDescription': 'After rebuilding the frontend or Docker image, the build ID and build time here update. Use them to confirm the current page assets are active.',
+  'settings.updateBuildDescription':
+    'After rebuilding the frontend or Docker image, the build ID and build time here update. Use them to confirm the current page assets are active.',
   'settings.versionBuildId': 'Build ID',
   'settings.versionBuildTime': 'Build time',
   'settings.versionDesktop': 'Desktop version',
   'settings.versionInfo': 'Version info',
-  'settings.versionInfoDescription': 'Use this to confirm the current WebUI static assets are on the latest build.',
+  'settings.versionInfoDescription':
+    'Use this to confirm the current WebUI static assets are on the latest build.',
   'settings.versionWebui': 'WebUI version',
   'settings.viewConfigItems': 'View fields',
-  'settings.envExportNote': 'Exports include only currently saved configuration, not unsaved local drafts on the page.',
-  'settings.envDockerNote': 'In Docker deployments, --env-file and Compose env_file inject environment variables only at startup. This export/import area uses the backend active .env file. To keep WebUI-saved values across container rebuilds, point ENV_FILE to a writable data-volume file such as /app/data/runtime.env and avoid keeping same-name old values in the startup environment.',
+  'settings.envExportNote':
+    'Exports include only currently saved configuration, not unsaved local drafts on the page.',
+  'settings.envDockerNote':
+    'In Docker deployments, --env-file and Compose env_file inject environment variables only at startup. This export/import area uses the backend active .env file. To keep WebUI-saved values across container rebuilds, point ENV_FILE to a writable data-volume file such as /app/data/runtime.env and avoid keeping same-name old values in the startup environment.',
 };
 
 export const UI_TEXT: Record<UiLanguage, Record<UiTextKey, string>> = {

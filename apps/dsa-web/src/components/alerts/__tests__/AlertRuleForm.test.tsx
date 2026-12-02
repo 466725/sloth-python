@@ -45,8 +45,8 @@ describe('AlertRuleForm', () => {
     ];
     for (let index = 0; index < orderedControls.length - 1; index += 1) {
       expect(
-        orderedControls[index].compareDocumentPosition(orderedControls[index + 1])
-          & Node.DOCUMENT_POSITION_FOLLOWING,
+        orderedControls[index].compareDocumentPosition(orderedControls[index + 1]) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     }
     expect(screen.getByLabelText('规则类型')).toHaveValue('涨跌幅');
@@ -55,10 +55,17 @@ describe('AlertRuleForm', () => {
     expect(screen.getByLabelText('目标范围').tagName).toBe('INPUT');
     expect(screen.getByLabelText('目标范围')).toHaveAttribute('readonly');
     expect(screen.getByLabelText('标的代码').tagName).toBe('SELECT');
-    expect(Array.from((screen.getByLabelText('标的代码') as HTMLSelectElement).options).map((option) => option.value))
-      .toEqual(['', '600519', 'AAPL']);
-    expect(within(screen.getByLabelText('方向')).getAllByRole('option').filter((option) => !option.hasAttribute('disabled')).map((option) => option.getAttribute('value')))
-      .toEqual(['up', 'down']);
+    expect(
+      Array.from((screen.getByLabelText('标的代码') as HTMLSelectElement).options).map(
+        (option) => option.value,
+      ),
+    ).toEqual(['', '600519', 'AAPL']);
+    expect(
+      within(screen.getByLabelText('方向'))
+        .getAllByRole('option')
+        .filter((option) => !option.hasAttribute('disabled'))
+        .map((option) => option.getAttribute('value')),
+    ).toEqual(['up', 'down']);
     expect(screen.getAllByRole('spinbutton')).toHaveLength(1);
   });
 
@@ -69,20 +76,26 @@ describe('AlertRuleForm', () => {
     fireEvent.change(screen.getByLabelText('涨跌幅阈值（%）'), { target: { value: '2.5' } });
     fireEvent.click(screen.getByRole('button', { name: '创建规则' }));
 
-    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({
-      targetScope: 'single_symbol',
-      target: '600519',
-      alertType: 'price_change_percent',
-      parameters: { direction: 'up', changePct: 2.5 },
-      severity: 'warning',
-      enabled: true,
-    }));
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({
+        targetScope: 'single_symbol',
+        target: '600519',
+        alertType: 'price_change_percent',
+        parameters: { direction: 'up', changePct: 2.5 },
+        severity: 'warning',
+        enabled: true,
+      }),
+    );
     expect(screen.getByLabelText('涨跌幅阈值（%）')).toHaveValue(null);
   });
 
   it('shows only price change controls and positive percentage validation in English', async () => {
     window.localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'en');
-    render(<UiLanguageProvider><AlertRuleForm onSubmit={onSubmit} /></UiLanguageProvider>);
+    render(
+      <UiLanguageProvider>
+        <AlertRuleForm onSubmit={onSubmit} />
+      </UiLanguageProvider>,
+    );
     await screen.findByRole('option', { name: 'AAPL' });
     expect(screen.getByLabelText('Rule type')).toHaveValue('Price change');
     expect(screen.getByLabelText('Rule type')).toHaveAttribute('readonly');
@@ -93,7 +106,9 @@ describe('AlertRuleForm', () => {
     fireEvent.change(screen.getByLabelText('Symbol'), { target: { value: 'AAPL' } });
     fireEvent.change(screen.getByLabelText('Change threshold (%)'), { target: { value: '-2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create rule' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Change threshold (%) must be a number greater than 0');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Change threshold (%) must be a number greater than 0',
+    );
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -107,12 +122,16 @@ describe('AlertRuleForm', () => {
     fireEvent.click(screen.getByLabelText('创建后立即启用'));
     fireEvent.click(screen.getByRole('button', { name: '创建规则' }));
 
-    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({
-      target: 'AAPL',
-      parameters: { direction: 'down', changePct: 3.5 },
-      severity: 'critical',
-      enabled: false,
-    })));
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          target: 'AAPL',
+          parameters: { direction: 'down', changePct: 3.5 },
+          severity: 'critical',
+          enabled: false,
+        }),
+      ),
+    );
   });
 
   it.each(['', '0', '-3', 'Infinity', 'NaN'])('rejects invalid percentage %j', async (value) => {
@@ -136,30 +155,41 @@ describe('AlertRuleForm', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it.each(['stockCode', 'threshold'])('retranslates an existing %s validation error without resetting inputs', async (kind) => {
-    window.localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'zh');
-    vi.mocked(systemConfigApi.getWatchlist).mockResolvedValueOnce(['invalid-code', 'AAPL']);
-    render(
-      <UiLanguageProvider>
-        <LanguageControls />
-        <AlertRuleForm onSubmit={onSubmit} />
-      </UiLanguageProvider>,
-    );
-    await screen.findByRole('option', { name: 'invalid-code' });
-    const target = kind === 'stockCode' ? 'invalid-code' : 'AAPL';
-    fireEvent.change(screen.getByLabelText('标的代码'), { target: { value: target } });
-    fireEvent.change(screen.getByLabelText('涨跌幅阈值（%）'), { target: { value: '-2' } });
-    fireEvent.click(screen.getByRole('button', { name: '创建规则' }));
-    expect(screen.getByRole('alert')).toHaveTextContent(kind === 'stockCode' ? '股票代码格式不正确' : '涨跌幅阈值（%）必须是大于 0 的数字');
-    fireEvent.click(screen.getByRole('button', { name: 'English' }));
-    expect(screen.getByRole('alert')).toHaveTextContent(kind === 'stockCode' ? 'Invalid stock code format' : 'Change threshold (%) must be a number greater than 0');
-    expect(screen.getByLabelText('Symbol')).toHaveValue(target);
-    expect(screen.getByLabelText('Change threshold (%)')).toHaveValue(-2);
-    expect(onSubmit).not.toHaveBeenCalled();
-  });
+  it.each(['stockCode', 'threshold'])(
+    'retranslates an existing %s validation error without resetting inputs',
+    async (kind) => {
+      window.localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'zh');
+      vi.mocked(systemConfigApi.getWatchlist).mockResolvedValueOnce(['invalid-code', 'AAPL']);
+      render(
+        <UiLanguageProvider>
+          <LanguageControls />
+          <AlertRuleForm onSubmit={onSubmit} />
+        </UiLanguageProvider>,
+      );
+      await screen.findByRole('option', { name: 'invalid-code' });
+      const target = kind === 'stockCode' ? 'invalid-code' : 'AAPL';
+      fireEvent.change(screen.getByLabelText('标的代码'), { target: { value: target } });
+      fireEvent.change(screen.getByLabelText('涨跌幅阈值（%）'), { target: { value: '-2' } });
+      fireEvent.click(screen.getByRole('button', { name: '创建规则' }));
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        kind === 'stockCode' ? '股票代码格式不正确' : '涨跌幅阈值（%）必须是大于 0 的数字',
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'English' }));
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        kind === 'stockCode'
+          ? 'Invalid stock code format'
+          : 'Change threshold (%) must be a number greater than 0',
+      );
+      expect(screen.getByLabelText('Symbol')).toHaveValue(target);
+      expect(screen.getByLabelText('Change threshold (%)')).toHaveValue(-2);
+      expect(onSubmit).not.toHaveBeenCalled();
+    },
+  );
 
   it('shows a visible error when the configured stock list cannot be loaded', async () => {
-    vi.mocked(systemConfigApi.getWatchlist).mockRejectedValueOnce(new Error('stock list unavailable'));
+    vi.mocked(systemConfigApi.getWatchlist).mockRejectedValueOnce(
+      new Error('stock list unavailable'),
+    );
     render(<AlertRuleForm onSubmit={onSubmit} />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('stock list unavailable');

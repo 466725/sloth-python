@@ -3,13 +3,13 @@ import type { UiLanguage } from '../i18n/uiText';
 
 const categoryTitleMap: Record<UiLanguage, Record<SystemConfigCategory, string>> = {
   zh: {
-  data_source: '数据源',
-  ai_model: 'AI 模型',
-  notification: '通知渠道',
-  system: '系统设置',
-  agent: 'Agent 设置',
-  backtest: '回测配置',
-  uncategorized: '其他',
+    data_source: '数据源',
+    ai_model: 'AI 模型',
+    notification: '通知渠道',
+    system: '系统设置',
+    agent: 'Agent 设置',
+    backtest: '回测配置',
+    uncategorized: '其他',
   },
   en: {
     data_source: 'Data sources',
@@ -24,13 +24,13 @@ const categoryTitleMap: Record<UiLanguage, Record<SystemConfigCategory, string>>
 
 const categoryDescriptionMap: Record<UiLanguage, Partial<Record<SystemConfigCategory, string>>> = {
   zh: {
-  data_source: '管理行情数据源与优先级策略。',
-  ai_model: '管理模型服务、模型名称与推理参数。',
-  notification: '管理邮件发送、报告和通知策略。',
-  system: '管理调度、日志、端口等系统级参数。',
-  agent: '管理 Agent 模式、策略与多 Agent 编排配置。',
-  backtest: '管理回测开关、评估窗口和引擎参数。',
-  uncategorized: '其他未归类的配置项。',
+    data_source: '管理行情数据源与优先级策略。',
+    ai_model: '管理模型服务、模型名称与推理参数。',
+    notification: '管理邮件发送、报告和通知策略。',
+    system: '管理调度、日志、端口等系统级参数。',
+    agent: '管理 Agent 模式、策略与多 Agent 编排配置。',
+    backtest: '管理回测开关、评估窗口和引擎参数。',
+    uncategorized: '其他未归类的配置项。',
   },
   en: {
     data_source: 'Manage market data sources and priority strategies.',
@@ -156,26 +156,36 @@ const fieldDescriptionMap: Record<string, string> = {
   ANSPIRE_API_KEYS: 'Anspire Open 密钥，新闻检索支持多个；大模型网关只使用第一个密钥。',
   SERPAPI_API_KEYS: '用于新闻检索的 SerpAPI 密钥，支持逗号分隔多个。',
   BRAVE_API_KEYS: '用于新闻检索的 Brave Search 密钥，支持逗号分隔多个。',
-  STOCK_INDEX_REMOTE_UPDATE_ENABLED: '控制是否从 GitHub main 远程刷新股票自动补全索引；失败会降级到本地缓存或内置索引，不影响主分析流程。',
-  SEARXNG_BASE_URLS: 'SearXNG 自建实例地址（逗号分隔，无配额兜底，需在 settings.yml 启用 format: json）。',
-  SEARXNG_PUBLIC_INSTANCES_ENABLED: '当未配置 SearXNG 自建实例时，自动从 searx.space 获取公共实例并轮询使用；设为 false 可禁用该默认行为。',
+  STOCK_INDEX_REMOTE_UPDATE_ENABLED:
+    '控制是否从 GitHub main 远程刷新股票自动补全索引；失败会降级到本地缓存或内置索引，不影响主分析流程。',
+  SEARXNG_BASE_URLS:
+    'SearXNG 自建实例地址（逗号分隔，无配额兜底，需在 settings.yml 启用 format: json）。',
+  SEARXNG_PUBLIC_INSTANCES_ENABLED:
+    '当未配置 SearXNG 自建实例时，自动从 searx.space 获取公共实例并轮询使用；设为 false 可禁用该默认行为。',
   NEWS_STRATEGY_PROFILE: '新闻窗口档位：ultra_short=1天，short=3天，medium=7天，long=30天。',
-  NEWS_MAX_AGE_DAYS: '新闻最大时效上限。实际窗口 = min(策略档位天数, NEWS_MAX_AGE_DAYS)。例如 ultra_short + 7 仍为 1 天。',
+  NEWS_MAX_AGE_DAYS:
+    '新闻最大时效上限。实际窗口 = min(策略档位天数, NEWS_MAX_AGE_DAYS)。例如 ultra_short + 7 仍为 1 天。',
   REALTIME_SOURCE_PRIORITY: '按逗号分隔填写数据源调用优先级。',
   TICKFLOW_API_KEY: '用于接入 TickFlow 数据服务的 API 密钥。',
   ENABLE_REALTIME_QUOTE: '控制是否启用实时行情数据获取。',
-  ENABLE_REALTIME_TECHNICAL_INDICATORS: '盘中分析时用实时价计算 MA5/MA10/MA20 与多头排列（Issue #234）；关闭则用昨日收盘。',
+  ENABLE_REALTIME_TECHNICAL_INDICATORS:
+    '盘中分析时用实时价计算 MA5/MA10/MA20 与多头排列（Issue #234）；关闭则用昨日收盘。',
   ENABLE_CHIP_DISTRIBUTION: '控制是否启用筹码分布分析；关闭后可减少外部请求和失败噪音。',
   PYTDX_HOST: 'Pytdx 单节点主机地址，留空时按默认节点池选择。',
   PYTDX_PORT: 'Pytdx 单节点端口，需与主机配置配套。',
   PYTDX_SERVERS: 'Pytdx 自定义节点列表，支持 host:port 逗号分隔。',
   BIAS_THRESHOLD: 'BIAS 偏离阈值，超过后用于增强超买超卖提示。',
-  LITELLM_MODEL: '主模型，格式 provider/model（如 gemini/gemini-2.5-flash）。留空时根据 API Key 自动推断。',
+  LITELLM_MODEL:
+    '主模型，格式 provider/model（如 gemini/gemini-2.5-flash）。留空时根据 API Key 自动推断。',
   LLM_TEMPERATURE: '控制模型输出随机性，0 为确定性输出，2 为最大随机性，推荐 0.7。',
-  LLM_USAGE_HMAC_SECRET: '用于 LLM 用量遥测 message HMAC 的部署级密钥。留空时使用本地自动生成的密钥文件。',
-  LLM_USAGE_HMAC_KEY_VERSION: 'LLM 用量遥测 HMAC 密钥版本标签；轮换密钥时同步更新，避免跨版本 hash 被误比较。',
-  ANSPIRE_LLM_ENABLED: '开启后，未配置 OpenAI 密钥时，使用 ANSPIRE_API_KEYS 中的第一个密钥作为 Anspire 大模型密钥。',
-  ANSPIRE_LLM_BASE_URL: 'Anspire OpenAI 兼容网关地址，默认 https://open-gateway.anspire.cn/v6，海外可用 https://open-gateway.anspire.ai/v6。',
+  LLM_USAGE_HMAC_SECRET:
+    '用于 LLM 用量遥测 message HMAC 的部署级密钥。留空时使用本地自动生成的密钥文件。',
+  LLM_USAGE_HMAC_KEY_VERSION:
+    'LLM 用量遥测 HMAC 密钥版本标签；轮换密钥时同步更新，避免跨版本 hash 被误比较。',
+  ANSPIRE_LLM_ENABLED:
+    '开启后，未配置 OpenAI 密钥时，使用 ANSPIRE_API_KEYS 中的第一个密钥作为 Anspire 大模型密钥。',
+  ANSPIRE_LLM_BASE_URL:
+    'Anspire OpenAI 兼容网关地址，默认 https://open-gateway.anspire.cn/v6，海外可用 https://open-gateway.anspire.ai/v6。',
   ANSPIRE_LLM_MODEL: '仅填写 ANSPIRE_API_KEYS 时自动使用的模型，默认 Doubao-Seed-2.0-lite。',
   DEEPSEEK_API_KEY: 'DeepSeek 官方 API 密钥。填写后自动使用 deepseek-chat 模型。',
   GEMINI_API_KEY: '用于 Gemini 服务调用的密钥。',
@@ -208,7 +218,8 @@ const fieldDescriptionMap: Record<string, string> = {
   NOTIFICATION_MIN_SEVERITY: '通知最低级别阈值，低于该级别的消息将被忽略。',
   NOTIFICATION_DAILY_DIGEST_ENABLED: '启用每日汇总通知，按日合并发送摘要。',
   REPORT_SUMMARY_ONLY: '仅推送分析结果摘要，不包含个股详情。多股时适合快速浏览。',
-  REPORT_SHOW_LLM_MODEL: '在通知报告底部显示本次分析使用的 LLM 模型名称；关闭后隐藏运行时模型信息。仅影响展示，不会影响 provider/model/Base URL、运行时模型保存、迁移或清理。',
+  REPORT_SHOW_LLM_MODEL:
+    '在通知报告底部显示本次分析使用的 LLM 模型名称；关闭后隐藏运行时模型信息。仅影响展示，不会影响 provider/model/Base URL、运行时模型保存、迁移或清理。',
   MAX_WORKERS: '异步任务队列最大并发数。配置保存后，队列空闲时会自动应用；繁忙时延后生效。',
   SCHEDULE_ENABLED: '启用每日定时分析任务。',
   SCHEDULE_RUN_IMMEDIATELY: '保存定时配置后立即触发一次任务。',
@@ -216,39 +227,52 @@ const fieldDescriptionMap: Record<string, string> = {
   WEBUI_HOST: 'WebUI 服务监听地址（默认通常为 0.0.0.0）。',
   RUN_IMMEDIATELY: '程序启动后立即执行一次分析任务。',
   MARKET_REVIEW_ENABLED: '是否启用大盘复盘流程。',
-  DAILY_MARKET_CONTEXT_ENABLED: '默认开启。开启后会把当日大盘摘要注入个股分析，并在高风险或退潮环境下软化激进买入建议；关闭后仍可运行大盘复盘。',
+  DAILY_MARKET_CONTEXT_ENABLED:
+    '默认开启。开启后会把当日大盘摘要注入个股分析，并在高风险或退潮环境下软化激进买入建议；关闭后仍可运行大盘复盘。',
   MARKET_REVIEW_REGION: '大盘复盘默认市场区域（cn、us 或 both）。',
-  MARKET_REVIEW_COLOR_SCHEME: '控制大盘复盘指数涨跌幅图标颜色：green_up 为绿涨红跌，red_up 为红涨绿跌。',
+  MARKET_REVIEW_COLOR_SCHEME:
+    '控制大盘复盘指数涨跌幅图标颜色：green_up 为绿涨红跌，red_up 为红涨绿跌。',
   ANALYSIS_DELAY: '启动任务前的延迟秒数，可用于等待依赖服务就绪。',
-  SAVE_CONTEXT_SNAPSHOT: '控制是否持久化整份分析历史 context_snapshot；关闭后不会保存低敏输入概览、市场阶段摘要和增强上下文，但不影响当次分析的 pack 构建或 Prompt 摘要。',
+  SAVE_CONTEXT_SNAPSHOT:
+    '控制是否持久化整份分析历史 context_snapshot；关闭后不会保存低敏输入概览、市场阶段摘要和增强上下文，但不影响当次分析的 pack 构建或 Prompt 摘要。',
   SCHEDULE_TIME: '每日定时任务执行时间，格式为 HH:MM。',
   DEBUG: '启用调试模式，输出更多诊断日志。',
   HTTP_PROXY: '网络代理地址，可留空。',
   LOG_DIR: '应用日志输出目录；需对运行用户或容器可写，修改后通常需要重启进程才完全生效。',
   LOG_LEVEL: '设置日志输出级别。',
-  WEBUI_ENABLED: '启动期兼容开关，控制后续默认入口是否进入 WebUI/API 服务模式；保存后不会立即启动或关闭当前 WebUI。',
-  WEBUI_AUTO_BUILD: '后端启动 WebUI 前是否自动检查并构建前端静态产物；关闭前需确认产物已预构建，保存后需重启生效。',
+  WEBUI_ENABLED:
+    '启动期兼容开关，控制后续默认入口是否进入 WebUI/API 服务模式；保存后不会立即启动或关闭当前 WebUI。',
+  WEBUI_AUTO_BUILD:
+    '后端启动 WebUI 前是否自动检查并构建前端静态产物；关闭前需确认产物已预构建，保存后需重启生效。',
   WEBUI_PORT: 'Web 页面服务监听端口。',
   AGENT_MODE: '是否启用 ReAct Agent 策略问股。对外文案仍叫“策略”，内部配置字段统一使用 skill。',
-  AGENT_MAX_STEPS: 'Agent 最大推理步数上限。保持默认 10 时，各子 Agent 按自身预设步数运行；调高到高于默认值时，所有子 Agent 统一采用该值；调低到低于某子 Agent 默认值时，该 Agent 会被封顶。',
-  AGENT_SKILLS: '逗号分隔的交易策略列表。留空时使用 metadata 里声明的主默认策略 skill（内置默认是 bull_trend）；也可填写 all 启用全部策略。',
+  AGENT_MAX_STEPS:
+    'Agent 最大推理步数上限。保持默认 10 时，各子 Agent 按自身预设步数运行；调高到高于默认值时，所有子 Agent 统一采用该值；调低到低于某子 Agent 默认值时，该 Agent 会被封顶。',
+  AGENT_SKILLS:
+    '逗号分隔的交易策略列表。留空时使用 metadata 里声明的主默认策略 skill（内置默认是 bull_trend）；也可填写 all 启用全部策略。',
   AGENT_SKILL_DIR: '存放 Agent 策略定义文件的目录路径，支持 YAML 与 skill.md bundle。',
-  AGENT_ARCH: "选择 Agent 执行架构。single 为经典单 Agent；multi 为多 Agent 编排（实验性）。",
-  AGENT_ORCHESTRATOR_MODE: "Multi-Agent 编排深度。quick（技术→决策）、standard（技术→情报→决策）、full（含风控）、specialist（含策略专家评估）。",
-  AGENT_ORCHESTRATOR_TIMEOUT_S: "Agent 执行总超时预算（秒）。single-agent 用作整体 ReAct 循环预算，multi-agent 用作协作编排预算；0 表示不限制。",
-  AGENT_RISK_OVERRIDE: "允许风控 Agent 在发现关键风险时否决买入信号。",
-  AGENT_SKILL_AUTOWEIGHT: "根据回测表现自动调整策略权重。",
-  AGENT_SKILL_ROUTING: "策略选择方式。auto 按市场状态自动选择，manual 使用 AGENT_SKILLS 列表。",
-  AGENT_MEMORY_ENABLED: "启用记忆与校准系统，追踪历史分析准确率并自动调节置信度。",
+  AGENT_ARCH: '选择 Agent 执行架构。single 为经典单 Agent；multi 为多 Agent 编排（实验性）。',
+  AGENT_ORCHESTRATOR_MODE:
+    'Multi-Agent 编排深度。quick（技术→决策）、standard（技术→情报→决策）、full（含风控）、specialist（含策略专家评估）。',
+  AGENT_ORCHESTRATOR_TIMEOUT_S:
+    'Agent 执行总超时预算（秒）。single-agent 用作整体 ReAct 循环预算，multi-agent 用作协作编排预算；0 表示不限制。',
+  AGENT_RISK_OVERRIDE: '允许风控 Agent 在发现关键风险时否决买入信号。',
+  AGENT_SKILL_AUTOWEIGHT: '根据回测表现自动调整策略权重。',
+  AGENT_SKILL_ROUTING: '策略选择方式。auto 按市场状态自动选择，manual 使用 AGENT_SKILLS 列表。',
+  AGENT_MEMORY_ENABLED: '启用记忆与校准系统，追踪历史分析准确率并自动调节置信度。',
   AGENT_DEEP_RESEARCH_BUDGET: 'Deep Research 预算上限，用于限制深度调研阶段的资源消耗。',
   AGENT_DEEP_RESEARCH_TIMEOUT: 'Deep Research 超时秒数，超过后自动结束深度调研。',
   AGENT_EVENT_MONITOR_ENABLED: '启用 Agent 事件监控与告警能力。',
   AGENT_EVENT_MONITOR_INTERVAL_MINUTES: '事件监控轮询间隔（分钟）。',
   AGENT_EVENT_ALERT_RULES_JSON: '事件告警规则 JSON 配置；用于定义触发条件与阈值。',
-  AGENT_CONTEXT_COMPRESSION_ENABLED: "开启后，问股会在长会话中压缩可见历史上下文，减少重复 token 消耗；默认关闭。",
-  AGENT_CONTEXT_COMPRESSION_PROFILE: "选择问股长会话上下文压缩策略。cost 偏省 token，balanced 均衡推荐、兼顾保真与成本，long_context_raw_first 优先保留更多原文。",
-  AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS: "估算历史 token 超过该值时触发摘要；留空则跟随当前上下文压缩策略 profile 默认值。",
-  AGENT_CONTEXT_PROTECTED_TURNS: "压缩时最近 N 个用户轮次及其后的回复保持原文；留空则跟随当前上下文压缩策略 profile 默认值。",
+  AGENT_CONTEXT_COMPRESSION_ENABLED:
+    '开启后，问股会在长会话中压缩可见历史上下文，减少重复 token 消耗；默认关闭。',
+  AGENT_CONTEXT_COMPRESSION_PROFILE:
+    '选择问股长会话上下文压缩策略。cost 偏省 token，balanced 均衡推荐、兼顾保真与成本，long_context_raw_first 优先保留更多原文。',
+  AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS:
+    '估算历史 token 超过该值时触发摘要；留空则跟随当前上下文压缩策略 profile 默认值。',
+  AGENT_CONTEXT_PROTECTED_TURNS:
+    '压缩时最近 N 个用户轮次及其后的回复保持原文；留空则跟随当前上下文压缩策略 profile 默认值。',
   BACKTEST_ENABLED: '是否启用回测功能（true/false）。',
   BACKTEST_EVAL_WINDOW_DAYS: '回测评估窗口长度，单位为交易日。',
   BACKTEST_MIN_AGE_DAYS: '仅回测早于该天数的分析记录。',
@@ -392,15 +416,26 @@ export function getCategoryTitleZh(category: SystemConfigCategory, fallback?: st
   return getCategoryTitle(category, fallback, 'zh');
 }
 
-export function getCategoryDescriptionZh(category: SystemConfigCategory, fallback?: string): string {
+export function getCategoryDescriptionZh(
+  category: SystemConfigCategory,
+  fallback?: string,
+): string {
   return getCategoryDescription(category, fallback, 'zh');
 }
 
-export function getCategoryTitle(category: SystemConfigCategory, fallback?: string, locale: UiLanguage = 'zh'): string {
+export function getCategoryTitle(
+  category: SystemConfigCategory,
+  fallback?: string,
+  locale: UiLanguage = 'zh',
+): string {
   return categoryTitleMap[locale][category] || fallback || category;
 }
 
-export function getCategoryDescription(category: SystemConfigCategory, fallback?: string, locale: UiLanguage = 'zh'): string {
+export function getCategoryDescription(
+  category: SystemConfigCategory,
+  fallback?: string,
+  locale: UiLanguage = 'zh',
+): string {
   return categoryDescriptionMap[locale][category] || fallback || '';
 }
 

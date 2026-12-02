@@ -43,8 +43,8 @@ export function sanitizeFollowUpStockName(stockName: string | null): string | nu
   }
 
   if (
-    normalized.length > MAX_FOLLOW_UP_NAME_LENGTH
-    || hasInvalidFollowUpNameCharacter(normalized)
+    normalized.length > MAX_FOLLOW_UP_NAME_LENGTH ||
+    hasInvalidFollowUpNameCharacter(normalized)
   ) {
     return null;
   }
@@ -65,7 +65,11 @@ export function parseFollowUpRecordId(recordId: string | null): number | undefin
   return parsed;
 }
 
-export function buildFollowUpPrompt(stockCode: string, stockName: string | null, language: UiLanguage = 'zh'): string {
+export function buildFollowUpPrompt(
+  stockCode: string,
+  stockName: string | null,
+  language: UiLanguage = 'zh',
+): string {
   const displayName = stockName ? `${stockName}(${stockCode})` : stockCode;
   return language === 'en' ? `Please analyze ${displayName} in depth` : `请深入分析 ${displayName}`;
 }

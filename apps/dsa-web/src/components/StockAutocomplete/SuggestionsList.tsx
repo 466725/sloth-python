@@ -39,7 +39,8 @@ export function SuggestionsList({
         ...style,
         backgroundColor: 'hsl(var(--card) / 0.85)',
         borderColor: 'var(--border-accent)',
-        boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3), -4px 0 15px -3px rgba(0, 0, 0, 0.2), 4px 0 15px -3px rgba(0, 0, 0, 0.2)',
+        boxShadow:
+          '0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3), -4px 0 15px -3px rgba(0, 0, 0, 0.2), 4px 0 15px -3px rgba(0, 0, 0, 0.2)',
       }}
       role="listbox"
     >
@@ -60,12 +61,8 @@ export function SuggestionsList({
             <MarketBadge market={suggestion.market} />
 
             <div className="flex flex-col">
-              <span className="text-sm font-medium text-primary-text">
-                {suggestion.nameZh}
-              </span>
-              <span className="text-sm text-secondary-text">
-                {suggestion.displayCode}
-              </span>
+              <span className="text-sm font-medium text-primary-text">{suggestion.nameZh}</span>
+              <span className="text-sm text-secondary-text">{suggestion.displayCode}</span>
             </div>
           </div>
 
@@ -92,7 +89,11 @@ function MarketBadge({ market }: { market: string }) {
   }
 
   return (
-    <Badge variant="default" size="sm" className={cn('min-w-[3rem] justify-center shadow-none', config.className)}>
+    <Badge
+      variant="default"
+      size="sm"
+      className={cn('min-w-[3rem] justify-center shadow-none', config.className)}
+    >
       {config.label}
     </Badge>
   );

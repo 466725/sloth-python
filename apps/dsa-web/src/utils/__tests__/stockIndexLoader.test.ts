@@ -133,8 +133,30 @@ describe('stockIndexLoader', () => {
 
     test('successfully loads compressed format index (tuple format)', async () => {
       const compressedData = [
-        ['600519.SH', '600519', '贵州茅台', 'guizhoumaotai', 'gzmt', ['茅台'], 'CN', 'stock', true, 100],
-        ['000001.SZ', '000001', '平安银行', 'pinganyinxing', 'payh', ['平银'], 'CN', 'stock', true, 90],
+        [
+          '600519.SH',
+          '600519',
+          '贵州茅台',
+          'guizhoumaotai',
+          'gzmt',
+          ['茅台'],
+          'CN',
+          'stock',
+          true,
+          100,
+        ],
+        [
+          '000001.SZ',
+          '000001',
+          '平安银行',
+          'pinganyinxing',
+          'payh',
+          ['平银'],
+          'CN',
+          'stock',
+          true,
+          90,
+        ],
       ];
 
       mockFetch.mockResolvedValueOnce({
@@ -322,7 +344,7 @@ describe('stockIndexLoader', () => {
 
       expect(result).toHaveLength(3);
       expect(result[0].canonicalCode).toBe('600519.SH'); // popularity: 100
-      expect(result[1].canonicalCode).toBe('AAPL.US');   // popularity: 98
+      expect(result[1].canonicalCode).toBe('AAPL.US'); // popularity: 98
       expect(result[2].canonicalCode).toBe('000001.SZ'); // popularity: 90
     });
 
@@ -330,7 +352,7 @@ describe('stockIndexLoader', () => {
       const result = getPopularStocks(mockIndexData, 10);
 
       // 600000.SH is inactive, should not appear
-      const hasInactive = result.some(item => !item.active);
+      const hasInactive = result.some((item) => !item.active);
       expect(hasInactive).toBe(false);
     });
 
@@ -417,7 +439,7 @@ describe('stockIndexLoader', () => {
       const result = groupStocksByMarket(mockIndexData);
 
       const cnStocks = result.get('CN')!;
-      const allActive = cnStocks.every(item => item.active);
+      const allActive = cnStocks.every((item) => item.active);
       expect(allActive).toBe(true);
     });
 

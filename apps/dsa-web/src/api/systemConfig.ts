@@ -21,17 +21,23 @@ export class SystemConfigValidationError extends Error {
   issues: SystemConfigValidationErrorResponse['issues'];
   parsedError: ParsedApiError;
 
-  constructor(message: string, issues: SystemConfigValidationErrorResponse['issues'], parsedError?: ParsedApiError) {
+  constructor(
+    message: string,
+    issues: SystemConfigValidationErrorResponse['issues'],
+    parsedError?: ParsedApiError,
+  ) {
     super(message);
     this.name = 'SystemConfigValidationError';
     this.issues = issues;
-    this.parsedError = parsedError ?? createParsedApiError({
-      title: '配置校验失败',
-      message,
-      rawMessage: message,
-      status: 400,
-      category: 'http_error',
-    });
+    this.parsedError =
+      parsedError ??
+      createParsedApiError({
+        title: '配置校验失败',
+        message,
+        rawMessage: message,
+        status: 400,
+        category: 'http_error',
+      });
   }
 }
 
@@ -43,13 +49,15 @@ export class SystemConfigConflictError extends Error {
     super(message);
     this.name = 'SystemConfigConflictError';
     this.currentConfigVersion = currentConfigVersion;
-    this.parsedError = parsedError ?? createParsedApiError({
-      title: '配置版本冲突',
-      message,
-      rawMessage: message,
-      status: 409,
-      category: 'http_error',
-    });
+    this.parsedError =
+      parsedError ??
+      createParsedApiError({
+        title: '配置版本冲突',
+        message,
+        rawMessage: message,
+        status: 409,
+        category: 'http_error',
+      });
   }
 }
 
@@ -82,7 +90,9 @@ function toSnakeImportPayload(payload: ImportSystemConfigRequest): Record<string
   };
 }
 
-function toSnakeNotificationTestPayload(payload: TestNotificationChannelRequest): Record<string, unknown> {
+function toSnakeNotificationTestPayload(
+  payload: TestNotificationChannelRequest,
+): Record<string, unknown> {
   return {
     channel: payload.channel,
     items: (payload.items || []).map((item) => ({
@@ -119,7 +129,9 @@ export const systemConfigApi = {
   },
 
   async getSetupStatus(): Promise<SetupStatusResponse> {
-    const response = await apiClient.get<Record<string, unknown>>('/api/v1/system/config/setup/status');
+    const response = await apiClient.get<Record<string, unknown>>(
+      '/api/v1/system/config/setup/status',
+    );
     return toCamelCase<SetupStatusResponse>(response.data);
   },
 
@@ -143,7 +155,9 @@ export const systemConfigApi = {
     return this.importEnv(payload);
   },
 
-  async testNotificationChannel(payload: TestNotificationChannelRequest): Promise<TestNotificationChannelResponse> {
+  async testNotificationChannel(
+    payload: TestNotificationChannelRequest,
+  ): Promise<TestNotificationChannelResponse> {
     const response = await apiClient.post<Record<string, unknown>>(
       '/api/v1/system/config/notification/test-channel',
       toSnakeNotificationTestPayload(payload),
@@ -165,7 +179,9 @@ export const systemConfigApi = {
         const payloadData = (error as { response?: { data?: unknown } }).response?.data;
 
         if (status === 400) {
-          const validationError = toCamelCase<SystemConfigValidationErrorResponse>(payloadData ?? {});
+          const validationError = toCamelCase<SystemConfigValidationErrorResponse>(
+            payloadData ?? {},
+          );
           throw new SystemConfigValidationError(
             parsed.message || validationError.message || '配置校验失败',
             validationError.issues || [],
@@ -211,9 +227,12 @@ export const systemConfigApi = {
    * 从自选队列移除股票
    */
   removeFromWatchlist: async (stockCode: string): Promise<string[]> => {
-    const response = await apiClient.post<Record<string, unknown>>('/api/v1/stocks/watchlist/remove', {
-      stock_code: stockCode,
-    });
+    const response = await apiClient.post<Record<string, unknown>>(
+      '/api/v1/stocks/watchlist/remove',
+      {
+        stock_code: stockCode,
+      },
+    );
     const data = toCamelCase<{ stockCodes: string[] }>(response.data);
     return data.stockCodes || [];
   },

@@ -70,7 +70,7 @@ export const NotificationTestPanel: React.FC<NotificationTestPanelProps> = ({
     <SettingsSectionCard
       title={t('settings.notificationTest')}
       description={t('settings.notificationTestDescription')}
-      actions={(
+      actions={
         <Button
           type="button"
           variant="settings-primary"
@@ -83,7 +83,7 @@ export const NotificationTestPanel: React.FC<NotificationTestPanelProps> = ({
           <Send className="h-4 w-4" />
           {t('settings.notificationTestSend')}
         </Button>
-      )}
+      }
     >
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_1fr_120px]">
         <Input
@@ -113,7 +113,9 @@ export const NotificationTestPanel: React.FC<NotificationTestPanelProps> = ({
       </div>
 
       <label className="block">
-        <span className="mb-2 block text-sm font-medium text-foreground">{t('settings.notificationTestBody')}</span>
+        <span className="mb-2 block text-sm font-medium text-foreground">
+          {t('settings.notificationTestBody')}
+        </span>
         <textarea
           value={content}
           maxLength={1000}
@@ -132,14 +134,18 @@ export const NotificationTestPanel: React.FC<NotificationTestPanelProps> = ({
         <div className="space-y-3">
           <InlineAlert
             variant={result.success ? 'success' : 'danger'}
-            title={result.success ? t('settings.notificationTestSuccess') : t('settings.notificationTestFailure')}
-            message={(
+            title={
+              result.success
+                ? t('settings.notificationTestSuccess')
+                : t('settings.notificationTestFailure')
+            }
+            message={
               <span>
                 {result.message}
                 {typeof result.latencyMs === 'number' ? ` · ${result.latencyMs} ms` : ''}
                 {result.errorCode ? ` · ${result.errorCode}` : ''}
               </span>
-            )}
+            }
           />
 
           {result.attempts.length ? (

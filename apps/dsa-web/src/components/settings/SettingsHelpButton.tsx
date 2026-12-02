@@ -35,13 +35,7 @@ function hasItems<T>(items: T[] | undefined): items is T[] {
   return Boolean(items?.length);
 }
 
-function HelpSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function HelpSection({ title, children }: { title: string; children: React.ReactNode }) {
   if (!children) {
     return null;
   }
@@ -107,10 +101,13 @@ export const SettingsHelpButton: React.FC<SettingsHelpButtonProps> = ({
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const titleId = useId();
   const examples = providedExamples ?? schema?.examples ?? [];
-  const docs = providedDocs?.length ? providedDocs : schema?.docs?.length ? schema.docs : help?.docs ?? [];
-  const helpButtonLabel = language === 'en'
-    ? `View ${title} configuration help`
-    : `查看 ${title} 配置说明`;
+  const docs = providedDocs?.length
+    ? providedDocs
+    : schema?.docs?.length
+      ? schema.docs
+      : (help?.docs ?? []);
+  const helpButtonLabel =
+    language === 'en' ? `View ${title} configuration help` : `查看 ${title} 配置说明`;
 
   useEffect(() => {
     if (!open) {
@@ -243,7 +240,9 @@ export const SettingsHelpButton: React.FC<SettingsHelpButtonProps> = ({
 
                 <div className="space-y-5 overflow-y-auto px-5 py-5">
                   <HelpSection title={t('settings.helpPurpose')}>
-                    {help.usage ? <p className="text-sm leading-6 text-secondary-text">{help.usage}</p> : null}
+                    {help.usage ? (
+                      <p className="text-sm leading-6 text-secondary-text">{help.usage}</p>
+                    ) : null}
                   </HelpSection>
 
                   <HelpSection title={t('settings.helpValueNotes')}>

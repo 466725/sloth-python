@@ -5,12 +5,7 @@ const renderDrawer = async (onClose = vi.fn()) => {
   const { ReportMarkdownDrawer } = await import('../ReportMarkdownDrawer');
 
   render(
-    <ReportMarkdownDrawer
-      recordId={1}
-      stockName="贵州茅台"
-      stockCode="600519"
-      onClose={onClose}
-    />,
+    <ReportMarkdownDrawer recordId={1} stockName="贵州茅台" stockCode="600519" onClose={onClose} />,
   );
 
   return onClose;
@@ -93,7 +88,9 @@ describe('ReportMarkdownDrawer', () => {
       cleanup();
       await renderDrawer();
 
-      expect(await screen.findByRole('heading', { name: 'Retried report panel' })).toBeInTheDocument();
+      expect(
+        await screen.findByRole('heading', { name: 'Retried report panel' }),
+      ).toBeInTheDocument();
     } finally {
       consoleError.mockRestore();
     }

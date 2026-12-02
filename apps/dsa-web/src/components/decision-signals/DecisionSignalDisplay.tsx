@@ -75,7 +75,9 @@ function formatDateTime(value: string | null | undefined, language: UiLanguage):
 
 function formatNumber(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '-';
-  return Number(value).toFixed(2).replace(/\.?0+$/, '');
+  return Number(value)
+    .toFixed(2)
+    .replace(/\.?0+$/, '');
 }
 
 function formatPercent(value: number | null | undefined): string {
@@ -120,26 +122,34 @@ function asJsonViewerData(value: unknown): Record<string, unknown> | unknown[] |
 }
 
 function getActionLabel(item: DecisionSignalItem, t: (key: UiTextKey) => string): string {
-  return getDecisionActionLabel(
-    item.action,
-    item.actionLabel,
-    null,
-    t('decisionSignals.action'),
-    buildDecisionActionLabelMap(t),
-  ) ?? t('decisionSignals.action');
+  return (
+    getDecisionActionLabel(
+      item.action,
+      item.actionLabel,
+      null,
+      t('decisionSignals.action'),
+      buildDecisionActionLabelMap(t),
+    ) ?? t('decisionSignals.action')
+  );
 }
 
 function getActionVariant(item: DecisionSignalItem): BadgeVariant {
   return ACTION_VARIANTS[getDecisionActionTone(item.action, item.actionLabel, null)];
 }
 
-function getOutcomeLabel(value: DecisionSignalOutcomeValue | null | undefined, t: (key: UiTextKey) => string): string {
+function getOutcomeLabel(
+  value: DecisionSignalOutcomeValue | null | undefined,
+  t: (key: UiTextKey) => string,
+): string {
   if (!value) return '-';
   const key = `decisionSignals.outcome.${value}` as UiTextKey;
   return t(key);
 }
 
-function getFeedbackLabel(value: DecisionSignalFeedbackValue | null | undefined, t: (key: UiTextKey) => string): string {
+function getFeedbackLabel(
+  value: DecisionSignalFeedbackValue | null | undefined,
+  t: (key: UiTextKey) => string,
+): string {
   if (!value) return t('decisionSignals.feedbackNone');
   const key = `decisionSignals.feedback.${value}` as UiTextKey;
   return t(key);
@@ -167,7 +177,9 @@ type SignalMetricProps = {
 const SignalMetric: React.FC<SignalMetricProps> = ({ label, value, tone = 'default' }) => (
   <div className="min-w-0 rounded-xl border border-border/60 bg-elevated/45 px-3 py-2">
     <p className="truncate text-[11px] text-muted-text">{label}</p>
-    <p className={cn('mt-1 truncate text-sm font-semibold tabular-nums', metricToneClass[tone])}>{value}</p>
+    <p className={cn('mt-1 truncate text-sm font-semibold tabular-nums', metricToneClass[tone])}>
+      {value}
+    </p>
   </div>
 );
 
@@ -187,13 +199,23 @@ type SignalTextBlockProps = {
   clamp?: boolean;
 };
 
-const SignalTextBlock: React.FC<SignalTextBlockProps> = ({ label, value, tone = 'default', clamp = true }) => {
+const SignalTextBlock: React.FC<SignalTextBlockProps> = ({
+  label,
+  value,
+  tone = 'default',
+  clamp = true,
+}) => {
   const normalized = value?.trim();
   if (!normalized) return null;
   return (
     <div className={cn('rounded-xl border px-3 py-2.5', textToneClass[tone])}>
       <p className="text-[11px] font-medium text-current/80">{label}</p>
-      <p className={cn('mt-1 text-sm leading-5 text-current', clamp ? 'line-clamp-2' : 'whitespace-pre-wrap')}>
+      <p
+        className={cn(
+          'mt-1 text-sm leading-5 text-current',
+          clamp ? 'line-clamp-2' : 'whitespace-pre-wrap',
+        )}
+      >
         {normalized}
       </p>
     </div>
@@ -206,15 +228,27 @@ type DecisionSignalCardProps = {
   selected?: boolean;
 };
 
-export const DecisionSignalCard: React.FC<DecisionSignalCardProps> = ({ item, onSelect, selected = false }) => {
+export const DecisionSignalCard: React.FC<DecisionSignalCardProps> = ({
+  item,
+  onSelect,
+  selected = false,
+}) => {
   const { language, t } = useUiLanguage();
   const actionLabel = getActionLabel(item, t);
   const interactive = Boolean(onSelect);
   const entryRange = formatEntryRange(item);
   const pricePlanItems = [
     { label: t('decisionSignals.entryRange'), value: entryRange, tone: 'default' as const },
-    { label: t('decisionSignals.stopLoss'), value: formatNumber(item.stopLoss), tone: 'danger' as const },
-    { label: t('decisionSignals.targetPrice'), value: formatNumber(item.targetPrice), tone: 'success' as const },
+    {
+      label: t('decisionSignals.stopLoss'),
+      value: formatNumber(item.stopLoss),
+      tone: 'danger' as const,
+    },
+    {
+      label: t('decisionSignals.targetPrice'),
+      value: formatNumber(item.targetPrice),
+      tone: 'success' as const,
+    },
   ].filter((entry) => hasDisplayValue(entry.value));
   const className = cn(
     'block w-full rounded-2xl border bg-card/75 p-4 text-left',
@@ -227,7 +261,9 @@ export const DecisionSignalCard: React.FC<DecisionSignalCardProps> = ({ item, on
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={getActionVariant(item)}>{actionLabel}</Badge>
-            <Badge variant={STATUS_VARIANTS[item.status]}>{t(STATUS_LABEL_KEYS[item.status])}</Badge>
+            <Badge variant={STATUS_VARIANTS[item.status]}>
+              {t(STATUS_LABEL_KEYS[item.status])}
+            </Badge>
             <span className="font-mono text-sm text-secondary-text">{item.stockCode}</span>
           </div>
           <h3 className="mt-2 text-base font-semibold text-foreground">
@@ -242,8 +278,14 @@ export const DecisionSignalCard: React.FC<DecisionSignalCardProps> = ({ item, on
 
       <div className="mt-4 grid grid-cols-3 gap-2">
         <SignalMetric label={t('decisionSignals.score')} value={formatNumber(item.score)} />
-        <SignalMetric label={t('decisionSignals.confidence')} value={formatConfidence(item.confidence)} />
-        <SignalMetric label={t('decisionSignals.horizon')} value={getDecisionSignalHorizonLabel(item.horizon, t)} />
+        <SignalMetric
+          label={t('decisionSignals.confidence')}
+          value={formatConfidence(item.confidence)}
+        />
+        <SignalMetric
+          label={t('decisionSignals.horizon')}
+          value={getDecisionSignalHorizonLabel(item.horizon, t)}
+        />
       </div>
 
       {pricePlanItems.length > 0 ? (
@@ -252,7 +294,12 @@ export const DecisionSignalCard: React.FC<DecisionSignalCardProps> = ({ item, on
             {pricePlanItems.map((entry) => (
               <div key={entry.label} className="min-w-0">
                 <p className="truncate text-[11px] text-muted-text">{entry.label}</p>
-                <p className={cn('mt-1 truncate text-sm font-semibold tabular-nums', metricToneClass[entry.tone])}>
+                <p
+                  className={cn(
+                    'mt-1 truncate text-sm font-semibold tabular-nums',
+                    metricToneClass[entry.tone],
+                  )}
+                >
                   {entry.value}
                 </p>
               </div>
@@ -263,17 +310,44 @@ export const DecisionSignalCard: React.FC<DecisionSignalCardProps> = ({ item, on
 
       <div className="mt-3 grid gap-2">
         <SignalTextBlock label={t('decisionSignals.reason')} value={item.reason} />
-        <SignalTextBlock label={t('decisionSignals.catalystSummary')} value={item.catalystSummary} tone="info" />
-        <SignalTextBlock label={t('decisionSignals.watchConditions')} value={item.watchConditions} />
-        <SignalTextBlock label={t('decisionSignals.riskSummary')} value={item.riskSummary} tone="warning" />
-        <SignalTextBlock label={t('decisionSignals.invalidation')} value={item.invalidation} tone="danger" />
+        <SignalTextBlock
+          label={t('decisionSignals.catalystSummary')}
+          value={item.catalystSummary}
+          tone="info"
+        />
+        <SignalTextBlock
+          label={t('decisionSignals.watchConditions')}
+          value={item.watchConditions}
+        />
+        <SignalTextBlock
+          label={t('decisionSignals.riskSummary')}
+          value={item.riskSummary}
+          tone="warning"
+        />
+        <SignalTextBlock
+          label={t('decisionSignals.invalidation')}
+          value={item.invalidation}
+          tone="danger"
+        />
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-text">
-        <span>{t('decisionSignals.planQuality')}: {getDecisionSignalPlanQualityLabel(item.planQuality, t)}</span>
-        <span>{t('decisionSignals.marketPhase')}: {getDecisionSignalMarketPhaseLabel(item.marketPhase, t)}</span>
-        <span>{t('decisionSignals.expiresAt')}: {formatDateTime(item.expiresAt, language)}</span>
-        {item.sourceReportId ? <span>{t('decisionSignals.sourceReport')}: #{item.sourceReportId}</span> : null}
+        <span>
+          {t('decisionSignals.planQuality')}:{' '}
+          {getDecisionSignalPlanQualityLabel(item.planQuality, t)}
+        </span>
+        <span>
+          {t('decisionSignals.marketPhase')}:{' '}
+          {getDecisionSignalMarketPhaseLabel(item.marketPhase, t)}
+        </span>
+        <span>
+          {t('decisionSignals.expiresAt')}: {formatDateTime(item.expiresAt, language)}
+        </span>
+        {item.sourceReportId ? (
+          <span>
+            {t('decisionSignals.sourceReport')}: #{item.sourceReportId}
+          </span>
+        ) : null}
       </div>
     </>
   );
@@ -290,7 +364,9 @@ export const DecisionSignalCard: React.FC<DecisionSignalCardProps> = ({ item, on
           type="button"
           onClick={() => onSelect?.(item)}
           className="btn-secondary inline-flex items-center gap-1.5 !px-3 !py-1.5 !text-xs"
-          aria-label={t('decisionSignals.viewDetailsFor', { stock: item.stockName || item.stockCode })}
+          aria-label={t('decisionSignals.viewDetailsFor', {
+            stock: item.stockName || item.stockCode,
+          })}
         >
           <PanelRightOpen className="h-3.5 w-3.5" />
           {t('common.details')}
@@ -349,41 +425,96 @@ export const DecisionSignalDetails: React.FC<DecisionSignalDetailsProps> = ({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={getActionVariant(item)} size="md">{actionLabel}</Badge>
-            <Badge variant={STATUS_VARIANTS[item.status]} size="md">{t(STATUS_LABEL_KEYS[item.status])}</Badge>
+            <Badge variant={getActionVariant(item)} size="md">
+              {actionLabel}
+            </Badge>
+            <Badge variant={STATUS_VARIANTS[item.status]} size="md">
+              {t(STATUS_LABEL_KEYS[item.status])}
+            </Badge>
           </div>
-          <h3 className="mt-3 text-xl font-semibold text-foreground">{item.stockName || item.stockCode}</h3>
-          <p className="mt-1 font-mono text-sm text-secondary-text">{item.stockCode} · {getDecisionSignalMarketLabel(item.market, t)}</p>
+          <h3 className="mt-3 text-xl font-semibold text-foreground">
+            {item.stockName || item.stockCode}
+          </h3>
+          <p className="mt-1 font-mono text-sm text-secondary-text">
+            {item.stockCode} · {getDecisionSignalMarketLabel(item.market, t)}
+          </p>
         </div>
         {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <DetailRow label={t('decisionSignals.score')} value={formatNumber(item.score)} />
-        <DetailRow label={t('decisionSignals.confidence')} value={formatConfidence(item.confidence)} />
-        <DetailRow label={t('decisionSignals.horizon')} value={getDecisionSignalHorizonLabel(item.horizon, t)} />
-        <DetailRow label={t('decisionSignals.planQuality')} value={getDecisionSignalPlanQualityLabel(item.planQuality, t)} />
-        <DetailRow label={t('decisionSignals.marketPhase')} value={getDecisionSignalMarketPhaseLabel(item.marketPhase, t)} />
-        <DetailRow label={t('decisionSignals.sourceReport')} value={item.sourceReportId ? `#${item.sourceReportId}` : '-'} />
-        <DetailRow label={t('decisionSignals.createdAt')} value={formatDateTime(item.createdAt, language)} />
-        <DetailRow label={t('decisionSignals.expiresAt')} value={formatDateTime(item.expiresAt, language)} />
+        <DetailRow
+          label={t('decisionSignals.confidence')}
+          value={formatConfidence(item.confidence)}
+        />
+        <DetailRow
+          label={t('decisionSignals.horizon')}
+          value={getDecisionSignalHorizonLabel(item.horizon, t)}
+        />
+        <DetailRow
+          label={t('decisionSignals.planQuality')}
+          value={getDecisionSignalPlanQualityLabel(item.planQuality, t)}
+        />
+        <DetailRow
+          label={t('decisionSignals.marketPhase')}
+          value={getDecisionSignalMarketPhaseLabel(item.marketPhase, t)}
+        />
+        <DetailRow
+          label={t('decisionSignals.sourceReport')}
+          value={item.sourceReportId ? `#${item.sourceReportId}` : '-'}
+        />
+        <DetailRow
+          label={t('decisionSignals.createdAt')}
+          value={formatDateTime(item.createdAt, language)}
+        />
+        <DetailRow
+          label={t('decisionSignals.expiresAt')}
+          value={formatDateTime(item.expiresAt, language)}
+        />
       </div>
 
       <Card title={t('decisionSignals.pricePlan')} padding="sm" className="rounded-xl">
         <div className="grid gap-3 sm:grid-cols-3">
           <DetailRow label={t('decisionSignals.entryRange')} value={entryRange} />
           <DetailRow label={t('decisionSignals.stopLoss')} value={formatNumber(item.stopLoss)} />
-          <DetailRow label={t('decisionSignals.targetPrice')} value={formatNumber(item.targetPrice)} />
+          <DetailRow
+            label={t('decisionSignals.targetPrice')}
+            value={formatNumber(item.targetPrice)}
+          />
         </div>
       </Card>
 
       <Card padding="sm" className="rounded-xl">
         <div className="grid gap-3">
-          <SignalTextBlock label={t('decisionSignals.reason')} value={formatJsonish(item.reason)} clamp={false} />
-          <SignalTextBlock label={t('decisionSignals.catalystSummary')} value={formatJsonish(item.catalystSummary)} tone="info" clamp={false} />
-          <SignalTextBlock label={t('decisionSignals.watchConditions')} value={formatJsonish(item.watchConditions)} clamp={false} />
-          <SignalTextBlock label={t('decisionSignals.riskSummary')} value={formatJsonish(item.riskSummary)} tone="warning" clamp={false} />
-          <SignalTextBlock label={t('decisionSignals.invalidation')} value={formatJsonish(item.invalidation)} tone="danger" clamp={false} />
+          <SignalTextBlock
+            label={t('decisionSignals.reason')}
+            value={formatJsonish(item.reason)}
+            clamp={false}
+          />
+          <SignalTextBlock
+            label={t('decisionSignals.catalystSummary')}
+            value={formatJsonish(item.catalystSummary)}
+            tone="info"
+            clamp={false}
+          />
+          <SignalTextBlock
+            label={t('decisionSignals.watchConditions')}
+            value={formatJsonish(item.watchConditions)}
+            clamp={false}
+          />
+          <SignalTextBlock
+            label={t('decisionSignals.riskSummary')}
+            value={formatJsonish(item.riskSummary)}
+            tone="warning"
+            clamp={false}
+          />
+          <SignalTextBlock
+            label={t('decisionSignals.invalidation')}
+            value={formatJsonish(item.invalidation)}
+            tone="danger"
+            clamp={false}
+          />
         </div>
       </Card>
 
@@ -397,10 +528,15 @@ export const DecisionSignalDetails: React.FC<DecisionSignalDetailsProps> = ({
         ) : (
           <div className="grid gap-3">
             {outcomes.map((outcome) => (
-              <div key={outcome.id} className="rounded-xl border border-border/60 bg-elevated/40 px-3 py-3">
+              <div
+                key={outcome.id}
+                className="rounded-xl border border-border/60 bg-elevated/40 px-3 py-3"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-medium text-foreground">{getDecisionSignalHorizonLabel(outcome.horizon, t)}</span>
+                    <span className="text-sm font-medium text-foreground">
+                      {getDecisionSignalHorizonLabel(outcome.horizon, t)}
+                    </span>
                     {outcome.outcome ? (
                       <Badge variant={OUTCOME_VARIANTS[outcome.outcome]}>
                         {getOutcomeLabel(outcome.outcome, t)}
@@ -412,9 +548,18 @@ export const DecisionSignalDetails: React.FC<DecisionSignalDetailsProps> = ({
                   <span className="text-xs text-secondary-text">{outcome.engineVersion}</span>
                 </div>
                 <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                  <DetailRow label={t('decisionSignals.returnPct')} value={formatPercent(outcome.stockReturnPct)} />
-                  <DetailRow label={t('decisionSignals.directionExpected')} value={outcome.directionExpected || '-'} />
-                  <DetailRow label={t('decisionSignals.unableReason')} value={outcome.unableReason || '-'} />
+                  <DetailRow
+                    label={t('decisionSignals.returnPct')}
+                    value={formatPercent(outcome.stockReturnPct)}
+                  />
+                  <DetailRow
+                    label={t('decisionSignals.directionExpected')}
+                    value={outcome.directionExpected || '-'}
+                  />
+                  <DetailRow
+                    label={t('decisionSignals.unableReason')}
+                    value={outcome.unableReason || '-'}
+                  />
                 </div>
               </div>
             ))}
@@ -426,7 +571,9 @@ export const DecisionSignalDetails: React.FC<DecisionSignalDetailsProps> = ({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm text-foreground">
-              {feedbackLoading ? `${t('common.loading')}...` : getFeedbackLabel(feedback?.feedbackValue, t)}
+              {feedbackLoading
+                ? `${t('common.loading')}...`
+                : getFeedbackLabel(feedback?.feedbackValue, t)}
             </p>
             {feedback?.reasonCode ? (
               <p className="mt-1 text-xs text-secondary-text">{feedback.reasonCode}</p>
@@ -474,4 +621,3 @@ export const DecisionSignalDetails: React.FC<DecisionSignalDetailsProps> = ({
     </div>
   );
 };
-

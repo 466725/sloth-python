@@ -17,7 +17,10 @@ interface AnalysisContextSummaryProps {
 type BadgeVariant = NonNullable<React.ComponentProps<typeof Badge>['variant']>;
 type StatusTone = NonNullable<React.ComponentProps<typeof StatusDot>['tone']>;
 
-const STATUS_STYLE: Record<AnalysisContextPackBlockStatus, { variant: BadgeVariant; tone: StatusTone }> = {
+const STATUS_STYLE: Record<
+  AnalysisContextPackBlockStatus,
+  { variant: BadgeVariant; tone: StatusTone }
+> = {
   available: { variant: 'success', tone: 'success' },
   missing: { variant: 'danger', tone: 'danger' },
   not_supported: { variant: 'default', tone: 'neutral' },
@@ -201,12 +204,14 @@ export const AnalysisContextSummary: React.FC<AnalysisContextSummaryProps> = ({
     return null;
   }
 
-  const visibleCounts = STATUS_ORDER
-    .map((status) => ({ status, value: getCount(overview, status) }))
-    .filter((item) => item.value > 0);
-  const summaryCounts = STATUS_ORDER
-    .map((status) => ({ status, value: getCount(overview, status) }))
-    .filter((item) => item.status === 'available' || item.status === 'missing' || item.value > 0);
+  const visibleCounts = STATUS_ORDER.map((status) => ({
+    status,
+    value: getCount(overview, status),
+  })).filter((item) => item.value > 0);
+  const summaryCounts = STATUS_ORDER.map((status) => ({
+    status,
+    value: getCount(overview, status),
+  })).filter((item) => item.status === 'available' || item.status === 'missing' || item.value > 0);
   const metadataItems = [
     typeof overview.metadata?.newsResultCount === 'number'
       ? `${text.newsResultCount}: ${overview.metadata.newsResultCount}`
@@ -217,7 +222,8 @@ export const AnalysisContextSummary: React.FC<AnalysisContextSummaryProps> = ({
   const qualityLevel = quality?.level || undefined;
   const qualityStyle = qualityLevel ? QUALITY_STYLE[qualityLevel] : undefined;
   const qualityLabel = qualityLevel ? text.qualityLevel[qualityLevel] : undefined;
-  const limitations = quality?.limitations?.map((item) => formatLimitation(item, reportLanguage, text)) || [];
+  const limitations =
+    quality?.limitations?.map((item) => formatLimitation(item, reportLanguage, text)) || [];
 
   return (
     <Card variant="bordered" padding="none" className="home-panel-card">
@@ -240,8 +246,11 @@ export const AnalysisContextSummary: React.FC<AnalysisContextSummaryProps> = ({
           <span className="flex min-w-0 flex-wrap items-center justify-end gap-2">
             {typeof quality?.overallScore === 'number' ? (
               <Badge variant={qualityStyle?.variant || 'default'} className="gap-1.5 shadow-none">
-                {qualityStyle ? <StatusDot tone={qualityStyle.tone} className="h-1.5 w-1.5" /> : null}
-                {text.qualityScore} {quality.overallScore}/100{qualityLabel ? ` ${qualityLabel}` : ''}
+                {qualityStyle ? (
+                  <StatusDot tone={qualityStyle.tone} className="h-1.5 w-1.5" />
+                ) : null}
+                {text.qualityScore} {quality.overallScore}/100
+                {qualityLabel ? ` ${qualityLabel}` : ''}
               </Badge>
             ) : null}
             {summaryCounts.map(({ status, value }) => {
@@ -261,7 +270,10 @@ export const AnalysisContextSummary: React.FC<AnalysisContextSummaryProps> = ({
             <span className="home-accent-chip px-2 py-0.5 text-xs text-muted-text">
               {text.inputScope}
             </span>
-            <ChevronDown className="h-4 w-4 shrink-0 text-muted-text transition-transform group-open:rotate-180" aria-hidden="true" />
+            <ChevronDown
+              className="h-4 w-4 shrink-0 text-muted-text transition-transform group-open:rotate-180"
+              aria-hidden="true"
+            />
           </span>
         </summary>
 
@@ -269,28 +281,29 @@ export const AnalysisContextSummary: React.FC<AnalysisContextSummaryProps> = ({
           <DashboardPanelHeader
             eyebrow={text.eyebrow}
             title={text.title}
-            leading={(
+            leading={
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan/10 text-cyan">
                 <Database className="h-4 w-4" aria-hidden="true" />
               </span>
-            )}
-            actions={metadataItems.length > 0 || typeof quality?.overallScore === 'number' ? (
-              <div className="hidden flex-wrap justify-end gap-2 text-xs text-muted-text md:flex">
-                {typeof quality?.overallScore === 'number' ? (
-                  <span className="home-accent-chip px-2 py-0.5">
-                    {text.qualityScore}: {quality.overallScore}/100{qualityLabel ? ` ${qualityLabel}` : ''}
-                  </span>
-                ) : null}
-                {metadataItems.map((item) => (
-                  <span key={item} className="home-accent-chip px-2 py-0.5">
-                    {item}
-                  </span>
-                ))}
-                <span className="home-accent-chip px-2 py-0.5">
-                  {text.inputScope}
-                </span>
-              </div>
-            ) : undefined}
+            }
+            actions={
+              metadataItems.length > 0 || typeof quality?.overallScore === 'number' ? (
+                <div className="hidden flex-wrap justify-end gap-2 text-xs text-muted-text md:flex">
+                  {typeof quality?.overallScore === 'number' ? (
+                    <span className="home-accent-chip px-2 py-0.5">
+                      {text.qualityScore}: {quality.overallScore}/100
+                      {qualityLabel ? ` ${qualityLabel}` : ''}
+                    </span>
+                  ) : null}
+                  {metadataItems.map((item) => (
+                    <span key={item} className="home-accent-chip px-2 py-0.5">
+                      {item}
+                    </span>
+                  ))}
+                  <span className="home-accent-chip px-2 py-0.5">{text.inputScope}</span>
+                </div>
+              ) : undefined
+            }
           />
 
           {visibleCounts.length > 0 ? (
@@ -349,7 +362,8 @@ export const AnalysisContextSummary: React.FC<AnalysisContextSummaryProps> = ({
                   ) : null}
                   {block.missingReasons?.length ? (
                     <p className="mt-2 text-xs leading-5 text-muted-text">
-                      {text.missingReasons}: {block.missingReasons
+                      {text.missingReasons}:{' '}
+                      {block.missingReasons
                         .map((reason) => formatMissingReason(reason, reportLanguage))
                         .join(', ')}
                     </p>
@@ -363,7 +377,8 @@ export const AnalysisContextSummary: React.FC<AnalysisContextSummaryProps> = ({
             <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-text md:hidden">
               {typeof quality?.overallScore === 'number' ? (
                 <span className="home-accent-chip px-2 py-0.5">
-                  {text.qualityScore}: {quality.overallScore}/100{qualityLabel ? ` ${qualityLabel}` : ''}
+                  {text.qualityScore}: {quality.overallScore}/100
+                  {qualityLabel ? ` ${qualityLabel}` : ''}
                 </span>
               ) : null}
               {metadataItems.map((item) => (
@@ -371,9 +386,7 @@ export const AnalysisContextSummary: React.FC<AnalysisContextSummaryProps> = ({
                   {item}
                 </span>
               ))}
-              <span className="home-accent-chip px-2 py-0.5">
-                {text.inputScope}
-              </span>
+              <span className="home-accent-chip px-2 py-0.5">{text.inputScope}</span>
             </div>
           ) : null}
         </div>

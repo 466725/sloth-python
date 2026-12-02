@@ -7,7 +7,7 @@ import { getReportText, normalizeReportLanguage } from '../../utils/reportLangua
 
 interface ReportDetailsProps {
   details?: ReportDetailsType;
-  recordId?: number;  // 分析历史记录主键 ID
+  recordId?: number; // 分析历史记录主键 ID
   language?: ReportLanguage;
 }
 
@@ -103,9 +103,7 @@ export const ReportDetails: React.FC<ReportDetailsProps> = ({
       {recordId && (
         <div className="home-divider mb-3 flex items-center gap-2 border-b pb-3 text-xs text-muted-text">
           <span>{text.recordId}:</span>
-          <code className="home-accent-chip px-1.5 py-0.5 font-mono text-xs">
-            {recordId}
-          </code>
+          <code className="home-accent-chip px-1.5 py-0.5 font-mono text-xs">{recordId}</code>
         </div>
       )}
 
@@ -126,7 +124,12 @@ export const ReportDetails: React.FC<ReportDetailsProps> = ({
                 stroke="currentColor"
                 viewBox="0 0 24 24"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 9l-7 7-7-7"
+                />
               </svg>
             </button>
             {showRaw && (
@@ -152,7 +155,12 @@ export const ReportDetails: React.FC<ReportDetailsProps> = ({
                 stroke="currentColor"
                 viewBox="0 0 24 24"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 9l-7 7-7-7"
+                />
               </svg>
             </button>
             {showSnapshot && (

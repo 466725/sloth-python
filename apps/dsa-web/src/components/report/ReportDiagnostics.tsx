@@ -23,14 +23,7 @@ interface ReportDiagnosticsProps {
 type BadgeVariant = NonNullable<React.ComponentProps<typeof Badge>['variant']>;
 type StatusTone = NonNullable<React.ComponentProps<typeof StatusDot>['tone']>;
 
-const COMPONENT_ORDER = [
-  'realtime_quote',
-  'daily_data',
-  'news',
-  'llm',
-  'notification',
-  'history',
-];
+const COMPONENT_ORDER = ['realtime_quote', 'daily_data', 'news', 'llm', 'notification', 'history'];
 
 const TEXT = {
   zh: {
@@ -95,14 +88,20 @@ const TEXT = {
   },
 } as const;
 
-const OVERALL_STATUS_STYLE: Record<RunDiagnosticStatus, { variant: BadgeVariant; tone: StatusTone }> = {
+const OVERALL_STATUS_STYLE: Record<
+  RunDiagnosticStatus,
+  { variant: BadgeVariant; tone: StatusTone }
+> = {
   normal: { variant: 'success', tone: 'success' },
   degraded: { variant: 'warning', tone: 'warning' },
   failed: { variant: 'danger', tone: 'danger' },
   unknown: { variant: 'default', tone: 'neutral' },
 };
 
-const COMPONENT_STATUS_STYLE: Record<RunDiagnosticComponentStatus, { variant: BadgeVariant; tone: StatusTone }> = {
+const COMPONENT_STATUS_STYLE: Record<
+  RunDiagnosticComponentStatus,
+  { variant: BadgeVariant; tone: StatusTone }
+> = {
   ok: { variant: 'success', tone: 'success' },
   degraded: { variant: 'warning', tone: 'warning' },
   failed: { variant: 'danger', tone: 'danger' },
@@ -122,9 +121,9 @@ const getOrderedComponents = (
   components?: Record<string, RunDiagnosticComponent>,
 ): RunDiagnosticComponent[] => {
   const items = Object.values(components || {});
-  const ordered = COMPONENT_ORDER
-    .map((key) => items.find((component) => component.key === key))
-    .filter((component): component is RunDiagnosticComponent => Boolean(component));
+  const ordered = COMPONENT_ORDER.map((key) =>
+    items.find((component) => component.key === key),
+  ).filter((component): component is RunDiagnosticComponent => Boolean(component));
   const remaining = items.filter((component) => !COMPONENT_ORDER.includes(component.key));
   return [...ordered, ...remaining];
 };
@@ -158,7 +157,8 @@ export const ReportDiagnostics: React.FC<ReportDiagnosticsProps> = ({
     }
 
     let active = true;
-    void historyApi.getDiagnostics(recordId)
+    void historyApi
+      .getDiagnostics(recordId)
       .then((result) => {
         if (active) {
           setFetchState({
@@ -183,15 +183,17 @@ export const ReportDiagnostics: React.FC<ReportDiagnosticsProps> = ({
     };
   }, [recordId, summary]);
 
-  useEffect(() => () => {
-    if (resetCopiedTimerRef.current !== null) {
-      window.clearTimeout(resetCopiedTimerRef.current);
-    }
-  }, []);
+  useEffect(
+    () => () => {
+      if (resetCopiedTimerRef.current !== null) {
+        window.clearTimeout(resetCopiedTimerRef.current);
+      }
+    },
+    [],
+  );
 
-  const fetchedForRecord = recordId !== undefined && fetchState.recordId === recordId
-    ? fetchState
-    : null;
+  const fetchedForRecord =
+    recordId !== undefined && fetchState.recordId === recordId ? fetchState : null;
   const loadedSummary = summary ?? fetchedForRecord?.summary ?? null;
   const loadFailed = !summary && Boolean(fetchedForRecord?.failed);
   const isLoading = Boolean(recordId && !summary && !fetchedForRecord);
@@ -242,12 +244,12 @@ export const ReportDiagnostics: React.FC<ReportDiagnosticsProps> = ({
     }, {}),
   };
   const hasAdvancedPayload = Boolean(
-    visibleSummary.traceId
-    || visibleSummary.taskId
-    || visibleSummary.queryId
-    || visibleSummary.stockCode
-    || visibleSummary.triggerSource
-    || components.some((component) => component.details && Object.keys(component.details).length > 0),
+    visibleSummary.traceId ||
+    visibleSummary.taskId ||
+    visibleSummary.queryId ||
+    visibleSummary.stockCode ||
+    visibleSummary.triggerSource ||
+    components.some((component) => component.details && Object.keys(component.details).length > 0),
   );
 
   const copyDiagnostics = async () => {
@@ -296,16 +298,17 @@ export const ReportDiagnostics: React.FC<ReportDiagnosticsProps> = ({
             <span className="hidden home-accent-chip px-2 py-0.5 text-xs text-muted-text md:inline-flex">
               {text.scope}
             </span>
-            <ChevronDown className="h-4 w-4 text-muted-text transition-transform group-open:rotate-180" aria-hidden="true" />
+            <ChevronDown
+              className="h-4 w-4 text-muted-text transition-transform group-open:rotate-180"
+              aria-hidden="true"
+            />
           </span>
         </summary>
 
         <div className="home-divider space-y-4 border-t px-4 pb-4 pt-3">
           <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
             <div className="min-w-0 space-y-2">
-              <p className="text-sm leading-6 text-foreground">
-                {visibleSummary.reason}
-              </p>
+              <p className="text-sm leading-6 text-foreground">{visibleSummary.reason}</p>
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-text">
                 {traceId ? (
                   <span className="home-accent-chip px-2 py-0.5 font-mono">
@@ -358,31 +361,33 @@ export const ReportDiagnostics: React.FC<ReportDiagnosticsProps> = ({
           <div>
             <span className="label-uppercase">{text.components}</span>
             <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2">
-              {components.length > 0 ? components.map((component) => {
-                const componentStyle = COMPONENT_STATUS_STYLE[component.status] || COMPONENT_STATUS_STYLE.unknown;
-                const componentLabel = text.component[component.status] || component.status;
-                return (
-                  <div key={component.key} className="home-subpanel p-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-foreground">
-                          {component.label}
-                        </p>
-                        <p className="mt-1 text-xs leading-5 text-secondary-text">
-                          {component.message}
-                        </p>
+              {components.length > 0 ? (
+                components.map((component) => {
+                  const componentStyle =
+                    COMPONENT_STATUS_STYLE[component.status] || COMPONENT_STATUS_STYLE.unknown;
+                  const componentLabel = text.component[component.status] || component.status;
+                  return (
+                    <div key={component.key} className="home-subpanel p-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-foreground">{component.label}</p>
+                          <p className="mt-1 text-xs leading-5 text-secondary-text">
+                            {component.message}
+                          </p>
+                        </div>
+                        <Badge
+                          variant={componentStyle.variant}
+                          className="shrink-0 gap-1.5 shadow-none"
+                        >
+                          <StatusDot tone={componentStyle.tone} className="h-1.5 w-1.5" />
+                          {componentLabel}
+                        </Badge>
                       </div>
-                      <Badge variant={componentStyle.variant} className="shrink-0 gap-1.5 shadow-none">
-                        <StatusDot tone={componentStyle.tone} className="h-1.5 w-1.5" />
-                        {componentLabel}
-                      </Badge>
                     </div>
-                  </div>
-                );
-              }) : (
-                <p className="home-subpanel p-3 text-sm text-secondary-text">
-                  {text.noComponents}
-                </p>
+                  );
+                })
+              ) : (
+                <p className="home-subpanel p-3 text-sm text-secondary-text">{text.noComponents}</p>
               )}
             </div>
           </div>
@@ -391,7 +396,10 @@ export const ReportDiagnostics: React.FC<ReportDiagnosticsProps> = ({
             <details className="home-subpanel group/advanced p-3">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
                 <span className="text-sm font-medium text-foreground">{text.advanced}</span>
-                <ChevronDown className="h-4 w-4 text-muted-text transition-transform group-open/advanced:rotate-180" aria-hidden="true" />
+                <ChevronDown
+                  className="h-4 w-4 text-muted-text transition-transform group-open/advanced:rotate-180"
+                  aria-hidden="true"
+                />
               </summary>
               <pre className="home-trace-pre home-trace-pre-content mt-3 max-h-80 overflow-auto rounded-lg bg-base p-3 text-left font-mono text-xs text-foreground">
                 {JSON.stringify(advancedPayload, null, 2)}

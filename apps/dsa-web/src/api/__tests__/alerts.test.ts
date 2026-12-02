@@ -111,19 +111,95 @@ describe('alertsApi', () => {
   it('deletes, toggles, tests, and lists history endpoints', async () => {
     deleteRequest.mockResolvedValueOnce({ data: { deleted: 1 } });
     post
-      .mockResolvedValueOnce({ data: { id: 3, name: 'enabled', target_scope: 'single_symbol', target: 'MSFT', alert_type: 'price_change_percent', parameters: { direction: 'up', change_pct: 2 }, severity: 'warning', enabled: true, source: 'api' } })
-      .mockResolvedValueOnce({ data: { id: 3, name: 'disabled', target_scope: 'single_symbol', target: 'MSFT', alert_type: 'price_change_percent', parameters: { direction: 'up', change_pct: 2 }, severity: 'warning', enabled: false, source: 'api' } })
-      .mockResolvedValueOnce({ data: { rule_id: 3, status: 'not_triggered', triggered: false, observed_value: 1.2, message: 'not triggered' } });
+      .mockResolvedValueOnce({
+        data: {
+          id: 3,
+          name: 'enabled',
+          target_scope: 'single_symbol',
+          target: 'MSFT',
+          alert_type: 'price_change_percent',
+          parameters: { direction: 'up', change_pct: 2 },
+          severity: 'warning',
+          enabled: true,
+          source: 'api',
+        },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          id: 3,
+          name: 'disabled',
+          target_scope: 'single_symbol',
+          target: 'MSFT',
+          alert_type: 'price_change_percent',
+          parameters: { direction: 'up', change_pct: 2 },
+          severity: 'warning',
+          enabled: false,
+          source: 'api',
+        },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          rule_id: 3,
+          status: 'not_triggered',
+          triggered: false,
+          observed_value: 1.2,
+          message: 'not triggered',
+        },
+      });
     get
-      .mockResolvedValueOnce({ data: { items: [{ id: 10, rule_id: 3, target: 'MSFT', status: 'skipped', observed_value: null, triggered_at: '2026-05-18T10:00:00' }], total: 1, page: 1, page_size: 20 } })
-      .mockResolvedValueOnce({ data: { items: [{ id: 11, trigger_id: 10, channel: 'email', attempt: 1, success: false, retryable: true, error_code: 'timeout', latency_ms: null }], total: 1, page: 1, page_size: 20 } });
+      .mockResolvedValueOnce({
+        data: {
+          items: [
+            {
+              id: 10,
+              rule_id: 3,
+              target: 'MSFT',
+              status: 'skipped',
+              observed_value: null,
+              triggered_at: '2026-05-18T10:00:00',
+            },
+          ],
+          total: 1,
+          page: 1,
+          page_size: 20,
+        },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          items: [
+            {
+              id: 11,
+              trigger_id: 10,
+              channel: 'email',
+              attempt: 1,
+              success: false,
+              retryable: true,
+              error_code: 'timeout',
+              latency_ms: null,
+            },
+          ],
+          total: 1,
+          page: 1,
+          page_size: 20,
+        },
+      });
 
     await expect(alertsApi.deleteRule(3)).resolves.toEqual({ deleted: 1 });
     await alertsApi.enableRule(3);
     await alertsApi.disableRule(3);
     const testResult = await alertsApi.testRule(3);
-    const triggers = await alertsApi.listTriggers({ ruleId: 3, status: 'skipped', page: 1, pageSize: 20 });
-    const notifications = await alertsApi.listNotifications({ triggerId: 10, success: false, page: 1, pageSize: 20 });
+    const triggers = await alertsApi.listTriggers({
+      ruleId: 3,
+      status: 'skipped',
+      page: 1,
+      pageSize: 20,
+    });
+    const notifications = await alertsApi.listNotifications({
+      triggerId: 10,
+      success: false,
+      page: 1,
+      pageSize: 20,
+    });
 
     expect(deleteRequest).toHaveBeenCalledWith('/api/v1/alerts/rules/3');
     expect(post).toHaveBeenNthCalledWith(1, '/api/v1/alerts/rules/3/enable');

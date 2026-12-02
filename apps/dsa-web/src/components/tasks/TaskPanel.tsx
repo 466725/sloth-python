@@ -27,7 +27,9 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onOpenRunFlow }) => {
     ? t('taskPanel.cancelRequested')
     : isCancelled
       ? t('taskPanel.cancelled')
-      : isProcessing ? t('taskPanel.processing') : t('taskPanel.pending');
+      : isProcessing
+        ? t('taskPanel.processing')
+        : t('taskPanel.pending');
   const statusVariant = isCancelRequested ? 'warning' : isProcessing ? 'info' : 'default';
   const statusTone = isCancelRequested ? 'warning' : isProcessing ? 'info' : 'neutral';
   const progress = Math.max(0, Math.min(100, task.progress || 0));
@@ -41,11 +43,25 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onOpenRunFlow }) => {
         <div className="flex min-w-0 items-start gap-2">
           <div className="shrink-0 pt-1.5">
             {isProcessing ? (
-              <StatusDot tone="info" pulse className="h-2.5 w-2.5" aria-label={t('taskPanel.processingAria')} />
+              <StatusDot
+                tone="info"
+                pulse
+                className="h-2.5 w-2.5"
+                aria-label={t('taskPanel.processingAria')}
+              />
             ) : isCancelRequested ? (
-              <StatusDot tone="warning" pulse className="h-2.5 w-2.5" aria-label={t('taskPanel.cancelRequestedAria')} />
+              <StatusDot
+                tone="warning"
+                pulse
+                className="h-2.5 w-2.5"
+                aria-label={t('taskPanel.cancelRequestedAria')}
+              />
             ) : isPending ? (
-              <StatusDot tone="neutral" className="h-2.5 w-2.5" aria-label={t('taskPanel.pendingAria')} />
+              <StatusDot
+                tone="neutral"
+                className="h-2.5 w-2.5"
+                aria-label={t('taskPanel.pendingAria')}
+              />
             ) : null}
           </div>
 
@@ -54,9 +70,7 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onOpenRunFlow }) => {
               <span className="max-w-full truncate text-sm font-medium text-foreground">
                 {task.stockName || task.stockCode}
               </span>
-              <span className="shrink-0 text-xs text-muted-text">
-                {task.stockCode}
-              </span>
+              <span className="shrink-0 text-xs text-muted-text">{task.stockCode}</span>
             </div>
           </div>
         </div>
@@ -88,21 +102,27 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onOpenRunFlow }) => {
             className="min-w-[4.75rem] max-w-[7rem] justify-center gap-1.5 whitespace-nowrap shadow-none"
             aria-label={t('taskPanel.statusAria', { status: statusLabel })}
           >
-            <StatusDot tone={statusTone} pulse={isProcessing || isCancelRequested} className="h-1.5 w-1.5 shrink-0" />
+            <StatusDot
+              tone={statusTone}
+              pulse={isProcessing || isCancelRequested}
+              className="h-1.5 w-1.5 shrink-0"
+            />
             <span className="min-w-0 truncate">{statusLabel}</span>
           </Badge>
         </div>
       </div>
 
       {task.message ? (
-        <p className="min-w-0 truncate text-xs text-secondary-text">
-          {task.message}
-        </p>
+        <p className="min-w-0 truncate text-xs text-secondary-text">{task.message}</p>
       ) : null}
 
       {requestedPhaseLabel ? (
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <Badge variant={requestedPhaseVariant} className="max-w-full shrink-0 truncate shadow-none" aria-label={requestedPhaseLabel}>
+          <Badge
+            variant={requestedPhaseVariant}
+            className="max-w-full shrink-0 truncate shadow-none"
+            aria-label={requestedPhaseLabel}
+          >
             {requestedPhaseLabel}
           </Badge>
         </div>
@@ -115,9 +135,7 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onOpenRunFlow }) => {
             style={{ width: `${progress}%` }}
           />
         </div>
-        <span className="shrink-0 text-[11px] text-muted-text tabular-nums">
-          {progress}%
-        </span>
+        <span className="shrink-0 text-[11px] text-muted-text tabular-nums">{progress}%</span>
       </div>
 
       {traceId ? (
@@ -130,13 +148,14 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onOpenRunFlow }) => {
             <span className="min-w-0 truncate font-mono text-[11px] text-secondary-text">
               {traceId.length > 18 ? `${traceId.slice(0, 10)}...` : traceId}
             </span>
-            <ChevronDown className="h-3.5 w-3.5 shrink-0 transition-transform group-open/task:rotate-180" aria-hidden="true" />
+            <ChevronDown
+              className="h-3.5 w-3.5 shrink-0 transition-transform group-open/task:rotate-180"
+              aria-hidden="true"
+            />
           </summary>
           <div className="mt-1 rounded-lg border border-subtle bg-base/50 px-2 py-1.5 text-muted-text">
             <span className="mr-1">Trace:</span>
-            <code className="break-all font-mono text-[11px] text-secondary-text">
-              {traceId}
-            </code>
+            <code className="break-all font-mono text-[11px] text-secondary-text">{traceId}</code>
           </div>
         </details>
       ) : null}
@@ -174,7 +193,7 @@ export const TaskPanel: React.FC<TaskPanelProps> = ({
   const { t } = useUiLanguage();
   // 筛选活跃任务（pending / processing / cancel requested）
   const activeTasks = tasks.filter(
-    (t) => t.status === 'pending' || t.status === 'processing' || t.status === 'cancel_requested'
+    (t) => t.status === 'pending' || t.status === 'processing' || t.status === 'cancel_requested',
   );
 
   // 无任务或不可见时不渲染
@@ -196,11 +215,9 @@ export const TaskPanel: React.FC<TaskPanelProps> = ({
           className="mb-0"
           title={title ?? t('taskPanel.title')}
           titleClassName="text-sm font-medium"
-          leading={(
-            <RefreshCw className="h-4 w-4 text-cyan" aria-hidden="true" />
-          )}
+          leading={<RefreshCw className="h-4 w-4 text-cyan" aria-hidden="true" />}
           headingClassName="items-center"
-          actions={(
+          actions={
             <div className="flex items-center gap-2 text-xs text-muted-text">
               {processingCount > 0 && (
                 <span className="flex items-center gap-1">
@@ -215,7 +232,7 @@ export const TaskPanel: React.FC<TaskPanelProps> = ({
                 </span>
               ) : null}
             </div>
-          )}
+          }
         />
       </div>
 

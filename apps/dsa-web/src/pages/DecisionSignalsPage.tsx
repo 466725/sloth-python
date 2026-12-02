@@ -60,10 +60,39 @@ type PendingStatusChange = {
 type SelectedSignal = { item: DecisionSignalItem };
 
 const MARKET_OPTIONS: DecisionSignalMarket[] = ['cn', 'us'];
-const ACTION_OPTIONS: DecisionAction[] = ['buy', 'add', 'hold', 'reduce', 'sell', 'watch', 'avoid', 'alert'];
-const PHASE_OPTIONS: MarketPhaseValue[] = ['premarket', 'intraday', 'lunch_break', 'closing_auction', 'postmarket', 'non_trading', 'unknown'];
-const SOURCE_OPTIONS: DecisionSignalSourceType[] = ['analysis', 'agent', 'alert', 'market_review', 'manual'];
-const STATUS_OPTIONS: DecisionSignalStatus[] = ['active', 'expired', 'invalidated', 'closed', 'archived'];
+const ACTION_OPTIONS: DecisionAction[] = [
+  'buy',
+  'add',
+  'hold',
+  'reduce',
+  'sell',
+  'watch',
+  'avoid',
+  'alert',
+];
+const PHASE_OPTIONS: MarketPhaseValue[] = [
+  'premarket',
+  'intraday',
+  'lunch_break',
+  'closing_auction',
+  'postmarket',
+  'non_trading',
+  'unknown',
+];
+const SOURCE_OPTIONS: DecisionSignalSourceType[] = [
+  'analysis',
+  'agent',
+  'alert',
+  'market_review',
+  'manual',
+];
+const STATUS_OPTIONS: DecisionSignalStatus[] = [
+  'active',
+  'expired',
+  'invalidated',
+  'closed',
+  'archived',
+];
 
 const STATUS_ACTIONS: Array<PendingStatusChange['status']> = ['closed', 'invalidated', 'archived'];
 
@@ -102,7 +131,9 @@ function toListParams(filters: ListFilters, page: number): DecisionSignalListPar
 
 function formatStatNumber(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '-';
-  return Number(value).toFixed(2).replace(/\.?0+$/, '');
+  return Number(value)
+    .toFixed(2)
+    .replace(/\.?0+$/, '');
 }
 
 function formatStatPercent(value: number | null | undefined): string {
@@ -150,38 +181,41 @@ const DecisionSignalsPage: React.FC = () => {
     document.title = t('decisionSignals.pageTitle');
   }, [t]);
 
-  const loadSignalsForPage = useCallback(async (nextPage: number) => {
-    const requestId = requestIdRef.current + 1;
-    requestIdRef.current = requestId;
-    setLoading(true);
-    try {
-      const response = await decisionSignalsApi.list(toListParams(appliedFilters, nextPage));
-      if (requestIdRef.current !== requestId) return;
-      const lastPage = Math.max(1, Math.ceil(response.total / PAGE_SIZE));
-      if (response.total > 0 && nextPage > lastPage) {
-        setPage(lastPage);
-        return;
+  const loadSignalsForPage = useCallback(
+    async (nextPage: number) => {
+      const requestId = requestIdRef.current + 1;
+      requestIdRef.current = requestId;
+      setLoading(true);
+      try {
+        const response = await decisionSignalsApi.list(toListParams(appliedFilters, nextPage));
+        if (requestIdRef.current !== requestId) return;
+        const lastPage = Math.max(1, Math.ceil(response.total / PAGE_SIZE));
+        if (response.total > 0 && nextPage > lastPage) {
+          setPage(lastPage);
+          return;
+        }
+        setItems(response.items);
+        setTotal(response.total);
+        setError(null);
+        setSelected((current) => {
+          if (!current) return current;
+          const refreshed = response.items.find((item) => item.id === current.item.id);
+          return refreshed ? { item: refreshed } : null;
+        });
+      } catch (err) {
+        if (requestIdRef.current !== requestId) return;
+        setError(getParsedApiError(err));
+        setItems([]);
+        setTotal(0);
+        setSelected(null);
+      } finally {
+        if (requestIdRef.current === requestId) {
+          setLoading(false);
+        }
       }
-      setItems(response.items);
-      setTotal(response.total);
-      setError(null);
-      setSelected((current) => {
-        if (!current) return current;
-        const refreshed = response.items.find((item) => item.id === current.item.id);
-        return refreshed ? { item: refreshed } : null;
-      });
-    } catch (err) {
-      if (requestIdRef.current !== requestId) return;
-      setError(getParsedApiError(err));
-      setItems([]);
-      setTotal(0);
-      setSelected(null);
-    } finally {
-      if (requestIdRef.current === requestId) {
-        setLoading(false);
-      }
-    }
-  }, [appliedFilters]);
+    },
+    [appliedFilters],
+  );
 
   const loadSignals = useCallback(async () => {
     await loadSignalsForPage(page);
@@ -247,7 +281,8 @@ const DecisionSignalsPage: React.FC = () => {
     setSelectedOutcomesError(null);
     setSelectedFeedbackError(null);
 
-    void decisionSignalsApi.getSignalOutcomes(selected.item.id)
+    void decisionSignalsApi
+      .getSignalOutcomes(selected.item.id)
       .then((response) => {
         if (detailRequestIdRef.current !== requestId) return;
         setSelectedOutcomes(response.items);
@@ -263,7 +298,8 @@ const DecisionSignalsPage: React.FC = () => {
         }
       });
 
-    void decisionSignalsApi.getFeedback(selected.item.id)
+    void decisionSignalsApi
+      .getFeedback(selected.item.id)
       .then((response) => {
         if (detailRequestIdRef.current !== requestId) return;
         setSelectedFeedback(response);
@@ -318,25 +354,28 @@ const DecisionSignalsPage: React.FC = () => {
     }
   };
 
-  const handleFeedbackSubmit = useCallback(async (feedbackValue: DecisionSignalFeedbackValue) => {
-    if (!selected || feedbackSaving) return;
-    const signalId = selected.item.id;
-    setFeedbackSaving(true);
-    try {
-      const updated = await decisionSignalsApi.putFeedback(signalId, {
-        feedbackValue,
-        source: 'web',
-      });
-      if (selectedSignalIdRef.current !== signalId) return;
-      setSelectedFeedback(updated);
-      setSelectedFeedbackError(null);
-    } catch (err) {
-      if (selectedSignalIdRef.current !== signalId) return;
-      setSelectedFeedbackError(getParsedApiError(err));
-    } finally {
-      setFeedbackSaving(false);
-    }
-  }, [feedbackSaving, selected]);
+  const handleFeedbackSubmit = useCallback(
+    async (feedbackValue: DecisionSignalFeedbackValue) => {
+      if (!selected || feedbackSaving) return;
+      const signalId = selected.item.id;
+      setFeedbackSaving(true);
+      try {
+        const updated = await decisionSignalsApi.putFeedback(signalId, {
+          feedbackValue,
+          source: 'web',
+        });
+        if (selectedSignalIdRef.current !== signalId) return;
+        setSelectedFeedback(updated);
+        setSelectedFeedbackError(null);
+      } catch (err) {
+        if (selectedSignalIdRef.current !== signalId) return;
+        setSelectedFeedbackError(getParsedApiError(err));
+      } finally {
+        setFeedbackSaving(false);
+      }
+    },
+    [feedbackSaving, selected],
+  );
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -347,7 +386,7 @@ const DecisionSignalsPage: React.FC = () => {
           eyebrow={t('decisionSignals.activeOnly')}
           title={t('decisionSignals.title')}
           description={t('decisionSignals.description')}
-          actions={(
+          actions={
             <button
               type="button"
               className="btn-secondary inline-flex items-center gap-2"
@@ -360,7 +399,7 @@ const DecisionSignalsPage: React.FC = () => {
               <RefreshCw className={cn('h-4 w-4', loading ? 'animate-spin' : '')} />
               {t('decisionSignals.refresh')}
             </button>
-          )}
+          }
         />
 
         <Card padding="md">
@@ -368,67 +407,110 @@ const DecisionSignalsPage: React.FC = () => {
             <select
               className="input-surface input-focus-glow h-11 rounded-xl border bg-transparent px-3 text-sm"
               value={filters.market}
-              onChange={(event) => handleFilterChange({ ...filters, market: event.target.value as ListFilters['market'] })}
+              onChange={(event) =>
+                handleFilterChange({
+                  ...filters,
+                  market: event.target.value as ListFilters['market'],
+                })
+              }
               aria-label={t('decisionSignals.market')}
             >
               <option value="">{t('decisionSignals.allMarkets')}</option>
               {MARKET_OPTIONS.map((market) => (
-                <option key={market} value={market}>{getDecisionSignalMarketLabel(market, t)}</option>
+                <option key={market} value={market}>
+                  {getDecisionSignalMarketLabel(market, t)}
+                </option>
               ))}
             </select>
             <input
               className="input-surface input-focus-glow h-11 rounded-xl border bg-transparent px-3 text-sm"
               value={filters.stockCode}
-              onChange={(event) => setFilters((current) => ({ ...current, stockCode: event.target.value }))}
+              onChange={(event) =>
+                setFilters((current) => ({ ...current, stockCode: event.target.value }))
+              }
               placeholder={t('decisionSignals.stockCode')}
               aria-label={t('decisionSignals.stockCode')}
             />
             <select
               className="input-surface input-focus-glow h-11 rounded-xl border bg-transparent px-3 text-sm"
               value={filters.action}
-              onChange={(event) => handleFilterChange({ ...filters, action: event.target.value as ListFilters['action'] })}
+              onChange={(event) =>
+                handleFilterChange({
+                  ...filters,
+                  action: event.target.value as ListFilters['action'],
+                })
+              }
               aria-label={t('decisionSignals.action')}
             >
               <option value="">{t('decisionSignals.allActions')}</option>
               {ACTION_OPTIONS.map((action) => (
-                <option key={action} value={action}>{actionLabels[action]}</option>
+                <option key={action} value={action}>
+                  {actionLabels[action]}
+                </option>
               ))}
             </select>
             <select
               className="input-surface input-focus-glow h-11 rounded-xl border bg-transparent px-3 text-sm"
               value={filters.marketPhase}
-              onChange={(event) => handleFilterChange({ ...filters, marketPhase: event.target.value as ListFilters['marketPhase'] })}
+              onChange={(event) =>
+                handleFilterChange({
+                  ...filters,
+                  marketPhase: event.target.value as ListFilters['marketPhase'],
+                })
+              }
               aria-label={t('decisionSignals.marketPhase')}
             >
               <option value="">{t('decisionSignals.allPhases')}</option>
               {PHASE_OPTIONS.map((phase) => (
-                <option key={phase} value={phase}>{getDecisionSignalMarketPhaseLabel(phase, t)}</option>
+                <option key={phase} value={phase}>
+                  {getDecisionSignalMarketPhaseLabel(phase, t)}
+                </option>
               ))}
             </select>
             <select
               className="input-surface input-focus-glow h-11 rounded-xl border bg-transparent px-3 text-sm"
               value={filters.sourceType}
-              onChange={(event) => handleFilterChange({ ...filters, sourceType: event.target.value as ListFilters['sourceType'] })}
+              onChange={(event) =>
+                handleFilterChange({
+                  ...filters,
+                  sourceType: event.target.value as ListFilters['sourceType'],
+                })
+              }
               aria-label={t('decisionSignals.source')}
             >
               <option value="">{t('decisionSignals.allSources')}</option>
               {SOURCE_OPTIONS.map((source) => (
-                <option key={source} value={source}>{getDecisionSignalSourceTypeLabel(source, t)}</option>
+                <option key={source} value={source}>
+                  {getDecisionSignalSourceTypeLabel(source, t)}
+                </option>
               ))}
             </select>
             <select
               className="input-surface input-focus-glow h-11 rounded-xl border bg-transparent px-3 text-sm"
               value={filters.status}
-              onChange={(event) => handleFilterChange({ ...filters, status: event.target.value as ListFilters['status'] })}
+              onChange={(event) =>
+                handleFilterChange({
+                  ...filters,
+                  status: event.target.value as ListFilters['status'],
+                })
+              }
               aria-label={t('decisionSignals.status')}
             >
               <option value="">{t('decisionSignals.allStatuses')}</option>
-              {STATUS_OPTIONS.map((status) => <option key={status} value={status}>{t(STATUS_LABEL_KEYS[status])}</option>)}
+              {STATUS_OPTIONS.map((status) => (
+                <option key={status} value={status}>
+                  {t(STATUS_LABEL_KEYS[status])}
+                </option>
+              ))}
             </select>
           </form>
         </Card>
 
-        <Card title={t('decisionSignals.statsTitle')} subtitle={t('decisionSignals.statsDescription')} padding="md">
+        <Card
+          title={t('decisionSignals.statsTitle')}
+          subtitle={t('decisionSignals.statsDescription')}
+          padding="md"
+        >
           {statsError ? (
             <ApiErrorAlert
               error={{ ...statsError, title: t('decisionSignals.statsErrorTitle') }}
@@ -445,7 +527,9 @@ const DecisionSignalsPage: React.FC = () => {
               </div>
               <div className="rounded-xl border border-border/60 bg-elevated/40 px-3 py-3">
                 <p className="text-xs text-secondary-text">{t('decisionSignals.statsHitRate')}</p>
-                <p className="mt-1 text-2xl font-semibold text-success">{formatStatPercent(outcomeStats.hitRatePct)}</p>
+                <p className="mt-1 text-2xl font-semibold text-success">
+                  {formatStatPercent(outcomeStats.hitRatePct)}
+                </p>
               </div>
               <div className="rounded-xl border border-border/60 bg-elevated/40 px-3 py-3">
                 <p className="text-xs text-secondary-text">{t('decisionSignals.outcome.hit')}</p>
@@ -480,7 +564,9 @@ const DecisionSignalsPage: React.FC = () => {
 
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm text-secondary-text">{t('decisionSignals.total', { total })}</p>
-          {loading ? <span className="text-xs text-secondary-text">{t('common.loading')}...</span> : null}
+          {loading ? (
+            <span className="text-xs text-secondary-text">{t('common.loading')}...</span>
+          ) : null}
         </div>
 
         {!loading && items.length === 0 ? (
@@ -527,11 +613,13 @@ const DecisionSignalsPage: React.FC = () => {
                 key={status}
                 type="button"
                 className="btn-secondary !px-3 !py-1.5 !text-xs"
-                onClick={() => setPendingStatus({
-                  item: selected.item,
-                  status,
-                  message: t(STATUS_ACTION_CONFIRM_KEYS[status]),
-                })}
+                onClick={() =>
+                  setPendingStatus({
+                    item: selected.item,
+                    status,
+                    message: t(STATUS_ACTION_CONFIRM_KEYS[status]),
+                  })
+                }
                 disabled={statusUpdating || selected.item.status === status}
               >
                 {t(STATUS_ACTION_LABEL_KEYS[status])}

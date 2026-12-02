@@ -19,7 +19,11 @@ describe('Button', () => {
   });
 
   it('disables the button when loading and shows loading text', () => {
-    render(<Button isLoading loadingText="Saving">Save</Button>);
+    render(
+      <Button isLoading loadingText="Saving">
+        Save
+      </Button>,
+    );
 
     const button = screen.getByRole('button', { name: /saving/i });
     expect(button).toBeDisabled();
@@ -38,7 +42,12 @@ describe('Button', () => {
 
   it.each([
     ['action-primary', '--home-action-ai-bg', '--home-action-ai-border', '--home-action-ai-text'],
-    ['action-secondary', '--home-action-report-bg', '--home-action-report-border', '--home-action-report-text'],
+    [
+      'action-secondary',
+      '--home-action-report-bg',
+      '--home-action-report-border',
+      '--home-action-report-text',
+    ],
   ] as const)('supports the %s variant', (variant, bgToken, borderToken, textToken) => {
     render(<Button variant={variant}>Quick Action</Button>);
 

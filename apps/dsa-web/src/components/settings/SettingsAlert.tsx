@@ -12,7 +12,10 @@ interface SettingsAlertProps {
   className?: string;
 }
 
-const variantMap: Record<NonNullable<SettingsAlertProps['variant']>, 'danger' | 'success' | 'warning'> = {
+const variantMap: Record<
+  NonNullable<SettingsAlertProps['variant']>,
+  'danger' | 'success' | 'warning'
+> = {
   error: 'danger',
   success: 'success',
   warning: 'warning',
@@ -47,16 +50,13 @@ export const SettingsAlert: React.FC<SettingsAlertProps> = ({
       message={message}
       variant={variantMap[variant]}
       className={cn(presentationClassName, className)}
-      action={actionLabel && onAction ? (
-        <Button
-          type="button"
-          variant="settings-secondary"
-          size="xsm"
-          onClick={onAction}
-        >
-          {actionLabel}
-        </Button>
-      ) : undefined}
+      action={
+        actionLabel && onAction ? (
+          <Button type="button" variant="settings-secondary" size="xsm" onClick={onAction}>
+            {actionLabel}
+          </Button>
+        ) : undefined
+      }
     />
   );
 };

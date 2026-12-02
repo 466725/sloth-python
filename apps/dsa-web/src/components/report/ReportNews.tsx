@@ -9,7 +9,7 @@ import type { NewsIntelItem, ReportLanguage } from '../../types/analysis';
 import { getReportText, normalizeReportLanguage } from '../../utils/reportLanguage';
 
 interface ReportNewsProps {
-  recordId?: number;  // 分析历史记录主键 ID
+  recordId?: number; // 分析历史记录主键 ID
   limit?: number;
   language?: ReportLanguage;
 }
@@ -71,7 +71,7 @@ export const ReportNews: React.FC<ReportNewsProps> = ({ recordId, limit = 8, lan
       <DashboardPanelHeader
         eyebrow={text.newsFeed}
         title={text.relatedNews}
-        actions={(
+        actions={
           <div className="flex items-center gap-2">
             {isLoading ? (
               <div className="home-spinner h-3.5 w-3.5 animate-spin border-2" aria-hidden="true" />
@@ -88,11 +88,9 @@ export const ReportNews: React.FC<ReportNewsProps> = ({ recordId, limit = 8, lan
               {text.refresh}
             </button>
           </div>
-        )}
+        }
       />
-      <p className="mb-3 text-xs leading-5 text-muted-text">
-        {sourceText.sourceHint}
-      </p>
+      <p className="mb-3 text-xs leading-5 text-muted-text">{sourceText.sourceHint}</p>
 
       {error && !isLoading && (
         <ApiErrorAlert
@@ -103,34 +101,30 @@ export const ReportNews: React.FC<ReportNewsProps> = ({ recordId, limit = 8, lan
         />
       )}
 
-      {isLoading && !error && (
-        <DashboardStateBlock
-          compact
-          loading
-          title={text.loadingNews}
-        />
-      )}
+      {isLoading && !error && <DashboardStateBlock compact loading title={text.loadingNews} />}
 
       {!isLoading && !error && items.length === 0 && (
         <DashboardStateBlock
           compact
           title={text.noNews}
           description={text.noNewsDescription}
-          icon={(
+          icon={
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 14l-7-7m0 0l-7 7m7-7v18" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.5}
+                d="M19 14l-7-7m0 0l-7 7m7-7v18"
+              />
             </svg>
-          )}
+          }
         />
       )}
 
       {!isLoading && !error && items.length > 0 && (
         <div className="space-y-3 text-left">
           {items.map((item, index) => (
-            <div
-              key={`${item.title}-${index}`}
-              className="home-subpanel home-news-item group p-4"
-            >
+            <div key={`${item.title}-${index}`} className="home-subpanel home-news-item group p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0 text-left">
                   <p className="home-news-title text-sm font-medium leading-6 text-foreground text-left">
@@ -151,7 +145,12 @@ export const ReportNews: React.FC<ReportNewsProps> = ({ recordId, limit = 8, lan
                     aria-label={text.openLink}
                   >
                     {text.openLink}
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg
+                      className="w-3.5 h-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
                       <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -164,7 +163,6 @@ export const ReportNews: React.FC<ReportNewsProps> = ({ recordId, limit = 8, lan
               </div>
             </div>
           ))}
-
         </div>
       )}
     </Card>

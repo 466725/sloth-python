@@ -11,6 +11,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx,css}\" \"tests/**/*.{js,jsx,ts,tsx,css}\" \"*.{js,ts}\" index.html",
+    "format:check": "prettier --check \"src/**/*.{js,jsx,ts,tsx,css}\" \"tests/**/*.{js,jsx,ts,tsx,css}\" \"*.{js,ts}\" index.html",
     "test": "vitest run",
     "preview": "vite preview"
   },

@@ -74,7 +74,8 @@ const zh = {
 const en: Record<keyof typeof zh, string> = {
   documentTitle: 'Ask - DSA',
   title: 'Ask',
-  description: 'Ask AI about individual stocks for strategy-based trading insights and real-time decision reports.',
+  description:
+    'Ask AI about individual stocks for strategy-based trading insights and real-time decision reports.',
   history: 'History',
   loadingSessions: 'Loading conversations...',
   noSessions: 'No conversation history',
@@ -95,7 +96,8 @@ const en: Record<keyof typeof zh, string> = {
   sendSuccess: 'Sent successfully',
   sendFailed: 'Send failed',
   start: 'Start asking',
-  startHint: 'Select a stock and strategy and AI will use real-time data tools to generate a decision report.',
+  startHint:
+    'Select a stock and strategy and AI will use real-time data tools to generate a decision report.',
   strategy: 'Strategies',
   general: 'General',
   strategiesLoading: 'Loading strategies...',
@@ -163,17 +165,59 @@ export const CHAT_QUICK_QUESTIONS = {
 };
 
 const EN_SKILLS: Record<string, { name: string; description: string; zhName: string }> = {
-  bull_trend: { name: 'Bullish trend', zhName: '默认多头趋势', description: 'The default stock analysis strategy identifies bullish alignment, trend continuation and pullback entry opportunities.' },
-  ma_golden_cross: { name: 'Moving average golden cross', zhName: '均线金叉', description: 'Detect moving average golden crosses confirmed by volume for trend reversal or continuation.' },
-  shrink_pullback: { name: 'Low-volume pullback', zhName: '缩量回踩', description: 'Detect low-volume pullbacks to moving average support for trend continuation entries.' },
-  volume_breakout: { name: 'Volume breakout', zhName: '放量突破', description: 'Detect high-volume breakouts near known resistance levels.' },
-  box_oscillation: { name: 'Box range trading', zhName: '箱体震荡', description: 'Identify price ranges to buy near the bottom and reduce positions near the top in sideways markets.' },
-  growth_quality: { name: 'Growth quality', zhName: '成长质量', description: 'Assess revenue and profit growth, ROE, cash flow and industry potential to identify quality growth and slowdown risks.' },
-  wave_theory: { name: 'Elliott wave theory', zhName: '波浪理论', description: 'Use impulse and corrective wave structures to assess the current wave and potential price targets.' },
-  dragon_head: { name: 'Sector leader', zhName: '龙头策略', description: 'Identify leading stocks during sector rotation, sector launches and industry catalysts.' },
+  bull_trend: {
+    name: 'Bullish trend',
+    zhName: '默认多头趋势',
+    description:
+      'The default stock analysis strategy identifies bullish alignment, trend continuation and pullback entry opportunities.',
+  },
+  ma_golden_cross: {
+    name: 'Moving average golden cross',
+    zhName: '均线金叉',
+    description:
+      'Detect moving average golden crosses confirmed by volume for trend reversal or continuation.',
+  },
+  shrink_pullback: {
+    name: 'Low-volume pullback',
+    zhName: '缩量回踩',
+    description:
+      'Detect low-volume pullbacks to moving average support for trend continuation entries.',
+  },
+  volume_breakout: {
+    name: 'Volume breakout',
+    zhName: '放量突破',
+    description: 'Detect high-volume breakouts near known resistance levels.',
+  },
+  box_oscillation: {
+    name: 'Box range trading',
+    zhName: '箱体震荡',
+    description:
+      'Identify price ranges to buy near the bottom and reduce positions near the top in sideways markets.',
+  },
+  growth_quality: {
+    name: 'Growth quality',
+    zhName: '成长质量',
+    description:
+      'Assess revenue and profit growth, ROE, cash flow and industry potential to identify quality growth and slowdown risks.',
+  },
+  wave_theory: {
+    name: 'Elliott wave theory',
+    zhName: '波浪理论',
+    description:
+      'Use impulse and corrective wave structures to assess the current wave and potential price targets.',
+  },
+  dragon_head: {
+    name: 'Sector leader',
+    zhName: '龙头策略',
+    description:
+      'Identify leading stocks during sector rotation, sector launches and industry catalysts.',
+  },
 };
 
-export function getChatSkillText(skill: SkillInfo, language: UiLanguage): Pick<SkillInfo, 'name' | 'description'> {
+export function getChatSkillText(
+  skill: SkillInfo,
+  language: UiLanguage,
+): Pick<SkillInfo, 'name' | 'description'> {
   if (language === 'zh' || !Object.hasOwn(EN_SKILLS, skill.id)) return skill;
   return EN_SKILLS[skill.id];
 }

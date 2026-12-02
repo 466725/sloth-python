@@ -233,7 +233,9 @@ describe('buildRunFlowTopologyModel', () => {
     expect(model.nodes.map((node) => node.id)).toContain('topology_data_compatible_live_quote');
     expect(model.nodes.map((node) => node.id)).not.toContain('topology_data_compatible');
     expect(model.nodes.map((node) => node.id)).not.toContain('api_normalized_context_news');
-    expect(model.nodes.find((node) => node.id === 'topology_data_compatible_live_quote')).toMatchObject({
+    expect(
+      model.nodes.find((node) => node.id === 'topology_data_compatible_live_quote'),
+    ).toMatchObject({
       provider: 'Alpha -> Beta',
       attempts: 2,
     });
@@ -243,23 +245,27 @@ describe('buildRunFlowTopologyModel', () => {
         success: 1,
       },
     });
-    expect(model.events.find((event) => event.id === 'evt-compatible')?.nodeId).toBe('topology_data_compatible_live_quote');
-    expect(model.events.find((event) => event.id === 'evt-normalized-block')?.nodeId).toBe('context_pack');
+    expect(model.events.find((event) => event.id === 'evt-compatible')?.nodeId).toBe(
+      'topology_data_compatible_live_quote',
+    );
+    expect(model.events.find((event) => event.id === 'evt-normalized-block')?.nodeId).toBe(
+      'context_pack',
+    );
   });
 
   it('keeps retry-only provider groups successful when every attempt succeeds', () => {
     const retryOnlySnapshot: RunFlowSnapshot = {
       ...baseSnapshot,
-      nodes: baseSnapshot.nodes.map((node) => (
+      nodes: baseSnapshot.nodes.map((node) =>
         node.id === 'provider_news_search_tavily_1'
           ? { ...node, status: 'success' as const }
-          : node
-      )),
-      edges: baseSnapshot.edges.map((edge) => (
+          : node,
+      ),
+      edges: baseSnapshot.edges.map((edge) =>
         edge.id === 'news-1-news-2'
           ? { ...edge, kind: 'retry' as const, status: 'success' as const }
-          : edge
-      )),
+          : edge,
+      ),
     };
 
     const model = buildRunFlowTopologyModel(retryOnlySnapshot);
@@ -280,11 +286,11 @@ describe('buildRunFlowTopologyModel', () => {
   it('marks mixed success and failure without recovery transitions as degraded', () => {
     const degradedSnapshot: RunFlowSnapshot = {
       ...baseSnapshot,
-      edges: baseSnapshot.edges.map((edge) => (
+      edges: baseSnapshot.edges.map((edge) =>
         edge.id === 'news-1-news-2'
           ? { ...edge, kind: 'data' as const, status: 'success' as const }
-          : edge
-      )),
+          : edge,
+      ),
     };
 
     const model = buildRunFlowTopologyModel(degradedSnapshot);
@@ -314,7 +320,9 @@ describe('buildRunFlowTopologyModel', () => {
         degraded: 1,
       },
     });
-    expect(model.events.find((event) => event.id === 'evt-news-1')?.nodeId).toBe('topology_data_news_search');
+    expect(model.events.find((event) => event.id === 'evt-news-1')?.nodeId).toBe(
+      'topology_data_news_search',
+    );
     expect(model.events.find((event) => event.id === 'evt-block')?.nodeId).toBe('context_pack');
   });
 
@@ -339,7 +347,9 @@ describe('buildRunFlowTopologyModel', () => {
         }),
       ]),
     );
-    expect(model.events.find((event) => event.id === 'evt-news-1')?.nodeId).toBe('provider_news_search_tavily_1');
+    expect(model.events.find((event) => event.id === 'evt-news-1')?.nodeId).toBe(
+      'provider_news_search_tavily_1',
+    );
   });
 
   it('adds stable topology metadata to expanded provider attempts even when data_type is missing', () => {

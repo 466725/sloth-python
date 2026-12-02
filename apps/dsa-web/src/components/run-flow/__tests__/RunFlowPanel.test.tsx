@@ -285,8 +285,12 @@ describe('RunFlowPanel', () => {
 
     expect(await screen.findByTestId('run-flow-panel')).toBeInTheDocument();
     expect(screen.getByText('贵州茅台运行流')).toBeInTheDocument();
-    expect(screen.getByTestId('run-flow-layout')).toHaveClass('xl:grid-cols-[minmax(0,1fr)_19.25rem]');
-    expect(screen.getByTestId('run-flow-events-column')).toHaveClass('xl:max-h-[calc(100vh-18rem)]');
+    expect(screen.getByTestId('run-flow-layout')).toHaveClass(
+      'xl:grid-cols-[minmax(0,1fr)_19.25rem]',
+    );
+    expect(screen.getByTestId('run-flow-events-column')).toHaveClass(
+      'xl:max-h-[calc(100vh-18rem)]',
+    );
     expect(screen.getByTestId('run-flow-graph')).toBeInTheDocument();
     expect(screen.getByTestId('run-flow-events')).toBeInTheDocument();
     expect(await screen.findByTestId('run-flow-node-details')).toHaveTextContent('新闻舆情');
@@ -334,7 +338,10 @@ describe('RunFlowPanel', () => {
 
     expect(await screen.findByTestId('run-flow-node-details')).toHaveTextContent('新闻舆情');
     expect(screen.getByText('保存')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '新闻舆情 节点，状态 降级回退' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: '新闻舆情 节点，状态 降级回退' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
   });
 
   it('expands provider attempt groups from node details', async () => {
@@ -342,13 +349,19 @@ describe('RunFlowPanel', () => {
 
     render(<RunFlowPanel source={{ type: 'task', taskId: 'task-1' }} />);
 
-    expect(await screen.findByTestId('run-flow-node-topology_data_news_search')).toBeInTheDocument();
-    expect(screen.queryByTestId('run-flow-node-provider_news_search_tavily_1')).not.toBeInTheDocument();
+    expect(
+      await screen.findByTestId('run-flow-node-topology_data_news_search'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('run-flow-node-provider_news_search_tavily_1'),
+    ).not.toBeInTheDocument();
     expect(await screen.findByTestId('run-flow-node-details')).toHaveTextContent('运行尝试');
 
     fireEvent.click(screen.getByRole('button', { name: '展开尝试' }));
 
-    expect(await screen.findByTestId('run-flow-node-provider_news_search_tavily_1')).toBeInTheDocument();
+    expect(
+      await screen.findByTestId('run-flow-node-provider_news_search_tavily_1'),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '收起尝试' })).toBeInTheDocument();
   });
 
@@ -385,9 +398,11 @@ describe('RunFlowPanel', () => {
   it('does not update state after a pending request is cleaned up', async () => {
     let resolveSnapshot: (value: RunFlowSnapshot) => void = () => undefined;
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    vi.mocked(analysisApi.getTaskFlow).mockReturnValue(new Promise((resolve) => {
-      resolveSnapshot = resolve;
-    }));
+    vi.mocked(analysisApi.getTaskFlow).mockReturnValue(
+      new Promise((resolve) => {
+        resolveSnapshot = resolve;
+      }),
+    );
 
     try {
       const { unmount } = render(<RunFlowPanel source={{ type: 'task', taskId: 'task-1' }} />);

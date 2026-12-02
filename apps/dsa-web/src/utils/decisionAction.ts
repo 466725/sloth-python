@@ -51,8 +51,7 @@ const toneForAction = (action: DecisionAction): DecisionActionTone => {
 const includesAny = (value: string, phrases: readonly string[]): boolean =>
   phrases.some((phrase) => value.includes(phrase));
 
-const normalizeEnglishAdvice = (value: string): string =>
-  value.toLowerCase().replace(/[_-]/g, ' ');
+const normalizeEnglishAdvice = (value: string): string => value.toLowerCase().replace(/[_-]/g, ' ');
 
 const maskEnglishFinancialCompounds = (value: string): string =>
   value
@@ -192,22 +191,45 @@ export const getLegacyDecisionAction = (advice?: string | null): DecisionAction 
   }
 
   const matches = new Set<DecisionAction>();
-  if (normalized.includes('加仓') || normalized.includes('增持') || matchesEnglishTerm(lower, ['add', 'accumulate'])) {
+  if (
+    normalized.includes('加仓') ||
+    normalized.includes('增持') ||
+    matchesEnglishTerm(lower, ['add', 'accumulate'])
+  ) {
     matches.add('add');
   }
   if (normalized.includes('减仓') || matchesEnglishTerm(lower, ['reduce', 'trim'])) {
     matches.add('reduce');
   }
-  if (normalized.includes('强烈卖出') || normalized.includes('卖出') || normalized.includes('清仓') || matchesEnglishTerm(lower, ['sell'])) {
+  if (
+    normalized.includes('强烈卖出') ||
+    normalized.includes('卖出') ||
+    normalized.includes('清仓') ||
+    matchesEnglishTerm(lower, ['sell'])
+  ) {
     matches.add('sell');
   }
-  if (normalized.includes('持有') || normalized.includes('洗盘观察') || matchesEnglishTerm(lower, ['hold'])) {
+  if (
+    normalized.includes('持有') ||
+    normalized.includes('洗盘观察') ||
+    matchesEnglishTerm(lower, ['hold'])
+  ) {
     matches.add('hold');
   }
-  if (normalized.includes('观望') || normalized.includes('等待') || matchesEnglishTerm(lower, ['watch', 'wait'])) {
+  if (
+    normalized.includes('观望') ||
+    normalized.includes('等待') ||
+    matchesEnglishTerm(lower, ['watch', 'wait'])
+  ) {
     matches.add('watch');
   }
-  if (normalized.includes('强烈买入') || normalized.includes('买入') || normalized.includes('布局') || normalized.includes('建仓') || matchesEnglishTerm(lower, ['buy'])) {
+  if (
+    normalized.includes('强烈买入') ||
+    normalized.includes('买入') ||
+    normalized.includes('布局') ||
+    normalized.includes('建仓') ||
+    matchesEnglishTerm(lower, ['buy'])
+  ) {
     matches.add('buy');
   }
 
@@ -243,7 +265,12 @@ export const getDecisionActionTone = (
     const lowerLabel = normalizeEnglishAdvice(label);
     if (label.includes('买') || label.includes('加仓') || label.includes('持有')) return 'success';
     if (label.includes('卖') || label.includes('减仓') || label.includes('清仓')) return 'danger';
-    if (label.includes('观望') || label.includes('等待') || label.includes('回避') || label.includes('预警')) {
+    if (
+      label.includes('观望') ||
+      label.includes('等待') ||
+      label.includes('回避') ||
+      label.includes('预警')
+    ) {
       return 'warning';
     }
     if (matchesEnglishTerm(lowerLabel, ['buy', 'add', 'hold'])) return 'success';

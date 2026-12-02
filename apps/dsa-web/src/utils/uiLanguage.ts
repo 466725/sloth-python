@@ -45,9 +45,11 @@ export function persistUiLanguage(storage: Storage | null, language: UiLanguage)
   }
 }
 
-function getBrowserUiLanguage(navigatorLike?: Pick<Navigator, 'language' | 'languages'> | null): UiLanguage {
+function getBrowserUiLanguage(
+  navigatorLike?: Pick<Navigator, 'language' | 'languages'> | null,
+): UiLanguage {
   const languageCandidates = [
-    ...(Array.isArray(navigatorLike?.languages) ? navigatorLike?.languages ?? [] : []),
+    ...(Array.isArray(navigatorLike?.languages) ? (navigatorLike?.languages ?? []) : []),
     navigatorLike?.language,
   ].filter((language): language is string => Boolean(language));
 

@@ -24,7 +24,7 @@ describe('ReportMarkdown', () => {
         stockCode="AAPL"
         reportLanguage="en"
         onClose={() => {}}
-      />
+      />,
     );
 
     expect(await screen.findByRole('button', { name: 'Copy Markdown Source' })).toBeInTheDocument();

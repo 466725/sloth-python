@@ -23,16 +23,25 @@ function formatNullable(value?: string | number | null): string {
 function renderPhaseQuality(trigger: AlertTriggerItem, language: UiLanguage): React.ReactNode {
   const phase = getMarketPhaseSummaryLabel(trigger.marketPhaseSummary, language);
   const quality = trigger.analysisContextPackOverview?.dataQuality?.level;
-  const limitations = trigger.analysisContextPackOverview?.dataQuality?.limitations?.slice(0, 2) ?? [];
+  const limitations =
+    trigger.analysisContextPackOverview?.dataQuality?.limitations?.slice(0, 2) ?? [];
   if (!phase && !quality && limitations.length === 0) {
     return <span className="text-xs text-muted-text">--</span>;
   }
   return (
     <div className="space-y-1">
-      {phase ? <Badge variant="default">{phase.replace(/^(?:市场阶段[:：]\s*|Market phase: )/, '')}</Badge> : null}
-      {quality ? <div className="text-xs text-secondary-text">{formatUiText(ALERT_HISTORY_TEXT[language].quality, { quality })}</div> : null}
+      {phase ? (
+        <Badge variant="default">{phase.replace(/^(?:市场阶段[:：]\s*|Market phase: )/, '')}</Badge>
+      ) : null}
+      {quality ? (
+        <div className="text-xs text-secondary-text">
+          {formatUiText(ALERT_HISTORY_TEXT[language].quality, { quality })}
+        </div>
+      ) : null}
       {limitations.length ? (
-        <div className="max-w-[180px] text-xs text-muted-text">{limitations.join(language === 'en' ? '; ' : '；')}</div>
+        <div className="max-w-[180px] text-xs text-muted-text">
+          {limitations.join(language === 'en' ? '; ' : '；')}
+        </div>
       ) : null}
     </div>
   );
@@ -43,7 +52,10 @@ interface AlertTriggerHistoryProps {
   isLoading?: boolean;
 }
 
-export const AlertTriggerHistory: React.FC<AlertTriggerHistoryProps> = ({ triggers, isLoading = false }) => {
+export const AlertTriggerHistory: React.FC<AlertTriggerHistoryProps> = ({
+  triggers,
+  isLoading = false,
+}) => {
   const { language } = useUiLanguage();
   const text = ALERT_HISTORY_TEXT[language];
   return (
@@ -81,9 +93,15 @@ export const AlertTriggerHistory: React.FC<AlertTriggerHistoryProps> = ({ trigge
                   </td>
                   <td className="px-3 py-3">{renderPhaseQuality(trigger, language)}</td>
                   <td className="px-3 py-3 font-mono text-secondary-text">{trigger.target}</td>
-                  <td className="px-3 py-3 text-secondary-text">{formatNullable(trigger.observedValue)}</td>
-                  <td className="px-3 py-3 text-secondary-text">{formatNullable(trigger.threshold)}</td>
-                  <td className="px-3 py-3 text-secondary-text">{formatNullable(trigger.dataSource)}</td>
+                  <td className="px-3 py-3 text-secondary-text">
+                    {formatNullable(trigger.observedValue)}
+                  </td>
+                  <td className="px-3 py-3 text-secondary-text">
+                    {formatNullable(trigger.threshold)}
+                  </td>
+                  <td className="px-3 py-3 text-secondary-text">
+                    {formatNullable(trigger.dataSource)}
+                  </td>
                   <td className="px-3 py-3 text-xs text-secondary-text">
                     {formatDateTime(trigger.dataTimestamp ?? trigger.triggeredAt)}
                   </td>

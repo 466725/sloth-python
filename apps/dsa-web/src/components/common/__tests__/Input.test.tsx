@@ -27,7 +27,7 @@ describe('Input', () => {
         label="Password"
         name="password"
         trailingAction={<button type="button">显示</button>}
-      />
+      />,
     );
 
     expect(screen.getByRole('button', { name: '显示' })).toBeInTheDocument();
@@ -60,7 +60,7 @@ describe('Input', () => {
         allowTogglePassword
         passwordVisible
         onPasswordVisibleChange={onPasswordVisibleChange}
-      />
+      />,
     );
 
     expect(screen.getByLabelText('API Key')).toHaveAttribute('type', 'text');
@@ -68,5 +68,4 @@ describe('Input', () => {
     fireEvent.click(screen.getByRole('button', { name: '隐藏内容' }));
     expect(onPasswordVisibleChange).toHaveBeenCalledWith(false);
   });
-
 });

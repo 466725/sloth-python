@@ -37,18 +37,18 @@ export const INDEX_FIELD = {
  * Match score thresholds
  */
 export const MATCH_SCORE = {
-  EXACT_MIN: 96,   // Minimum score for exact match
-  PREFIX_MIN: 77,  // Minimum score for prefix match
+  EXACT_MIN: 96, // Minimum score for exact match
+  PREFIX_MIN: 77, // Minimum score for prefix match
   CONTAINS_MIN: 57, // Minimum score for contains match
-  FUZZY_MIN: 1,    // Minimum score for fuzzy match
+  FUZZY_MIN: 1, // Minimum score for fuzzy match
 } as const;
 
 /**
  * Search configuration
  */
 export const SEARCH_CONFIG = {
-  DEFAULT_LIMIT: 10,      // Default number of results to return
-  DEBOUNCE_MS: 200,       // Debounce delay (milliseconds)
-  MIN_QUERY_LENGTH: 2,    // Minimum query length
-  ACTIVE_ONLY: true,      // Show only active stocks
+  DEFAULT_LIMIT: 10, // Default number of results to return
+  DEBOUNCE_MS: 200, // Debounce delay (milliseconds)
+  MIN_QUERY_LENGTH: 2, // Minimum query length
+  ACTIVE_ONLY: true, // Show only active stocks
 } as const;

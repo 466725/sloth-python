@@ -24,7 +24,7 @@ describe('ThemeToggle', () => {
     render(
       <ThemeProvider>
         <ThemeToggle />
-      </ThemeProvider>
+      </ThemeProvider>,
     );
 
     fireEvent.click(screen.getByRole('button', { name: '切换主题' }));

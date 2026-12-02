@@ -181,9 +181,9 @@ export function extractErrorPayloadText(data: unknown): string | null {
   const detail = data.detail;
   if (isRecord(detail)) {
     return (
-      pickString(detail.message, detail.error)
-      ?? extractValidationDetail(detail.detail)
-      ?? stringifyValue(detail)
+      pickString(detail.message, detail.error) ??
+      extractValidationDetail(detail.detail) ??
+      stringifyValue(detail)
     );
   }
 
@@ -196,9 +196,9 @@ export function extractErrorPayloadText(data: unknown): string | null {
       data.reason,
       data.description,
       data.msg,
-    )
-    ?? extractValidationDetail(detail)
-    ?? stringifyValue(data)
+    ) ??
+    extractValidationDetail(detail) ??
+    stringifyValue(data)
   );
 }
 
@@ -213,19 +213,23 @@ export function createParsedApiError(options: CreateParsedApiErrorOptions): Pars
 }
 
 export function isParsedApiError(value: unknown): value is ParsedApiError {
-  return isRecord(value)
-    && typeof value.title === 'string'
-    && typeof value.message === 'string'
-    && typeof value.rawMessage === 'string'
-    && typeof value.category === 'string';
+  return (
+    isRecord(value) &&
+    typeof value.title === 'string' &&
+    typeof value.message === 'string' &&
+    typeof value.rawMessage === 'string' &&
+    typeof value.category === 'string'
+  );
 }
 
 export function isApiRequestError(
   value: unknown,
 ): value is Error & ErrorCarrier & { parsedError: ParsedApiError } {
-  return value instanceof Error
-    && isRecord(value)
-    && isParsedApiError((value as ErrorCarrier).parsedError);
+  return (
+    value instanceof Error &&
+    isRecord(value) &&
+    isParsedApiError((value as ErrorCarrier).parsedError)
+  );
 }
 
 export function formatParsedApiError(parsed: ParsedApiError): string {
@@ -252,11 +256,12 @@ export function createApiError(
   parsed: ParsedApiError,
   extra: { response?: ResponseLike; code?: string; cause?: unknown } = {},
 ): Error & ErrorCarrier & { status?: number; category: ApiErrorCategory; rawMessage: string } {
-  const apiError = new Error(formatParsedApiError(parsed)) as Error & ErrorCarrier & {
-    status?: number;
-    category: ApiErrorCategory;
-    rawMessage: string;
-  };
+  const apiError = new Error(formatParsedApiError(parsed)) as Error &
+    ErrorCarrier & {
+      status?: number;
+      category: ApiErrorCategory;
+      rawMessage: string;
+    };
   apiError.name = 'ApiRequestError';
   apiError.parsedError = parsed;
   apiError.response = extra.response;
@@ -295,9 +300,17 @@ export function parseApiError(error: unknown): ParsedApiError {
   const errorMessage = getErrorMessage(error);
   const causeMessage = getCauseMessage(error);
   const code = getErrorCode(error);
-  const rawMessage = pickString(payloadText, response?.statusText, errorMessage, causeMessage, code)
-    ?? '请求未成功完成，请稍后重试。';
-  const matchText = buildMatchText([rawMessage, errorMessage, causeMessage, code, errorCode, response?.statusText]);
+  const rawMessage =
+    pickString(payloadText, response?.statusText, errorMessage, causeMessage, code) ??
+    '请求未成功完成，请稍后重试。';
+  const matchText = buildMatchText([
+    rawMessage,
+    errorMessage,
+    causeMessage,
+    code,
+    errorCode,
+    response?.statusText,
+  ]);
 
   if (includesAny(matchText, ['agent mode is not enabled', 'agent_mode'])) {
     return createParsedApiError({
@@ -310,7 +323,11 @@ export function parseApiError(error: unknown): ParsedApiError {
   }
 
   const hasStockCodeField = includesAny(matchText, ['stock_code', 'stock_codes']);
-  const hasMissingParamText = includesAny(matchText, ['必须提供 stock_code 或 stock_codes', 'missing', 'required']);
+  const hasMissingParamText = includesAny(matchText, [
+    '必须提供 stock_code 或 stock_codes',
+    'missing',
+    'required',
+  ]);
   if (hasStockCodeField && hasMissingParamText) {
     return createParsedApiError({
       title: '请求缺少必要参数',
@@ -321,14 +338,15 @@ export function parseApiError(error: unknown): ParsedApiError {
     });
   }
 
-  const noConfiguredLlm = (
-    includesAny(matchText, ['all llm models failed']) && includesAny(matchText, ['last error: none'])
-  ) || includesAny(matchText, [
-    'no llm configured',
-    'no effective primary model configured',
-    'litellm_model not configured',
-    'ai analysis will be unavailable',
-  ]);
+  const noConfiguredLlm =
+    (includesAny(matchText, ['all llm models failed']) &&
+      includesAny(matchText, ['last error: none'])) ||
+    includesAny(matchText, [
+      'no llm configured',
+      'no effective primary model configured',
+      'litellm_model not configured',
+      'ai analysis will be unavailable',
+    ]);
   if (noConfiguredLlm) {
     return createParsedApiError({
       title: '系统没有配置可用的 LLM 模型',
@@ -339,13 +357,15 @@ export function parseApiError(error: unknown): ParsedApiError {
     });
   }
 
-  if (includesAny(matchText, [
-    'tool call',
-    'function call',
-    'does not support tools',
-    'tools is not supported',
-    'reasoning',
-  ])) {
+  if (
+    includesAny(matchText, [
+      'tool call',
+      'function call',
+      'does not support tools',
+      'tools is not supported',
+      'reasoning',
+    ])
+  ) {
     return createParsedApiError({
       title: '当前模型不兼容工具调用',
       message: '当前模型不适合 Agent / 工具调用场景，请更换支持工具调用的模型后重试。',
@@ -355,13 +375,15 @@ export function parseApiError(error: unknown): ParsedApiError {
     });
   }
 
-  if (includesAny(matchText, [
-    'thought_signature',
-    'missing function',
-    'missing tool',
-    'invalid tool call',
-    'invalid function call',
-  ])) {
+  if (
+    includesAny(matchText, [
+      'thought_signature',
+      'missing function',
+      'missing tool',
+      'invalid tool call',
+      'invalid function call',
+    ])
+  ) {
     return createParsedApiError({
       title: '上游模型返回的数据结构不完整',
       message: '上游模型返回的工具调用结构不符合要求，请更换模型或关闭相关推理模式后重试。',
@@ -371,7 +393,10 @@ export function parseApiError(error: unknown): ParsedApiError {
     });
   }
 
-  if (includesAny(matchText, ['timeout', 'timed out', 'read timeout', 'connect timeout']) || code === 'ECONNABORTED') {
+  if (
+    includesAny(matchText, ['timeout', 'timed out', 'read timeout', 'connect timeout']) ||
+    code === 'ECONNABORTED'
+  ) {
     return createParsedApiError({
       title: '连接上游服务超时',
       message: '服务端访问外部依赖时超时，请稍后重试，或检查当前网络与代理设置。',
@@ -382,9 +407,9 @@ export function parseApiError(error: unknown): ParsedApiError {
   }
 
   if (
-    status === 502
-    || status === 503
-    || includesAny(matchText, [
+    status === 502 ||
+    status === 503 ||
+    includesAny(matchText, [
       'dns',
       'enotfound',
       'name or service not known',
@@ -397,7 +422,8 @@ export function parseApiError(error: unknown): ParsedApiError {
   ) {
     return createParsedApiError({
       title: '服务端无法访问外部依赖',
-      message: '页面已连接到本地服务，但本地服务访问外部模型或数据接口失败，请检查代理、DNS 或出网配置。',
+      message:
+        '页面已连接到本地服务，但本地服务访问外部模型或数据接口失败，请检查代理、DNS 或出网配置。',
       rawMessage,
       status,
       category: 'upstream_network',
@@ -420,15 +446,22 @@ export function parseApiError(error: unknown): ParsedApiError {
     });
   }
 
-  const localConnectionFailed = !response && (
-    includesAny(matchText, ['fetch failed', 'failed to fetch', 'network error', 'connection refused', 'econnrefused'])
-    || code === 'ERR_NETWORK'
-    || code === 'ECONNREFUSED'
-  );
+  const localConnectionFailed =
+    !response &&
+    (includesAny(matchText, [
+      'fetch failed',
+      'failed to fetch',
+      'network error',
+      'connection refused',
+      'econnrefused',
+    ]) ||
+      code === 'ERR_NETWORK' ||
+      code === 'ECONNREFUSED');
   if (localConnectionFailed) {
     return createParsedApiError({
       title: '无法连接到本地服务',
-      message: '浏览器当前无法连接到本地 Web 服务，请检查服务是否启动、监听地址是否正确、端口是否开放。',
+      message:
+        '浏览器当前无法连接到本地 Web 服务，请检查服务是否启动、监听地址是否正确、端口是否开放。',
       rawMessage,
       status,
       category: 'local_connection_failed',
@@ -454,7 +487,10 @@ export function parseApiError(error: unknown): ParsedApiError {
   });
 }
 
-export function toApiErrorMessage(error: unknown, fallback = '请求未成功完成，请稍后重试。'): string {
+export function toApiErrorMessage(
+  error: unknown,
+  fallback = '请求未成功完成，请稍后重试。',
+): string {
   const parsed = getParsedApiError(error);
   const message = formatParsedApiError(parsed);
   return message.trim() || fallback;

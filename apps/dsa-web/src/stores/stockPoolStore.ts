@@ -3,9 +3,22 @@ import { analysisApi, DuplicateTaskError } from '../api/analysis';
 import type { ParsedApiError } from '../api/error';
 import { getParsedApiError } from '../api/error';
 import { historyApi } from '../api/history';
-import type { AnalysisReport, HistoryItem, HistoryListResponse, ReportLanguage, StockBarItem, StockHistoryFilters, StockHistoryRange, TaskInfo } from '../types/analysis';
+import type {
+  AnalysisReport,
+  HistoryItem,
+  HistoryListResponse,
+  ReportLanguage,
+  StockBarItem,
+  StockHistoryFilters,
+  StockHistoryRange,
+  TaskInfo,
+} from '../types/analysis';
 import { getRecentStartDate, getTodayInShanghai } from '../utils/format';
-import { isObviouslyInvalidStockQuery, looksLikeStockCode, validateStockCode } from '../utils/validation';
+import {
+  isObviouslyInvalidStockQuery,
+  looksLikeStockCode,
+  validateStockCode,
+} from '../utils/validation';
 
 const PAGE_SIZE = 20;
 const STOCK_HISTORY_PAGE_SIZE = 20;
@@ -259,7 +272,11 @@ function includeSelectedReport(
   range: StockHistoryRange,
 ): HistoryItem[] {
   const current = reportToHistoryItem(report);
-  if (!current || !isDateInHistoryRange(current.createdAt, range) || items.some((item) => item.id === current.id)) {
+  if (
+    !current ||
+    !isDateInHistoryRange(current.createdAt, range) ||
+    items.some((item) => item.id === current.id)
+  ) {
     return items;
   }
   return [current, ...items];
@@ -322,7 +339,9 @@ async function fetchStockHistory(
     }
 
     const nextItems = reset
-      ? dedupeHistoryItems(includeSelectedReport(response.items, report, state.stockHistoryFilters.range))
+      ? dedupeHistoryItems(
+          includeSelectedReport(response.items, report, state.stockHistoryFilters.range),
+        )
       : dedupeHistoryItems([...get().stockHistoryItems, ...response.items]);
     const nextTotal = Math.max(response.total, nextItems.length);
     set({
@@ -434,7 +453,11 @@ async function fetchMarketReviewHistory(
   if (!silent) {
     set(
       reset
-        ? { isLoadingMarketReviewHistory: true, isLoadingMoreMarketReviewHistory: false, marketReviewHistoryPage: 1 }
+        ? {
+            isLoadingMarketReviewHistory: true,
+            isLoadingMoreMarketReviewHistory: false,
+            marketReviewHistoryPage: 1,
+          }
         : { isLoadingMoreMarketReviewHistory: true },
     );
   }
@@ -458,7 +481,10 @@ async function fetchMarketReviewHistory(
       });
     } else {
       set({
-        marketReviewHistoryItems: dedupeHistoryItems([...get().marketReviewHistoryItems, ...response.items]),
+        marketReviewHistoryItems: dedupeHistoryItems([
+          ...get().marketReviewHistoryItems,
+          ...response.items,
+        ]),
         marketReviewHistoryPage: page,
       });
     }
@@ -468,7 +494,9 @@ async function fetchMarketReviewHistory(
 
     const visibleIds = new Set(get().marketReviewHistoryItems.map((item) => item.id));
     set({
-      selectedMarketReviewHistoryIds: get().selectedMarketReviewHistoryIds.filter((id) => visibleIds.has(id)),
+      selectedMarketReviewHistoryIds: get().selectedMarketReviewHistoryIds.filter((id) =>
+        visibleIds.has(id),
+      ),
     });
 
     return response;
@@ -540,7 +568,11 @@ export const useStockPoolStore = create<StockPoolState>((set, get) => ({
 
   loadMoreStockHistory: async () => {
     const state = get();
-    if (!state.isHistoryTrendOpen || state.isLoadingMoreStockHistory || !state.stockHistoryHasMore) {
+    if (
+      !state.isHistoryTrendOpen ||
+      state.isLoadingMoreStockHistory ||
+      !state.stockHistoryHasMore
+    ) {
       return;
     }
     await fetchStockHistory(get, set, { reset: false });
@@ -656,8 +688,8 @@ export const useStockPoolStore = create<StockPoolState>((set, get) => ({
       await historyApi.deleteRecords(recordIds);
 
       const deletedIds = new Set(recordIds);
-      const selectedWasDeleted = state.selectedReport?.meta.id !== undefined
-        && deletedIds.has(state.selectedReport.meta.id);
+      const selectedWasDeleted =
+        state.selectedReport?.meta.id !== undefined && deletedIds.has(state.selectedReport.meta.id);
 
       set({ selectedHistoryIds: [] });
 
@@ -719,9 +751,10 @@ export const useStockPoolStore = create<StockPoolState>((set, get) => ({
       await historyApi.deleteRecords(recordIds);
 
       const deletedIds = new Set(recordIds);
-      const selectedWasDeleted = state.selectedReport?.meta.id !== undefined
-        && state.selectedReport.meta.reportType === 'market_review'
-        && deletedIds.has(state.selectedReport.meta.id);
+      const selectedWasDeleted =
+        state.selectedReport?.meta.id !== undefined &&
+        state.selectedReport.meta.reportType === 'market_review' &&
+        deletedIds.has(state.selectedReport.meta.id);
 
       set({ selectedMarketReviewHistoryIds: [] });
 
@@ -863,16 +896,16 @@ export const useStockPoolStore = create<StockPoolState>((set, get) => ({
         return;
       }
 
-      const remoteTasks = response.tasks.filter(
-        (task) => !dismissedTaskIds.has(task.taskId),
-      );
+      const remoteTasks = response.tasks.filter((task) => !dismissedTaskIds.has(task.taskId));
       const remoteTaskIds = new Set(remoteTasks.map((task) => task.taskId));
       const remoteTaskById = new Map(remoteTasks.map((task) => [task.taskId, task]));
-      const activeTaskCount = response.pending
-        + response.processing
-        + response.tasks.filter((task) => task.status === 'cancel_requested').length;
+      const activeTaskCount =
+        response.pending +
+        response.processing +
+        response.tasks.filter((task) => task.status === 'cancel_requested').length;
       const isCompleteSnapshot = response.tasks.length === activeTaskCount;
-      const canPruneLocalTasks = isCompleteSnapshot && activeTaskLocalRevision === localRevisionAtRequest;
+      const canPruneLocalTasks =
+        isCompleteSnapshot && activeTaskLocalRevision === localRevisionAtRequest;
 
       const currentTasks = get().activeTasks;
       const nextTasks = currentTasks
@@ -887,8 +920,9 @@ export const useStockPoolStore = create<StockPoolState>((set, get) => ({
         }
       }
 
-      const hasActiveTaskChanges = nextTasks.length !== currentTasks.length
-        || nextTasks.some((task, index) => task !== currentTasks[index]);
+      const hasActiveTaskChanges =
+        nextTasks.length !== currentTasks.length ||
+        nextTasks.some((task, index) => task !== currentTasks[index]);
       if (hasActiveTaskChanges) {
         activeTaskLocalRevision += 1;
         set({ activeTasks: nextTasks });

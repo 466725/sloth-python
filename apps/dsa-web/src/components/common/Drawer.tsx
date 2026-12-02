@@ -37,7 +37,7 @@ export const Drawer: React.FC<DrawerProps> = ({
         onClose();
       }
     },
-    [onClose]
+    [onClose],
   );
 
   useEffect(() => {
@@ -84,16 +84,20 @@ export const Drawer: React.FC<DrawerProps> = ({
             'relative flex w-full flex-col bg-card',
             borderClass,
             side === 'right' ? 'border-border/80' : 'border-border/70 shadow-2xl',
-            side === 'left' ? 'animate-slide-in-left' : 'animate-slide-in-right'
+            side === 'left' ? 'animate-slide-in-left' : 'animate-slide-in-right',
           )}
         >
           <div className="flex items-center justify-between border-b border-border/60 px-6 py-4">
             {title ? (
               <div>
                 <span className="label-uppercase">DETAIL VIEW</span>
-                <h2 id={titleId} className="mt-1 text-lg font-semibold text-foreground">{title}</h2>
+                <h2 id={titleId} className="mt-1 text-lg font-semibold text-foreground">
+                  {title}
+                </h2>
               </div>
-            ) : <div />}
+            ) : (
+              <div />
+            )}
             <button
               type="button"
               onClick={onClose}
@@ -101,13 +105,16 @@ export const Drawer: React.FC<DrawerProps> = ({
               aria-label={t('common.closeDrawer')}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto p-6">
-            {children}
-          </div>
+          <div className="flex-1 overflow-y-auto p-6">{children}</div>
         </div>
       </div>
     </div>

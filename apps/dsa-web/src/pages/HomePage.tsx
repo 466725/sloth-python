@@ -1,47 +1,36 @@
-import type React from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BarChart3, Check, SlidersHorizontal } from "lucide-react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { getParsedApiError, type ParsedApiError } from "../api/error";
-import { analysisApi } from "../api/analysis";
-import { historyApi } from "../api/history";
-import { agentApi, type SkillInfo } from "../api/agent";
-import { systemConfigApi } from "../api/systemConfig";
-import {
-  ApiErrorAlert,
-  Button,
-  Drawer,
-  EmptyState,
-  InlineAlert,
-} from "../components/common";
-import { DashboardStateBlock } from "../components/dashboard";
-import { StockAutocomplete } from "../components/StockAutocomplete";
-import { StockHistoryTrendDrawer, StockBar } from "../components/history";
-import { ReportMarkdownDrawer } from "../components/report/ReportMarkdownDrawer";
-import { MarketReviewReportView } from "../components/report/MarketReviewReportView";
-import { ReportSummary } from "../components/report/ReportSummary";
-import { RunFlowPanel } from "../components/run-flow";
-import { TaskPanel } from "../components/tasks";
-import { useDashboardLifecycle, useHomeDashboardState } from "../hooks";
-import { useUiLanguage } from "../contexts/UiLanguageContext";
-import type { SetupStatusResponse } from "../types/systemConfig";
-import { normalizeReportLanguage } from "../utils/reportLanguage";
-import type {
-  MarketReviewPayload,
-  StockBarItem,
-  TaskInfo,
-} from "../types/analysis";
-import type { RunFlowSnapshotSource } from "../types/runFlow";
+import type React from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BarChart3, Check, SlidersHorizontal } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { getParsedApiError, type ParsedApiError } from '../api/error';
+import { analysisApi } from '../api/analysis';
+import { historyApi } from '../api/history';
+import { agentApi, type SkillInfo } from '../api/agent';
+import { systemConfigApi } from '../api/systemConfig';
+import { ApiErrorAlert, Button, Drawer, EmptyState, InlineAlert } from '../components/common';
+import { DashboardStateBlock } from '../components/dashboard';
+import { StockAutocomplete } from '../components/StockAutocomplete';
+import { StockHistoryTrendDrawer, StockBar } from '../components/history';
+import { ReportMarkdownDrawer } from '../components/report/ReportMarkdownDrawer';
+import { MarketReviewReportView } from '../components/report/MarketReviewReportView';
+import { ReportSummary } from '../components/report/ReportSummary';
+import { RunFlowPanel } from '../components/run-flow';
+import { TaskPanel } from '../components/tasks';
+import { useDashboardLifecycle, useHomeDashboardState } from '../hooks';
+import { useUiLanguage } from '../contexts/UiLanguageContext';
+import type { SetupStatusResponse } from '../types/systemConfig';
+import { normalizeReportLanguage } from '../utils/reportLanguage';
+import type { MarketReviewPayload, StockBarItem, TaskInfo } from '../types/analysis';
+import type { RunFlowSnapshotSource } from '../types/runFlow';
 
 type MarketReviewNotice = {
-  variant: "success" | "warning" | "danger";
+  variant: 'success' | 'warning' | 'danger';
   title: string;
   message: string;
 } | null;
 
 type RunFlowDrawerState =
-  | { open: false }
-  | { open: true; source: RunFlowSnapshotSource; title: string };
+  { open: false } | { open: true; source: RunFlowSnapshotSource; title: string };
 
 type StockAnalysisNavigationState = {
   stockCode?: string;
@@ -55,19 +44,13 @@ const HomePage: React.FC = () => {
   const location = useLocation();
   const { language: uiLanguage, t } = useUiLanguage();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [isSubmittingMarketReview, setIsSubmittingMarketReview] =
-    useState(false);
-  const [marketReviewNotice, setMarketReviewNotice] =
-    useState<MarketReviewNotice>(null);
-  const [marketReviewError, setMarketReviewError] =
-    useState<ParsedApiError | null>(null);
-  const [marketReviewReport, setMarketReviewReport] = useState<string | null>(
-    null,
-  );
-  const [marketReviewPayload, setMarketReviewPayload] =
-    useState<MarketReviewPayload | null>(null);
+  const [isSubmittingMarketReview, setIsSubmittingMarketReview] = useState(false);
+  const [marketReviewNotice, setMarketReviewNotice] = useState<MarketReviewNotice>(null);
+  const [marketReviewError, setMarketReviewError] = useState<ParsedApiError | null>(null);
+  const [marketReviewReport, setMarketReviewReport] = useState<string | null>(null);
+  const [marketReviewPayload, setMarketReviewPayload] = useState<MarketReviewPayload | null>(null);
   const [analysisSkills, setAnalysisSkills] = useState<SkillInfo[]>([]);
-  const [selectedStrategyId, setSelectedStrategyId] = useState("");
+  const [selectedStrategyId, setSelectedStrategyId] = useState('');
   const [strategyMenuOpen, setStrategyMenuOpen] = useState(false);
   const [runFlowDrawer, setRunFlowDrawer] = useState<RunFlowDrawerState>({
     open: false,
@@ -92,8 +75,8 @@ const HomePage: React.FC = () => {
       return;
     }
 
-    if (typeof scrollContainer.scrollTo === "function") {
-      scrollContainer.scrollTo({ top: 0, behavior: "smooth" });
+    if (typeof scrollContainer.scrollTo === 'function') {
+      scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
@@ -101,9 +84,7 @@ const HomePage: React.FC = () => {
   }, []);
 
   useEffect(() => stopMarketReviewPolling, [stopMarketReviewPolling]);
-  const [setupStatus, setSetupStatus] = useState<SetupStatusResponse | null>(
-    null,
-  );
+  const [setupStatus, setSetupStatus] = useState<SetupStatusResponse | null>(null);
 
   const {
     query,
@@ -154,7 +135,7 @@ const HomePage: React.FC = () => {
   } = useHomeDashboardState();
 
   useEffect(() => {
-    document.title = t("home.pageTitle");
+    document.title = t('home.pageTitle');
   }, [t]);
 
   useEffect(() => {
@@ -184,15 +165,15 @@ const HomePage: React.FC = () => {
       .then((response) => {
         if (active) {
           setAnalysisSkills(response.skills);
-          setSelectedStrategyId((current) => (
-            current && !response.skills.some((skill) => skill.id === current) ? "" : current
-          ));
+          setSelectedStrategyId((current) =>
+            current && !response.skills.some((skill) => skill.id === current) ? '' : current,
+          );
         }
       })
       .catch(() => {
         if (active) {
           setAnalysisSkills([]);
-          setSelectedStrategyId("");
+          setSelectedStrategyId('');
         }
       });
 
@@ -214,20 +195,14 @@ const HomePage: React.FC = () => {
       setStrategyMenuOpen(false);
     };
 
-    document.addEventListener("mousedown", handlePointerDown);
-    return () => document.removeEventListener("mousedown", handlePointerDown);
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => document.removeEventListener('mousedown', handlePointerDown);
   }, [strategyMenuOpen]);
 
-  const reportLanguage = normalizeReportLanguage(
-    selectedReport?.meta.reportLanguage,
-  );
-  const liveMarketReviewLanguage = normalizeReportLanguage(
-    marketReviewPayload?.language,
-  );
-  const isMarketReviewHistoryReport =
-    selectedReport?.meta.reportType === "market_review";
-  const isHistoryTrendUnavailable =
-    !selectedReport || !selectedReport.meta.stockCode;
+  const reportLanguage = normalizeReportLanguage(selectedReport?.meta.reportLanguage);
+  const liveMarketReviewLanguage = normalizeReportLanguage(marketReviewPayload?.language);
+  const isMarketReviewHistoryReport = selectedReport?.meta.reportType === 'market_review';
+  const isHistoryTrendUnavailable = !selectedReport || !selectedReport.meta.stockCode;
 
   useEffect(() => {
     if (!isHistoryTrendUnavailable || !isHistoryTrendOpen) {
@@ -247,9 +222,9 @@ const HomePage: React.FC = () => {
   const strategyOptions = useMemo(
     () => [
       {
-        id: "",
-        name: t("home.defaultStrategyName"),
-        description: t("home.defaultStrategyDescription"),
+        id: '',
+        name: t('home.defaultStrategyName'),
+        description: t('home.defaultStrategyDescription'),
       },
       ...analysisSkills.map((skill) => ({
         id: skill.id,
@@ -281,37 +256,30 @@ const HomePage: React.FC = () => {
     [strategyOptions.length],
   );
   const getSelectedStrategyIndex = useCallback(() => {
-    const selectedIndex = strategyOptions.findIndex(
-      (option) => option.id === selectedStrategyId,
-    );
+    const selectedIndex = strategyOptions.findIndex((option) => option.id === selectedStrategyId);
     return selectedIndex >= 0 ? selectedIndex : 0;
   }, [selectedStrategyId, strategyOptions]);
   useEffect(() => {
-    strategyItemRefs.current = strategyItemRefs.current.slice(
-      0,
-      strategyOptions.length,
-    );
+    strategyItemRefs.current = strategyItemRefs.current.slice(0, strategyOptions.length);
   }, [strategyOptions.length]);
   useEffect(() => {
     if (!strategyMenuOpen) {
       return undefined;
     }
 
-    const targetIndex =
-      strategyInitialFocusIndexRef.current ?? getSelectedStrategyIndex();
+    const targetIndex = strategyInitialFocusIndexRef.current ?? getSelectedStrategyIndex();
     strategyInitialFocusIndexRef.current = null;
     const timeout = window.setTimeout(() => focusStrategyItem(targetIndex), 0);
     return () => window.clearTimeout(timeout);
   }, [focusStrategyItem, getSelectedStrategyIndex, strategyMenuOpen]);
   const handleStrategyButtonKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLButtonElement>) => {
-      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
         return;
       }
 
       event.preventDefault();
-      const targetIndex =
-        event.key === "ArrowUp" ? strategyOptions.length - 1 : 0;
+      const targetIndex = event.key === 'ArrowUp' ? strategyOptions.length - 1 : 0;
       if (strategyMenuOpen) {
         focusStrategyItem(targetIndex);
         return;
@@ -332,29 +300,27 @@ const HomePage: React.FC = () => {
         (item) => item === document.activeElement,
       );
       switch (event.key) {
-        case "Escape":
+        case 'Escape':
           event.preventDefault();
           closeStrategyMenu(true);
           break;
-        case "ArrowDown":
+        case 'ArrowDown':
           event.preventDefault();
           focusStrategyItem(currentIndex >= 0 ? currentIndex + 1 : 0);
           break;
-        case "ArrowUp":
+        case 'ArrowUp':
           event.preventDefault();
-          focusStrategyItem(
-            currentIndex >= 0 ? currentIndex - 1 : itemCount - 1,
-          );
+          focusStrategyItem(currentIndex >= 0 ? currentIndex - 1 : itemCount - 1);
           break;
-        case "Home":
+        case 'Home':
           event.preventDefault();
           focusStrategyItem(0);
           break;
-        case "End":
+        case 'End':
           event.preventDefault();
           focusStrategyItem(itemCount - 1);
           break;
-        case "Tab":
+        case 'Tab':
           setStrategyMenuOpen(false);
           break;
         default:
@@ -366,14 +332,12 @@ const HomePage: React.FC = () => {
   const setupNeedsAction = setupStatus ? !setupStatus.isComplete : false;
   const setupMissingLabels = useMemo(() => {
     if (!setupStatus) {
-      return "";
+      return '';
     }
     const requiredNeedsAction = setupStatus.checks
-      .filter((check) => check.required && check.status === "needs_action")
+      .filter((check) => check.required && check.status === 'needs_action')
       .map((check) => check.title);
-    return requiredNeedsAction
-      .slice(0, 3)
-      .join(uiLanguage === "en" ? ", " : "、");
+    return requiredNeedsAction.slice(0, 3).join(uiLanguage === 'en' ? ', ' : '、');
   }, [setupStatus, uiLanguage]);
 
   useDashboardLifecycle({
@@ -416,7 +380,7 @@ const HomePage: React.FC = () => {
         await historyApi.deleteByCode(stockCode);
         await refreshStockBar();
         await refreshHistory(true);
-        if (stockCode === "MARKET") {
+        if (stockCode === 'MARKET') {
           await refreshMarketReviewHistory(false);
         }
       } catch {
@@ -425,25 +389,20 @@ const HomePage: React.FC = () => {
         setIsDeletingStock(false);
       }
     },
-    [
-      isDeletingStock,
-      refreshMarketReviewHistory,
-      refreshStockBar,
-      refreshHistory,
-    ],
+    [isDeletingStock, refreshMarketReviewHistory, refreshStockBar, refreshHistory],
   );
 
   const handleSubmitAnalysis = useCallback(
     (
       stockCode?: string,
       stockName?: string,
-      selectionSource?: "manual" | "autocomplete" | "import" | "image",
+      selectionSource?: 'manual' | 'autocomplete' | 'import' | 'image',
     ) => {
       void submitAnalysis({
         stockCode,
         stockName,
         originalQuery: query,
-        selectionSource: selectionSource ?? "manual",
+        selectionSource: selectionSource ?? 'manual',
         skills: selectedAnalysisSkills,
       });
     },
@@ -452,30 +411,22 @@ const HomePage: React.FC = () => {
 
   useEffect(() => {
     const state = location.state as StockAnalysisNavigationState | null;
-    const stockCode =
-      typeof state?.stockCode === "string" ? state.stockCode.trim() : "";
+    const stockCode = typeof state?.stockCode === 'string' ? state.stockCode.trim() : '';
     if (!stockCode) {
       return;
     }
-    const stockName =
-      typeof state?.stockName === "string" ? state.stockName.trim() : "";
+    const stockName = typeof state?.stockName === 'string' ? state.stockName.trim() : '';
     setQuery(stockCode);
     navigate(location.pathname, { replace: true, state: null });
     if (state?.autoAnalyze) {
-      handleSubmitAnalysis(stockCode, stockName || undefined, "import");
+      handleSubmitAnalysis(stockCode, stockName || undefined, 'import');
     }
-  }, [
-    handleSubmitAnalysis,
-    location.pathname,
-    location.state,
-    navigate,
-    setQuery,
-  ]);
+  }, [handleSubmitAnalysis, location.pathname, location.state, navigate, setQuery]);
 
   const handleAskFollowUp = useCallback(() => {
     if (
       selectedReport?.meta.id === undefined ||
-      selectedReport.meta.reportType === "market_review"
+      selectedReport.meta.reportType === 'market_review'
     ) {
       return;
     }
@@ -489,7 +440,7 @@ const HomePage: React.FC = () => {
   }, [navigate, selectedReport]);
 
   const handleReanalyze = useCallback(() => {
-    if (!selectedReport || selectedReport.meta.reportType === "market_review") {
+    if (!selectedReport || selectedReport.meta.reportType === 'market_review') {
       return;
     }
 
@@ -497,7 +448,7 @@ const HomePage: React.FC = () => {
       stockCode: selectedReport.meta.stockCode,
       stockName: selectedReport.meta.stockName,
       originalQuery: selectedReport.meta.stockCode,
-      selectionSource: "manual",
+      selectionSource: 'manual',
       forceRefresh: true,
       skills: selectedAnalysisSkills,
     });
@@ -508,8 +459,8 @@ const HomePage: React.FC = () => {
       const stock = task.stockName || task.stockCode || task.taskId;
       setRunFlowDrawer({
         open: true,
-        source: { type: "task", taskId: task.taskId },
-        title: t("runFlow.taskDrawerTitle", { stock }),
+        source: { type: 'task', taskId: task.taskId },
+        title: t('runFlow.taskDrawerTitle', { stock }),
       });
     },
     [t],
@@ -517,13 +468,12 @@ const HomePage: React.FC = () => {
 
   const openHistoryRunFlow = useCallback(
     (recordId: number) => {
-      const meta =
-        selectedReport?.meta.id === recordId ? selectedReport.meta : null;
+      const meta = selectedReport?.meta.id === recordId ? selectedReport.meta : null;
       const stock = meta?.stockName || meta?.stockCode || String(recordId);
       setRunFlowDrawer({
         open: true,
-        source: { type: "history", recordId },
-        title: t("runFlow.historyDrawerTitle", { stock }),
+        source: { type: 'history', recordId },
+        title: t('runFlow.historyDrawerTitle', { stock }),
       });
     },
     [selectedReport, t],
@@ -547,9 +497,9 @@ const HomePage: React.FC = () => {
           setMarketReviewReport(null);
           setMarketReviewPayload(null);
           setMarketReviewNotice({
-            variant: "danger",
-            title: t("home.marketReviewTimeout"),
-            message: t("home.marketReviewTimeoutMessage"),
+            variant: 'danger',
+            title: t('home.marketReviewTimeout'),
+            message: t('home.marketReviewTimeoutMessage'),
           });
           scrollMarketReviewFeedbackIntoView();
           return false;
@@ -559,17 +509,17 @@ const HomePage: React.FC = () => {
 
         try {
           const status = await analysisApi.getStatus(taskId);
-          if (status.status === "pending" || status.status === "processing") {
+          if (status.status === 'pending' || status.status === 'processing') {
             setMarketReviewReport(null);
             setMarketReviewPayload(null);
             const progress =
-              typeof status.progress === "number"
+              typeof status.progress === 'number'
                 ? `${status.progress}%`
-                : t("home.progressActive");
+                : t('home.progressActive');
             setMarketReviewNotice({
-              variant: "warning",
-              title: t("home.marketReviewInProgress"),
-              message: t("home.taskStatus", {
+              variant: 'warning',
+              title: t('home.marketReviewInProgress'),
+              message: t('home.taskStatus', {
                 status: status.status,
                 progress,
               }),
@@ -577,22 +527,18 @@ const HomePage: React.FC = () => {
             return true;
           }
 
-          if (status.status === "completed") {
+          if (status.status === 'completed') {
             stopMarketReviewPolling();
             const marketReviewText =
-              typeof status.marketReviewReport === "string"
-                ? status.marketReviewReport
-                : "";
-            setMarketReviewReport(
-              marketReviewText ? marketReviewText.trim() : null,
-            );
+              typeof status.marketReviewReport === 'string' ? status.marketReviewReport : '';
+            setMarketReviewReport(marketReviewText ? marketReviewText.trim() : null);
             setMarketReviewPayload(status.marketReviewPayload ?? null);
             setMarketReviewNotice({
-              variant: "success",
-              title: t("home.marketReviewCompleted"),
+              variant: 'success',
+              title: t('home.marketReviewCompleted'),
               message: marketReviewText
-                ? t("home.marketReviewCompletedWithReport")
-                : t("home.marketReviewCompletedWithoutReport"),
+                ? t('home.marketReviewCompletedWithReport')
+                : t('home.marketReviewCompletedWithoutReport'),
             });
             setMarketReviewError(null);
             await refreshMarketReviewHistory(true);
@@ -600,7 +546,7 @@ const HomePage: React.FC = () => {
             return false;
           }
 
-          if (status.status === "failed") {
+          if (status.status === 'failed') {
             stopMarketReviewPolling();
             setMarketReviewReport(null);
             setMarketReviewPayload(null);
@@ -609,8 +555,8 @@ const HomePage: React.FC = () => {
                 response: {
                   status: 500,
                   data: {
-                    error: "market_review_failed",
-                    message: status.error || t("home.marketReviewFailed"),
+                    error: 'market_review_failed',
+                    message: status.error || t('home.marketReviewFailed'),
                   },
                 },
               }),
@@ -624,9 +570,9 @@ const HomePage: React.FC = () => {
           setMarketReviewReport(null);
           setMarketReviewPayload(null);
           setMarketReviewNotice({
-            variant: "danger",
-            title: t("home.marketReviewUnknownStatus"),
-            message: t("home.unknownTaskStatus", { status: status.status }),
+            variant: 'danger',
+            title: t('home.marketReviewUnknownStatus'),
+            message: t('home.unknownTaskStatus', { status: status.status }),
           });
           scrollMarketReviewFeedbackIntoView();
           return false;
@@ -657,12 +603,7 @@ const HomePage: React.FC = () => {
         }, intervalMs);
       }
     },
-    [
-      refreshMarketReviewHistory,
-      scrollMarketReviewFeedbackIntoView,
-      stopMarketReviewPolling,
-      t,
-    ],
+    [refreshMarketReviewHistory, scrollMarketReviewFeedbackIntoView, stopMarketReviewPolling, t],
   );
 
   const handleTriggerMarketReview = useCallback(async () => {
@@ -677,8 +618,8 @@ const HomePage: React.FC = () => {
         sendNotification: notify,
       });
       setMarketReviewNotice({
-        variant: "success",
-        title: t("home.marketReviewSubmitted"),
+        variant: 'success',
+        title: t('home.marketReviewSubmitted'),
         message: result.message,
       });
       scrollMarketReviewFeedbackIntoView();
@@ -697,18 +638,16 @@ const HomePage: React.FC = () => {
 
   const mergedStockBarItems = useMemo<StockBarItem[]>(() => {
     const latestMarketReview = marketReviewHistoryItems[0];
-    const stockItems = stockBarItems.filter(
-      (item) => item.stockCode !== "MARKET",
-    );
+    const stockItems = stockBarItems.filter((item) => item.stockCode !== 'MARKET');
     if (!latestMarketReview) {
       return stockItems;
     }
 
     const marketReviewItem: StockBarItem = {
       id: latestMarketReview.id,
-      stockCode: "MARKET",
-      stockName: latestMarketReview.stockName || t("home.marketReview"),
-      reportType: "market_review",
+      stockCode: 'MARKET',
+      stockName: latestMarketReview.stockName || t('home.marketReview'),
+      reportType: 'market_review',
       sentimentScore: latestMarketReview.sentimentScore,
       operationAdvice: latestMarketReview.operationAdvice,
       analysisCount: Math.max(marketReviewHistoryItems.length, 1),
@@ -718,21 +657,23 @@ const HomePage: React.FC = () => {
     };
 
     return [marketReviewItem, ...stockItems].sort((left, right) => {
-      const leftTime = left.lastAnalysisTime
-        ? Date.parse(left.lastAnalysisTime)
-        : 0;
-      const rightTime = right.lastAnalysisTime
-        ? Date.parse(right.lastAnalysisTime)
-        : 0;
+      const leftTime = left.lastAnalysisTime ? Date.parse(left.lastAnalysisTime) : 0;
+      const rightTime = right.lastAnalysisTime ? Date.parse(right.lastAnalysisTime) : 0;
       return rightTime - leftTime;
     });
   }, [marketReviewHistoryItems, stockBarItems, t]);
 
   const initialReportSelectionRef = useRef(false);
   useEffect(() => {
-    if (initialReportSelectionRef.current || selectedReport || isLoadingReport
-      || marketReviewReport || isLoadingHistory || isLoadingStockBar
-      || isLoadingMarketReviewHistory) {
+    if (
+      initialReportSelectionRef.current ||
+      selectedReport ||
+      isLoadingReport ||
+      marketReviewReport ||
+      isLoadingHistory ||
+      isLoadingStockBar ||
+      isLoadingMarketReviewHistory
+    ) {
       return;
     }
     const firstReport = mergedStockBarItems[0] ?? historyItems[0];
@@ -740,9 +681,17 @@ const HomePage: React.FC = () => {
       initialReportSelectionRef.current = true;
       void selectHistoryItem(firstReport.id);
     }
-  }, [historyItems, isLoadingHistory, isLoadingMarketReviewHistory, isLoadingReport,
-    isLoadingStockBar, marketReviewReport, mergedStockBarItems, selectedReport,
-    selectHistoryItem]);
+  }, [
+    historyItems,
+    isLoadingHistory,
+    isLoadingMarketReviewHistory,
+    isLoadingReport,
+    isLoadingStockBar,
+    marketReviewReport,
+    mergedStockBarItems,
+    selectedReport,
+    selectHistoryItem,
+  ]);
 
   const sidebarContent = useMemo(
     () => (
@@ -785,14 +734,9 @@ const HomePage: React.FC = () => {
               <button
                 onClick={() => setSidebarOpen(true)}
                 className="md:hidden -ml-1 flex-shrink-0 rounded-lg p-1.5 text-secondary-text transition-colors hover:bg-hover hover:text-foreground"
-                aria-label={t("home.historyButton")}
+                aria-label={t('home.historyButton')}
               >
-                <svg
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -808,9 +752,9 @@ const HomePage: React.FC = () => {
                   onSubmit={(stockCode, stockName, selectionSource) => {
                     handleSubmitAnalysis(stockCode, stockName, selectionSource);
                   }}
-                  placeholder={t("home.placeholder")}
+                  placeholder={t('home.placeholder')}
                   disabled={isAnalyzing}
-                  className={inputError ? "border-danger/50" : undefined}
+                  className={inputError ? 'border-danger/50' : undefined}
                 />
               </div>
               {analysisSkills.length > 0 ? (
@@ -821,21 +765,14 @@ const HomePage: React.FC = () => {
                     type="button"
                     aria-haspopup="menu"
                     aria-expanded={strategyMenuOpen}
-                    aria-controls={
-                      strategyMenuOpen ? "strategy-menu" : undefined
-                    }
+                    aria-controls={strategyMenuOpen ? 'strategy-menu' : undefined}
                     onClick={() => setStrategyMenuOpen((open) => !open)}
                     onKeyDown={handleStrategyButtonKeyDown}
                     disabled={isAnalyzing}
                     className="home-surface-button flex h-10 max-w-[8.5rem] items-center gap-1.5 rounded-xl px-3 text-xs text-foreground disabled:cursor-not-allowed disabled:opacity-60 sm:max-w-[11rem]"
                   >
-                    <SlidersHorizontal
-                      className="h-4 w-4 flex-shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span className="truncate">
-                      {selectedStrategy?.name || t("home.strategy")}
-                    </span>
+                    <SlidersHorizontal className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                    <span className="truncate">{selectedStrategy?.name || t('home.strategy')}</span>
                   </button>
                   {strategyMenuOpen ? (
                     <div
@@ -849,7 +786,7 @@ const HomePage: React.FC = () => {
                         const selected = selectedStrategyId === option.id;
                         return (
                           <button
-                            key={option.id || "default"}
+                            key={option.id || 'default'}
                             ref={(node) => {
                               strategyItemRefs.current[index] = node;
                             }}
@@ -861,13 +798,11 @@ const HomePage: React.FC = () => {
                             className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-hover"
                           >
                             <Check
-                              className={`mt-0.5 h-4 w-4 flex-shrink-0 ${selected ? "opacity-100" : "opacity-0"}`}
+                              className={`mt-0.5 h-4 w-4 flex-shrink-0 ${selected ? 'opacity-100' : 'opacity-0'}`}
                               aria-hidden="true"
                             />
                             <span className="min-w-0">
-                              <span className="block font-medium">
-                                {option.name}
-                              </span>
+                              <span className="block font-medium">{option.name}</span>
                               <span className="mt-0.5 line-clamp-2 block text-xs leading-5 text-muted-text">
                                 {option.description}
                               </span>
@@ -888,19 +823,19 @@ const HomePage: React.FC = () => {
                   onChange={(e) => setNotify(e.target.checked)}
                   className="h-3.5 w-3.5 rounded border-border accent-primary"
                 />
-                {t("home.notify")}
+                {t('home.notify')}
               </label>
               <Button
                 type="button"
                 variant="secondary"
                 size="md"
                 isLoading={isSubmittingMarketReview}
-                loadingText={t("home.submitMarketReview")}
+                loadingText={t('home.submitMarketReview')}
                 onClick={() => void handleTriggerMarketReview()}
                 className="h-10 flex-1 whitespace-nowrap md:flex-none"
               >
                 <BarChart3 className="h-4 w-4" aria-hidden="true" />
-                {t("home.marketReview")}
+                {t('home.marketReview')}
               </Button>
               <button
                 type="button"
@@ -910,11 +845,7 @@ const HomePage: React.FC = () => {
               >
                 {isAnalyzing ? (
                   <>
-                    <svg
-                      className="h-3.5 w-3.5 animate-spin"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
+                    <svg className="h-3.5 w-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
                       <circle
                         className="opacity-25"
                         cx="12"
@@ -929,10 +860,10 @@ const HomePage: React.FC = () => {
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                       />
                     </svg>
-                    {t("home.analyzing")}
+                    {t('home.analyzing')}
                   </>
                 ) : (
-                  t("home.analyze")
+                  t('home.analyze')
                 )}
               </button>
             </div>
@@ -944,7 +875,7 @@ const HomePage: React.FC = () => {
             {inputError ? (
               <InlineAlert
                 variant="danger"
-                title={t("home.inputInvalid")}
+                title={t('home.inputInvalid')}
                 message={inputError}
                 className="rounded-xl px-3 py-2 text-xs shadow-none"
               />
@@ -952,7 +883,7 @@ const HomePage: React.FC = () => {
             {!inputError && duplicateError ? (
               <InlineAlert
                 variant="warning"
-                title={t("home.duplicateTask")}
+                title={t('home.duplicateTask')}
                 message={duplicateError}
                 className="rounded-xl px-3 py-2 text-xs shadow-none"
               />
@@ -964,22 +895,22 @@ const HomePage: React.FC = () => {
           <div className="px-3 pb-2 md:px-4">
             <InlineAlert
               variant="warning"
-              title={t("home.setupIncomplete")}
+              title={t('home.setupIncomplete')}
               message={
                 setupMissingLabels
-                  ? t("home.setupMissingWithLabels", {
+                  ? t('home.setupMissingWithLabels', {
                       labels: setupMissingLabels,
                     })
-                  : t("home.setupMissingGeneric")
+                  : t('home.setupMissingGeneric')
               }
               action={
                 <Button
                   type="button"
                   variant="secondary"
                   size="sm"
-                  onClick={() => navigate("/settings")}
+                  onClick={() => navigate('/settings')}
                 >
-                  {t("home.goSettings")}
+                  {t('home.goSettings')}
                 </Button>
               }
               className="rounded-xl px-3 py-2 text-xs shadow-none"
@@ -993,10 +924,7 @@ const HomePage: React.FC = () => {
           </div>
 
           {sidebarOpen ? (
-            <div
-              className="fixed inset-0 z-40 md:hidden"
-              onClick={() => setSidebarOpen(false)}
-            >
+            <div className="fixed inset-0 z-40 md:hidden" onClick={() => setSidebarOpen(false)}>
               <div className="page-drawer-overlay absolute inset-0" />
               <div
                 className="dashboard-card absolute bottom-0 left-0 top-0 flex w-72 flex-col overflow-hidden !rounded-none !rounded-r-xl p-3 shadow-2xl"
@@ -1042,24 +970,18 @@ const HomePage: React.FC = () => {
               />
             ) : null}
 
-            {error ? (
-              <ApiErrorAlert
-                error={error}
-                className="mb-3"
-                onDismiss={clearError}
-              />
-            ) : null}
-            {!marketReviewReport && (isLoadingReport || (!selectedReport
-              && (isLoadingHistory || isLoadingStockBar || isLoadingMarketReviewHistory))) ? (
+            {error ? <ApiErrorAlert error={error} className="mb-3" onDismiss={clearError} /> : null}
+            {!marketReviewReport &&
+            (isLoadingReport ||
+              (!selectedReport &&
+                (isLoadingHistory || isLoadingStockBar || isLoadingMarketReviewHistory))) ? (
               <div className="flex h-full flex-col items-center justify-center">
-                <DashboardStateBlock title={t("home.loadingReport")} loading />
+                <DashboardStateBlock title={t('home.loadingReport')} loading />
               </div>
             ) : !marketReviewReport && selectedReport ? (
               <div
                 className={
-                  isHistoryTrendOpen
-                    ? "max-w-6xl space-y-4 pb-8"
-                    : "max-w-4xl space-y-4 pb-8"
+                  isHistoryTrendOpen ? 'max-w-6xl space-y-4 pb-8' : 'max-w-4xl space-y-4 pb-8'
                 }
               >
                 <div className="flex flex-wrap items-center justify-end gap-2">
@@ -1068,9 +990,7 @@ const HomePage: React.FC = () => {
                       <Button
                         variant="home-action-ai"
                         size="sm"
-                        disabled={
-                          isAnalyzing || selectedReport.meta.id === undefined
-                        }
+                        disabled={isAnalyzing || selectedReport.meta.id === undefined}
                         onClick={handleReanalyze}
                       >
                         <svg
@@ -1086,7 +1006,7 @@ const HomePage: React.FC = () => {
                             d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
                           />
                         </svg>
-                        {t("home.reanalyze")}
+                        {t('home.reanalyze')}
                       </Button>
                       <Button
                         variant="home-action-ai"
@@ -1107,7 +1027,7 @@ const HomePage: React.FC = () => {
                             d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
                           />
                         </svg>
-                        {t("home.askAi")}
+                        {t('home.askAi')}
                       </Button>
                     </>
                   ) : (
@@ -1116,23 +1036,20 @@ const HomePage: React.FC = () => {
                       size="sm"
                       disabled={isSubmittingMarketReview}
                       isLoading={isSubmittingMarketReview}
-                      loadingText={t("home.submitMarketReview")}
+                      loadingText={t('home.submitMarketReview')}
                       onClick={() => void handleTriggerMarketReview()}
                     >
                       <BarChart3 className="h-4 w-4" />
-                      {t("home.rerunMarketReview")}
+                      {t('home.rerunMarketReview')}
                     </Button>
                   )}
                   <Button
                     variant="home-action-ai"
                     size="sm"
-                    disabled={
-                      selectedReport.meta.id === undefined ||
-                      isHistoryTrendUnavailable
-                    }
+                    disabled={selectedReport.meta.id === undefined || isHistoryTrendUnavailable}
                     className={
                       isHistoryTrendOpen
-                        ? "border-primary/70 bg-primary/15 text-primary shadow-glow-cyan"
+                        ? 'border-primary/70 bg-primary/15 text-primary shadow-glow-cyan'
                         : undefined
                     }
                     onClick={() => {
@@ -1144,7 +1061,7 @@ const HomePage: React.FC = () => {
                     }}
                   >
                     <BarChart3 className="h-4 w-4" />
-                    {t("home.historyTrend")}
+                    {t('home.historyTrend')}
                   </Button>
                   <Button
                     variant="home-action-ai"
@@ -1152,12 +1069,7 @@ const HomePage: React.FC = () => {
                     disabled={selectedReport.meta.id === undefined}
                     onClick={openMarkdownDrawer}
                   >
-                    <svg
-                      className="h-4 w-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
+                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -1165,7 +1077,7 @@ const HomePage: React.FC = () => {
                         d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                       />
                     </svg>
-                    {t("home.fullReport")}
+                    {t('home.fullReport')}
                   </Button>
                 </div>
                 {isHistoryTrendOpen ? (
@@ -1182,9 +1094,7 @@ const HomePage: React.FC = () => {
                     onClose={closeHistoryTrend}
                     onRangeChange={(range) => void setStockHistoryRange(range)}
                     onLoadMore={() => void loadMoreStockHistory()}
-                    onSelectRecord={(recordId) =>
-                      void selectHistoryItem(recordId)
-                    }
+                    onSelectRecord={(recordId) => void selectHistoryItem(recordId)}
                     onRetry={() => void openHistoryTrend()}
                   />
                 ) : (
@@ -1198,16 +1108,11 @@ const HomePage: React.FC = () => {
             ) : !marketReviewReport ? (
               <div className="flex h-full items-center justify-center">
                 <EmptyState
-                  title={t("home.startAnalysisTitle")}
-                  description={t("home.startAnalysisDescription")}
+                  title={t('home.startAnalysisTitle')}
+                  description={t('home.startAnalysisDescription')}
                   className="max-w-xl border-dashed"
                   icon={
-                    <svg
-                      className="h-6 w-6"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
+                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -1227,7 +1132,7 @@ const HomePage: React.FC = () => {
         <ReportMarkdownDrawer
           key={selectedReport.meta.id}
           recordId={selectedReport.meta.id}
-          stockName={selectedReport.meta.stockName || ""}
+          stockName={selectedReport.meta.stockName || ''}
           stockCode={selectedReport.meta.stockCode}
           reportLanguage={reportLanguage}
           onClose={closeMarkdownDrawer}
@@ -1238,12 +1143,12 @@ const HomePage: React.FC = () => {
         <Drawer
           isOpen={runFlowDrawer.open}
           onClose={closeRunFlowDrawer}
-          title={t("runFlow.drawerTitle")}
+          title={t('runFlow.drawerTitle')}
           width="max-w-[96vw]"
           zIndex={80}
         >
           <RunFlowPanel
-            key={`${runFlowDrawer.source.type}-${runFlowDrawer.source.type === "task" ? runFlowDrawer.source.taskId : runFlowDrawer.source.recordId}`}
+            key={`${runFlowDrawer.source.type}-${runFlowDrawer.source.type === 'task' ? runFlowDrawer.source.taskId : runFlowDrawer.source.recordId}`}
             source={runFlowDrawer.source}
             title={runFlowDrawer.title}
           />

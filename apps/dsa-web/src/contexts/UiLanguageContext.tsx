@@ -1,7 +1,17 @@
 import type React from 'react';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { formatUiText, UI_TEXT, type UiLanguage, type UiTextKey, type UiTextParams } from '../i18n/uiText';
-import { getRuntimeInitialLanguage, getUiLanguageStorage, persistUiLanguage } from '../utils/uiLanguage';
+import {
+  formatUiText,
+  UI_TEXT,
+  type UiLanguage,
+  type UiTextKey,
+  type UiTextParams,
+} from '../i18n/uiText';
+import {
+  getRuntimeInitialLanguage,
+  getUiLanguageStorage,
+  persistUiLanguage,
+} from '../utils/uiLanguage';
 
 type UiLanguageContextValue = {
   language: UiLanguage;
@@ -31,17 +41,16 @@ export const UiLanguageProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
   }, [language]);
 
-  const value = useMemo<UiLanguageContextValue>(() => ({
-    language,
-    setLanguage,
-    t: (key, params) => formatUiText(UI_TEXT[language][key], params),
-  }), [language, setLanguage]);
-
-  return (
-    <UiLanguageContext.Provider value={value}>
-      {children}
-    </UiLanguageContext.Provider>
+  const value = useMemo<UiLanguageContextValue>(
+    () => ({
+      language,
+      setLanguage,
+      t: (key, params) => formatUiText(UI_TEXT[language][key], params),
+    }),
+    [language, setLanguage],
   );
+
+  return <UiLanguageContext.Provider value={value}>{children}</UiLanguageContext.Provider>;
 };
 
 // eslint-disable-next-line react-refresh/only-export-components -- useUiLanguage is a hook, co-located for context access

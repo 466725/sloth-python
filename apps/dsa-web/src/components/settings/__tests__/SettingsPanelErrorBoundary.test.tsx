@@ -3,7 +3,11 @@ import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SettingsPanelErrorBoundary } from '../SettingsPanelErrorBoundary';
 
-function ThrowingPanel({ message = 'mock settings panel crash' }: { message?: string }): ReactElement {
+function ThrowingPanel({
+  message = 'mock settings panel crash',
+}: {
+  message?: string;
+}): ReactElement {
   throw new Error(message);
 }
 
@@ -21,16 +25,16 @@ describe('SettingsPanelErrorBoundary', () => {
       <SettingsPanelErrorBoundary
         title="通知设置"
         resetKey="notification"
-        diagnosticHint={(
+        diagnosticHint={
           <>
             请查看并提供桌面端日志
             <code>desktop.log</code>
             ，同时补充 release 版本、Windows 版本和触发入口。
           </>
-        )}
+        }
       >
         <ThrowingPanel />
-      </SettingsPanelErrorBoundary>
+      </SettingsPanelErrorBoundary>,
     );
 
     expect(screen.getByRole('alert')).toBeInTheDocument();
@@ -46,7 +50,7 @@ describe('SettingsPanelErrorBoundary', () => {
         <ThrowingPanel
           message={`Webhook failed: https://hooks.slack.com/services/T000/B000/path-secret?token=super-secret-token&foo=bar OPENAI_API_KEY=sk-supersecretvalue123456 ${'x'.repeat(220)}`}
         />
-      </SettingsPanelErrorBoundary>
+      </SettingsPanelErrorBoundary>,
     );
 
     const summary = screen.getByText(/错误摘要：/).textContent ?? '';
@@ -65,7 +69,7 @@ describe('SettingsPanelErrorBoundary', () => {
     const { rerender } = render(
       <SettingsPanelErrorBoundary title="Agent 设置" resetKey="agent:v1">
         <ThrowingPanel />
-      </SettingsPanelErrorBoundary>
+      </SettingsPanelErrorBoundary>,
     );
 
     expect(screen.getByText('Agent 设置加载失败')).toBeInTheDocument();
@@ -73,7 +77,7 @@ describe('SettingsPanelErrorBoundary', () => {
     rerender(
       <SettingsPanelErrorBoundary title="Agent 设置" resetKey="agent:v2">
         <div>Agent 设置已恢复</div>
-      </SettingsPanelErrorBoundary>
+      </SettingsPanelErrorBoundary>,
     );
 
     await waitFor(() => {

@@ -50,6 +50,8 @@ jobs:
         run: npm ci
       - name: Run ESLint
         run: npm run lint -- --max-warnings 0
+      - name: Check frontend formatting
+        run: npm run format:check
 
   smoke-test:
     if: github.event_name != 'schedule'

@@ -69,7 +69,8 @@ vi.mock('../../api/systemConfig', () => ({
 }));
 
 vi.mock('../../utils/constants', async () => {
-  const actual = await vi.importActual<typeof import('../../utils/constants')>('../../utils/constants');
+  const actual =
+    await vi.importActual<typeof import('../../utils/constants')>('../../utils/constants');
   return {
     ...actual,
     WEB_BUILD_INFO: webBuildInfoMock,
@@ -141,10 +142,19 @@ vi.mock('../../components/settings', () => ({
     value: string;
     onChange: (key: string, value: string) => void;
   }) => (
-    <div data-testid={`settings-field-${item.key}`} data-compact={compact || undefined} data-prefix={labelPrefix} data-value={value}>
+    <div
+      data-testid={`settings-field-${item.key}`}
+      data-compact={compact || undefined}
+      data-prefix={labelPrefix}
+      data-value={value}
+    >
       <div>{item.key}</div>
       {item.key === 'ANSPIRE_API_KEYS' ? (
-        <input aria-label="Anspire key editor" value={value} onChange={(event) => onChange(item.key, event.target.value)} />
+        <input
+          aria-label="Anspire key editor"
+          value={value}
+          onChange={(event) => onChange(item.key, event.target.value)}
+        />
       ) : null}
       {item.schema?.description ? <p>{item.schema.description}</p> : null}
       {item.schema?.options?.map((option) => {
@@ -204,12 +214,24 @@ function createDesktopRuntime(overrides: Record<string, unknown> = {}) {
 const settingsCategories = [
   { category: 'system', title: 'System', description: '系统设置', displayOrder: 1, fields: [] },
   { category: 'ai_model', title: 'AI', description: '模型配置', displayOrder: 3, fields: [] },
-  { category: 'notification', title: 'Notification', description: '通知配置', displayOrder: 4, fields: [] },
+  {
+    category: 'notification',
+    title: 'Notification',
+    description: '通知配置',
+    displayOrder: 4,
+    fields: [],
+  },
   { category: 'agent', title: 'Agent', description: 'Agent 配置', displayOrder: 5, fields: [] },
 ];
 
 type ConfigState = {
-  categories: Array<{ category: string; title: string; description: string; displayOrder: number; fields: [] }>;
+  categories: Array<{
+    category: string;
+    title: string;
+    description: string;
+    displayOrder: number;
+    fields: [];
+  }>;
   itemsByCategory: Record<string, Array<Record<string, unknown>>>;
   issueByKey: Record<string, unknown[]>;
   activeCategory: string;
@@ -466,10 +488,12 @@ describe('SettingsPage', () => {
   });
 
   it('falls back to build identifier when package version is still placeholder', () => {
-    expect(resolveWebBuildInfo({
-      packageVersion: '0.0.0',
-      buildTimestamp: '2026-03-29T02:15:30.000Z',
-    })).toEqual({
+    expect(
+      resolveWebBuildInfo({
+        packageVersion: '0.0.0',
+        buildTimestamp: '2026-03-29T02:15:30.000Z',
+      }),
+    ).toEqual({
       version: 'build-20260329-021530Z',
       rawVersion: '0.0.0',
       buildId: 'build-20260329-021530Z',
@@ -510,68 +534,70 @@ describe('SettingsPage', () => {
   });
 
   it('shows deep research and event monitor fields in the agent category when available', () => {
-    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
-      activeCategory: 'agent',
-      itemsByCategory: {
-        ...buildSystemConfigState().itemsByCategory,
-        agent: [
-          {
-            key: 'AGENT_ORCHESTRATOR_TIMEOUT_S',
-            value: '600',
-            rawValueExists: true,
-            isMasked: false,
-            schema: {
+    useSystemConfigMock.mockReturnValue(
+      buildSystemConfigState({
+        activeCategory: 'agent',
+        itemsByCategory: {
+          ...buildSystemConfigState().itemsByCategory,
+          agent: [
+            {
               key: 'AGENT_ORCHESTRATOR_TIMEOUT_S',
-              category: 'agent',
-              dataType: 'integer',
-              uiControl: 'number',
-              isSensitive: false,
-              isRequired: false,
-              isEditable: true,
-              options: [],
-              validation: {},
-              displayOrder: 1,
+              value: '600',
+              rawValueExists: true,
+              isMasked: false,
+              schema: {
+                key: 'AGENT_ORCHESTRATOR_TIMEOUT_S',
+                category: 'agent',
+                dataType: 'integer',
+                uiControl: 'number',
+                isSensitive: false,
+                isRequired: false,
+                isEditable: true,
+                options: [],
+                validation: {},
+                displayOrder: 1,
+              },
             },
-          },
-          {
-            key: 'AGENT_DEEP_RESEARCH_BUDGET',
-            value: '30000',
-            rawValueExists: true,
-            isMasked: false,
-            schema: {
+            {
               key: 'AGENT_DEEP_RESEARCH_BUDGET',
-              category: 'agent',
-              dataType: 'integer',
-              uiControl: 'number',
-              isSensitive: false,
-              isRequired: false,
-              isEditable: true,
-              options: [],
-              validation: {},
-              displayOrder: 2,
+              value: '30000',
+              rawValueExists: true,
+              isMasked: false,
+              schema: {
+                key: 'AGENT_DEEP_RESEARCH_BUDGET',
+                category: 'agent',
+                dataType: 'integer',
+                uiControl: 'number',
+                isSensitive: false,
+                isRequired: false,
+                isEditable: true,
+                options: [],
+                validation: {},
+                displayOrder: 2,
+              },
             },
-          },
-          {
-            key: 'AGENT_EVENT_MONITOR_ENABLED',
-            value: 'false',
-            rawValueExists: true,
-            isMasked: false,
-            schema: {
+            {
               key: 'AGENT_EVENT_MONITOR_ENABLED',
-              category: 'agent',
-              dataType: 'boolean',
-              uiControl: 'switch',
-              isSensitive: false,
-              isRequired: false,
-              isEditable: true,
-              options: [],
-              validation: {},
-              displayOrder: 3,
+              value: 'false',
+              rawValueExists: true,
+              isMasked: false,
+              schema: {
+                key: 'AGENT_EVENT_MONITOR_ENABLED',
+                category: 'agent',
+                dataType: 'boolean',
+                uiControl: 'switch',
+                isSensitive: false,
+                isRequired: false,
+                isEditable: true,
+                options: [],
+                validation: {},
+                displayOrder: 3,
+              },
             },
-          },
-        ],
-      },
-    }));
+          ],
+        },
+      }),
+    );
 
     render(<SettingsPage />);
 
@@ -583,76 +609,80 @@ describe('SettingsPage', () => {
 
   it('renders context compression profile labels and blank preset guidance in agent settings', () => {
     const configState = buildSystemConfigState();
-    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
-      activeCategory: 'agent',
-      itemsByCategory: {
-        ...configState.itemsByCategory,
-        agent: [
-          {
-            key: 'AGENT_CONTEXT_COMPRESSION_PROFILE',
-            value: 'balanced',
-            rawValueExists: true,
-            isMasked: false,
-            schema: {
+    useSystemConfigMock.mockReturnValue(
+      buildSystemConfigState({
+        activeCategory: 'agent',
+        itemsByCategory: {
+          ...configState.itemsByCategory,
+          agent: [
+            {
               key: 'AGENT_CONTEXT_COMPRESSION_PROFILE',
-              category: 'agent',
-              dataType: 'string',
-              uiControl: 'select',
-              isSensitive: false,
-              isRequired: false,
-              isEditable: true,
-              options: [
-                { label: '成本优先', value: 'cost' },
-                { label: '均衡推荐', value: 'balanced' },
-                { label: '长上下文原文优先', value: 'long_context_raw_first' },
-              ],
-              validation: {
-                enum: ['cost', 'balanced', 'long_context_raw_first'],
+              value: 'balanced',
+              rawValueExists: true,
+              isMasked: false,
+              schema: {
+                key: 'AGENT_CONTEXT_COMPRESSION_PROFILE',
+                category: 'agent',
+                dataType: 'string',
+                uiControl: 'select',
+                isSensitive: false,
+                isRequired: false,
+                isEditable: true,
+                options: [
+                  { label: '成本优先', value: 'cost' },
+                  { label: '均衡推荐', value: 'balanced' },
+                  { label: '长上下文原文优先', value: 'long_context_raw_first' },
+                ],
+                validation: {
+                  enum: ['cost', 'balanced', 'long_context_raw_first'],
+                },
+                displayOrder: 72,
               },
-              displayOrder: 72,
             },
-          },
-          {
-            key: 'AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS',
-            value: '',
-            rawValueExists: false,
-            isMasked: false,
-            schema: {
+            {
               key: 'AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS',
-              category: 'agent',
-              dataType: 'integer',
-              uiControl: 'number',
-              isSensitive: false,
-              isRequired: false,
-              isEditable: true,
-              options: [],
-              validation: { min: 1000 },
-              displayOrder: 73,
-              description: '估算历史 token 超过该值时触发摘要；留空则跟随当前上下文压缩策略 profile 默认值。',
+              value: '',
+              rawValueExists: false,
+              isMasked: false,
+              schema: {
+                key: 'AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS',
+                category: 'agent',
+                dataType: 'integer',
+                uiControl: 'number',
+                isSensitive: false,
+                isRequired: false,
+                isEditable: true,
+                options: [],
+                validation: { min: 1000 },
+                displayOrder: 73,
+                description:
+                  '估算历史 token 超过该值时触发摘要；留空则跟随当前上下文压缩策略 profile 默认值。',
+              },
             },
-          },
-          {
-            key: 'AGENT_CONTEXT_PROTECTED_TURNS',
-            value: '',
-            rawValueExists: false,
-            isMasked: false,
-            schema: {
+            {
               key: 'AGENT_CONTEXT_PROTECTED_TURNS',
-              category: 'agent',
-              dataType: 'integer',
-              uiControl: 'number',
-              isSensitive: false,
-              isRequired: false,
-              isEditable: true,
-              options: [],
-              validation: { min: 1 },
-              displayOrder: 74,
-              description: '压缩时最近 N 个用户轮次及其后的回复保持原文；留空则跟随当前上下文压缩策略 profile 默认值。',
+              value: '',
+              rawValueExists: false,
+              isMasked: false,
+              schema: {
+                key: 'AGENT_CONTEXT_PROTECTED_TURNS',
+                category: 'agent',
+                dataType: 'integer',
+                uiControl: 'number',
+                isSensitive: false,
+                isRequired: false,
+                isEditable: true,
+                options: [],
+                validation: { min: 1 },
+                displayOrder: 74,
+                description:
+                  '压缩时最近 N 个用户轮次及其后的回复保持原文；留空则跟随当前上下文压缩策略 profile 默认值。',
+              },
             },
-          },
-        ],
-      },
-    }));
+          ],
+        },
+      }),
+    );
 
     render(<SettingsPage />);
 
@@ -660,8 +690,12 @@ describe('SettingsPage', () => {
     expect(screen.getByText('成本优先')).toBeInTheDocument();
     expect(screen.getByText('均衡推荐')).toBeInTheDocument();
     expect(screen.getByText('长上下文原文优先')).toBeInTheDocument();
-    expect(screen.getByText(/估算历史 token 超过该值时触发摘要/)).toHaveTextContent('留空则跟随当前上下文压缩策略 profile 默认值');
-    expect(screen.getByText(/压缩时最近 N 个用户轮次及其后的回复保持原文/)).toHaveTextContent('留空则跟随当前上下文压缩策略 profile 默认值');
+    expect(screen.getByText(/估算历史 token 超过该值时触发摘要/)).toHaveTextContent(
+      '留空则跟随当前上下文压缩策略 profile 默认值',
+    );
+    expect(screen.getByText(/压缩时最近 N 个用户轮次及其后的回复保持原文/)).toHaveTextContent(
+      '留空则跟随当前上下文压缩策略 profile 默认值',
+    );
   });
 
   it('reset button semantic: discards local changes without network request', () => {
@@ -691,81 +725,131 @@ describe('SettingsPage', () => {
   it('does not render the removed base settings or stock import controls', () => {
     render(<SettingsPage />);
 
-    expect(screen.queryByRole('button', { name: /Base settings|基础设置/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Base settings|基础设置/ }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText(/Smart import|智能导入/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Images, CSV\/Excel files, and clipboard text/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Images, CSV\/Excel files, and clipboard text/),
+    ).not.toBeInTheDocument();
   });
 
   it.each([
     ['en', 'Current'],
     ['zh', '当前设置'],
-  ])('groups AI settings by provider in %s without dropping shared fields', (language, currentTitle) => {
-    localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, language);
-    const keys = [
-      'ANSPIRE_LLM_ENABLED', 'DEEPSEEK_API_KEY', 'LLM_USAGE_HMAC_SECRET',
-      'ANSPIRE_LLM_MODEL', 'GEMINI_API_KEY', 'OPENAI_API_KEY', 'OPENAI_MODEL',
-      'LITELLM_MODEL', 'LLM_USAGE_HMAC_KEY_VERSION', 'FUTURE_SETTING',
-    ];
-    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
-      activeCategory: 'ai_model',
-      itemsByCategory: {
-        ...buildSystemConfigState().itemsByCategory,
-        ai_model: keys.map((key) => ({ key, value: '', schema: { validation: {} } })),
-        data_source: [{ key: 'ANSPIRE_API_KEYS', value: 'first-key,news-key', schema: { validation: { multiValue: true } } }],
-      },
-    }));
+  ])(
+    'groups AI settings by provider in %s without dropping shared fields',
+    (language, currentTitle) => {
+      localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, language);
+      const keys = [
+        'ANSPIRE_LLM_ENABLED',
+        'DEEPSEEK_API_KEY',
+        'LLM_USAGE_HMAC_SECRET',
+        'ANSPIRE_LLM_MODEL',
+        'GEMINI_API_KEY',
+        'OPENAI_API_KEY',
+        'OPENAI_MODEL',
+        'LITELLM_MODEL',
+        'LLM_USAGE_HMAC_KEY_VERSION',
+        'FUTURE_SETTING',
+      ];
+      useSystemConfigMock.mockReturnValue(
+        buildSystemConfigState({
+          activeCategory: 'ai_model',
+          itemsByCategory: {
+            ...buildSystemConfigState().itemsByCategory,
+            ai_model: keys.map((key) => ({ key, value: '', schema: { validation: {} } })),
+            data_source: [
+              {
+                key: 'ANSPIRE_API_KEYS',
+                value: 'first-key,news-key',
+                schema: { validation: { multiValue: true } },
+              },
+            ],
+          },
+        }),
+      );
 
-    render(<UiLanguageProvider><SettingsPage /></UiLanguageProvider>);
+      render(
+        <UiLanguageProvider>
+          <SettingsPage />
+        </UiLanguageProvider>,
+      );
 
-    const expectedGroups: Array<[string, string[]]> = [
-      [currentTitle, ['LLM_USAGE_HMAC_SECRET', 'LITELLM_MODEL', 'LLM_USAGE_HMAC_KEY_VERSION', 'FUTURE_SETTING']],
-      ['Anspire', ['ANSPIRE_API_KEYS']],
-      ['DeepSeek', ['DEEPSEEK_API_KEY']],
-      ['Gemini', ['GEMINI_API_KEY']],
-      ['OpenAI', ['OPENAI_API_KEY']],
-    ];
-    expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent))
-      .toEqual(expectedGroups.map(([title]) => title));
-    for (const [title, groupKeys] of expectedGroups) {
-      const section = screen.getByRole('region', { name: title });
-      expect(section).toHaveClass('border');
-      for (const key of groupKeys) {
-        const field = within(section).getByTestId(`settings-field-${key}`);
-        expect(field).toHaveAttribute('data-compact', 'true');
-        if (title !== currentTitle) {
-          expect(field).toHaveAttribute('data-prefix', title);
+      const expectedGroups: Array<[string, string[]]> = [
+        [
+          currentTitle,
+          [
+            'LLM_USAGE_HMAC_SECRET',
+            'LITELLM_MODEL',
+            'LLM_USAGE_HMAC_KEY_VERSION',
+            'FUTURE_SETTING',
+          ],
+        ],
+        ['Anspire', ['ANSPIRE_API_KEYS']],
+        ['DeepSeek', ['DEEPSEEK_API_KEY']],
+        ['Gemini', ['GEMINI_API_KEY']],
+        ['OpenAI', ['OPENAI_API_KEY']],
+      ];
+      expect(
+        screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent),
+      ).toEqual(expectedGroups.map(([title]) => title));
+      for (const [title, groupKeys] of expectedGroups) {
+        const section = screen.getByRole('region', { name: title });
+        expect(section).toHaveClass('border');
+        for (const key of groupKeys) {
+          const field = within(section).getByTestId(`settings-field-${key}`);
+          expect(field).toHaveAttribute('data-compact', 'true');
+          if (title !== currentTitle) {
+            expect(field).toHaveAttribute('data-prefix', title);
+          }
+          expect(screen.getAllByTestId(`settings-field-${key}`)).toHaveLength(1);
         }
-        expect(screen.getAllByTestId(`settings-field-${key}`)).toHaveLength(1);
       }
-    }
-    for (const [title] of expectedGroups.slice(1)) {
-      const section = screen.getByRole('region', { name: title });
-      const inputs = within(section).getAllByRole('textbox');
-      expect(inputs[0]).toHaveAttribute('readonly');
-      expect(inputs[1]).toHaveAttribute('readonly');
-      expect((inputs[0] as HTMLInputElement).value).toMatch(/^https:\/\//);
-      expect(inputs[1]).not.toHaveValue('');
-    }
-    expect(screen.queryByTestId('settings-field-ANSPIRE_LLM_ENABLED')).not.toBeInTheDocument();
-    expect(screen.getByTestId('settings-field-ANSPIRE_API_KEYS')).toHaveAttribute('data-value', 'first-key');
-    fireEvent.change(screen.getByLabelText('Anspire key editor'), { target: { value: 'replacement' } });
-    expect(setDraftValue).toHaveBeenCalledWith('ANSPIRE_API_KEYS', 'replacement,news-key');
-    setDraftValue.mockClear();
-    fireEvent.change(screen.getByLabelText('Anspire key editor'), { target: { value: 'one,two' } });
-    expect(setDraftValue).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toBeInTheDocument();
-  });
+      for (const [title] of expectedGroups.slice(1)) {
+        const section = screen.getByRole('region', { name: title });
+        const inputs = within(section).getAllByRole('textbox');
+        expect(inputs[0]).toHaveAttribute('readonly');
+        expect(inputs[1]).toHaveAttribute('readonly');
+        expect((inputs[0] as HTMLInputElement).value).toMatch(/^https:\/\//);
+        expect(inputs[1]).not.toHaveValue('');
+      }
+      expect(screen.queryByTestId('settings-field-ANSPIRE_LLM_ENABLED')).not.toBeInTheDocument();
+      expect(screen.getByTestId('settings-field-ANSPIRE_API_KEYS')).toHaveAttribute(
+        'data-value',
+        'first-key',
+      );
+      fireEvent.change(screen.getByLabelText('Anspire key editor'), {
+        target: { value: 'replacement' },
+      });
+      expect(setDraftValue).toHaveBeenCalledWith('ANSPIRE_API_KEYS', 'replacement,news-key');
+      setDraftValue.mockClear();
+      fireEvent.change(screen.getByLabelText('Anspire key editor'), {
+        target: { value: 'one,two' },
+      });
+      expect(setDraftValue).not.toHaveBeenCalled();
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+    },
+  );
 
   it('prevents saving an empty shared Anspire key while news keys remain', async () => {
-    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
-      hasDirty: true,
-      dirtyCount: 1,
-      activeCategory: 'ai_model',
-      itemsByCategory: {
-        ...buildSystemConfigState().itemsByCategory,
-        data_source: [{ key: 'ANSPIRE_API_KEYS', value: ',news-key', schema: { validation: { multiValue: true } } }],
-      },
-    }));
+    useSystemConfigMock.mockReturnValue(
+      buildSystemConfigState({
+        hasDirty: true,
+        dirtyCount: 1,
+        activeCategory: 'ai_model',
+        itemsByCategory: {
+          ...buildSystemConfigState().itemsByCategory,
+          data_source: [
+            {
+              key: 'ANSPIRE_API_KEYS',
+              value: ',news-key',
+              schema: { validation: { multiValue: true } },
+            },
+          ],
+        },
+      }),
+    );
     render(<SettingsPage />);
     fireEvent.click(screen.getByRole('button', { name: /保存配置/ }));
     expect(save).not.toHaveBeenCalled();
@@ -773,17 +857,19 @@ describe('SettingsPage', () => {
   });
 
   it('shows the selected primary model for its provider', () => {
-    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
-      activeCategory: 'ai_model',
-      itemsByCategory: {
-        ...buildSystemConfigState().itemsByCategory,
-        ai_model: [
-          { key: 'LITELLM_MODEL', value: 'gemini/custom-model', schema: { validation: {} } },
-          { key: 'GEMINI_API_KEY', value: '', schema: { validation: {} } },
-          { key: 'GEMINI_API_BASE', value: 'https://gemini.example', schema: { validation: {} } },
-        ],
-      },
-    }));
+    useSystemConfigMock.mockReturnValue(
+      buildSystemConfigState({
+        activeCategory: 'ai_model',
+        itemsByCategory: {
+          ...buildSystemConfigState().itemsByCategory,
+          ai_model: [
+            { key: 'LITELLM_MODEL', value: 'gemini/custom-model', schema: { validation: {} } },
+            { key: 'GEMINI_API_KEY', value: '', schema: { validation: {} } },
+            { key: 'GEMINI_API_BASE', value: 'https://gemini.example', schema: { validation: {} } },
+          ],
+        },
+      }),
+    );
     render(<SettingsPage />);
     const section = screen.getByRole('region', { name: 'Gemini' });
     expect(within(section).getByLabelText('Base URL')).toHaveValue('https://gemini.example');
@@ -797,95 +883,140 @@ describe('SettingsPage', () => {
     ['OpenAI', 'OPENAI_API_KEY', 'openai', 'openai/gpt-5.5'],
   ])('enables %s with its key and normalized model', async (title, key, provider, model) => {
     localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'en');
-    const keys = ['LITELLM_MODEL', 'DEEPSEEK_API_KEY', 'GEMINI_API_KEY', 'OPENAI_API_KEY', 'LLM_ACTIVE_PROVIDER'];
+    const keys = [
+      'LITELLM_MODEL',
+      'DEEPSEEK_API_KEY',
+      'GEMINI_API_KEY',
+      'OPENAI_API_KEY',
+      'LLM_ACTIVE_PROVIDER',
+    ];
     const items = keys.map((itemKey) => ({
       key: itemKey,
       value: itemKey === 'LITELLM_MODEL' ? 'deepseek/deepseek-custom' : 'test-key',
       schema: { validation: {} },
     }));
-    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
-      activeCategory: 'ai_model',
-      effectivePrimaryProvider: title === 'DeepSeek' ? 'gemini' : 'deepseek',
-      effectivePrimaryModel: title === 'DeepSeek' ? 'gemini/current' : 'deepseek/deepseek-custom',
-      itemsByCategory: {
-        ...buildSystemConfigState().itemsByCategory,
-        ai_model: title === 'DeepSeek'
-          ? items.map((item) => item.key === 'LITELLM_MODEL' ? { ...item, value: 'gemini/current' } : item)
-          : items,
-        data_source: [{ key: 'ANSPIRE_API_KEYS', value: 'first-key,news-key', schema: { validation: { multiValue: true } } }],
-      },
-      getChangedItems: () => [{ key, value: key === 'ANSPIRE_API_KEYS' ? 'first-key,news-key' : 'test-key' }, { key: 'LLM_TEMPERATURE', value: '0.5' }],
-    }));
-    render(<UiLanguageProvider><SettingsPage /></UiLanguageProvider>);
+    useSystemConfigMock.mockReturnValue(
+      buildSystemConfigState({
+        activeCategory: 'ai_model',
+        effectivePrimaryProvider: title === 'DeepSeek' ? 'gemini' : 'deepseek',
+        effectivePrimaryModel: title === 'DeepSeek' ? 'gemini/current' : 'deepseek/deepseek-custom',
+        itemsByCategory: {
+          ...buildSystemConfigState().itemsByCategory,
+          ai_model:
+            title === 'DeepSeek'
+              ? items.map((item) =>
+                  item.key === 'LITELLM_MODEL' ? { ...item, value: 'gemini/current' } : item,
+                )
+              : items,
+          data_source: [
+            {
+              key: 'ANSPIRE_API_KEYS',
+              value: 'first-key,news-key',
+              schema: { validation: { multiValue: true } },
+            },
+          ],
+        },
+        getChangedItems: () => [
+          { key, value: key === 'ANSPIRE_API_KEYS' ? 'first-key,news-key' : 'test-key' },
+          { key: 'LLM_TEMPERATURE', value: '0.5' },
+        ],
+      }),
+    );
+    render(
+      <UiLanguageProvider>
+        <SettingsPage />
+      </UiLanguageProvider>,
+    );
 
     const section = screen.getByRole('region', { name: title });
     const enable = within(section).getByRole('button', { name: `Enable ${title}` });
     expect(enable).toHaveAttribute('data-variant', 'settings-primary');
     fireEvent.click(enable);
-    await waitFor(() => expect(save).toHaveBeenCalledWith([
-      { key: 'LLM_ACTIVE_PROVIDER', value: provider },
-      { key: 'LITELLM_MODEL', value: model },
-      { key, value: key === 'ANSPIRE_API_KEYS' ? 'first-key,news-key' : 'test-key' },
-      ...(provider === 'anspire' ? [{ key: 'ANSPIRE_LLM_ENABLED', value: 'true' }] : []),
-    ]));
+    await waitFor(() =>
+      expect(save).toHaveBeenCalledWith([
+        { key: 'LLM_ACTIVE_PROVIDER', value: provider },
+        { key: 'LITELLM_MODEL', value: model },
+        { key, value: key === 'ANSPIRE_API_KEYS' ? 'first-key,news-key' : 'test-key' },
+        ...(provider === 'anspire' ? [{ key: 'ANSPIRE_LLM_ENABLED', value: 'true' }] : []),
+      ]),
+    );
     expect(screen.queryByTestId('settings-field-LLM_ACTIVE_PROVIDER')).not.toBeInTheDocument();
   });
 
   it.each([
     ['en', 'OpenAI enabled', 'Enable Gemini', 'Enter an API key for Gemini first.'],
     ['zh', 'OpenAI 已启用', '启用 Gemini', '请先填写 Gemini API Key。'],
-  ])('shows the actual active provider and rejects missing keys in %s', (language, enabledLabel, enableLabel, error) => {
-    localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, language);
-    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
-      activeCategory: 'ai_model',
-      effectivePrimaryProvider: 'openai',
-      effectivePrimaryModel: 'openai/gpt-5.5',
-      itemsByCategory: {
-        ...buildSystemConfigState().itemsByCategory,
-        ai_model: [
-          { key: 'LITELLM_MODEL', value: 'gemini/unsaved-model', schema: { validation: {} } },
-          { key: 'OPENAI_API_KEY', value: 'configured', schema: { validation: {} } },
-          { key: 'GEMINI_API_KEY', value: '', schema: { validation: {} } },
-        ],
-      },
-    }));
-    render(<UiLanguageProvider><SettingsPage /></UiLanguageProvider>);
-    const enabled = screen.getByRole('button', { name: enabledLabel });
-    expect(enabled).toBeDisabled();
-    expect(enabled).toHaveAttribute('data-variant', 'settings-secondary');
-    fireEvent.click(screen.getByRole('button', { name: enableLabel }));
-    expect(screen.getByRole('alert')).toHaveTextContent(error);
-    expect(save).not.toHaveBeenCalled();
-  });
+  ])(
+    'shows the actual active provider and rejects missing keys in %s',
+    (language, enabledLabel, enableLabel, error) => {
+      localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, language);
+      useSystemConfigMock.mockReturnValue(
+        buildSystemConfigState({
+          activeCategory: 'ai_model',
+          effectivePrimaryProvider: 'openai',
+          effectivePrimaryModel: 'openai/gpt-5.5',
+          itemsByCategory: {
+            ...buildSystemConfigState().itemsByCategory,
+            ai_model: [
+              { key: 'LITELLM_MODEL', value: 'gemini/unsaved-model', schema: { validation: {} } },
+              { key: 'OPENAI_API_KEY', value: 'configured', schema: { validation: {} } },
+              { key: 'GEMINI_API_KEY', value: '', schema: { validation: {} } },
+            ],
+          },
+        }),
+      );
+      render(
+        <UiLanguageProvider>
+          <SettingsPage />
+        </UiLanguageProvider>,
+      );
+      const enabled = screen.getByRole('button', { name: enabledLabel });
+      expect(enabled).toBeDisabled();
+      expect(enabled).toHaveAttribute('data-variant', 'settings-secondary');
+      fireEvent.click(screen.getByRole('button', { name: enableLabel }));
+      expect(screen.getByRole('alert')).toHaveTextContent(error);
+      expect(save).not.toHaveBeenCalled();
+    },
+  );
 
   it('reports when a saved provider switch is not active', async () => {
     localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'en');
     save.mockResolvedValue({ success: false, activationFailed: true });
-    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
-      activeCategory: 'ai_model',
-      effectivePrimaryProvider: 'openai',
-      itemsByCategory: {
-        ...buildSystemConfigState().itemsByCategory,
-        ai_model: [{ key: 'GEMINI_API_KEY', value: 'test-key', schema: { validation: {} } }],
-      },
-    }));
-    render(<UiLanguageProvider><SettingsPage /></UiLanguageProvider>);
+    useSystemConfigMock.mockReturnValue(
+      buildSystemConfigState({
+        activeCategory: 'ai_model',
+        effectivePrimaryProvider: 'openai',
+        itemsByCategory: {
+          ...buildSystemConfigState().itemsByCategory,
+          ai_model: [{ key: 'GEMINI_API_KEY', value: 'test-key', schema: { validation: {} } }],
+        },
+      }),
+    );
+    render(
+      <UiLanguageProvider>
+        <SettingsPage />
+      </UiLanguageProvider>,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Enable Gemini' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Settings were saved, but Gemini activation could not be confirmed.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Settings were saved, but Gemini activation could not be confirmed.',
+    );
   });
 
   it('displays only the unified temperature setting', () => {
-    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
-      activeCategory: 'ai_model',
-      itemsByCategory: {
-        ...buildSystemConfigState().itemsByCategory,
-        ai_model: [
-          { key: 'LITELLM_MODEL', value: '' },
-          { key: 'DEEPSEEK_API_KEY', value: 'test-key' },
-          { key: 'LLM_TEMPERATURE', value: '' },
-        ],
-      },
-    }));
+    useSystemConfigMock.mockReturnValue(
+      buildSystemConfigState({
+        activeCategory: 'ai_model',
+        itemsByCategory: {
+          ...buildSystemConfigState().itemsByCategory,
+          ai_model: [
+            { key: 'LITELLM_MODEL', value: '' },
+            { key: 'DEEPSEEK_API_KEY', value: 'test-key' },
+            { key: 'LLM_TEMPERATURE', value: '' },
+          ],
+        },
+      }),
+    );
     render(<SettingsPage />);
     expect(screen.getByTestId('settings-field-LLM_TEMPERATURE')).toHaveAttribute('data-value', '');
     expect(screen.queryByTestId('settings-field-GEMINI_TEMPERATURE')).not.toBeInTheDocument();
@@ -894,11 +1025,13 @@ describe('SettingsPage', () => {
 
   it('saves generic settings without feature-specific side effects', async () => {
     save.mockResolvedValue({ success: true });
-    useSystemConfigMock.mockReturnValue(buildSystemConfigState({
-      hasDirty: true,
-      dirtyCount: 1,
-      getChangedItems: () => [{ key: 'LLM_TEMPERATURE', value: '0.5' }],
-    }));
+    useSystemConfigMock.mockReturnValue(
+      buildSystemConfigState({
+        hasDirty: true,
+        dirtyCount: 1,
+        getChangedItems: () => [{ key: 'LLM_TEMPERATURE', value: '0.5' }],
+      }),
+    );
 
     render(<SettingsPage />);
 
@@ -1016,7 +1149,9 @@ describe('SettingsPage', () => {
     await waitFor(() => expect(importEnv).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(load).toHaveBeenCalledTimes(1));
     expect(screen.getByText('配置已导入但刷新失败')).toBeInTheDocument();
-    expect(screen.getByText('备份已导入，但重新加载配置失败，请手动重载页面。')).toBeInTheDocument();
+    expect(
+      screen.getByText('备份已导入，但重新加载配置失败，请手动重载页面。'),
+    ).toBeInTheDocument();
     expect(screen.queryByText('已导入 .env 备份并重新加载配置。')).not.toBeInTheDocument();
   });
 
@@ -1063,7 +1198,7 @@ describe('SettingsPage', () => {
 
     await waitFor(() => {
       expect(desktopOpenReleasePage).toHaveBeenCalledWith(
-        'https://github.com/466725/sloth-python/releases/tag/v3.13.0'
+        'https://github.com/466725/sloth-python/releases/tag/v3.13.0',
       );
     });
   });
@@ -1082,7 +1217,9 @@ describe('SettingsPage', () => {
 
     render(<SettingsPage />);
 
-    expect(await screen.findByText('更新已下载:新版本 3.13.0 已下载，可重启应用完成安装。')).toBeInTheDocument();
+    expect(
+      await screen.findByText('更新已下载:新版本 3.13.0 已下载，可重启应用完成安装。'),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '重启安装' }));
 

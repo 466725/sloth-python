@@ -4,7 +4,9 @@ import { DashboardStateBlock } from '../DashboardStateBlock';
 
 describe('DashboardStateBlock', () => {
   it('renders the title as a paragraph by default', () => {
-    const { container } = render(<DashboardStateBlock title="开始分析" description="查看提示文案" />);
+    const { container } = render(
+      <DashboardStateBlock title="开始分析" description="查看提示文案" />,
+    );
 
     const title = screen.getByText('开始分析');
     expect(title.tagName).toBe('P');

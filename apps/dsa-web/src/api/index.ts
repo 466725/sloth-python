@@ -15,7 +15,7 @@ apiClient.interceptors.response.use(
   (error) => {
     attachParsedApiError(error);
     return Promise.reject(error);
-  }
+  },
 );
 
 export default apiClient;

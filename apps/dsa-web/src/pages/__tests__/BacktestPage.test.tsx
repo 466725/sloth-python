@@ -4,17 +4,14 @@ import { UiLanguageProvider } from '../../contexts/UiLanguageContext';
 import { UI_LANGUAGE_STORAGE_KEY } from '../../utils/uiLanguage';
 import BacktestPage from '../BacktestPage';
 
-const {
-  mockGetResults,
-  mockGetOverallPerformance,
-  mockGetStockPerformance,
-  mockRun,
-} = vi.hoisted(() => ({
-  mockGetResults: vi.fn(),
-  mockGetOverallPerformance: vi.fn(),
-  mockGetStockPerformance: vi.fn(),
-  mockRun: vi.fn(),
-}));
+const { mockGetResults, mockGetOverallPerformance, mockGetStockPerformance, mockRun } = vi.hoisted(
+  () => ({
+    mockGetResults: vi.fn(),
+    mockGetOverallPerformance: vi.fn(),
+    mockGetStockPerformance: vi.fn(),
+    mockRun: vi.fn(),
+  }),
+);
 
 vi.mock('../../api/backtest', () => ({
   backtestApi: {
@@ -211,7 +208,9 @@ describe('BacktestPage', () => {
   it('renders backtest controls and result headings in English UI mode', async () => {
     renderEnglishPage();
 
-    expect(await screen.findByPlaceholderText('Filter by stock code (leave empty for all)')).toBeInTheDocument();
+    expect(
+      await screen.findByPlaceholderText('Filter by stock code (leave empty for all)'),
+    ).toBeInTheDocument();
     expect(screen.getByText('Evaluation window')).toBeInTheDocument();
     expect(screen.getAllByText('Phase').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Run backtest' })).toBeInTheDocument();
@@ -324,6 +323,8 @@ describe('BacktestPage', () => {
 
     expect(screen.getByText('实际表现')).toBeInTheDocument();
     expect(screen.getByText('准确性')).toBeInTheDocument();
-    expect(screen.getByText('1 日验证模式会用下一个交易日收盘表现校验 AI 预测。')).toBeInTheDocument();
+    expect(
+      screen.getByText('1 日验证模式会用下一个交易日收盘表现校验 AI 预测。'),
+    ).toBeInTheDocument();
   });
 });

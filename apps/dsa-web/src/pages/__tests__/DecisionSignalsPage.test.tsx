@@ -69,7 +69,10 @@ const formattedCreatedAt = new Intl.DateTimeFormat('zh-CN', {
   minute: '2-digit',
 }).format(new Date('2026-06-17T09:30:00Z'));
 
-function listResponse(items: DecisionSignalItem[] = [signal], total = items.length): DecisionSignalListResponse {
+function listResponse(
+  items: DecisionSignalItem[] = [signal],
+  total = items.length,
+): DecisionSignalListResponse {
   return {
     items,
     total,
@@ -158,7 +161,10 @@ beforeEach(() => {
     feedbackValue: 'useful',
     source: 'web',
   });
-  vi.mocked(decisionSignalsApi.updateStatus).mockResolvedValue({ ...signal, status: 'invalidated' });
+  vi.mocked(decisionSignalsApi.updateStatus).mockResolvedValue({
+    ...signal,
+    status: 'invalidated',
+  });
 });
 
 describe('DecisionSignalsPage', () => {
@@ -175,11 +181,13 @@ describe('DecisionSignalsPage', () => {
     expect(await screen.findByRole('heading', { name: 'AI 建议' })).toBeInTheDocument();
     expect(screen.queryByLabelText('最新股票代码')).not.toBeInTheDocument();
     await waitFor(() => {
-      expect(decisionSignalsApi.list).toHaveBeenCalledWith(expect.objectContaining({
-        status: 'active',
-        page: 1,
-        pageSize: 20,
-      }));
+      expect(decisionSignalsApi.list).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'active',
+          page: 1,
+          pageSize: 20,
+        }),
+      );
     });
     expect(screen.getByText('贵州茅台')).toBeInTheDocument();
     expect(await screen.findByText('信号表现统计')).toBeInTheDocument();
@@ -194,31 +202,51 @@ describe('DecisionSignalsPage', () => {
     renderPage();
     await screen.findByText('贵州茅台');
 
-    expect(within(screen.getByLabelText('市场')).getByRole('option', { name: 'A 股' })).toHaveValue('cn');
-    expect(within(screen.getByLabelText('市场')).getByRole('option', { name: '美股' })).toHaveValue('us');
-    expect(within(screen.getByLabelText('阶段')).getByRole('option', { name: '午间休市' })).toHaveValue('lunch_break');
-    expect(within(screen.getByLabelText('阶段')).getByRole('option', { name: '集合竞价' })).toHaveValue('closing_auction');
-    expect(within(screen.getByLabelText('来源')).getByRole('option', { name: '大盘复盘' })).toHaveValue('market_review');
+    expect(within(screen.getByLabelText('市场')).getByRole('option', { name: 'A 股' })).toHaveValue(
+      'cn',
+    );
+    expect(within(screen.getByLabelText('市场')).getByRole('option', { name: '美股' })).toHaveValue(
+      'us',
+    );
+    expect(
+      within(screen.getByLabelText('阶段')).getByRole('option', { name: '午间休市' }),
+    ).toHaveValue('lunch_break');
+    expect(
+      within(screen.getByLabelText('阶段')).getByRole('option', { name: '集合竞价' }),
+    ).toHaveValue('closing_auction');
+    expect(
+      within(screen.getByLabelText('来源')).getByRole('option', { name: '大盘复盘' }),
+    ).toHaveValue('market_review');
   });
 
   it('renders decision signal filters and card value labels in English', async () => {
     window.localStorage.setItem('dsa.uiLanguage', 'en');
-    vi.mocked(decisionSignalsApi.list).mockResolvedValueOnce(listResponse([
-      makeSignal({
-        market: 'us',
-        marketPhase: 'closing_auction',
-        horizon: '10d',
-        planQuality: 'partial',
-      }),
-    ]));
+    vi.mocked(decisionSignalsApi.list).mockResolvedValueOnce(
+      listResponse([
+        makeSignal({
+          market: 'us',
+          marketPhase: 'closing_auction',
+          horizon: '10d',
+          planQuality: 'partial',
+        }),
+      ]),
+    );
 
     renderPage();
 
     expect(await screen.findByRole('heading', { name: 'AI signals' })).toBeInTheDocument();
-    expect(within(screen.getByLabelText('Market')).getByRole('option', { name: 'A-shares' })).toHaveValue('cn');
-    expect(within(screen.getByLabelText('Market')).getByRole('option', { name: 'US' })).toHaveValue('us');
-    expect(within(screen.getByLabelText('Phase')).getByRole('option', { name: 'Closing auction' })).toHaveValue('closing_auction');
-    expect(within(screen.getByLabelText('Source')).getByRole('option', { name: 'Market review' })).toHaveValue('market_review');
+    expect(
+      within(screen.getByLabelText('Market')).getByRole('option', { name: 'A-shares' }),
+    ).toHaveValue('cn');
+    expect(within(screen.getByLabelText('Market')).getByRole('option', { name: 'US' })).toHaveValue(
+      'us',
+    );
+    expect(
+      within(screen.getByLabelText('Phase')).getByRole('option', { name: 'Closing auction' }),
+    ).toHaveValue('closing_auction');
+    expect(
+      within(screen.getByLabelText('Source')).getByRole('option', { name: 'Market review' }),
+    ).toHaveValue('market_review');
     expect(screen.getAllByText('US').length).toBeGreaterThan(1);
     // Horizon is rendered as a boxed metric (separate label/value elements), unlike the inline "key: value" spans below.
     expect(screen.getByText('Horizon')).toBeInTheDocument();
@@ -243,16 +271,18 @@ describe('DecisionSignalsPage', () => {
     fireEvent.change(screen.getByLabelText('状态'), { target: { value: 'closed' } });
 
     await waitFor(() => {
-      expect(decisionSignalsApi.list).toHaveBeenLastCalledWith(expect.objectContaining({
-        market: 'cn',
-        stockCode: '600519',
-        action: 'hold',
-        marketPhase: 'intraday',
-        sourceType: 'analysis',
-        status: 'closed',
-        page: 1,
-        pageSize: 20,
-      }));
+      expect(decisionSignalsApi.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          market: 'cn',
+          stockCode: '600519',
+          action: 'hold',
+          marketPhase: 'intraday',
+          sourceType: 'analysis',
+          status: 'closed',
+          page: 1,
+          pageSize: 20,
+        }),
+      );
     });
   });
 
@@ -282,7 +312,9 @@ describe('DecisionSignalsPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('filter failed');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(screen.queryByRole('button', { name: '查看 贵州茅台 AI 建议详情' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '查看 贵州茅台 AI 建议详情' }),
+    ).not.toBeInTheDocument();
     expect(screen.getByText('共 0 条信号')).toBeInTheDocument();
   });
 
@@ -408,13 +440,21 @@ describe('DecisionSignalsPage', () => {
   });
 
   it('clamps to a valid page after status update removes the only item on the last page', async () => {
-    const pageTwoSignal = makeSignal({ id: 8, stockCode: 'AAPL', stockName: 'Apple', market: 'us' });
+    const pageTwoSignal = makeSignal({
+      id: 8,
+      stockCode: 'AAPL',
+      stockName: 'Apple',
+      market: 'us',
+    });
     vi.mocked(decisionSignalsApi.list)
       .mockResolvedValueOnce(listResponse([signal], 21))
       .mockResolvedValueOnce(listResponse([pageTwoSignal], 21))
       .mockResolvedValueOnce(listResponse([], 20))
       .mockResolvedValueOnce(listResponse([signal], 20));
-    vi.mocked(decisionSignalsApi.updateStatus).mockResolvedValueOnce({ ...pageTwoSignal, status: 'invalidated' });
+    vi.mocked(decisionSignalsApi.updateStatus).mockResolvedValueOnce({
+      ...pageTwoSignal,
+      status: 'invalidated',
+    });
     renderPage();
 
     await screen.findByText('贵州茅台');
@@ -425,17 +465,21 @@ describe('DecisionSignalsPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: '确定' }));
 
     await waitFor(() => {
-      expect(decisionSignalsApi.list).toHaveBeenLastCalledWith(expect.objectContaining({
-        page: 1,
-        pageSize: 20,
-      }));
+      expect(decisionSignalsApi.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          page: 1,
+          pageSize: 20,
+        }),
+      );
     });
     expect(screen.getByText('共 20 条信号')).toBeInTheDocument();
     expect(screen.queryByText('暂无决策信号')).not.toBeInTheDocument();
   });
 
   it('closes the status confirmation dialog and shows an error when status update fails', async () => {
-    vi.mocked(decisionSignalsApi.updateStatus).mockRejectedValueOnce(new Error('status update failed'));
+    vi.mocked(decisionSignalsApi.updateStatus).mockRejectedValueOnce(
+      new Error('status update failed'),
+    );
     renderPage();
 
     fireEvent.click(await screen.findByRole('button', { name: '查看 贵州茅台 AI 建议详情' }));

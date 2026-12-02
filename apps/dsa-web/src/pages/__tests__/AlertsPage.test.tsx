@@ -195,24 +195,40 @@ describe('AlertsPage', () => {
   });
 
   it('updates loaded history, phase, notifications and form drafts without refetching on language changes', async () => {
-    listRules.mockResolvedValue({ items: [{ ...rule, name: 'Price alert' }], total: 1, page: 1, pageSize: 20 });
+    listRules.mockResolvedValue({
+      items: [{ ...rule, name: 'Price alert' }],
+      total: 1,
+      page: 1,
+      pageSize: 20,
+    });
     listTriggers.mockResolvedValue({
-      items: ['triggered', 'skipped', 'degraded', 'failed', 'future_status'].map((status, index) => ({
-        id: index + 10,
-        target: 'AAPL',
-        status,
-        reason: 'Provider details',
-        marketPhaseSummary: { phase: 'intraday', market: 'US', warnings: [] },
-        analysisContextPackOverview: {
-          dataQuality: { level: 'usable', blockScores: {}, limitations: ['Delayed quote', 'Partial data'] },
-        },
-      })),
+      items: ['triggered', 'skipped', 'degraded', 'failed', 'future_status'].map(
+        (status, index) => ({
+          id: index + 10,
+          target: 'AAPL',
+          status,
+          reason: 'Provider details',
+          marketPhaseSummary: { phase: 'intraday', market: 'US', warnings: [] },
+          analysisContextPackOverview: {
+            dataQuality: {
+              level: 'usable',
+              blockScores: {},
+              limitations: ['Delayed quote', 'Partial data'],
+            },
+          },
+        }),
+      ),
       total: 5,
     });
     listNotifications.mockResolvedValue({
       items: [
         { id: 1, channel: '__cooldown__', success: false, errorCode: 'cooldown_active' },
-        { id: 2, channel: '__cooldown_read_failed__', success: false, errorCode: 'cooldown_read_failed' },
+        {
+          id: 2,
+          channel: '__cooldown_read_failed__',
+          success: false,
+          errorCode: 'cooldown_read_failed',
+        },
         { id: 3, channel: '__noise_suppressed__', success: false, errorCode: 'noise_suppressed' },
         { id: 4, channel: '__no_channel__', success: false, errorCode: 'no_channel' },
         { id: 5, channel: '__dispatch__', success: false, errorCode: 'unexpected_error' },
@@ -264,7 +280,12 @@ describe('AlertsPage', () => {
   });
 
   it('retranslates existing creation and batch test feedback without repeating mutations', async () => {
-    listRules.mockResolvedValue({ items: [{ ...rule, name: 'Price alert' }], total: 1, page: 1, pageSize: 20 });
+    listRules.mockResolvedValue({
+      items: [{ ...rule, name: 'Price alert' }],
+      total: 1,
+      page: 1,
+      pageSize: 20,
+    });
     createRule.mockResolvedValue({ ...rule, name: 'Created alert' });
     testRule.mockResolvedValue({
       ruleId: 1,
@@ -285,15 +306,21 @@ describe('AlertsPage', () => {
     await screen.findByRole('option', { name: 'AAPL' });
     fireEvent.click(await screen.findByRole('button', { name: 'Test' }));
     expect(await screen.findByText('Test result')).toBeInTheDocument();
-    expect(screen.getByText(/Status: triggered · Triggered: Yes · Observed value: 3.1/)).toBeInTheDocument();
-    expect(screen.getByText('Evaluated 2 · Triggered 1 · Degraded 1 · Skipped 0')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Status: triggered · Triggered: Yes · Observed value: 3.1/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Evaluated 2 · Triggered 1 · Degraded 1 · Skipped 0'),
+    ).toBeInTheDocument();
     expect(screen.getByText('not_triggered / degraded')).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('Symbol'), { target: { value: 'AAPL' } });
     fireEvent.change(screen.getByLabelText('Change threshold (%)'), { target: { value: '2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create rule' }));
     expect(await screen.findByText('Created alert rule "Created alert"')).toBeInTheDocument();
-    expect(createRule).toHaveBeenCalledWith(expect.objectContaining({ target: 'AAPL', parameters: { direction: 'up', changePct: 2 } }));
+    expect(createRule).toHaveBeenCalledWith(
+      expect.objectContaining({ target: 'AAPL', parameters: { direction: 'up', changePct: 2 } }),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Chinese' }));
     expect(screen.getByText('已创建告警规则「Created alert」')).toBeInTheDocument();
     expect(screen.getByText('测试结果')).toBeInTheDocument();
@@ -324,7 +351,11 @@ describe('AlertsPage', () => {
   it('loads rules, trigger history, and notification empty state', async () => {
     render(<AlertsPage />);
 
-    expect(screen.getByText('管理单标的涨跌幅告警，执行一次性测试，并查看后台评估任务记录的触发历史与邮件通知诊断。')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        '管理单标的涨跌幅告警，执行一次性测试，并查看后台评估任务记录的触发历史与邮件通知诊断。',
+      ),
+    ).toBeInTheDocument();
     expect(await screen.findByText('茅台涨跌幅')).toBeInTheDocument();
     expect(await screen.findByText('600519 price up 3%')).toBeInTheDocument();
     expect(await screen.findByText('暂无通知尝试记录')).toBeInTheDocument();
@@ -361,11 +392,13 @@ describe('AlertsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: '创建规则' }));
 
     await waitFor(() => {
-      expect(createRule).toHaveBeenCalledWith(expect.objectContaining({
-        target: 'AAPL',
-        alertType: 'price_change_percent',
-        parameters: { direction: 'up', changePct: 2 },
-      }));
+      expect(createRule).toHaveBeenCalledWith(
+        expect.objectContaining({
+          target: 'AAPL',
+          alertType: 'price_change_percent',
+          parameters: { direction: 'up', changePct: 2 },
+        }),
+      );
     });
     expect(await screen.findByText(/已创建告警规则/)).toBeInTheDocument();
   });
@@ -414,8 +447,18 @@ describe('AlertsPage', () => {
   });
 
   it('keeps the latest rules response when filter requests resolve out of order', async () => {
-    const initialRequest = createDeferred<{ items: Array<typeof rule>; total: number; page: number; pageSize: number }>();
-    const filteredRequest = createDeferred<{ items: Array<typeof rule>; total: number; page: number; pageSize: number }>();
+    const initialRequest = createDeferred<{
+      items: Array<typeof rule>;
+      total: number;
+      page: number;
+      pageSize: number;
+    }>();
+    const filteredRequest = createDeferred<{
+      items: Array<typeof rule>;
+      total: number;
+      page: number;
+      pageSize: number;
+    }>();
     const staleRule = { ...rule, id: 3, name: '旧筛选规则', enabled: true };
     const filteredRule = { ...rule, id: 4, name: '停用规则', enabled: false };
     listRules

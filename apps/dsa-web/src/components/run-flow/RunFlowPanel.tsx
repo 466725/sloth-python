@@ -34,17 +34,21 @@ export const RunFlowPanel: React.FC<RunFlowPanelProps> = ({ source, title }) => 
       return null;
     }
 
-    const notable = topology.nodes.find((node) => (
-      node.status === 'failed'
-      || node.status === 'fallback'
-      || node.status === 'degraded'
-      || node.status === 'running'
-      || node.status === 'cancel_requested'
-    ));
+    const notable = topology.nodes.find(
+      (node) =>
+        node.status === 'failed' ||
+        node.status === 'fallback' ||
+        node.status === 'degraded' ||
+        node.status === 'running' ||
+        node.status === 'cancel_requested',
+    );
     return notable?.id || topology.nodes[0].id;
   }, [topology]);
   const graphSelectedNodeId = useMemo(() => {
-    if (explicitSelectedNodeId && topology?.nodes.some((node) => node.id === explicitSelectedNodeId)) {
+    if (
+      explicitSelectedNodeId &&
+      topology?.nodes.some((node) => node.id === explicitSelectedNodeId)
+    ) {
       return explicitSelectedNodeId;
     }
     return null;
@@ -89,10 +93,17 @@ export const RunFlowPanel: React.FC<RunFlowPanelProps> = ({ source, title }) => 
 
   if (isLoading && !snapshot) {
     return (
-      <div className="flex min-h-[22rem] flex-col items-center justify-center text-center" data-testid="run-flow-panel-loading">
+      <div
+        className="flex min-h-[22rem] flex-col items-center justify-center text-center"
+        data-testid="run-flow-panel-loading"
+      >
         <div className="home-spinner h-10 w-10 animate-spin border-[3px]" aria-hidden="true" />
-        <h3 className="mt-4 text-base font-semibold text-foreground">{t('runFlow.loadingTitle')}</h3>
-        <p className="mt-2 max-w-sm text-sm text-secondary-text">{t('runFlow.loadingDescription')}</p>
+        <h3 className="mt-4 text-base font-semibold text-foreground">
+          {t('runFlow.loadingTitle')}
+        </h3>
+        <p className="mt-2 max-w-sm text-sm text-secondary-text">
+          {t('runFlow.loadingDescription')}
+        </p>
       </div>
     );
   }
@@ -159,7 +170,10 @@ export const RunFlowPanel: React.FC<RunFlowPanelProps> = ({ source, title }) => 
           className="border-dashed"
         />
       ) : (
-        <div className="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_19.25rem]" data-testid="run-flow-layout">
+        <div
+          className="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_19.25rem]"
+          data-testid="run-flow-layout"
+        >
           <div className="min-w-0 space-y-3">
             <RunFlowGraph
               lanes={topology?.lanes || snapshot.lanes}
@@ -180,7 +194,10 @@ export const RunFlowPanel: React.FC<RunFlowPanelProps> = ({ source, title }) => 
               }}
             />
           </div>
-          <div className="min-h-[20rem] xl:max-h-[calc(100vh-18rem)]" data-testid="run-flow-events-column">
+          <div
+            className="min-h-[20rem] xl:max-h-[calc(100vh-18rem)]"
+            data-testid="run-flow-events-column"
+          >
             <RunFlowEventList
               events={topology?.events || snapshot.events}
               selectedNodeId={graphSelectedNodeId}

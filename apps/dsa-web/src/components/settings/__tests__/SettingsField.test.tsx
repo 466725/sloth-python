@@ -27,7 +27,12 @@ describe('SettingsField', () => {
       },
     };
     const { rerender } = render(
-      <SettingsField item={item} value="" onChange={onChange} effectivePrimaryModel="openai/Doubao-Seed-2.0-lite" />,
+      <SettingsField
+        item={item}
+        value=""
+        onChange={onChange}
+        effectivePrimaryModel="openai/Doubao-Seed-2.0-lite"
+      />,
     );
     const input = screen.getByLabelText('主模型');
     expect(input).toHaveValue('openai/Doubao-Seed-2.0-lite');
@@ -38,17 +43,39 @@ describe('SettingsField', () => {
     fireEvent.blur(input);
     expect(input).toHaveValue('openai/Doubao-Seed-2.0-lite');
     expect(onChange).not.toHaveBeenCalled();
-    rerender(<SettingsField item={item} value="" onChange={onChange} effectivePrimaryModel="gemini/new-model" />);
+    rerender(
+      <SettingsField
+        item={item}
+        value=""
+        onChange={onChange}
+        effectivePrimaryModel="gemini/new-model"
+      />,
+    );
     expect(input).toHaveValue('gemini/new-model');
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: 'deepseek/custom' } });
     expect(onChange).toHaveBeenCalledWith('LITELLM_MODEL', 'deepseek/custom');
     fireEvent.blur(input);
-    rerender(<SettingsField item={item} value="gemini/pending" onChange={onChange} effectivePrimaryModel="openai/active" />);
+    rerender(
+      <SettingsField
+        item={item}
+        value="gemini/pending"
+        onChange={onChange}
+        effectivePrimaryModel="openai/active"
+      />,
+    );
     expect(input).toHaveValue('openai/active');
     fireEvent.focus(input);
     expect(input).toHaveValue('gemini/pending');
-    rerender(<SettingsField item={item} value="gemini/edited" onChange={onChange} effectivePrimaryModel="openai/active" primaryModelDirty />);
+    rerender(
+      <SettingsField
+        item={item}
+        value="gemini/edited"
+        onChange={onChange}
+        effectivePrimaryModel="openai/active"
+        primaryModelDirty
+      />,
+    );
     fireEvent.blur(input);
     expect(input).toHaveValue('gemini/edited');
   });
@@ -89,65 +116,75 @@ describe('SettingsField', () => {
   it.each([
     ['en', 'Gemini Model', 'Model', 'View Gemini Model configuration help'],
     ['zh', 'Gemini 模型', '模型', '查看 Gemini 模型 配置说明'],
-  ])('renders compact provider fields accessibly in %s', (language, title, shortTitle, helpLabel) => {
-    const previousLanguage = localStorage.getItem(UI_LANGUAGE_STORAGE_KEY);
-    localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, language);
-    const onChange = vi.fn();
+  ])(
+    'renders compact provider fields accessibly in %s',
+    (language, title, shortTitle, helpLabel) => {
+      const previousLanguage = localStorage.getItem(UI_LANGUAGE_STORAGE_KEY);
+      localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, language);
+      const onChange = vi.fn();
 
-    try {
-      render(
-        <UiLanguageProvider>
-          <SettingsField
-            item={{
-              key: 'GEMINI_MODEL',
-              value: 'gemini/example',
-              rawValueExists: true,
-              isMasked: false,
-              schema: {
+      try {
+        render(
+          <UiLanguageProvider>
+            <SettingsField
+              item={{
                 key: 'GEMINI_MODEL',
-                title: 'Gemini Model',
-                description: 'Gemini model description',
-                category: 'ai_model',
-                dataType: 'string',
-                uiControl: 'text',
-                isSensitive: false,
-                isRequired: false,
-                isEditable: true,
-                options: [],
-                validation: {},
-                displayOrder: 1,
-                helpKey: 'settings.ai_model.legacy_provider_params',
-              },
-            }}
-            value="gemini/example"
-            onChange={onChange}
-            compact
-            labelPrefix="Gemini"
-            issues={[{ key: 'GEMINI_MODEL', code: 'invalid', message: 'Invalid model', severity: 'error' }]}
-          />
-        </UiLanguageProvider>,
-      );
+                value: 'gemini/example',
+                rawValueExists: true,
+                isMasked: false,
+                schema: {
+                  key: 'GEMINI_MODEL',
+                  title: 'Gemini Model',
+                  description: 'Gemini model description',
+                  category: 'ai_model',
+                  dataType: 'string',
+                  uiControl: 'text',
+                  isSensitive: false,
+                  isRequired: false,
+                  isEditable: true,
+                  options: [],
+                  validation: {},
+                  displayOrder: 1,
+                  helpKey: 'settings.ai_model.legacy_provider_params',
+                },
+              }}
+              value="gemini/example"
+              onChange={onChange}
+              compact
+              labelPrefix="Gemini"
+              issues={[
+                {
+                  key: 'GEMINI_MODEL',
+                  code: 'invalid',
+                  message: 'Invalid model',
+                  severity: 'error',
+                },
+              ]}
+            />
+          </UiLanguageProvider>,
+        );
 
-      const input = screen.getByLabelText(title);
-      const label = input.ownerDocument.querySelector(`label[for="${input.id}"]`);
-      expect(input.parentElement?.parentElement).not.toHaveClass('border');
-      expect(label).toHaveTextContent(title);
-      expect(label?.querySelector('.sr-only')).toHaveTextContent('Gemini');
-      expect(label?.lastChild?.textContent).toBe(shortTitle);
-      expect(screen.queryByText('Gemini model description')).not.toBeInTheDocument();
-      expect(screen.getByText('Invalid model')).toBeInTheDocument();
-      fireEvent.change(input, { target: { value: 'gemini/updated' } });
-      expect(onChange).toHaveBeenCalledWith('GEMINI_MODEL', 'gemini/updated');
-      fireEvent.click(screen.getByRole('button', { name: helpLabel }));
-      expect(screen.getByRole('dialog')).toHaveTextContent('GEMINI_MODEL');
-    } finally {
-      if (previousLanguage === null) {
-        localStorage.removeItem(UI_LANGUAGE_STORAGE_KEY);
-      } else {
-        localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, previousLanguage);
+        const input = screen.getByLabelText(title);
+        const label = input.ownerDocument.querySelector(`label[for="${input.id}"]`);
+        expect(input.parentElement?.parentElement).not.toHaveClass('border');
+        expect(label).toHaveTextContent(title);
+        expect(label?.querySelector('.sr-only')).toHaveTextContent('Gemini');
+        expect(label?.lastChild?.textContent).toBe(shortTitle);
+        expect(screen.queryByText('Gemini model description')).not.toBeInTheDocument();
+        expect(screen.getByText('Invalid model')).toBeInTheDocument();
+        fireEvent.change(input, { target: { value: 'gemini/updated' } });
+        expect(onChange).toHaveBeenCalledWith('GEMINI_MODEL', 'gemini/updated');
+        fireEvent.click(screen.getByRole('button', { name: helpLabel }));
+        expect(screen.getByRole('dialog')).toHaveTextContent('GEMINI_MODEL');
+      } finally {
+        if (previousLanguage === null) {
+          localStorage.removeItem(UI_LANGUAGE_STORAGE_KEY);
+        } else {
+          localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, previousLanguage);
+        }
       }
-    }
-  });
+    },
+  );
 
   it('prefers localized Chinese field titles over backend schema titles', () => {
     render(
@@ -173,7 +210,7 @@ describe('SettingsField', () => {
         }}
         value="openai/gpt-4o"
         onChange={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByLabelText('主模型')).toBeInTheDocument();
@@ -213,7 +250,7 @@ describe('SettingsField', () => {
             severity: 'error',
           },
         ]}
-      />
+      />,
     );
 
     expect(screen.getByText('敏感')).toBeInTheDocument();
@@ -237,9 +274,16 @@ describe('SettingsField', () => {
           rawValueExists: true,
           isMasked: false,
           schema: {
-            key: 'OPENAI_API_KEY', category: 'ai_model', dataType: 'string',
-            uiControl: 'password', isSensitive: true, isRequired: false,
-            isEditable: true, options: [], validation: {}, displayOrder: 1,
+            key: 'OPENAI_API_KEY',
+            category: 'ai_model',
+            dataType: 'string',
+            uiControl: 'password',
+            isSensitive: true,
+            isRequired: false,
+            isEditable: true,
+            options: [],
+            validation: {},
+            displayOrder: 1,
           },
         }}
         value="example-key"
@@ -283,7 +327,7 @@ describe('SettingsField', () => {
         }}
         value="secret-a,secret-b"
         onChange={onChange}
-      />
+      />,
     );
 
     expect(screen.getAllByRole('button', { name: '显示内容' })).toHaveLength(2);
@@ -322,7 +366,7 @@ describe('SettingsField', () => {
         }}
         value="warning"
         onChange={onChange}
-      />
+      />,
     );
 
     const select = screen.getByLabelText('最小通知级别');
@@ -386,7 +430,7 @@ describe('SettingsField', () => {
           }}
           value={options[0]}
           onChange={() => undefined}
-        />
+        />,
       );
 
       expectedLabels.forEach((label) => {
@@ -432,7 +476,7 @@ describe('SettingsField', () => {
         }}
         value="balanced"
         onChange={onChange}
-      />
+      />,
     );
 
     expect(screen.getByLabelText('上下文压缩策略')).toBeInTheDocument();
@@ -490,13 +534,17 @@ describe('SettingsField', () => {
           value=""
           onChange={onChange}
         />
-      </>
+      </>,
     );
 
     expect(screen.getByLabelText('压缩触发阈值（tokens）')).toBeInTheDocument();
     expect(screen.getByLabelText('原文保护轮次')).toBeInTheDocument();
-    expect(screen.getByText(/估算历史 token 超过该值时触发摘要/)).toHaveTextContent('留空则跟随当前上下文压缩策略 profile 默认值');
-    expect(screen.getByText(/压缩时最近 N 个用户轮次及其后的回复保持原文/)).toHaveTextContent('留空则跟随当前上下文压缩策略 profile 默认值');
+    expect(screen.getByText(/估算历史 token 超过该值时触发摘要/)).toHaveTextContent(
+      '留空则跟随当前上下文压缩策略 profile 默认值',
+    );
+    expect(screen.getByText(/压缩时最近 N 个用户轮次及其后的回复保持原文/)).toHaveTextContent(
+      '留空则跟随当前上下文压缩策略 profile 默认值',
+    );
   });
 
   it('renders localized email sender name guidance', () => {
@@ -524,7 +572,7 @@ describe('SettingsField', () => {
         }}
         value=""
         onChange={onChange}
-      />
+      />,
     );
 
     expect(screen.getByLabelText('邮件发件人名称')).toBeInTheDocument();
@@ -563,7 +611,7 @@ describe('SettingsField', () => {
         }}
         value="openai/gpt-4o"
         onChange={() => undefined}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole('button', { name: '查看 主模型 配置说明' }));
@@ -660,7 +708,7 @@ describe('SettingsField', () => {
               onChange={vi.fn()}
             />
           </SchemaTitleSwitcher>
-        </UiLanguageProvider>
+        </UiLanguageProvider>,
       );
 
       fireEvent.click(screen.getByRole('button', { name: 'switch-en' }));

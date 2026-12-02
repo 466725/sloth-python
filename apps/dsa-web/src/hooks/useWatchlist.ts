@@ -70,46 +70,55 @@ export function useWatchlist(): UseWatchlistReturn {
     [codes],
   );
 
-  const addToWatchlist = useCallback(async (stockCode: string) => {
-    if (!stockCode || isActioning) return;
-    setIsActioning(true);
-    try {
-      const result = await systemConfigApi.addToWatchlist(stockCode);
-      if (mountedRef.current) {
-        setCodes(result);
-        showMessage(`已加入自选 ${stockCode}`);
+  const addToWatchlist = useCallback(
+    async (stockCode: string) => {
+      if (!stockCode || isActioning) return;
+      setIsActioning(true);
+      try {
+        const result = await systemConfigApi.addToWatchlist(stockCode);
+        if (mountedRef.current) {
+          setCodes(result);
+          showMessage(`已加入自选 ${stockCode}`);
+        }
+      } catch {
+        if (mountedRef.current) showMessage('操作失败');
+      } finally {
+        if (mountedRef.current) setIsActioning(false);
       }
-    } catch {
-      if (mountedRef.current) showMessage('操作失败');
-    } finally {
-      if (mountedRef.current) setIsActioning(false);
-    }
-  }, [isActioning, showMessage]);
+    },
+    [isActioning, showMessage],
+  );
 
-  const removeFromWatchlist = useCallback(async (stockCode: string) => {
-    if (!stockCode || isActioning) return;
-    setIsActioning(true);
-    try {
-      const result = await systemConfigApi.removeFromWatchlist(stockCode);
-      if (mountedRef.current) {
-        setCodes(result);
-        showMessage(`已从自选移除 ${stockCode}`);
+  const removeFromWatchlist = useCallback(
+    async (stockCode: string) => {
+      if (!stockCode || isActioning) return;
+      setIsActioning(true);
+      try {
+        const result = await systemConfigApi.removeFromWatchlist(stockCode);
+        if (mountedRef.current) {
+          setCodes(result);
+          showMessage(`已从自选移除 ${stockCode}`);
+        }
+      } catch {
+        if (mountedRef.current) showMessage('操作失败');
+      } finally {
+        if (mountedRef.current) setIsActioning(false);
       }
-    } catch {
-      if (mountedRef.current) showMessage('操作失败');
-    } finally {
-      if (mountedRef.current) setIsActioning(false);
-    }
-  }, [isActioning, showMessage]);
+    },
+    [isActioning, showMessage],
+  );
 
-  const toggleWatchlist = useCallback(async (stockCode: string) => {
-    const existingStockCode = findMatchingStockCode(codes, stockCode);
-    if (existingStockCode) {
-      await removeFromWatchlist(existingStockCode);
-    } else {
-      await addToWatchlist(stockCode);
-    }
-  }, [codes, removeFromWatchlist, addToWatchlist]);
+  const toggleWatchlist = useCallback(
+    async (stockCode: string) => {
+      const existingStockCode = findMatchingStockCode(codes, stockCode);
+      if (existingStockCode) {
+        await removeFromWatchlist(existingStockCode);
+      } else {
+        await addToWatchlist(stockCode);
+      }
+    },
+    [codes, removeFromWatchlist, addToWatchlist],
+  );
 
   return {
     watchlistCodes: codes,

@@ -12,7 +12,15 @@ import {
   type AlertTypeFilter,
 } from '../components/alerts/AlertRuleList';
 import { AlertTriggerHistory } from '../components/alerts/AlertTriggerHistory';
-import { ApiErrorAlert, AppPage, Card, EmptyState, InlineAlert, Loading, PageHeader } from '../components/common';
+import {
+  ApiErrorAlert,
+  AppPage,
+  Card,
+  EmptyState,
+  InlineAlert,
+  Loading,
+  PageHeader,
+} from '../components/common';
 import type {
   AlertNotificationItem,
   AlertRuleCreateRequest,
@@ -24,7 +32,11 @@ import type {
 import { formatDateTime } from '../utils/format';
 import { useUiLanguage } from '../contexts/UiLanguageContext';
 import { formatUiText, type UiLanguage } from '../i18n/uiText';
-import { ALERT_NOTIFICATION_CHANNEL_LABELS, ALERT_NOTIFICATION_STATUS_LABELS, ALERT_PAGE_TEXT } from '../locales/featureText';
+import {
+  ALERT_NOTIFICATION_CHANNEL_LABELS,
+  ALERT_NOTIFICATION_STATUS_LABELS,
+  ALERT_PAGE_TEXT,
+} from '../locales/featureText';
 
 const PAGE_SIZE = 20;
 
@@ -43,7 +55,10 @@ function testVariant(result: AlertRuleTestResponse): 'success' | 'warning' | 'da
   return result.triggered ? 'success' : 'warning';
 }
 
-function renderTestResultMessage(result: AlertRuleTestResponse, language: UiLanguage): React.ReactNode {
+function renderTestResultMessage(
+  result: AlertRuleTestResponse,
+  language: UiLanguage,
+): React.ReactNode {
   const text = ALERT_PAGE_TEXT[language];
   const targetResults = result.targetResults ?? [];
   return (
@@ -70,7 +85,10 @@ function renderTestResultMessage(result: AlertRuleTestResponse, language: UiLang
       {targetResults.length > 1 ? (
         <div className="grid gap-1 text-xs">
           {targetResults.slice(0, 20).map((item) => (
-            <div key={`${item.target}-${item.status}`} className="flex flex-wrap justify-between gap-2">
+            <div
+              key={`${item.target}-${item.status}`}
+              className="flex flex-wrap justify-between gap-2"
+            >
               <span>{item.displayTarget ?? item.target}</span>
               <span>
                 {item.status}
@@ -88,7 +106,10 @@ function formatNotificationChannel(channel: string, language: UiLanguage): strin
   return ALERT_NOTIFICATION_CHANNEL_LABELS[language][channel] ?? channel;
 }
 
-function formatNotificationStatus(notification: AlertNotificationItem, language: UiLanguage): string {
+function formatNotificationStatus(
+  notification: AlertNotificationItem,
+  language: UiLanguage,
+): string {
   const labels = ALERT_NOTIFICATION_STATUS_LABELS[language];
   if (notification.success) return labels.success;
   if (notification.errorCode === 'cooldown_active') return labels.cooldown_active;
@@ -129,43 +150,46 @@ const AlertsPage: React.FC = () => {
   const [testResult, setTestResult] = useState<AlertRuleTestResponse | null>(null);
   const rulesRequestIdRef = useRef(0);
 
-  const loadRules = useCallback(async (pageOverride?: number) => {
-    const requestId = rulesRequestIdRef.current + 1;
-    rulesRequestIdRef.current = requestId;
-    const isLatestRequest = () => rulesRequestIdRef.current === requestId;
-    const requestedPage = pageOverride ?? rulesPage;
-    const baseQuery = {
-      enabled: enabledFilterToQuery(enabledFilter),
-      alertType: alertTypeFilterToQuery(alertTypeFilter),
-      pageSize: PAGE_SIZE,
-    };
-    setRulesLoading(true);
-    try {
-      let response = await alertsApi.listRules({ ...baseQuery, page: requestedPage });
-      if (!isLatestRequest()) return null;
-      const lastPage = Math.max(1, Math.ceil(response.total / PAGE_SIZE));
-      if (response.items.length === 0 && response.total > 0 && requestedPage > lastPage) {
-        setRulesPage(lastPage);
-        response = await alertsApi.listRules({ ...baseQuery, page: lastPage });
+  const loadRules = useCallback(
+    async (pageOverride?: number) => {
+      const requestId = rulesRequestIdRef.current + 1;
+      rulesRequestIdRef.current = requestId;
+      const isLatestRequest = () => rulesRequestIdRef.current === requestId;
+      const requestedPage = pageOverride ?? rulesPage;
+      const baseQuery = {
+        enabled: enabledFilterToQuery(enabledFilter),
+        alertType: alertTypeFilterToQuery(alertTypeFilter),
+        pageSize: PAGE_SIZE,
+      };
+      setRulesLoading(true);
+      try {
+        let response = await alertsApi.listRules({ ...baseQuery, page: requestedPage });
         if (!isLatestRequest()) return null;
-      } else if (pageOverride !== undefined && pageOverride !== rulesPage) {
-        setRulesPage(pageOverride);
+        const lastPage = Math.max(1, Math.ceil(response.total / PAGE_SIZE));
+        if (response.items.length === 0 && response.total > 0 && requestedPage > lastPage) {
+          setRulesPage(lastPage);
+          response = await alertsApi.listRules({ ...baseQuery, page: lastPage });
+          if (!isLatestRequest()) return null;
+        } else if (pageOverride !== undefined && pageOverride !== rulesPage) {
+          setRulesPage(pageOverride);
+        }
+        setRules(response.items);
+        setRulesTotal(response.total);
+        setRulesError(null);
+        setRulesLoaded(true);
+        return response;
+      } catch (error) {
+        if (!isLatestRequest()) return null;
+        setRulesError(getParsedApiError(error));
+        return null;
+      } finally {
+        if (isLatestRequest()) {
+          setRulesLoading(false);
+        }
       }
-      setRules(response.items);
-      setRulesTotal(response.total);
-      setRulesError(null);
-      setRulesLoaded(true);
-      return response;
-    } catch (error) {
-      if (!isLatestRequest()) return null;
-      setRulesError(getParsedApiError(error));
-      return null;
-    } finally {
-      if (isLatestRequest()) {
-        setRulesLoading(false);
-      }
-    }
-  }, [alertTypeFilter, enabledFilter, rulesPage]);
+    },
+    [alertTypeFilter, enabledFilter, rulesPage],
+  );
 
   const loadTriggers = useCallback(async () => {
     setTriggersLoading(true);
@@ -267,25 +291,30 @@ const AlertsPage: React.FC = () => {
 
   return (
     <AppPage className="space-y-5 max-w-6xl">
-      <PageHeader
-        title={text.title}
-        description={text.description}
-      />
+      <PageHeader title={text.title} description={text.description} />
 
-      {createError ? <ApiErrorAlert error={createError} onDismiss={() => setCreateError(null)} /> : null}
+      {createError ? (
+        <ApiErrorAlert error={createError} onDismiss={() => setCreateError(null)} />
+      ) : null}
       {createSuccess !== null ? (
         <InlineAlert
           title={text.createdTitle}
           message={formatUiText(text.createdMessage, { name: createSuccess })}
           variant="success"
-          action={(
-            <button type="button" className="text-sm underline" onClick={() => setCreateSuccess(null)}>
+          action={
+            <button
+              type="button"
+              className="text-sm underline"
+              onClick={() => setCreateSuccess(null)}
+            >
               {text.close}
             </button>
-          )}
+          }
         />
       ) : null}
-      {rulesError ? <ApiErrorAlert error={rulesError} onDismiss={() => setRulesError(null)} /> : null}
+      {rulesError ? (
+        <ApiErrorAlert error={rulesError} onDismiss={() => setRulesError(null)} />
+      ) : null}
 
       <div className="flex flex-col gap-5">
         <AlertRuleForm onSubmit={handleCreateRule} isSubmitting={createLoading} />
@@ -321,11 +350,20 @@ const AlertsPage: React.FC = () => {
         ) : null}
       </div>
 
-      {triggersError ? <ApiErrorAlert error={triggersError} onDismiss={() => setTriggersError(null)} /> : null}
+      {triggersError ? (
+        <ApiErrorAlert error={triggersError} onDismiss={() => setTriggersError(null)} />
+      ) : null}
       <AlertTriggerHistory triggers={triggers} isLoading={triggersLoading} />
 
-      {notificationsError ? <ApiErrorAlert error={notificationsError} onDismiss={() => setNotificationsError(null)} /> : null}
-      <Card title={text.notificationTitle} subtitle={text.notificationSubtitle} variant="bordered" padding="md">
+      {notificationsError ? (
+        <ApiErrorAlert error={notificationsError} onDismiss={() => setNotificationsError(null)} />
+      ) : null}
+      <Card
+        title={text.notificationTitle}
+        subtitle={text.notificationSubtitle}
+        variant="bordered"
+        padding="md"
+      >
         {notificationsLoading ? <Loading label={text.loadingNotifications} /> : null}
         {!notificationsLoading && notifications.length === 0 ? (
           <EmptyState
@@ -350,10 +388,16 @@ const AlertsPage: React.FC = () => {
               <tbody className="divide-y divide-border/40">
                 {notifications.map((notification) => (
                   <tr key={notification.id}>
-                    <td className="px-3 py-3">{formatNotificationChannel(notification.channel, language)}</td>
-                    <td className="px-3 py-3">{formatNotificationStatus(notification, language)}</td>
+                    <td className="px-3 py-3">
+                      {formatNotificationChannel(notification.channel, language)}
+                    </td>
+                    <td className="px-3 py-3">
+                      {formatNotificationStatus(notification, language)}
+                    </td>
                     <td className="px-3 py-3">{notification.errorCode ?? '--'}</td>
-                    <td className="px-3 py-3">{notification.latencyMs == null ? '--' : `${notification.latencyMs}ms`}</td>
+                    <td className="px-3 py-3">
+                      {notification.latencyMs == null ? '--' : `${notification.latencyMs}ms`}
+                    </td>
                     <td className="px-3 py-3">{formatDateTime(notification.createdAt)}</td>
                     <td className="px-3 py-3">{notification.diagnostics ?? '--'}</td>
                   </tr>

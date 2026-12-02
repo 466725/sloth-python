@@ -277,7 +277,9 @@ describe('ReportDecisionSignals', () => {
   });
 
   it('shows independent sidecar error and empty feedback states', async () => {
-    vi.mocked(decisionSignalsApi.getSignalOutcomes).mockRejectedValueOnce(new Error('outcomes down'));
+    vi.mocked(decisionSignalsApi.getSignalOutcomes).mockRejectedValueOnce(
+      new Error('outcomes down'),
+    );
     vi.mocked(decisionSignalsApi.getFeedback).mockResolvedValueOnce(emptyFeedback);
 
     renderComponent({ recordId: 5, reportType: 'detailed' });

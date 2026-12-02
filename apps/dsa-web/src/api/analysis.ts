@@ -39,7 +39,7 @@ export const analysisApi = {
 
     const response = await apiClient.post<Record<string, unknown>>(
       '/api/v1/analysis/analyze',
-      requestData
+      requestData,
     );
 
     const result = toCamelCase<AnalyzeResponse>(response.data);
@@ -79,7 +79,7 @@ export const analysisApi = {
       {
         // Allow 202 accepted responses in addition to standard success codes.
         validateStatus: (status) => status === 200 || status === 202 || status === 409,
-      }
+      },
     );
 
     // Handle duplicate submission compatibility.
@@ -90,7 +90,11 @@ export const analysisApi = {
         stockCode: string;
         existingTaskId: string;
       }>(response.data);
-      throw new DuplicateTaskError(errorData.stockCode, errorData.existingTaskId, errorData.message);
+      throw new DuplicateTaskError(
+        errorData.stockCode,
+        errorData.existingTaskId,
+        errorData.message,
+      );
     }
 
     return toCamelCase<AnalyzeAsyncResponse>(response.data);
@@ -108,14 +112,15 @@ export const analysisApi = {
       },
       {
         validateStatus: (status) => status === 202 || status === 409,
-      }
+      },
     );
 
     if (response.status === 409) {
       const detail = response.data?.detail;
-      const message = detail && typeof detail === 'object' && 'message' in detail
-        ? String((detail as { message?: unknown }).message || '')
-        : String(response.data?.message || '');
+      const message =
+        detail && typeof detail === 'object' && 'message' in detail
+          ? String((detail as { message?: unknown }).message || '')
+          : String(response.data?.message || '');
       throw new Error(message || '大盘复盘正在执行中，请稍后再试');
     }
 
@@ -128,7 +133,7 @@ export const analysisApi = {
    */
   getStatus: async (taskId: string): Promise<TaskStatus> => {
     const response = await apiClient.get<Record<string, unknown>>(
-      `/api/v1/analysis/status/${taskId}`
+      `/api/v1/analysis/status/${taskId}`,
     );
 
     const data = toCamelCase<TaskStatus>(response.data);
@@ -148,14 +153,10 @@ export const analysisApi = {
    * Get task list.
    * @param params Filter parameters
    */
-  getTasks: async (params?: {
-    status?: string;
-    limit?: number;
-  }): Promise<TaskListResponse> => {
-    const response = await apiClient.get<Record<string, unknown>>(
-      '/api/v1/analysis/tasks',
-      { params }
-    );
+  getTasks: async (params?: { status?: string; limit?: number }): Promise<TaskListResponse> => {
+    const response = await apiClient.get<Record<string, unknown>>('/api/v1/analysis/tasks', {
+      params,
+    });
 
     const data = toCamelCase<TaskListResponse>(response.data);
 
@@ -168,7 +169,7 @@ export const analysisApi = {
    */
   getTaskFlow: async (taskId: string): Promise<RunFlowSnapshot> => {
     const response = await apiClient.get<Record<string, unknown>>(
-      `/api/v1/analysis/tasks/${encodeURIComponent(taskId)}/flow`
+      `/api/v1/analysis/tasks/${encodeURIComponent(taskId)}/flow`,
     );
 
     return toCamelCase<RunFlowSnapshot>(response.data);

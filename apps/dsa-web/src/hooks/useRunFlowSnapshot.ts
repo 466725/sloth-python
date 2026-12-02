@@ -2,7 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { analysisApi } from '../api/analysis';
 import { getParsedApiError, type ParsedApiError } from '../api/error';
 import { historyApi } from '../api/history';
-import type { RunFlowEdge, RunFlowEvent, RunFlowNode, RunFlowSnapshot, RunFlowSnapshotSource } from '../types/runFlow';
+import type {
+  RunFlowEdge,
+  RunFlowEvent,
+  RunFlowNode,
+  RunFlowSnapshot,
+  RunFlowSnapshotSource,
+} from '../types/runFlow';
 import { useTaskStream } from './useTaskStream';
 
 interface UseRunFlowSnapshotOptions {
@@ -29,9 +35,7 @@ const getSourceKey = (source?: RunFlowSnapshotSource | null): string => {
   if (!source) {
     return 'none';
   }
-  return source.type === 'task'
-    ? `task:${source.taskId}`
-    : `history:${source.recordId}`;
+  return source.type === 'task' ? `task:${source.taskId}` : `history:${source.recordId}`;
 };
 
 const isUsableSource = (source?: RunFlowSnapshotSource | null): source is RunFlowSnapshotSource => {
@@ -44,9 +48,8 @@ const isUsableSource = (source?: RunFlowSnapshotSource | null): source is RunFlo
   return Number.isFinite(source.recordId);
 };
 
-const eventTime = (event: RunFlowEvent): number => (
-  event.timestamp ? Date.parse(event.timestamp) || 0 : 0
-);
+const eventTime = (event: RunFlowEvent): number =>
+  event.timestamp ? Date.parse(event.timestamp) || 0 : 0;
 
 const mergeEvents = (events: RunFlowEvent[], incoming: RunFlowEvent): RunFlowEvent[] => {
   const byId = new Map<string, RunFlowEvent>();
@@ -85,19 +88,19 @@ const dataTypeFromNode = (node?: RunFlowNode): string | null => {
   if (!node.id.startsWith('provider_')) {
     return null;
   }
-  const inferred = node.id.replace(/^provider_/, '').split('_').slice(0, -2).join('_');
+  const inferred = node.id
+    .replace(/^provider_/, '')
+    .split('_')
+    .slice(0, -2)
+    .join('_');
   return inferred || null;
 };
 
-const dataTypeFromEvent = (event: RunFlowEvent, node?: RunFlowNode): string => (
-  metadataString(event.metadata, 'dataType', 'data_type')
-  || dataTypeFromNode(node)
-  || 'provider'
-);
+const dataTypeFromEvent = (event: RunFlowEvent, node?: RunFlowNode): string =>
+  metadataString(event.metadata, 'dataType', 'data_type') || dataTypeFromNode(node) || 'provider';
 
-const eventNodeId = (event: RunFlowEvent, nodeCandidate?: RunFlowNode | null): string | null => (
-  nodeCandidate?.id || event.nodeId || null
-);
+const eventNodeId = (event: RunFlowEvent, nodeCandidate?: RunFlowNode | null): string | null =>
+  nodeCandidate?.id || event.nodeId || null;
 
 const latestEventNodeId = (
   events: RunFlowEvent[],
@@ -108,20 +111,24 @@ const latestEventNodeId = (
   const typeSet = new Set(types);
   const currentTime = eventTime(currentEvent);
   const matchingEvents = events
-    .filter((event) => (
-      event.id !== currentEvent.id
-      && eventTime(event) < currentTime
-      && typeSet.has(event.type)
-      && event.nodeId
-      && nodeById.has(event.nodeId)
-    ))
+    .filter(
+      (event) =>
+        event.id !== currentEvent.id &&
+        eventTime(event) < currentTime &&
+        typeSet.has(event.type) &&
+        event.nodeId &&
+        nodeById.has(event.nodeId),
+    )
     .sort((left, right) => eventTime(left) - eventTime(right));
   return matchingEvents.at(-1)?.nodeId || null;
 };
 
-const edgeExists = (edges: RunFlowEdge[], from: string, to: string, kind: RunFlowEdge['kind']): boolean => (
-  edges.some((edge) => edge.from === from && edge.to === to && edge.kind === kind)
-);
+const edgeExists = (
+  edges: RunFlowEdge[],
+  from: string,
+  to: string,
+  kind: RunFlowEdge['kind'],
+): boolean => edges.some((edge) => edge.from === from && edge.to === to && edge.kind === kind);
 
 const appendEdge = (
   edges: RunFlowEdge[],
@@ -190,9 +197,15 @@ const providerTransitionKind = (
 const providerRunFromEvent = (
   event: RunFlowEvent,
   node?: RunFlowNode,
-): { provider: string | null; success: boolean; fallbackFrom: string | null; fallbackTo: string | null } => ({
+): {
+  provider: string | null;
+  success: boolean;
+  fallbackFrom: string | null;
+  fallbackTo: string | null;
+} => ({
   provider: metadataString(event.metadata, 'provider') || node?.provider || null,
-  success: event.severity === 'success' || node?.status === 'success' || node?.status === 'fallback',
+  success:
+    event.severity === 'success' || node?.status === 'success' || node?.status === 'fallback',
   fallbackFrom: metadataString(event.metadata, 'fallbackFrom', 'fallback_from'),
   fallbackTo: metadataString(event.metadata, 'fallbackTo', 'fallback_to'),
 });
@@ -219,9 +232,9 @@ const appendDerivedEdge = (
     const previousEvent = events
       .filter((event) => {
         if (
-          event.id === displayEvent.id
-          || (event.type !== 'provider_run' && event.type !== 'provider_run_started')
-          || !event.nodeId
+          event.id === displayEvent.id ||
+          (event.type !== 'provider_run' && event.type !== 'provider_run_started') ||
+          !event.nodeId
         ) {
           return false;
         }
@@ -248,12 +261,15 @@ const appendDerivedEdge = (
       providerRunFromEvent(previousEvent, previousNode),
       providerRunFromEvent(displayEvent, node),
     );
-    const label = transitionKind === 'fallback'
-      ? '降级'
-      : transitionKind === 'retry'
-        ? '重试'
-        : '调用';
-    const message = metadataString(displayEvent.metadata, 'fallbackFrom', 'fallback_from', 'fallbackTo', 'fallback_to');
+    const label =
+      transitionKind === 'fallback' ? '降级' : transitionKind === 'retry' ? '重试' : '调用';
+    const message = metadataString(
+      displayEvent.metadata,
+      'fallbackFrom',
+      'fallback_from',
+      'fallbackTo',
+      'fallback_to',
+    );
     return appendEdge(edges, previousNode.id, nodeId, transitionKind, node.status, label, message);
   }
 
@@ -265,17 +281,19 @@ const appendDerivedEdge = (
   }
 
   if (displayEvent.type === 'history_run') {
-    const anchor = latestEventNodeId(events, nodeById, ['llm_run', 'llm_run_started'], displayEvent)
-      || (nodeById.has('analysis_pipeline') ? 'analysis_pipeline' : 'task_queue');
+    const anchor =
+      latestEventNodeId(events, nodeById, ['llm_run', 'llm_run_started'], displayEvent) ||
+      (nodeById.has('analysis_pipeline') ? 'analysis_pipeline' : 'task_queue');
     return nodeById.has(anchor)
       ? appendEdge(edges, anchor, nodeId, 'data', node.status, '保存')
       : edges;
   }
 
   if (displayEvent.type === 'notification_run') {
-    const anchor = latestEventNodeId(events, nodeById, ['history_run'], displayEvent)
-      || latestEventNodeId(events, nodeById, ['llm_run', 'llm_run_started'], displayEvent)
-      || (nodeById.has('analysis_pipeline') ? 'analysis_pipeline' : 'task_queue');
+    const anchor =
+      latestEventNodeId(events, nodeById, ['history_run'], displayEvent) ||
+      latestEventNodeId(events, nodeById, ['llm_run', 'llm_run_started'], displayEvent) ||
+      (nodeById.has('analysis_pipeline') ? 'analysis_pipeline' : 'task_queue');
     return nodeById.has(anchor)
       ? appendEdge(edges, anchor, nodeId, 'control', node.status, '通知')
       : edges;
@@ -313,21 +331,29 @@ const buildLiveSummary = (
   edges: RunFlowEdge[],
   events: RunFlowEvent[],
 ): RunFlowSnapshot['summary'] => {
-  const bottleneck = nodes.reduce<{ id: string | null; duration: number }>((current, node) => {
-    const duration = typeof node.durationMs === 'number' && Number.isFinite(node.durationMs)
-      ? node.durationMs
-      : -1;
-    return duration > current.duration ? { id: node.id, duration } : current;
-  }, { id: null, duration: -1 });
-  const failedAttempts = nodes.filter((node) => (
-    (node.status === 'failed' || node.status === 'timeout')
-    && ['data_source', 'model', 'artifact', 'notification'].includes(node.kind)
-  )).length;
-  const fallbackCount = edges.filter((edge) => edge.kind === 'fallback' || edge.kind === 'retry').length;
+  const bottleneck = nodes.reduce<{ id: string | null; duration: number }>(
+    (current, node) => {
+      const duration =
+        typeof node.durationMs === 'number' && Number.isFinite(node.durationMs)
+          ? node.durationMs
+          : -1;
+      return duration > current.duration ? { id: node.id, duration } : current;
+    },
+    { id: null, duration: -1 },
+  );
+  const failedAttempts = nodes.filter(
+    (node) =>
+      (node.status === 'failed' || node.status === 'timeout') &&
+      ['data_source', 'model', 'artifact', 'notification'].includes(node.kind),
+  ).length;
+  const fallbackCount = edges.filter(
+    (edge) => edge.kind === 'fallback' || edge.kind === 'retry',
+  ).length;
   const dataSourceCount = nodes.filter((node) => node.kind === 'data_source').length;
-  const model = nodes.find((node) => node.kind === 'model' && node.provider)?.provider
-    || snapshot.summary.model
-    || null;
+  const model =
+    nodes.find((node) => node.kind === 'model' && node.provider)?.provider ||
+    snapshot.summary.model ||
+    null;
 
   return {
     ...snapshot.summary,
@@ -358,16 +384,16 @@ const mergeFlowEventIntoSnapshot = (
   const edges = eventAlreadyPresent
     ? snapshot.edges
     : refreshIncomingEdgeStatus(
-      appendDerivedEdge(
-        nodes,
-        snapshot.edges,
-        events,
-        displayEvent,
+        appendDerivedEdge(
+          nodes,
+          snapshot.edges,
+          events,
+          displayEvent,
+          eventNodeId(displayEvent, node),
+        ),
         eventNodeId(displayEvent, node),
-      ),
-      eventNodeId(displayEvent, node),
-      node?.status,
-    );
+        node?.status,
+      );
 
   return {
     ...snapshot,
@@ -382,7 +408,10 @@ const mergeFlowEventIntoSnapshot = (
 const rememberFlowEvent = (events: RunFlowEvent[], flowEvent: RunFlowEvent): RunFlowEvent[] => {
   const byId = new Map<string, RunFlowEvent>();
   [...events, flowEvent].forEach((event, index) => {
-    byId.set(event.id || `${event.type}:${event.nodeId || 'none'}:${event.timestamp || index}`, event);
+    byId.set(
+      event.id || `${event.type}:${event.nodeId || 'none'}:${event.timestamp || index}`,
+      event,
+    );
   });
   return Array.from(byId.values())
     .sort((left, right) => eventTime(left) - eventTime(right))
@@ -408,17 +437,14 @@ const shouldReplayFlowEvent = (snapshot: RunFlowSnapshot, flowEvent: RunFlowEven
   return !existingNode || ACTIVE_NODE_STATUSES.has(existingNode.status);
 };
 
-const replayFlowEvents = (
-  snapshot: RunFlowSnapshot,
-  flowEvents: RunFlowEvent[],
-): RunFlowSnapshot => flowEvents.reduce(
-  (currentSnapshot, flowEvent) => (
-    shouldReplayFlowEvent(currentSnapshot, flowEvent)
-      ? mergeFlowEventIntoSnapshot(currentSnapshot, flowEvent)
-      : currentSnapshot
-  ),
-  snapshot,
-);
+const replayFlowEvents = (snapshot: RunFlowSnapshot, flowEvents: RunFlowEvent[]): RunFlowSnapshot =>
+  flowEvents.reduce(
+    (currentSnapshot, flowEvent) =>
+      shouldReplayFlowEvent(currentSnapshot, flowEvent)
+        ? mergeFlowEventIntoSnapshot(currentSnapshot, flowEvent)
+        : currentSnapshot,
+    snapshot,
+  );
 
 export function useRunFlowSnapshot({
   source,
@@ -488,16 +514,16 @@ export function useRunFlowSnapshot({
 
     let active = true;
 
-    const request = sourceType === 'task'
-      ? analysisApi.getTaskFlow(taskId)
-      : historyApi.getRecordFlow(recordId ?? 0);
+    const request =
+      sourceType === 'task'
+        ? analysisApi.getTaskFlow(taskId)
+        : historyApi.getRecordFlow(recordId ?? 0);
 
     request
       .then((result) => {
         if (active) {
-          const snapshot = sourceType === 'task'
-            ? replayFlowEvents(result, flowEventBufferRef.current)
-            : result;
+          const snapshot =
+            sourceType === 'task' ? replayFlowEvents(result, flowEventBufferRef.current) : result;
           setRequestState({
             requestKey,
             snapshot,

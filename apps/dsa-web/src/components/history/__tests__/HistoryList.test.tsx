@@ -254,13 +254,7 @@ describe('HistoryList', () => {
   it('toggles select-all when clicking the label text', () => {
     const onToggleSelectAll = vi.fn();
 
-    render(
-      <HistoryList
-        {...baseProps}
-        items={items}
-        onToggleSelectAll={onToggleSelectAll}
-      />,
-    );
+    render(<HistoryList {...baseProps} items={items} onToggleSelectAll={onToggleSelectAll} />);
 
     fireEvent.click(screen.getByText('全选当前'));
 
@@ -274,12 +268,7 @@ describe('HistoryList', () => {
   });
 
   it('truncates long stock names with trailing dot', () => {
-    render(
-      <HistoryList
-        {...baseProps}
-        items={[longChineseNameItem]}
-      />,
-    );
+    render(<HistoryList {...baseProps} items={[longChineseNameItem]} />);
 
     // '贵州茅台股票股份有限公司' (12 Chinese chars) should be truncated to '贵州茅台股票股份.' (8 chars + dot)
     expect(screen.getByText('贵州茅台股票股份.')).toBeInTheDocument();

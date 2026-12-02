@@ -1,5 +1,5 @@
-import apiClient from "./index";
-import { toCamelCase } from "./utils";
+import apiClient from './index';
+import { toCamelCase } from './utils';
 import type {
   AlertDeleteResponse,
   AlertNotificationListQuery,
@@ -11,22 +11,15 @@ import type {
   AlertRuleTestResponse,
   AlertTriggerListQuery,
   AlertTriggerListResponse,
-} from "../types/alerts";
+} from '../types/alerts';
 
-function omitUndefined(
-  input: Record<string, unknown>,
-): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(input).filter(([, value]) => value !== undefined),
-  );
+function omitUndefined(input: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined));
 }
 
-function toSnakeRulePayload(
-  payload: AlertRuleCreateRequest,
-): Record<string, unknown> {
+function toSnakeRulePayload(payload: AlertRuleCreateRequest): Record<string, unknown> {
   const request: Record<string, unknown> = {};
-  if (payload.targetScope !== undefined)
-    request.target_scope = payload.targetScope;
+  if (payload.targetScope !== undefined) request.target_scope = payload.targetScope;
   if (payload.target !== undefined) request.target = payload.target;
   if (payload.alertType !== undefined) request.alert_type = payload.alertType;
   if (payload.severity !== undefined) request.severity = payload.severity;
@@ -54,9 +47,7 @@ function toRuleListParams(
   return params;
 }
 
-function toTriggerListParams(
-  query: AlertTriggerListQuery = {},
-): Record<string, string | number> {
+function toTriggerListParams(query: AlertTriggerListQuery = {}): Record<string, string | number> {
   const params: Record<string, string | number> = {};
   if (query.ruleId !== undefined) params.rule_id = query.ruleId;
   if (query.target) params.target = query.target;
@@ -79,21 +70,16 @@ function toNotificationListParams(
 }
 
 export const alertsApi = {
-  async listRules(
-    query: AlertRuleListQuery = {},
-  ): Promise<AlertRuleListResponse> {
-    const response = await apiClient.get<Record<string, unknown>>(
-      "/api/v1/alerts/rules",
-      {
-        params: toRuleListParams(query),
-      },
-    );
+  async listRules(query: AlertRuleListQuery = {}): Promise<AlertRuleListResponse> {
+    const response = await apiClient.get<Record<string, unknown>>('/api/v1/alerts/rules', {
+      params: toRuleListParams(query),
+    });
     return toCamelCase<AlertRuleListResponse>(response.data);
   },
 
   async createRule(payload: AlertRuleCreateRequest): Promise<AlertRuleItem> {
     const response = await apiClient.post<Record<string, unknown>>(
-      "/api/v1/alerts/rules",
+      '/api/v1/alerts/rules',
       toSnakeRulePayload(payload),
     );
     return toCamelCase<AlertRuleItem>(response.data);
@@ -127,27 +113,19 @@ export const alertsApi = {
     return toCamelCase<AlertRuleTestResponse>(response.data);
   },
 
-  async listTriggers(
-    query: AlertTriggerListQuery = {},
-  ): Promise<AlertTriggerListResponse> {
-    const response = await apiClient.get<Record<string, unknown>>(
-      "/api/v1/alerts/triggers",
-      {
-        params: toTriggerListParams(query),
-      },
-    );
+  async listTriggers(query: AlertTriggerListQuery = {}): Promise<AlertTriggerListResponse> {
+    const response = await apiClient.get<Record<string, unknown>>('/api/v1/alerts/triggers', {
+      params: toTriggerListParams(query),
+    });
     return toCamelCase<AlertTriggerListResponse>(response.data);
   },
 
   async listNotifications(
     query: AlertNotificationListQuery = {},
   ): Promise<AlertNotificationListResponse> {
-    const response = await apiClient.get<Record<string, unknown>>(
-      "/api/v1/alerts/notifications",
-      {
-        params: toNotificationListParams(query),
-      },
-    );
+    const response = await apiClient.get<Record<string, unknown>>('/api/v1/alerts/notifications', {
+      params: toNotificationListParams(query),
+    });
     return toCamelCase<AlertNotificationListResponse>(response.data);
   },
 };

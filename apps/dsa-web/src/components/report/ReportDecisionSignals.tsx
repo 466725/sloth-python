@@ -35,7 +35,10 @@ type DetailSidecarState = {
   };
 };
 
-function createDetailSidecarState(signalId: number | null = null, loading = false): DetailSidecarState {
+function createDetailSidecarState(
+  signalId: number | null = null,
+  loading = false,
+): DetailSidecarState {
   return {
     signalId,
     outcomes: {
@@ -60,7 +63,9 @@ export const ReportDecisionSignals: React.FC<ReportDecisionSignalsProps> = ({
   const [selected, setSelected] = useState<DecisionSignalItem | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<ParsedApiError | null>(null);
-  const [detailSidecar, setDetailSidecar] = useState<DetailSidecarState>(() => createDetailSidecarState());
+  const [detailSidecar, setDetailSidecar] = useState<DetailSidecarState>(() =>
+    createDetailSidecarState(),
+  );
   const requestIdRef = useRef(0);
   const detailRequestIdRef = useRef(0);
   const shouldRender = Boolean(recordId) && reportType !== 'market_review';
@@ -129,79 +134,84 @@ export const ReportDecisionSignals: React.FC<ReportDecisionSignalsProps> = ({
     detailRequestIdRef.current = requestId;
     setDetailSidecar(createDetailSidecarState(signalId, true));
 
-    void decisionSignalsApi.getSignalOutcomes(signalId)
+    void decisionSignalsApi
+      .getSignalOutcomes(signalId)
       .then((response) => {
         if (detailRequestIdRef.current !== requestId) return;
-        setDetailSidecar((current) => (
+        setDetailSidecar((current) =>
           current.signalId === signalId
             ? {
-              ...current,
-              outcomes: {
-                items: response.items,
-                loading: false,
-                error: null,
-              },
-            }
-            : current
-        ));
+                ...current,
+                outcomes: {
+                  items: response.items,
+                  loading: false,
+                  error: null,
+                },
+              }
+            : current,
+        );
       })
       .catch((err) => {
         if (detailRequestIdRef.current !== requestId) return;
         const parsed = getParsedApiError(err);
-        setDetailSidecar((current) => (
+        setDetailSidecar((current) =>
           current.signalId === signalId
             ? {
-              ...current,
-              outcomes: {
-                items: [],
-                loading: false,
-                error: parsed,
-              },
-            }
-            : current
-        ));
+                ...current,
+                outcomes: {
+                  items: [],
+                  loading: false,
+                  error: parsed,
+                },
+              }
+            : current,
+        );
       });
 
-    void decisionSignalsApi.getFeedback(signalId)
+    void decisionSignalsApi
+      .getFeedback(signalId)
       .then((response) => {
         if (detailRequestIdRef.current !== requestId) return;
-        setDetailSidecar((current) => (
+        setDetailSidecar((current) =>
           current.signalId === signalId
             ? {
-              ...current,
-              feedback: {
-                item: response,
-                loading: false,
-                error: null,
-              },
-            }
-            : current
-        ));
+                ...current,
+                feedback: {
+                  item: response,
+                  loading: false,
+                  error: null,
+                },
+              }
+            : current,
+        );
       })
       .catch((err) => {
         if (detailRequestIdRef.current !== requestId) return;
         const parsed = getParsedApiError(err);
-        setDetailSidecar((current) => (
+        setDetailSidecar((current) =>
           current.signalId === signalId
             ? {
-              ...current,
-              feedback: {
-                item: null,
-                loading: false,
-                error: parsed,
-              },
-            }
-            : current
-        ));
+                ...current,
+                feedback: {
+                  item: null,
+                  loading: false,
+                  error: parsed,
+                },
+              }
+            : current,
+        );
       });
   }, [selected]);
 
-  const handleSelectSignal = useCallback((item: DecisionSignalItem) => {
-    if (selected?.id === item.id) return;
-    detailRequestIdRef.current += 1;
-    setSelected(item);
-    setDetailSidecar(createDetailSidecarState(item.id, true));
-  }, [selected?.id]);
+  const handleSelectSignal = useCallback(
+    (item: DecisionSignalItem) => {
+      if (selected?.id === item.id) return;
+      detailRequestIdRef.current += 1;
+      setSelected(item);
+      setDetailSidecar(createDetailSidecarState(item.id, true));
+    },
+    [selected?.id],
+  );
 
   const handleCloseDetails = useCallback(() => {
     detailRequestIdRef.current += 1;

@@ -63,17 +63,11 @@ export const AlertRuleList: React.FC<AlertRuleListProps> = ({
   const [pendingDelete, setPendingDelete] = useState<AlertRuleItem | null>(null);
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const isRuleBusy = (rule: AlertRuleItem) => busyRule?.id === rule.id;
-  const isRuleActionBusy = (rule: AlertRuleItem, action: AlertRuleBusyAction) => (
-    busyRule?.id === rule.id && busyRule.action === action
-  );
+  const isRuleActionBusy = (rule: AlertRuleItem, action: AlertRuleBusyAction) =>
+    busyRule?.id === rule.id && busyRule.action === action;
 
   return (
-    <Card
-      title={text.title}
-      variant="bordered"
-      padding="md"
-      className={className}
-    >
+    <Card title={text.title} variant="bordered" padding="md" className={className}>
       <div className="mb-4 grid gap-3 md:grid-cols-2">
         <Select
           label={text.enabledFilter}
@@ -127,18 +121,29 @@ export const AlertRuleList: React.FC<AlertRuleListProps> = ({
                   </td>
                   <td className="px-3 py-3">
                     <Badge
-                      variant={rule.severity === 'critical' ? 'danger' : rule.severity === 'warning' ? 'warning' : 'default'}
+                      variant={
+                        rule.severity === 'critical'
+                          ? 'danger'
+                          : rule.severity === 'warning'
+                            ? 'warning'
+                            : 'default'
+                      }
                       className="text-secondary-text"
                     >
                       {ALERT_SEVERITY_LABELS[language][rule.severity] ?? rule.severity}
                     </Badge>
                   </td>
                   <td className="px-3 py-3">
-                    <Badge variant={rule.enabled ? 'success' : 'default'} className="text-secondary-text">
+                    <Badge
+                      variant={rule.enabled ? 'success' : 'default'}
+                      className="text-secondary-text"
+                    >
                       {rule.enabled ? text.enabled : text.disabled}
                     </Badge>
                   </td>
-                  <td className="px-3 py-3 text-xs text-secondary-text">{formatDateTime(rule.updatedAt ?? rule.createdAt)}</td>
+                  <td className="px-3 py-3 text-xs text-secondary-text">
+                    {formatDateTime(rule.updatedAt ?? rule.createdAt)}
+                  </td>
                   <td className="px-3 py-3">
                     <div className="flex justify-center gap-2">
                       <Button
@@ -156,15 +161,21 @@ export const AlertRuleList: React.FC<AlertRuleListProps> = ({
                       <Button
                         size="xsm"
                         variant={rule.enabled ? 'secondary' : 'primary'}
-                        className={rule.enabled ? 'border-warning bg-warning text-black hover:bg-warning/90' : undefined}
+                        className={
+                          rule.enabled
+                            ? 'border-warning bg-warning text-black hover:bg-warning/90'
+                            : undefined
+                        }
                         onClick={() => onToggleEnabled(rule)}
                         isLoading={isRuleActionBusy(rule, 'toggle')}
                         loadingText={rule.enabled ? text.disabling : text.enabling}
                         disabled={isRuleBusy(rule) && !isRuleActionBusy(rule, 'toggle')}
                       >
-                        {rule.enabled
-                          ? <Pause className="h-3.5 w-3.5" />
-                          : <Play className="h-3.5 w-3.5" />}
+                        {rule.enabled ? (
+                          <Pause className="h-3.5 w-3.5" />
+                        ) : (
+                          <Play className="h-3.5 w-3.5" />
+                        )}
                         {rule.enabled ? text.disable : text.enable}
                       </Button>
                       <Button
@@ -196,7 +207,9 @@ export const AlertRuleList: React.FC<AlertRuleListProps> = ({
       <ConfirmDialog
         isOpen={pendingDelete != null}
         title={text.deleteTitle}
-        message={pendingDelete ? formatUiText(text.deleteMessage, { name: pendingDelete.name }) : ''}
+        message={
+          pendingDelete ? formatUiText(text.deleteMessage, { name: pendingDelete.name }) : ''
+        }
         confirmText={text.delete}
         cancelText={text.cancel}
         isDanger

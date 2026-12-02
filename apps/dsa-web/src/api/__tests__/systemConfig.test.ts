@@ -67,17 +67,14 @@ describe('systemConfigApi', () => {
       timeoutSeconds: 7,
     });
 
-    expect(post).toHaveBeenCalledWith(
-      '/api/v1/system/config/notification/test-channel',
-      {
-        channel: 'email',
-        items: [{ key: 'EMAIL_SENDER', value: 'sender@example.com' }],
-        mask_token: '******',
-        title: 'hello',
-        content: 'world',
-        timeout_seconds: 7,
-      },
-    );
+    expect(post).toHaveBeenCalledWith('/api/v1/system/config/notification/test-channel', {
+      channel: 'email',
+      items: [{ key: 'EMAIL_SENDER', value: 'sender@example.com' }],
+      mask_token: '******',
+      title: 'hello',
+      content: 'world',
+      timeout_seconds: 7,
+    });
     expect(result.latencyMs).toBe(15);
     expect(result.attempts[0].errorCode).toBeNull();
     expect(result.attempts[0].httpStatus).toBe(200);

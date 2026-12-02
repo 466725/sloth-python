@@ -29,7 +29,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
           'h-4 w-4 cursor-pointer rounded border border-border/70 bg-base text-cyan transition-all',
           'focus:ring-2 focus:ring-cyan/20 focus:outline-none',
           'disabled:cursor-not-allowed disabled:opacity-50',
-          className
+          className,
         )}
         {...props}
       />

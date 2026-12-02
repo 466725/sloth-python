@@ -1,8 +1,4 @@
-import {
-  truncateStockName,
-  isStockNameTruncated,
-  STOCK_NAME_MAX_LENGTH,
-} from '../stockName';
+import { truncateStockName, isStockNameTruncated, STOCK_NAME_MAX_LENGTH } from '../stockName';
 import { describe, expect, test } from 'vitest';
 
 describe('truncateStockName', () => {

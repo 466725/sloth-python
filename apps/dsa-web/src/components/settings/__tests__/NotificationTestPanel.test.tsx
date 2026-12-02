@@ -17,7 +17,9 @@ const SwitchHarness = ({ children }: { children: ReactNode }) => {
   const { setLanguage } = useUiLanguage();
   return (
     <div>
-      <button type="button" onClick={() => setLanguage('en')}>switch-en</button>
+      <button type="button" onClick={() => setLanguage('en')}>
+        switch-en
+      </button>
       {children}
     </div>
   );
@@ -34,17 +36,19 @@ describe('NotificationTestPanel', () => {
       stage: 'notification_send',
       retryable: false,
       latencyMs: 12,
-      attempts: [{
-        channel: 'email',
-        success: true,
-        message: 'sent',
-        target: 's***@example.com',
-        errorCode: null,
-        stage: 'notification_send',
-        retryable: false,
-        latencyMs: 12,
-        httpStatus: null,
-      }],
+      attempts: [
+        {
+          channel: 'email',
+          success: true,
+          message: 'sent',
+          target: 's***@example.com',
+          errorCode: null,
+          stage: 'notification_send',
+          retryable: false,
+          latencyMs: 12,
+          httpStatus: null,
+        },
+      ],
     });
   });
 
@@ -57,12 +61,16 @@ describe('NotificationTestPanel', () => {
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /发送测试/ }));
-    await waitFor(() => expect(testNotificationChannel).toHaveBeenCalledWith(expect.objectContaining({
-      channel: 'email',
-      items,
-      maskToken: '******',
-      timeoutSeconds: 20,
-    })));
+    await waitFor(() =>
+      expect(testNotificationChannel).toHaveBeenCalledWith(
+        expect.objectContaining({
+          channel: 'email',
+          items,
+          maskToken: '******',
+          timeoutSeconds: 20,
+        }),
+      ),
+    );
     expect(await screen.findByText('测试成功')).toBeInTheDocument();
     expect(screen.getByText('s***@example.com')).toBeInTheDocument();
   });
@@ -83,15 +91,21 @@ describe('NotificationTestPanel', () => {
 
     await waitFor(() => {
       expect(titleInput).toHaveValue('DSA notification test');
-      expect(contentInput).toHaveValue('This is a test notification from the DSA Web settings page.');
+      expect(contentInput).toHaveValue(
+        'This is a test notification from the DSA Web settings page.',
+      );
     });
     expect(screen.getByLabelText('Channel')).toHaveValue('Email');
     fireEvent.click(screen.getByRole('button', { name: /Send test/ }));
-    await waitFor(() => expect(testNotificationChannel).toHaveBeenCalledWith(expect.objectContaining({
-      channel: 'email',
-      title: 'DSA notification test',
-      content: 'This is a test notification from the DSA Web settings page.',
-    })));
+    await waitFor(() =>
+      expect(testNotificationChannel).toHaveBeenCalledWith(
+        expect.objectContaining({
+          channel: 'email',
+          title: 'DSA notification test',
+          content: 'This is a test notification from the DSA Web settings page.',
+        }),
+      ),
+    );
   });
 
   it('preserves user-edited values when language switches', () => {
@@ -125,7 +139,9 @@ describe('NotificationTestPanel', () => {
     fireEvent.change(titleInput, { target: { value: '' } });
     fireEvent.click(screen.getByRole('button', { name: 'switch-en' }));
     expect(titleInput).toHaveValue('');
-    expect(screen.getByLabelText('Body')).toHaveValue('This is a test notification from the DSA Web settings page.');
+    expect(screen.getByLabelText('Body')).toHaveValue(
+      'This is a test notification from the DSA Web settings page.',
+    );
   });
 
   it('renders retryable email timeout diagnostics', async () => {
@@ -136,17 +152,19 @@ describe('NotificationTestPanel', () => {
       stage: 'notification_send',
       retryable: true,
       latencyMs: null,
-      attempts: [{
-        channel: 'email',
-        success: false,
-        message: 'timeout',
-        target: 's***@example.com',
-        errorCode: 'timeout',
-        stage: 'notification_send',
-        retryable: true,
-        latencyMs: null,
-        httpStatus: null,
-      }],
+      attempts: [
+        {
+          channel: 'email',
+          success: false,
+          message: 'timeout',
+          target: 's***@example.com',
+          errorCode: 'timeout',
+          stage: 'notification_send',
+          retryable: true,
+          latencyMs: null,
+          httpStatus: null,
+        },
+      ],
     });
     render(<NotificationTestPanel items={items} maskToken="******" />);
     fireEvent.click(screen.getByRole('button', { name: /发送测试/ }));

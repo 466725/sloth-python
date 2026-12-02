@@ -164,7 +164,10 @@ describe('ReportOverview', () => {
     const relatedBoardsRegion = screen.getByRole('region', { name: '关联板块' });
     const boardList = container.querySelector('.home-related-board-list');
 
-    expect(actionAdviceTitle.compareDocumentPosition(relatedBoardsRegion) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      actionAdviceTitle.compareDocumentPosition(relatedBoardsRegion) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(screen.getByText('沪股通')).toBeInTheDocument();
     expect(boardList).toHaveClass('flex-nowrap', 'overflow-x-auto');
   });

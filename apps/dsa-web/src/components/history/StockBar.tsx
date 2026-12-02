@@ -38,7 +38,9 @@ export const StockBar: React.FC<StockBarProps> = ({
   const selectAllId = useId();
 
   const deletableItems = items;
-  const selectedCount = [...selectedCodes].filter((code) => deletableItems.some((item) => item.stockCode === code)).length;
+  const selectedCount = [...selectedCodes].filter((code) =>
+    deletableItems.some((item) => item.stockCode === code),
+  ).length;
   const allVisibleSelected = deletableItems.length > 0 && selectedCount === deletableItems.length;
   const someVisibleSelected = selectedCount > 0 && !allVisibleSelected;
 
@@ -75,20 +77,27 @@ export const StockBar: React.FC<StockBarProps> = ({
 
   return (
     <aside className={`glass-card overflow-hidden flex flex-col ${className}`}>
-      <ScrollArea
-        viewportClassName="p-4"
-        testId="home-stock-bar-scroll"
-      >
+      <ScrollArea viewportClassName="p-4" testId="home-stock-bar-scroll">
         <div className="mb-4 space-y-3">
           <DashboardPanelHeader
             className="mb-1"
             title={t('stockBar.title')}
             titleClassName="text-sm font-medium"
-            leading={(
-              <svg className="h-4 w-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+            leading={
+              <svg
+                className="h-4 w-4 text-primary"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
+                />
               </svg>
-            )}
+            }
             headingClassName="items-center"
             actions={
               selectedCount > 0 ? (
@@ -96,7 +105,9 @@ export const StockBar: React.FC<StockBarProps> = ({
                   {t('common.selectedCount', { count: selectedCount })}
                 </Badge>
               ) : items.length > 0 ? (
-                <span className="text-[11px] text-muted-text">{t('common.itemsCount', { count: items.length })}</span>
+                <span className="text-[11px] text-muted-text">
+                  {t('common.itemsCount', { count: items.length })}
+                </span>
               ) : undefined
             }
           />
@@ -117,7 +128,9 @@ export const StockBar: React.FC<StockBarProps> = ({
                   aria-label={t('history.selectAllStockAria')}
                   className="h-3.5 w-3.5 cursor-pointer bg-transparent accent-primary focus:ring-primary/30 disabled:opacity-50"
                 />
-                <span className="text-[11px] text-muted-text select-none">{t('common.selectAllCurrent')}</span>
+                <span className="text-[11px] text-muted-text select-none">
+                  {t('common.selectAllCurrent')}
+                </span>
               </label>
               <Button
                 variant="danger-subtle"
@@ -134,20 +147,21 @@ export const StockBar: React.FC<StockBarProps> = ({
         </div>
 
         {isLoading ? (
-          <DashboardStateBlock
-            loading
-            compact
-            title={t('stockBar.loading')}
-          />
+          <DashboardStateBlock loading compact title={t('stockBar.loading')} />
         ) : items.length === 0 ? (
           <DashboardStateBlock
             title={t('stockBar.emptyTitle')}
             description={t('stockBar.emptyDescription')}
-            icon={(
+            icon={
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
-            )}
+            }
           />
         ) : (
           <div className="space-y-1.5">

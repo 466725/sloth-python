@@ -42,7 +42,11 @@ export const Select: React.FC<SelectProps> = ({
 
   return (
     <div className={cn('flex flex-col', className)}>
-      {label ? <label htmlFor={resolvedId} className="mb-2 text-sm font-medium text-foreground">{label}</label> : null}
+      {label ? (
+        <label htmlFor={resolvedId} className="mb-2 text-sm font-medium text-foreground">
+          {label}
+        </label>
+      ) : null}
       <div className="relative">
         <select
           id={resolvedId}

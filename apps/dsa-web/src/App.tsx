@@ -26,11 +26,11 @@ const AppContent: React.FC = () => {
   return (
     <Routes>
       <Route
-        element={(
+        element={
           <Shell>
             <RouteOutletBoundary />
           </Shell>
-        )}
+        }
       >
         <Route path="/" element={<HomePage />} />
         <Route path="/chat" element={<ChatPage />} />

@@ -68,7 +68,7 @@ export interface MarketPhaseSummary {
 
 /** Report metadata */
 export interface ReportMeta {
-  id?: number;  // Analysis history record ID, present for persisted reports
+  id?: number; // Analysis history record ID, present for persisted reports
   queryId: string;
   stockCode: string;
   stockName: string;
@@ -77,7 +77,7 @@ export interface ReportMeta {
   createdAt: string;
   currentPrice?: number;
   changePct?: number;
-  modelUsed?: string;  // Display-only model snapshot from persisted history; not used for runtime model selection
+  modelUsed?: string; // Display-only model snapshot from persisted history; not used for runtime model selection
   marketPhaseSummary?: MarketPhaseSummary | null;
 }
 
@@ -94,7 +94,8 @@ export type SentimentLabel =
   | 'Bullish'
   | 'Very Bullish';
 
-export type DecisionAction = 'buy' | 'add' | 'hold' | 'reduce' | 'sell' | 'watch' | 'avoid' | 'alert';
+export type DecisionAction =
+  'buy' | 'add' | 'hold' | 'reduce' | 'sell' | 'watch' | 'avoid' | 'alert';
 
 /** Report summary section */
 export interface ReportSummary {
@@ -267,12 +268,7 @@ export interface AnalysisReport {
 export type RunDiagnosticStatus = 'normal' | 'degraded' | 'failed' | 'unknown';
 
 export type RunDiagnosticComponentStatus =
-  | 'ok'
-  | 'degraded'
-  | 'failed'
-  | 'unknown'
-  | 'not_configured'
-  | 'skipped';
+  'ok' | 'degraded' | 'failed' | 'unknown' | 'not_configured' | 'skipped';
 
 export interface RunDiagnosticComponent {
   key: string;
@@ -397,8 +393,8 @@ export interface DuplicateTaskError {
 
 /** History item summary */
 export interface HistoryItem {
-  id: number;  // Record primary key ID, always present for persisted history items
-  queryId: string;  // Linked analysis query ID
+  id: number; // Record primary key ID, always present for persisted history items
+  queryId: string; // Linked analysis query ID
   stockCode: string;
   stockName?: string;
   reportType?: ReportType;
@@ -412,7 +408,7 @@ export interface HistoryItem {
   changePct?: number;
   volumeRatio?: number;
   turnoverRate?: number;
-  modelUsed?: string;  // Display-only model snapshot from persisted history; runtime provider/model/base URL still come from analyzer configuration
+  modelUsed?: string; // Display-only model snapshot from persisted history; runtime provider/model/base URL still come from analyzer configuration
   marketPhaseSummary?: MarketPhaseSummary | null;
   createdAt: string;
 }
@@ -493,7 +489,10 @@ export interface ApiError {
 // ============ Helper Functions ============
 
 /** Get sentiment label by score */
-export const getSentimentLabel = (score: number, language: ReportLanguage = 'zh'): SentimentLabel => {
+export const getSentimentLabel = (
+  score: number,
+  language: ReportLanguage = 'zh',
+): SentimentLabel => {
   if (language === 'en') {
     if (score <= 20) return 'Very Bearish';
     if (score <= 40) return 'Bearish';

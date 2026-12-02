@@ -60,8 +60,8 @@ const ReportMarkdownLoadingState: React.FC<{ message: string }> = ({ message }) 
   </div>
 );
 
-const LazyReportMarkdownPanel = lazy(
-  () => import('./ReportMarkdownPanel').then((m) => ({ default: m.ReportMarkdownPanel })),
+const LazyReportMarkdownPanel = lazy(() =>
+  import('./ReportMarkdownPanel').then((m) => ({ default: m.ReportMarkdownPanel })),
 );
 
 const ReportMarkdownChunkErrorState: React.FC<{
@@ -72,7 +72,12 @@ const ReportMarkdownChunkErrorState: React.FC<{
   <div className="flex h-64 flex-col items-center justify-center">
     <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-danger/10">
       <svg className="h-6 w-6 text-danger" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+        />
       </svg>
     </div>
     <p className="text-sm text-danger">{message}</p>
@@ -110,13 +115,13 @@ export const ReportMarkdownDrawer: React.FC<ReportMarkdownDrawerProps> = ({
     >
       <ReportMarkdownDrawerErrorBoundary
         resetKey={recordId}
-        fallback={(
+        fallback={
           <ReportMarkdownChunkErrorState
             message={text.loadReportFailed}
             dismissText={text.dismiss}
             onRequestClose={handleClose}
           />
-        )}
+        }
       >
         <Suspense fallback={<ReportMarkdownLoadingState message={text.loadingReport} />}>
           <LazyReportMarkdownPanel

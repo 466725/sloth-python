@@ -1,6 +1,16 @@
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BarChart3, Clipboard, FileText, Gauge, Layers, ShieldAlert, TrendingUp, WalletCards, Workflow } from 'lucide-react';
+import {
+  BarChart3,
+  Clipboard,
+  FileText,
+  Gauge,
+  Layers,
+  ShieldAlert,
+  TrendingUp,
+  WalletCards,
+  Workflow,
+} from 'lucide-react';
 import { historyApi } from '../../api/history';
 import { formatUiText, UI_TEXT } from '../../i18n/uiText';
 import type {
@@ -53,8 +63,7 @@ const isMarketReviewPayload = (value: unknown): value is MarketReviewPayload =>
 const TOP_HEADING_PATTERN = /^\s*#\s+(.+?)\s*(?:\n+|$)/;
 const SECTION_HEADING_PATTERN = /^(#{2,3})\s+(.+?)\s*$/gm;
 
-const normalizeHeading = (value: string): string =>
-  value.trim().replace(/\s+/g, ' ').toLowerCase();
+const normalizeHeading = (value: string): string => value.trim().replace(/\s+/g, ' ').toLowerCase();
 
 const stripTopHeading = (markdown: string, title?: string): string => {
   const match = markdown.match(TOP_HEADING_PATTERN);
@@ -102,34 +111,43 @@ const getSectionIcon = (title: string): typeof FileText => {
 const splitMarketReviewSections = (markdown: string): MarketReviewSection[] => {
   const matches = Array.from(markdown.matchAll(SECTION_HEADING_PATTERN));
   if (matches.length === 0) {
-    return [{
-      id: 'full-review',
-      title: '复盘正文',
-      content: markdown,
-      icon: FileText,
-    }];
+    return [
+      {
+        id: 'full-review',
+        title: '复盘正文',
+        content: markdown,
+        icon: FileText,
+      },
+    ];
   }
 
   const intro = markdown.slice(0, matches[0].index).trim();
   const sections: MarketReviewSection[] = intro
-    ? [{
-        id: 'overview',
-        title: '复盘概览',
-        content: intro,
-        icon: FileText,
-      }]
+    ? [
+        {
+          id: 'overview',
+          title: '复盘概览',
+          content: intro,
+          icon: FileText,
+        },
+      ]
     : [];
 
   matches.forEach((match, index) => {
     const start = (match.index ?? 0) + match[0].length;
-    const end = index + 1 < matches.length ? matches[index + 1].index ?? markdown.length : markdown.length;
+    const end =
+      index + 1 < matches.length ? (matches[index + 1].index ?? markdown.length) : markdown.length;
     const title = match[2].trim();
     const content = markdown.slice(start, end).trim();
     if (!content) {
       return;
     }
     sections.push({
-      id: `${index}-${normalizeHeading(title).replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '-').replace(/^-|-$/g, '') || 'section'}`,
+      id: `${index}-${
+        normalizeHeading(title)
+          .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '-')
+          .replace(/^-|-$/g, '') || 'section'
+      }`,
       title,
       content,
       icon: getSectionIcon(title),
@@ -158,7 +176,10 @@ const getPayloadSections = (payload?: MarketReviewPayload | null): MarketReviewS
   const payloadTitle = normalizeHeading(payload.title || '');
   return (payload.sections || [])
     .filter((section: MarketReviewPayloadSection) => section.markdown?.trim())
-    .filter((section: MarketReviewPayloadSection) => normalizeHeading(section.title || '') !== payloadTitle)
+    .filter(
+      (section: MarketReviewPayloadSection) =>
+        normalizeHeading(section.title || '') !== payloadTitle,
+    )
     .map((section, index) => ({
       id: `${section.key || index}-${normalizeHeading(section.title).replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '-') || 'section'}`,
       title: section.title || 'Review',
@@ -190,33 +211,38 @@ const getStructuredMarketData = (payload?: MarketReviewPayload | null): Structur
     return [];
   }
 
-  return [{
-    id: payload.region || 'market',
-    title: payload.title,
-    breadth: payload.breadth,
-    indices: payload.indices || [],
-  }];
+  return [
+    {
+      id: payload.region || 'market',
+      title: payload.title,
+      breadth: payload.breadth,
+      indices: payload.indices || [],
+    },
+  ];
 };
 
-const MARKET_REVIEW_TEXT: Record<ReportLanguage, {
-  reviewSummary: string;
-  noReviewSummary: string;
-  noSentimentScore: string;
-  rotationAndFunds: string;
-  noRotationView: string;
-  riskAndWatch: string;
-  noRiskWatch: string;
-  structuredMarketData: string;
-  noBreadthData: string;
-  advancers: string;
-  decliners: string;
-  limitUpDown: string;
-  turnover: string;
-  index: string;
-  last: string;
-  change: string;
-  highLow: string;
-}> = {
+const MARKET_REVIEW_TEXT: Record<
+  ReportLanguage,
+  {
+    reviewSummary: string;
+    noReviewSummary: string;
+    noSentimentScore: string;
+    rotationAndFunds: string;
+    noRotationView: string;
+    riskAndWatch: string;
+    noRiskWatch: string;
+    structuredMarketData: string;
+    noBreadthData: string;
+    advancers: string;
+    decliners: string;
+    limitUpDown: string;
+    turnover: string;
+    index: string;
+    last: string;
+    change: string;
+    highLow: string;
+  }
+> = {
   zh: {
     reviewSummary: '复盘摘要',
     noReviewSummary: '暂无摘要',
@@ -276,24 +302,37 @@ export const MarketReviewReportView: React.FC<MarketReviewReportViewProps> = ({
   const summary = report?.summary;
   const meta = report?.meta;
   const contextPayload = report?.details?.contextSnapshot?.marketReviewPayload;
-  const marketReviewPayload = providedPayload ?? (isMarketReviewPayload(contextPayload) ? contextPayload : null);
-  const loadedContent = loadedMarkdown && loadedMarkdown.recordId === recordId ? loadedMarkdown.content : '';
+  const marketReviewPayload =
+    providedPayload ?? (isMarketReviewPayload(contextPayload) ? contextPayload : null);
+  const loadedContent =
+    loadedMarkdown && loadedMarkdown.recordId === recordId ? loadedMarkdown.content : '';
   const content = providedContent ?? marketReviewPayload?.markdownReport ?? loadedContent;
   const error = loadError && loadError.recordId === recordId ? loadError.message : null;
-  const hasStructuredContent = Boolean(marketReviewPayload?.sections?.length || marketReviewPayload?.markets);
-  const isLoading = Boolean(recordId && !providedContent && !hasStructuredContent && loadedMarkdown?.recordId !== recordId && !error);
-  const displayTitle = marketReviewPayload?.rootTitle || marketReviewPayload?.title || meta?.stockName || 'Market Review';
+  const hasStructuredContent = Boolean(
+    marketReviewPayload?.sections?.length || marketReviewPayload?.markets,
+  );
+  const isLoading = Boolean(
+    recordId &&
+    !providedContent &&
+    !hasStructuredContent &&
+    loadedMarkdown?.recordId !== recordId &&
+    !error,
+  );
+  const displayTitle =
+    marketReviewPayload?.rootTitle ||
+    marketReviewPayload?.title ||
+    meta?.stockName ||
+    'Market Review';
   const structuredContent = useMemo(
     () => stripTopHeading(content, displayTitle),
     [content, displayTitle],
   );
-  const sections = useMemo(
-    () => {
-      const payloadSections = getPayloadSections(marketReviewPayload);
-      return payloadSections.length > 0 ? payloadSections : splitMarketReviewSections(structuredContent);
-    },
-    [marketReviewPayload, structuredContent],
-  );
+  const sections = useMemo(() => {
+    const payloadSections = getPayloadSections(marketReviewPayload);
+    return payloadSections.length > 0
+      ? payloadSections
+      : splitMarketReviewSections(structuredContent);
+  }, [marketReviewPayload, structuredContent]);
   const structuredMarketData = useMemo(
     () => getStructuredMarketData(marketReviewPayload),
     [marketReviewPayload],
@@ -308,7 +347,8 @@ export const MarketReviewReportView: React.FC<MarketReviewReportViewProps> = ({
 
     let isMounted = true;
 
-    historyApi.getMarkdown(recordId)
+    historyApi
+      .getMarkdown(recordId)
       .then((markdownContent) => {
         if (isMounted) {
           setLoadedMarkdown({ recordId, content: markdownContent });
@@ -329,44 +369,51 @@ export const MarketReviewReportView: React.FC<MarketReviewReportViewProps> = ({
     };
   }, [hasStructuredContent, providedContent, recordId, text.loadReportFailed]);
 
-  const handleCopy = useCallback(async (type: CopyType) => {
-    if (!content) {
-      return;
-    }
-    try {
-      const value = type === 'markdown' ? content : markdownToPlainText(content);
-      await navigator.clipboard.writeText(value);
-      setCopiedType(type);
-      window.setTimeout(() => setCopiedType(null), 2000);
-    } catch (err) {
-      console.error('Copy failed:', err);
-    }
-  }, [content]);
+  const handleCopy = useCallback(
+    async (type: CopyType) => {
+      if (!content) {
+        return;
+      }
+      try {
+        const value = type === 'markdown' ? content : markdownToPlainText(content);
+        await navigator.clipboard.writeText(value);
+        setCopiedType(type);
+        window.setTimeout(() => setCopiedType(null), 2000);
+      } catch (err) {
+        console.error('Copy failed:', err);
+      }
+    },
+    [content],
+  );
 
-  const insightCards = useMemo(() => [
-    {
-      icon: FileText,
-      label: marketReviewText.reviewSummary,
-      value: summary?.analysisSummary || marketReviewText.noReviewSummary,
-    },
-    {
-      icon: Gauge,
-      label: text.marketSentiment,
-      value: summary?.sentimentScore !== undefined
-        ? `${summary.sentimentScore} / 100`
-        : marketReviewText.noSentimentScore,
-    },
-    {
-      icon: Layers,
-      label: marketReviewText.rotationAndFunds,
-      value: summary?.operationAdvice || marketReviewText.noRotationView,
-    },
-    {
-      icon: ShieldAlert,
-      label: marketReviewText.riskAndWatch,
-      value: summary?.trendPrediction || marketReviewText.noRiskWatch,
-    },
-  ], [marketReviewText, summary, text.marketSentiment]);
+  const insightCards = useMemo(
+    () => [
+      {
+        icon: FileText,
+        label: marketReviewText.reviewSummary,
+        value: summary?.analysisSummary || marketReviewText.noReviewSummary,
+      },
+      {
+        icon: Gauge,
+        label: text.marketSentiment,
+        value:
+          summary?.sentimentScore !== undefined
+            ? `${summary.sentimentScore} / 100`
+            : marketReviewText.noSentimentScore,
+      },
+      {
+        icon: Layers,
+        label: marketReviewText.rotationAndFunds,
+        value: summary?.operationAdvice || marketReviewText.noRotationView,
+      },
+      {
+        icon: ShieldAlert,
+        label: marketReviewText.riskAndWatch,
+        value: summary?.trendPrediction || marketReviewText.noRiskWatch,
+      },
+    ],
+    [marketReviewText, summary, text.marketSentiment],
+  );
 
   return (
     <div className={`animate-fade-in space-y-4 pb-8 ${className}`}>
@@ -413,8 +460,18 @@ export const MarketReviewReportView: React.FC<MarketReviewReportViewProps> = ({
                   aria-label={text.copyMarkdownSource}
                 >
                   {copiedType === 'markdown' ? (
-                    <svg className="h-5 w-5 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    <svg
+                      className="h-5 w-5 text-success"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M5 13l4 4L19 7"
+                      />
                     </svg>
                   ) : (
                     <Clipboard className="h-5 w-5" aria-hidden="true" />
@@ -432,8 +489,18 @@ export const MarketReviewReportView: React.FC<MarketReviewReportViewProps> = ({
                   aria-label={text.copyPlainText}
                 >
                   {copiedType === 'text' ? (
-                    <svg className="h-5 w-5 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    <svg
+                      className="h-5 w-5 text-success"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M5 13l4 4L19 7"
+                      />
                     </svg>
                   ) : (
                     <FileText className="h-5 w-5" aria-hidden="true" />
@@ -469,7 +536,9 @@ export const MarketReviewReportView: React.FC<MarketReviewReportViewProps> = ({
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <BarChart3 className="h-4 w-4" aria-hidden="true" />
             </span>
-            <h3 className="text-base font-semibold text-foreground">{marketReviewText.structuredMarketData}</h3>
+            <h3 className="text-base font-semibold text-foreground">
+              {marketReviewText.structuredMarketData}
+            </h3>
           </div>
           <div className="space-y-5">
             {structuredMarketData.map((marketData) => (
@@ -481,22 +550,28 @@ export const MarketReviewReportView: React.FC<MarketReviewReportViewProps> = ({
                   <div className="grid grid-cols-2 gap-2 text-sm md:grid-cols-4">
                     <div className="rounded-lg border border-subtle p-3">
                       <p className="label-uppercase">{marketReviewText.advancers}</p>
-                      <p className="mt-1 font-semibold text-foreground">{marketData.breadth.upCount ?? '-'}</p>
+                      <p className="mt-1 font-semibold text-foreground">
+                        {marketData.breadth.upCount ?? '-'}
+                      </p>
                     </div>
                     <div className="rounded-lg border border-subtle p-3">
                       <p className="label-uppercase">{marketReviewText.decliners}</p>
-                      <p className="mt-1 font-semibold text-foreground">{marketData.breadth.downCount ?? '-'}</p>
+                      <p className="mt-1 font-semibold text-foreground">
+                        {marketData.breadth.downCount ?? '-'}
+                      </p>
                     </div>
                     <div className="rounded-lg border border-subtle p-3">
                       <p className="label-uppercase">{marketReviewText.limitUpDown}</p>
                       <p className="mt-1 font-semibold text-foreground">
-                        {marketData.breadth.limitUpCount ?? '-'} / {marketData.breadth.limitDownCount ?? '-'}
+                        {marketData.breadth.limitUpCount ?? '-'} /{' '}
+                        {marketData.breadth.limitDownCount ?? '-'}
                       </p>
                     </div>
                     <div className="rounded-lg border border-subtle p-3">
                       <p className="label-uppercase">{marketReviewText.turnover}</p>
                       <p className="mt-1 font-semibold text-foreground">
-                        {marketData.breadth.totalAmount ?? '-'} {marketData.breadth.turnoverUnit || ''}
+                        {marketData.breadth.totalAmount ?? '-'}{' '}
+                        {marketData.breadth.turnoverUnit || ''}
                       </p>
                     </div>
                   </div>
@@ -518,9 +593,15 @@ export const MarketReviewReportView: React.FC<MarketReviewReportViewProps> = ({
                         {marketData.indices.map((index) => (
                           <tr key={index.code || index.name}>
                             <td className="px-2 py-2 font-medium text-foreground">{index.name}</td>
-                            <td className="px-2 py-2 text-secondary-text">{index.current ?? '-'}</td>
-                            <td className="px-2 py-2 text-secondary-text">{index.changePct !== undefined ? `${index.changePct}%` : '-'}</td>
-                            <td className="px-2 py-2 text-secondary-text">{index.high ?? '-'} / {index.low ?? '-'}</td>
+                            <td className="px-2 py-2 text-secondary-text">
+                              {index.current ?? '-'}
+                            </td>
+                            <td className="px-2 py-2 text-secondary-text">
+                              {index.changePct !== undefined ? `${index.changePct}%` : '-'}
+                            </td>
+                            <td className="px-2 py-2 text-secondary-text">
+                              {index.high ?? '-'} / {index.low ?? '-'}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -559,10 +640,7 @@ export const MarketReviewReportView: React.FC<MarketReviewReportViewProps> = ({
                 </span>
                 <h3 className="text-base font-semibold text-foreground">{title}</h3>
               </div>
-              <ReportMarkdownBody
-                content={sectionContent}
-                className="market-review-markdown"
-              />
+              <ReportMarkdownBody content={sectionContent} className="market-review-markdown" />
             </Card>
           ))}
         </div>

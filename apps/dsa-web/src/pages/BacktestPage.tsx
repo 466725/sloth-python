@@ -4,7 +4,15 @@ import { Check, Minus, X } from 'lucide-react';
 import { backtestApi } from '../api/backtest';
 import type { ParsedApiError } from '../api/error';
 import { getParsedApiError } from '../api/error';
-import { ApiErrorAlert, Card, Badge, EmptyState, Pagination, StatusDot, Tooltip } from '../components/common';
+import {
+  ApiErrorAlert,
+  Card,
+  Badge,
+  EmptyState,
+  Pagination,
+  StatusDot,
+  Tooltip,
+} from '../components/common';
 import { useUiLanguage } from '../contexts/UiLanguageContext';
 import { formatUiText, type UiLanguage } from '../i18n/uiText';
 import {
@@ -41,12 +49,13 @@ function pct(value?: number | null): string {
 function phaseLabel(row: BacktestResultItem, language: UiLanguage): string {
   const label = getMarketPhaseSummaryLabel(row.marketPhaseSummary, language);
   if (label) {
-    return label
-      .replace('市场阶段: ', '')
-      .replace('市场阶段：', '')
-      .replace('Market phase: ', '');
+    return label.replace('市场阶段: ', '').replace('市场阶段：', '').replace('Market phase: ', '');
   }
-  return (row.marketPhase ? BACKTEST_PHASE_LABELS[language][row.marketPhase] : undefined) || row.marketPhase || '--';
+  return (
+    (row.marketPhase ? BACKTEST_PHASE_LABELS[language][row.marketPhase] : undefined) ||
+    row.marketPhase ||
+    '--'
+  );
 }
 
 function labelFromMap(value: string | null | undefined, labels: Record<string, string>): string {
@@ -59,9 +68,17 @@ function outcomeBadge(outcome: string | undefined, language: UiLanguage) {
   if (!outcome) return <Badge variant="default">--</Badge>;
   switch (outcome) {
     case 'win':
-      return <Badge variant="success" glow>{labels.win}</Badge>;
+      return (
+        <Badge variant="success" glow>
+          {labels.win}
+        </Badge>
+      );
     case 'loss':
-      return <Badge variant="danger" glow>{labels.loss}</Badge>;
+      return (
+        <Badge variant="danger" glow>
+          {labels.loss}
+        </Badge>
+      );
     case 'neutral':
       return <Badge variant="warning">{labels.neutral}</Badge>;
     default:
@@ -101,10 +118,7 @@ function actualMovementBadge(movement: string | null | undefined, language: UiLa
 function boolIcon(value: boolean | null | undefined, text: BacktestText) {
   if (value === true) {
     return (
-      <span
-        className="backtest-status-chip backtest-status-chip-success"
-        aria-label={text.yes}
-      >
+      <span className="backtest-status-chip backtest-status-chip-success" aria-label={text.yes}>
         <StatusDot tone="success" className="backtest-status-chip-dot" />
         <Check className="h-3.5 w-3.5" />
       </span>
@@ -113,10 +127,7 @@ function boolIcon(value: boolean | null | undefined, text: BacktestText) {
 
   if (value === false) {
     return (
-      <span
-        className="backtest-status-chip backtest-status-chip-danger"
-        aria-label={text.no}
-      >
+      <span className="backtest-status-chip backtest-status-chip-danger" aria-label={text.no}>
         <StatusDot tone="danger" className="backtest-status-chip-dot" />
         <X className="h-3.5 w-3.5" />
       </span>
@@ -124,10 +135,7 @@ function boolIcon(value: boolean | null | undefined, text: BacktestText) {
   }
 
   return (
-    <span
-      className="backtest-status-chip backtest-status-chip-neutral"
-      aria-label={text.unknown}
-    >
+    <span className="backtest-status-chip backtest-status-chip-neutral" aria-label={text.unknown}>
       <StatusDot tone="neutral" className="backtest-status-chip-dot" />
       <Minus className="h-3.5 w-3.5" />
     </span>
@@ -136,7 +144,11 @@ function boolIcon(value: boolean | null | undefined, text: BacktestText) {
 
 // ============ Metric Row ============
 
-const MetricRow: React.FC<{ label: string; value: string; accent?: boolean }> = ({ label, value, accent }) => (
+const MetricRow: React.FC<{ label: string; value: string; accent?: boolean }> = ({
+  label,
+  value,
+  accent,
+}) => (
   <div className="backtest-metric-row">
     <span className="label">{label}</span>
     <span className={`value ${accent ? 'accent' : ''}`}>{value}</span>
@@ -161,7 +173,11 @@ function phaseBreakdownText(metrics: PerformanceMetrics, language: UiLanguage): 
 
 // ============ Performance Card ============
 
-const PerformanceCard: React.FC<{ metrics: PerformanceMetrics; title: string; language: UiLanguage }> = ({ metrics, title, language }) => {
+const PerformanceCard: React.FC<{
+  metrics: PerformanceMetrics;
+  title: string;
+  language: UiLanguage;
+}> = ({ metrics, title, language }) => {
   const text = BACKTEST_TEXT[language];
   const phaseText = phaseBreakdownText(metrics, language);
   return (
@@ -175,7 +191,10 @@ const PerformanceCard: React.FC<{ metrics: PerformanceMetrics; title: string; la
       <MetricRow label={text.avgStockReturn} value={pct(metrics.avgStockReturnPct)} />
       <MetricRow label={text.stopLossTriggerRate} value={pct(metrics.stopLossTriggerRate)} />
       <MetricRow label={text.takeProfitTriggerRate} value={pct(metrics.takeProfitTriggerRate)} />
-      <MetricRow label={text.avgDaysToFirstHit} value={metrics.avgDaysToFirstHit != null ? metrics.avgDaysToFirstHit.toFixed(1) : '--'} />
+      <MetricRow
+        label={text.avgDaysToFirstHit}
+        value={metrics.avgDaysToFirstHit != null ? metrics.avgDaysToFirstHit.toFixed(1) : '--'}
+      />
       <div className="backtest-metric-footer">
         <span className="text-xs text-muted-text">{text.evaluationCount}</span>
         <span className="text-xs text-secondary-text font-mono">
@@ -203,18 +222,31 @@ const PerformanceCard: React.FC<{ metrics: PerformanceMetrics; title: string; la
 
 // ============ Run Summary ============
 
-const RunSummary: React.FC<{ data: BacktestRunResponse; language: UiLanguage }> = ({ data, language }) => {
+const RunSummary: React.FC<{ data: BacktestRunResponse; language: UiLanguage }> = ({
+  data,
+  language,
+}) => {
   const text = BACKTEST_TEXT[language];
   return (
-  <div className="backtest-summary animate-fade-in">
-    <span className="label">{text.processed} <span className="value">{data.processed}</span></span>
-    <span className="label">{text.saved} <span className="value primary">{data.saved}</span></span>
-    <span className="label">{text.completed} <span className="value success">{data.completed}</span></span>
-    <span className="label">{text.insufficient} <span className="value warning">{data.insufficient}</span></span>
-    {data.errors > 0 && (
-      <span className="label">{text.errors} <span className="value danger">{data.errors}</span></span>
-    )}
-  </div>
+    <div className="backtest-summary animate-fade-in">
+      <span className="label">
+        {text.processed} <span className="value">{data.processed}</span>
+      </span>
+      <span className="label">
+        {text.saved} <span className="value primary">{data.saved}</span>
+      </span>
+      <span className="label">
+        {text.completed} <span className="value success">{data.completed}</span>
+      </span>
+      <span className="label">
+        {text.insufficient} <span className="value warning">{data.insufficient}</span>
+      </span>
+      {data.errors > 0 && (
+        <span className="label">
+          {text.errors} <span className="value danger">{data.errors}</span>
+        </span>
+      )}
+    </div>
   );
 };
 
@@ -259,74 +291,80 @@ const BacktestPage: React.FC = () => {
   const showNextDayActualColumns = isNextDayValidation;
 
   // Fetch results
-  const fetchResults = useCallback(async (
-    page = 1,
-    code?: string,
-    windowDays?: number,
-    startDate?: string,
-    endDate?: string,
-    phase?: BacktestPhaseFilter,
-  ) => {
-    setIsLoadingResults(true);
-    try {
-      const response = await backtestApi.getResults({
-        code: code || undefined,
-        evalWindowDays: windowDays,
-        analysisDateFrom: startDate || undefined,
-        analysisDateTo: endDate || undefined,
-        analysisPhase: phase && phase !== 'all' ? phase : undefined,
-        page,
-        limit: pageSize,
-      });
-      setResults(response.items);
-      setTotalResults(response.total);
-      setCurrentPage(response.page);
-      setPageError(null);
-    } catch (err) {
-      console.error('Failed to fetch backtest results:', err);
-      setPageError(getParsedApiError(err));
-    } finally {
-      setIsLoadingResults(false);
-    }
-  }, []);
+  const fetchResults = useCallback(
+    async (
+      page = 1,
+      code?: string,
+      windowDays?: number,
+      startDate?: string,
+      endDate?: string,
+      phase?: BacktestPhaseFilter,
+    ) => {
+      setIsLoadingResults(true);
+      try {
+        const response = await backtestApi.getResults({
+          code: code || undefined,
+          evalWindowDays: windowDays,
+          analysisDateFrom: startDate || undefined,
+          analysisDateTo: endDate || undefined,
+          analysisPhase: phase && phase !== 'all' ? phase : undefined,
+          page,
+          limit: pageSize,
+        });
+        setResults(response.items);
+        setTotalResults(response.total);
+        setCurrentPage(response.page);
+        setPageError(null);
+      } catch (err) {
+        console.error('Failed to fetch backtest results:', err);
+        setPageError(getParsedApiError(err));
+      } finally {
+        setIsLoadingResults(false);
+      }
+    },
+    [],
+  );
 
   // Fetch performance
-  const fetchPerformance = useCallback(async (
-    code?: string,
-    windowDays?: number,
-    startDate?: string,
-    endDate?: string,
-    phase?: BacktestPhaseFilter,
-  ) => {
-    setIsLoadingPerf(true);
-    try {
-      const overall = await backtestApi.getOverallPerformance({
-        evalWindowDays: windowDays,
-        analysisDateFrom: startDate || undefined,
-        analysisDateTo: endDate || undefined,
-        analysisPhase: phase && phase !== 'all' ? phase : undefined,
-      });
-      setOverallPerf(overall);
-
-      if (code) {
-        const stock = await backtestApi.getStockPerformance(code, {
+  const fetchPerformance = useCallback(
+    async (
+      code?: string,
+      windowDays?: number,
+      startDate?: string,
+      endDate?: string,
+      phase?: BacktestPhaseFilter,
+    ) => {
+      setIsLoadingPerf(true);
+      try {
+        const overall = await backtestApi.getOverallPerformance({
           evalWindowDays: windowDays,
           analysisDateFrom: startDate || undefined,
           analysisDateTo: endDate || undefined,
           analysisPhase: phase && phase !== 'all' ? phase : undefined,
         });
-        setStockPerf(stock);
-      } else {
-        setStockPerf(null);
+        setOverallPerf(overall);
+
+        if (code) {
+          const stock = await backtestApi.getStockPerformance(code, {
+            evalWindowDays: windowDays,
+            analysisDateFrom: startDate || undefined,
+            analysisDateTo: endDate || undefined,
+            analysisPhase: phase && phase !== 'all' ? phase : undefined,
+          });
+          setStockPerf(stock);
+        } else {
+          setStockPerf(null);
+        }
+        setPageError(null);
+      } catch (err) {
+        console.error('Failed to fetch performance:', err);
+        setPageError(getParsedApiError(err));
+      } finally {
+        setIsLoadingPerf(false);
       }
-      setPageError(null);
-    } catch (err) {
-      console.error('Failed to fetch performance:', err);
-      setPageError(getParsedApiError(err));
-    } finally {
-      setIsLoadingPerf(false);
-    }
-  }, []);
+    },
+    [],
+  );
 
   // Initial load — fetch performance first, then filter results by its window
   useEffect(() => {
@@ -360,8 +398,21 @@ const BacktestPage: React.FC = () => {
       });
       setRunResult(response);
       // Refresh data with same eval_window_days
-      fetchResults(1, codeFilter.trim() || undefined, evalWindowDays, analysisDateFrom, analysisDateTo, phaseFilter);
-      fetchPerformance(codeFilter.trim() || undefined, evalWindowDays, analysisDateFrom, analysisDateTo, phaseFilter);
+      fetchResults(
+        1,
+        codeFilter.trim() || undefined,
+        evalWindowDays,
+        analysisDateFrom,
+        analysisDateTo,
+        phaseFilter,
+      );
+      fetchPerformance(
+        codeFilter.trim() || undefined,
+        evalWindowDays,
+        analysisDateFrom,
+        analysisDateTo,
+        phaseFilter,
+      );
     } catch (err) {
       setRunError(getParsedApiError(err));
     } finally {
@@ -396,7 +447,14 @@ const BacktestPage: React.FC = () => {
   const totalPages = Math.ceil(totalResults / pageSize);
   const handlePageChange = (page: number) => {
     const windowDays = evalDays ? parseInt(evalDays, 10) : undefined;
-    fetchResults(page, codeFilter.trim() || undefined, windowDays, analysisDateFrom, analysisDateTo, phaseFilter);
+    fetchResults(
+      page,
+      codeFilter.trim() || undefined,
+      windowDays,
+      analysisDateFrom,
+      analysisDateTo,
+      phaseFilter,
+    );
   };
 
   return (
@@ -445,7 +503,9 @@ const BacktestPage: React.FC = () => {
               className={`${BACKTEST_COMPACT_INPUT_CLASS} w-28`}
             >
               {phaseFilterOptions.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
               ))}
             </select>
           </div>
@@ -500,8 +560,19 @@ const BacktestPage: React.FC = () => {
             {isRunning ? (
               <>
                 <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  />
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  />
                 </svg>
                 {text.running}
               </>
@@ -515,13 +586,9 @@ const BacktestPage: React.FC = () => {
             <RunSummary data={runResult} language={language} />
           </div>
         )}
-        {runError && (
-          <ApiErrorAlert error={runError} className="mt-2 max-w-4xl" />
-        )}
+        {runError && <ApiErrorAlert error={runError} className="mt-2 max-w-4xl" />}
         <p className="mt-2 text-xs text-muted-text">
-          {isNextDayValidation
-            ? text.oneDayModeDescription
-            : text.windowModeDescription}
+          {isNextDayValidation ? text.oneDayModeDescription : text.windowModeDescription}
         </p>
       </header>
 
@@ -534,7 +601,11 @@ const BacktestPage: React.FC = () => {
               <div className="backtest-spinner sm" />
             </div>
           ) : overallPerf ? (
-            <PerformanceCard metrics={overallPerf} title={text.overallPerformance} language={language} />
+            <PerformanceCard
+              metrics={overallPerf}
+              title={text.overallPerformance}
+              language={language}
+            />
           ) : (
             <EmptyState
               title={text.noMetricsTitle}
@@ -544,15 +615,17 @@ const BacktestPage: React.FC = () => {
           )}
 
           {stockPerf && (
-            <PerformanceCard metrics={stockPerf} title={`${stockPerf.code || codeFilter}`} language={language} />
+            <PerformanceCard
+              metrics={stockPerf}
+              title={`${stockPerf.code || codeFilter}`}
+              language={language}
+            />
           )}
         </div>
 
         {/* Right content - Results table */}
         <section className="min-h-0 flex-1 overflow-y-auto">
-          {pageError ? (
-            <ApiErrorAlert error={pageError} className="mb-3" />
-          ) : null}
+          {pageError ? <ApiErrorAlert error={pageError} className="mb-3" /> : null}
           {isLoadingResults ? (
             <div className="flex flex-col items-center justify-center h-64">
               <div className="backtest-spinner md" />
@@ -563,23 +636,38 @@ const BacktestPage: React.FC = () => {
               title={text.noResultsTitle}
               description={text.noResultsDescription}
               className="backtest-empty-state border-dashed"
-              icon={(
+              icon={
                 <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={1.5}
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                  />
                 </svg>
-              )}
+              }
             />
           ) : (
             <div className="animate-fade-in">
               <div className="backtest-table-toolbar">
                 <div className="backtest-table-toolbar-meta">
-                  <span className="label-uppercase">{isNextDayValidation ? text.nextDayValidation : text.resultSet}</span>
+                  <span className="label-uppercase">
+                    {isNextDayValidation ? text.nextDayValidation : text.resultSet}
+                  </span>
                   <span className="text-xs text-secondary-text">
-                    {codeFilter.trim() ? formatUiText(text.filteredStock, { code: codeFilter.trim() }) : text.allStocks}
+                    {codeFilter.trim()
+                      ? formatUiText(text.filteredStock, { code: codeFilter.trim() })
+                      : text.allStocks}
                     {evalDays ? ` · ${formatUiText(text.dayWindow, { days: evalDays })}` : ''}
-                    {phaseFilter !== 'all' ? ` · ${phaseFilterOptions.find((item) => item.value === phaseFilter)?.label ?? phaseFilter}` : ''}
-                    {analysisDateFrom ? ` · ${formatUiText(text.fromDate, { date: analysisDateFrom })}` : ''}
-                    {analysisDateTo ? ` · ${formatUiText(text.toDate, { date: analysisDateTo })}` : ''}
+                    {phaseFilter !== 'all'
+                      ? ` · ${phaseFilterOptions.find((item) => item.value === phaseFilter)?.label ?? phaseFilter}`
+                      : ''}
+                    {analysisDateFrom
+                      ? ` · ${formatUiText(text.fromDate, { date: analysisDateFrom })}`
+                      : ''}
+                    {analysisDateTo
+                      ? ` · ${formatUiText(text.toDate, { date: analysisDateTo })}`
+                      : ''}
                   </span>
                 </div>
                 <span className="backtest-table-scroll-hint">{text.scrollHint}</span>
@@ -604,36 +692,51 @@ const BacktestPage: React.FC = () => {
                   </thead>
                   <tbody>
                     {results.map((row) => {
-                      const actionLabel = getDecisionActionLabel(row.action, row.actionLabel, null, null, actionLabels);
-                      const predictionParts = [actionLabel, row.trendPrediction, row.operationAdvice]
-                        .filter((part): part is string => Boolean(part));
+                      const actionLabel = getDecisionActionLabel(
+                        row.action,
+                        row.actionLabel,
+                        null,
+                        null,
+                        actionLabels,
+                      );
+                      const predictionParts = [
+                        actionLabel,
+                        row.trendPrediction,
+                        row.operationAdvice,
+                      ].filter((part): part is string => Boolean(part));
 
                       return (
-                        <tr
-                          key={row.analysisHistoryId}
-                          className="backtest-table-row"
-                        >
+                        <tr key={row.analysisHistoryId} className="backtest-table-row">
                           <td className="backtest-table-cell backtest-table-code">
                             <div className="flex flex-col">
                               <span>{row.code}</span>
-                              <span className="text-xs text-muted-text">{row.stockName || '--'}</span>
+                              <span className="text-xs text-muted-text">
+                                {row.stockName || '--'}
+                              </span>
                             </div>
                           </td>
-                          <td className="backtest-table-cell text-secondary-text">{row.analysisDate || '--'}</td>
-                          <td className="backtest-table-cell text-secondary-text">{phaseLabel(row, language)}</td>
+                          <td className="backtest-table-cell text-secondary-text">
+                            {row.analysisDate || '--'}
+                          </td>
+                          <td className="backtest-table-cell text-secondary-text">
+                            {phaseLabel(row, language)}
+                          </td>
                           <td className="backtest-table-cell max-w-[220px] text-foreground">
                             {predictionParts.length ? (
-                              <Tooltip
-                                content={predictionParts.join(' / ')}
-                                focusable
-                              >
+                              <Tooltip content={predictionParts.join(' / ')} focusable>
                                 <div className="flex flex-col gap-1">
-                                  <span className="block truncate">{actionLabel || row.trendPrediction || '--'}</span>
+                                  <span className="block truncate">
+                                    {actionLabel || row.trendPrediction || '--'}
+                                  </span>
                                   {actionLabel && row.trendPrediction && (
-                                    <span className="block truncate text-xs text-secondary-text">{row.trendPrediction}</span>
+                                    <span className="block truncate text-xs text-secondary-text">
+                                      {row.trendPrediction}
+                                    </span>
                                   )}
                                   {row.operationAdvice && (
-                                    <span className="block truncate text-xs text-secondary-text">{row.operationAdvice}</span>
+                                    <span className="block truncate text-xs text-secondary-text">
+                                      {row.operationAdvice}
+                                    </span>
                                   )}
                                 </div>
                               </Tooltip>
@@ -644,11 +747,17 @@ const BacktestPage: React.FC = () => {
                           <td className="backtest-table-cell">
                             <div className="flex items-center gap-2">
                               {actualMovementBadge(row.actualMovement, language)}
-                              <span className={
-                                row.actualReturnPct != null
-                                  ? row.actualReturnPct > 0 ? 'text-success' : row.actualReturnPct < 0 ? 'text-danger' : 'text-secondary-text'
-                                  : 'text-muted-text'
-                              }>
+                              <span
+                                className={
+                                  row.actualReturnPct != null
+                                    ? row.actualReturnPct > 0
+                                      ? 'text-success'
+                                      : row.actualReturnPct < 0
+                                        ? 'text-danger'
+                                        : 'text-secondary-text'
+                                    : 'text-muted-text'
+                                }
+                              >
                                 {pct(row.actualReturnPct)}
                               </span>
                             </div>
@@ -657,12 +766,21 @@ const BacktestPage: React.FC = () => {
                             <span className="flex items-center gap-2">
                               {boolIcon(row.directionCorrect, text)}
                               <span className="text-muted-text">
-                                {row.directionExpected ? labelFromMap(row.directionExpected, BACKTEST_DIRECTION_EXPECTED_LABELS[language]) : ''}
+                                {row.directionExpected
+                                  ? labelFromMap(
+                                      row.directionExpected,
+                                      BACKTEST_DIRECTION_EXPECTED_LABELS[language],
+                                    )
+                                  : ''}
                               </span>
                             </span>
                           </td>
-                          <td className="backtest-table-cell">{outcomeBadge(row.outcome, language)}</td>
-                          <td className="backtest-table-cell">{statusBadge(row.evalStatus, language)}</td>
+                          <td className="backtest-table-cell">
+                            {outcomeBadge(row.outcome, language)}
+                          </td>
+                          <td className="backtest-table-cell">
+                            {statusBadge(row.evalStatus, language)}
+                          </td>
                         </tr>
                       );
                     })}
@@ -680,7 +798,11 @@ const BacktestPage: React.FC = () => {
               </div>
 
               <p className="text-xs text-muted-text text-center mt-2">
-                {formatUiText(text.totalPage, { total: totalResults, page: currentPage, pages: Math.max(totalPages, 1) })}
+                {formatUiText(text.totalPage, {
+                  total: totalResults,
+                  page: currentPage,
+                  pages: Math.max(totalPages, 1),
+                })}
               </p>
             </div>
           )}

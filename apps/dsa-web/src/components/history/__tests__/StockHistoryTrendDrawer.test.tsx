@@ -63,7 +63,12 @@ describe('StockHistoryTrendDrawer', () => {
     const rows = screen.getAllByRole('row').slice(1);
     fireEvent.click(rows[1]);
     expect(rows[1]).toHaveClass('bg-primary/10');
-    rerender(<StockHistoryTrendDrawer {...props} report={{ ...report, meta: { ...report.meta, id: 3 } }} />);
+    rerender(
+      <StockHistoryTrendDrawer
+        {...props}
+        report={{ ...report, meta: { ...report.meta, id: 3 } }}
+      />,
+    );
     expect(rows[1]).not.toHaveClass('bg-primary/10');
     rerender(<StockHistoryTrendDrawer {...props} report={report} />);
     expect(rows[0]).toHaveClass('bg-primary/10');

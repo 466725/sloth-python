@@ -74,12 +74,11 @@ export function resolveWebBuildInfo({
   };
 }
 
-const runtimePackageVersion = typeof __APP_PACKAGE_VERSION__ === 'string'
-  ? __APP_PACKAGE_VERSION__.trim()
-  : PLACEHOLDER_WEB_VERSION;
-const runtimeBuildTime = typeof __APP_BUILD_TIME__ === 'string'
-  ? __APP_BUILD_TIME__.trim()
-  : '';
+const runtimePackageVersion =
+  typeof __APP_PACKAGE_VERSION__ === 'string'
+    ? __APP_PACKAGE_VERSION__.trim()
+    : PLACEHOLDER_WEB_VERSION;
+const runtimeBuildTime = typeof __APP_BUILD_TIME__ === 'string' ? __APP_BUILD_TIME__.trim() : '';
 
 export const WEB_BUILD_INFO = resolveWebBuildInfo({
   packageVersion: runtimePackageVersion,

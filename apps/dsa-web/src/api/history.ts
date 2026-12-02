@@ -37,12 +37,14 @@ export const historyApi = {
       params: queryParams,
     });
 
-    const data = toCamelCase<{ total: number; page: number; limit: number; items: HistoryItem[] }>(response.data);
+    const data = toCamelCase<{ total: number; page: number; limit: number; items: HistoryItem[] }>(
+      response.data,
+    );
     return {
       total: data.total,
       page: data.page,
       limit: data.limit,
-      items: data.items.map(item => toCamelCase<HistoryItem>(item)),
+      items: data.items.map((item) => toCamelCase<HistoryItem>(item)),
     };
   },
 
@@ -61,14 +63,17 @@ export const historyApi = {
    * @param limit 返回数量限制
    */
   getNews: async (recordId: number, limit = 20): Promise<NewsIntelResponse> => {
-    const response = await apiClient.get<Record<string, unknown>>(`/api/v1/history/${recordId}/news`, {
-      params: { limit },
-    });
+    const response = await apiClient.get<Record<string, unknown>>(
+      `/api/v1/history/${recordId}/news`,
+      {
+        params: { limit },
+      },
+    );
 
     const data = toCamelCase<NewsIntelResponse>(response.data);
     return {
       total: data.total,
-      items: (data.items || []).map(item => toCamelCase<NewsIntelItem>(item)),
+      items: (data.items || []).map((item) => toCamelCase<NewsIntelItem>(item)),
     };
   },
 
@@ -78,7 +83,9 @@ export const historyApi = {
    * @returns Markdown 格式的完整报告内容
    */
   getMarkdown: async (recordId: number): Promise<string> => {
-    const response = await apiClient.get<{ content: string }>(`/api/v1/history/${recordId}/markdown`);
+    const response = await apiClient.get<{ content: string }>(
+      `/api/v1/history/${recordId}/markdown`,
+    );
     return response.data.content;
   },
 
@@ -87,7 +94,9 @@ export const historyApi = {
    * @param recordId 分析历史记录主键 ID
    */
   getDiagnostics: async (recordId: number): Promise<RunDiagnosticSummary> => {
-    const response = await apiClient.get<Record<string, unknown>>(`/api/v1/history/${recordId}/diagnostics`);
+    const response = await apiClient.get<Record<string, unknown>>(
+      `/api/v1/history/${recordId}/diagnostics`,
+    );
     return toCamelCase<RunDiagnosticSummary>(response.data);
   },
 
@@ -96,7 +105,9 @@ export const historyApi = {
    * @param recordId 分析历史记录主键 ID
    */
   getRecordFlow: async (recordId: number): Promise<RunFlowSnapshot> => {
-    const response = await apiClient.get<Record<string, unknown>>(`/api/v1/history/${recordId}/flow`);
+    const response = await apiClient.get<Record<string, unknown>>(
+      `/api/v1/history/${recordId}/flow`,
+    );
     return toCamelCase<RunFlowSnapshot>(response.data);
   },
 
@@ -117,18 +128,22 @@ export const historyApi = {
    * @param stockCode 股票代码
    */
   deleteByCode: async (stockCode: string): Promise<{ deleted: number }> => {
-    const response = await apiClient.delete<Record<string, unknown>>(`/api/v1/history/by-code/${encodeURIComponent(stockCode)}`);
+    const response = await apiClient.delete<Record<string, unknown>>(
+      `/api/v1/history/by-code/${encodeURIComponent(stockCode)}`,
+    );
     return toCamelCase<{ deleted: number }>(response.data);
   },
 
   /**
    * 获取个股栏列表（不重复个股，不包含大盘复盘）
    */
-  getStockBarList: async (params: {
-    startDate?: string;
-    endDate?: string;
-    limit?: number;
-  } = {}): Promise<StockBarResponse> => {
+  getStockBarList: async (
+    params: {
+      startDate?: string;
+      endDate?: string;
+      limit?: number;
+    } = {},
+  ): Promise<StockBarResponse> => {
     const queryParams: Record<string, string | number> = {};
     if (params.startDate) queryParams.start_date = params.startDate;
     if (params.endDate) queryParams.end_date = params.endDate;
@@ -141,7 +156,9 @@ export const historyApi = {
     const data = toCamelCase<{ total: number; items: unknown[] }>(response.data);
     return {
       total: data.total,
-      items: data.items.map(item => toCamelCase<Record<string, unknown>>(item) as unknown as typeof data.items[0]),
+      items: data.items.map(
+        (item) => toCamelCase<Record<string, unknown>>(item) as unknown as (typeof data.items)[0],
+      ),
     } as StockBarResponse;
   },
 };
