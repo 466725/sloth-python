@@ -4,6 +4,7 @@ uv := "uv"
 web_dir := join("apps", "dsa-web")
 playwright_dir := join("apps", "dsa-web-playwright-tests")
 cypress_dir := join("apps", "dsa-web-cypress-tests")
+compose_file := join("docker", "docker-compose.yml")
 ui_state_dir := join(justfile_directory(), ".pytest_cache", "just", uuid())
 
 # List available commands.
@@ -51,6 +52,11 @@ _setup-cypress:
 # Build the frontend into the backend's configured static-assets directory.
 build:
     npm --prefix "{{ web_dir }}" run build
+
+# Rebuild the app images without cache and start both services in the background.
+docker-rebuild:
+    docker compose -f "{{ compose_file }}" build --no-cache server analyzer
+    docker compose -f "{{ compose_file }}" up -d server analyzer
 
 # Set up and launch the built DSA Web/API app; Ctrl+C stops it.
 dsa host="127.0.0.1" port="8000": setup-python setup-web build

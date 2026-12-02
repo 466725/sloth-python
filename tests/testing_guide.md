@@ -53,6 +53,7 @@ manually started backend are not required for this test selection.
 | `just dev-api` / `just dev-web` | Run backend reload and Vite development servers in separate terminals after setup |
 | `just analyze --help` | Show the existing DSA CLI options; arguments are forwarded to `main.py` |
 | `just build` | Build/type-check the frontend into the backend's configured static-assets directory |
+| `just docker-rebuild` | Rebuild server and analyzer images without cache, then start both in the background |
 | `just test` | All configured DSA test suites, without reinstalling npm packages |
 | `just test-unit` | All `tests/unit` tests, including unmarked unittest cases |
 | `just test-api` | `tests/pytest_tests/api_suites`: isolated in-process API and contract tests |
@@ -91,6 +92,10 @@ overrides so it cannot connect to an existing application database.
 Cypress starts its own Vite server on **4174** and mocks the API calls its specs
 exercise. Keep these ports free. Both runners clean up their own servers.
 `just verify` finishes after testing; it does not leave DSA running.
+
+`just docker-rebuild` requires Docker Compose and a configured `.env`. It may
+recreate the server and analyzer containers, but does not remove MySQL data.
+It does not start the MySQL service; ensure the configured database is running.
 
 The recipes intentionally exclude Python demo/UI, Robot Framework, AI/network,
 and performance suites. Run those using the framework-specific instructions
