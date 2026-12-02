@@ -106,21 +106,13 @@ uv run --locked python -m pytest
 ```
 
 No activation is needed. Sync removes packages not in the selected dependency
-groups. Alternatively, install the existing requirements with pip:
-
-```powershell
-py -3.14 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pytest
-```
+groups.
 
 Install Playwright's Python browser when running Python UI tests:
 
 ```powershell
 uv run --locked python -m playwright install chromium
 ```
-
-For the pip alternative, use `.\.venv\Scripts\python.exe -m playwright install chromium`.
 
 ### DSA Web tests
 

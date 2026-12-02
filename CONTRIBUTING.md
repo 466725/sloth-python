@@ -171,12 +171,30 @@ uvicorn server:app --reload --host 0.0.0.0 --port 8000
 ### Backend validation
 
 ```bash
-pip install -r requirements.txt
-python -m ruff check .
-python -m ruff format .
-python -m pytest -m "not network"
-python -m py_compile <changed_python_files>
+uv sync --locked --python 3.14
+uvx --from ruff==0.17.6 ruff check .
+uvx --from ruff==0.17.6 ruff format .
+uv run --locked python -m pytest -m "not network"
+uv run --locked python -m py_compile <changed_python_files>
 ```
+
+### Dependency scanning
+
+The [SCA inventory](scamanifest.yml) lists `pyproject.toml` and `uv.lock`;
+it is not a scanner configuration. Map them to your scanner and verify its
+dependency graph. Snyk's [uv SCM support](https://docs.snyk.io/supported-languages/supported-languages-list/python/support-for-uv)
+currently does not support PEP 735 dependency groups, which hold this project's
+dependencies. For scanners that cannot read those groups, generate a temporary
+requirements-format export from the lockfile and configure the scanner to use
+it with the synced environment:
+
+```bash
+uv sync --locked --python 3.14
+uv export --locked --format requirements.txt --no-hashes --no-emit-project --output-file /tmp/sloth-python-sca-requirements.txt
+```
+
+Confirm the scanner includes direct and transitive dependencies; export alone
+does not run a scan. Check your scanner's documentation for its input options.
 
 ### Web validation
 

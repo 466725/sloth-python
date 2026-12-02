@@ -1,6 +1,7 @@
 # Vendor-neutral SCA inventory for CI integrations.
 # Snyk and Black Duck do not natively consume the same scamanifest.yml file.
 # Map these values to Snyk CLI options/.snyk and Black Duck Detect properties.
+# See CONTRIBUTING.md for a lock-derived export when scanners cannot read groups.
 
 version: 1
 project:
@@ -8,8 +9,8 @@ project:
   source: .
 
 manifests:
-  - requirements.txt
   - pyproject.toml
+  - uv.lock
 
 scan:
   fail_on: high

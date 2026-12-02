@@ -28,7 +28,7 @@ def connect_mysql(config: DatabaseConfig | None = None, **overrides: Any) -> Any
     except ImportError as exc:
         raise RuntimeError(
             "mysql-connector-python is required for MySQL connections. "
-            "Install project dependencies with: pip install -r requirements.txt"
+            "Install project dependencies with: uv sync --locked"
         ) from exc
 
     resolved = config or settings.database

@@ -1,3 +1,4 @@
+import builtins
 import os
 import sqlite3
 from uuid import uuid4
@@ -47,6 +48,20 @@ def sqlite_users_connection():
         yield connection
     finally:
         connection.close()
+
+
+@pytest.mark.unit
+def test_missing_mysql_connector_recommends_uv(monkeypatch: pytest.MonkeyPatch):
+    original_import = builtins.__import__
+
+    def import_without_mysql(name, *args, **kwargs):
+        if name == "mysql.connector":
+            raise ImportError("mysql.connector unavailable")
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", import_without_mysql)
+    with pytest.raises(RuntimeError, match="uv sync --locked"):
+        connect_mysql()
 
 
 @pytest.fixture

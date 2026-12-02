@@ -49,10 +49,12 @@ RUN groupadd -g 1000 dsa && \
     useradd -u 1000 -g dsa -m dsa
 
 # 复制依赖文件
-COPY requirements.txt .
+COPY pyproject.toml uv.lock ./
 
 # 安装 Python 依赖
-RUN pip install --no-cache-dir -r requirements.txt
+RUN python -m pip install --no-cache-dir uv==0.13.12 \
+    && UV_PROJECT_ENVIRONMENT=/opt/sloth-venv uv sync --locked --no-cache --python 3.14
+ENV PATH="/opt/sloth-venv/bin:$PATH"
 
 # 复制应用代码
 COPY *.py ./

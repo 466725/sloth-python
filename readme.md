@@ -142,32 +142,9 @@ uv run --locked python main.py --help
 `uv sync` creates or updates `.venv` from `uv.lock`; `uv run` uses that
 environment without activation. Sync is exact by default and removes packages
 not in the selected dependency groups. After editing `pyproject.toml`, run
-`uv lock` and commit the updated `uv.lock` alongside it. Keep the dependency
-list in `requirements.txt` aligned while the pip installation path is supported.
-
-### Alternative: install with pip
-
-Create and activate a virtual environment:
-
-**Windows (PowerShell):**
-
-```powershell
-py -3.14 -m venv .venv
-.\.venv\Scripts\activate
-```
-
-**Linux/macOS (bash/zsh):**
-
-```bash
-python3.14 -m venv .venv
-source .venv/bin/activate
-```
-
-Install dependencies:
-
-```powershell
-python -m pip install -r requirements.txt
-```
+`uv lock` and commit the updated `uv.lock` alongside it. The existing
+`requirements.txt` is retained temporarily for compatibility and is not the
+source of truth; it may diverge from the lockfile.
 
 This installs the packages used by Robot Framework, pytest, Playwright, and the supporting demo utilities.
 
@@ -176,8 +153,6 @@ This installs the packages used by Robot Framework, pytest, Playwright, and the 
 ```powershell
 uv run --locked playwright install
 ```
-
-If using pip instead, run `playwright install` in the activated environment.
 
 <a id="configuration"></a>
 
@@ -557,14 +532,14 @@ python -m utils.ai_gen.cli `
 ```
 
 Generated tests that accept `page: Page` use the `page` fixture from
-`pytest-playwright`, included in `requirements.txt`. If pytest reports
+`pytest-playwright`, included in the locked dependencies. If pytest reports
 `fixture 'page' not found`, install the project dependencies in the same Python
 environment used to run pytest:
 
 ```powershell
-python -m pip install -r requirements.txt
-python -m playwright install chromium
-python -m pytest -q temps/ai/generated_playwright --browser chromium
+uv sync --locked --python 3.14
+uv run --locked python -m playwright install chromium
+uv run --locked python -m pytest -q temps/ai/generated_playwright --browser chromium
 ```
 
 The plugin runs headlessly by default; add `--headed` to watch the browser.
@@ -691,7 +666,7 @@ sloth-python/
 ├── .vscode/                    # Workspace settings
 ├── pyproject.toml              # Python dependencies, tooling, and pytest configuration
 ├── readme.md                   # Project overview and quick-start guide
-├── requirements.txt            # Python dependencies
+├── requirements.txt            # Legacy dependency list, retained temporarily
 ├── contributing.md            # Repository development conventions and workflows
 └── uv.lock                     # uv dependency lock file
 ```
