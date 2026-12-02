@@ -122,5 +122,9 @@ ignore = [
     "E501", # line too long (handled by formatter)
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# These independent snippets use IPython's supported top-level await.
+"examples/streaming_mode_ipython.py" = ["F704"]
+
 [tool.ruff.lint.isort]
 known-first-party = ["claude_agent_sdk"]
