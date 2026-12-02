@@ -2648,10 +2648,12 @@ class DatabaseManager(metaclass=_DatabaseManagerMeta):
             session.execute(statement)
             session_id = str(
                 session.execute(
-                    select(AnalysisConversationTopic.session_id).where(
+                    select(AnalysisConversationTopic.session_id)
+                    .where(
                         AnalysisConversationTopic.stock_code == stock_code,
                         AnalysisConversationTopic.strategy_id == strategy_id,
                     )
+                    .with_for_update()
                 ).scalar_one()
             )
             self._trim_analysis_conversation(session, session_id)

@@ -66,10 +66,10 @@ def test_mysql_schema_preserves_migrated_types_and_index_budget():
 
 
 @pytest.fixture
-def db():
+def db(mysql_db_url):
     DatabaseManager.reset_instance()
     with patch("ai_stock.storage.get_config", return_value=Config()):
-        instance = DatabaseManager("sqlite:///:memory:")
+        instance = DatabaseManager(mysql_db_url)
     try:
         yield instance
     finally:

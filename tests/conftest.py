@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import asyncio
 import concurrent.futures
-import time
 import threading
+import time
 from collections.abc import Awaitable, Callable
 from contextvars import copy_context
 from functools import wraps
@@ -16,10 +16,26 @@ from warnings import warn
 import anyio.to_thread
 import fastapi.testclient
 import httpx
+import pytest
 import starlette.testclient
 from anyio._backends import _asyncio
 
+from tests.mysql_test_database import mysql_test_database, mysql_test_server
+
 T = TypeVar("T")
+
+
+@pytest.fixture(scope="session")
+def mysql_server():
+    with mysql_test_server() as server:
+        yield server
+
+
+@pytest.fixture
+def mysql_db_url(mysql_server):
+    with mysql_test_database(mysql_server) as url:
+        yield url
+
 
 _original_call_soon_threadsafe = asyncio.BaseEventLoop.call_soon_threadsafe
 

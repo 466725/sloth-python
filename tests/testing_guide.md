@@ -36,8 +36,12 @@ npm packages use `npm ci`. It updates the repository `.venv` and each package's
 Playwright's `--with-deps` browser install may require sudo on Linux.
 Cypress's native system libraries must also be available; see its
 [Linux prerequisites](https://docs.cypress.io/app/get-started/install-cypress#Linux-Prerequisites).
-Docker, MySQL, Java/Allure CLI, live LLM credentials, and a manually started
-backend are not required for this test selection.
+Docker is required for database-backed MySQL tests. A running Docker daemon and
+the `mysql:8.0` image are needed; Docker can pull the image if it is missing.
+The tests start a separate disposable server with a random password and isolated
+databases, then remove it when the session finishes. They do not use the
+developer's MySQL database. Java/Allure CLI, live LLM credentials, and a
+manually started backend are not required for this test selection.
 
 | Command | Purpose |
 | --- | --- |

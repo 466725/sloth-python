@@ -25,13 +25,14 @@ def teardown_function() -> None:
 @pytest.mark.parametrize("temperature", [0.0, None])
 def test_chat_stream_persists_final_request_metadata(
     tmp_path: Path,
+    mysql_db_url: str,
     orchestrated: bool,
     temperature: float | None,
 ) -> None:
     from ai_stock.agent.executor import AgentExecutor, AgentResult
     from ai_stock.agent.orchestrator import AgentOrchestrator, OrchestratorResult
 
-    db = DatabaseManager(db_url=f"sqlite:///{tmp_path / 'chat_metadata.db'}")
+    db = DatabaseManager(db_url=mysql_db_url)
     config = SimpleNamespace(is_agent_available=lambda: True)
 
     def complete(*args, **kwargs):
@@ -85,10 +86,12 @@ def test_chat_stream_persists_final_request_metadata(
     assert db.get_conversation_messages("metadata-session")[-1]["content"] == "answer"
 
 
-def test_chat_session_messages_api_does_not_expose_provider_trace(tmp_path: Path) -> None:
+def test_chat_session_messages_api_does_not_expose_provider_trace(
+    tmp_path: Path, mysql_db_url: str
+) -> None:
     DatabaseManager.reset_instance()
     Config.reset_instance()
-    db = DatabaseManager(db_url=f"sqlite:///{tmp_path / 'trace.db'}")
+    db = DatabaseManager(db_url=mysql_db_url)
     session_id = "api-trace-hidden"
     user_id = db.save_conversation_message(session_id, "user", "visible question")
     assistant_id = db.save_conversation_message(session_id, "assistant", "visible answer")
@@ -196,9 +199,11 @@ def test_agent_chat_stream_forwards_stock_context_to_executor(tmp_path: Path) ->
     assert kwargs["context"]["stock_name"] == "匿名标的"
 
 
-def test_analysis_session_reuses_only_single_topic_history(tmp_path: Path) -> None:
+def test_analysis_session_reuses_only_single_topic_history(
+    tmp_path: Path, mysql_db_url: str
+) -> None:
     DatabaseManager.reset_instance()
-    db = DatabaseManager(db_url=f"sqlite:///{tmp_path / 'topics.db'}")
+    db = DatabaseManager(db_url=mysql_db_url)
     english = "Use strategy Bullish trend to analyze stock 600519"
     chinese = "使用策略 多头趋势 分析股票 600519"
     db.save_conversation_message("mixed", "user", english)
@@ -234,7 +239,7 @@ def test_analysis_session_reuses_only_single_topic_history(tmp_path: Path) -> No
 
     sid = other.json()["session_id"]
     DatabaseManager.reset_instance()
-    DatabaseManager(db_url=f"sqlite:///{tmp_path / 'topics.db'}")
+    DatabaseManager(db_url=mysql_db_url)
     assert (
         client.post("/api/v1/agent/chat/analysis-session", json=topic).json()["session_id"] == sid
     )
@@ -244,9 +249,11 @@ def test_analysis_session_reuses_only_single_topic_history(tmp_path: Path) -> No
     )
 
 
-def test_analysis_session_does_not_reuse_a_mixed_matching_history(tmp_path: Path) -> None:
+def test_analysis_session_does_not_reuse_a_mixed_matching_history(
+    tmp_path: Path, mysql_db_url: str
+) -> None:
     DatabaseManager.reset_instance()
-    db = DatabaseManager(db_url=f"sqlite:///{tmp_path / 'mixed.db'}")
+    db = DatabaseManager(db_url=mysql_db_url)
     prompt = "Use strategy Bullish trend to analyze stock 600519"
     db.save_conversation_message("mixed", "user", prompt)
     db.save_conversation_message("mixed", "assistant", "old answer")
@@ -267,9 +274,11 @@ def test_analysis_session_does_not_reuse_a_mixed_matching_history(tmp_path: Path
 
 
 @pytest.mark.parametrize("endpoint", ["/chat", "/chat/stream"])
-def test_analysis_chat_keeps_latest_five_complete_turns(tmp_path: Path, endpoint: str) -> None:
+def test_analysis_chat_keeps_latest_five_complete_turns(
+    tmp_path: Path, endpoint: str, mysql_db_url: str
+) -> None:
     DatabaseManager.reset_instance()
-    db = DatabaseManager(db_url=f"sqlite:///{tmp_path / 'retention.db'}")
+    db = DatabaseManager(db_url=mysql_db_url)
     client = TestClient(create_app(static_dir=tmp_path / "static"))
     prompt = "Use strategy Bullish trend to analyze stock 600519"
     topic = {"stock_code": "600519", "strategy_id": "bull_trend", "prompt_variants": [prompt]}
@@ -344,13 +353,15 @@ def test_analysis_chat_keeps_latest_five_complete_turns(tmp_path: Path, endpoint
         trace["run_id"] for trace in db.get_agent_provider_turns(sid, must_roundtrip_only=False)
     ] == [f"run-{turn}" for turn in range(2, 7)]
     DatabaseManager.reset_instance()
-    db = DatabaseManager(db_url=f"sqlite:///{tmp_path / 'retention.db'}")
+    db = DatabaseManager(db_url=mysql_db_url)
     assert len(db.get_conversation_messages(sid)) == 10
 
 
-def test_analysis_topic_must_match_selected_stock_and_strategy(tmp_path: Path) -> None:
+def test_analysis_topic_must_match_selected_stock_and_strategy(
+    tmp_path: Path, mysql_db_url: str
+) -> None:
     DatabaseManager.reset_instance()
-    DatabaseManager(db_url=f"sqlite:///{tmp_path / 'validation.db'}")
+    DatabaseManager(db_url=mysql_db_url)
     client = TestClient(create_app(static_dir=tmp_path / "static"))
     with patch(
         "api.v1.endpoints.agent.get_config",
@@ -372,9 +383,9 @@ def test_analysis_topic_must_match_selected_stock_and_strategy(tmp_path: Path) -
     assert response.status_code == 422
 
 
-def test_parallel_topic_resolution_creates_only_one_mapping(tmp_path: Path) -> None:
+def test_parallel_topic_resolution_creates_only_one_mapping(mysql_db_url: str) -> None:
     DatabaseManager.reset_instance()
-    db = DatabaseManager(db_url=f"sqlite:///{tmp_path / 'parallel.db'}")
+    db = DatabaseManager(db_url=mysql_db_url)
     with ThreadPoolExecutor(max_workers=4) as pool:
         ids = list(
             pool.map(
