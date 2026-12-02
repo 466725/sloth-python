@@ -211,8 +211,8 @@ DSA requires `DATABASE_URL` and MySQL 8.0.17+ with InnoDB,
 strict SQL mode, foreign-key checks enabled, and an application database/user:
 
 ```env
-DATABASE_URL=mysql+mysqlconnector://dsa_user:replace-me@localhost:3306/dsa_migration?charset=utf8mb4
-DOCKER_DATABASE_URL=mysql+mysqlconnector://dsa_user:replace-me@mysql:3306/dsa_migration?charset=utf8mb4
+DATABASE_URL=mysql+mysqlconnector://dsa_user:replace-me@localhost:3306/slothdb?charset=utf8mb4
+DOCKER_DATABASE_URL=mysql+mysqlconnector://dsa_user:replace-me@mysql:3306/slothdb?charset=utf8mb4
 ```
 
 Percent-encode special characters in URL credentials; keep real URLs in your
@@ -225,12 +225,13 @@ MySQL-container provisioning; it does not override DSA's `DATABASE_URL`.
 MySQL connection or schema errors fail explicitly.
 Long reports use LONGTEXT; prices use DOUBLE; timestamps retain microseconds.
 The two indexed URL columns use 600-character MySQL limits to fit their
-utf8mb4 composite indexes, matching the reviewed migration schema.
+utf8mb4 composite indexes.
 
 `STATE_DIR` stores local application state, including the market-review lock and
 usage HMAC key. Its default is `ai_stock/stock_data`; Compose uses `/app/data`
-on the persistent bind mount. Back up the MySQL database and local state files
-before deployment changes.
+on the persistent bind mount. Set it to the directory containing existing state
+files to preserve the usage HMAC key. Back up the MySQL database and local state
+files before deployment changes.
 
 ### Start and manage Docker services
 
@@ -273,7 +274,7 @@ The default local connection values are:
 
 Override these local defaults with `SLOTH_MYSQL_DB`, `SLOTH_MYSQL_USER`, `SLOTH_MYSQL_PASSWORD`, and `SLOTH_MYSQL_ROOT_PASSWORD` before the first `docker compose ... up` command. Do not use the default passwords outside local development.
 
-For Python database helper usage, migration, and parameterized query examples, see [utils/readme.md](utils/readme.md#database-helpers).
+For Python database helper usage and parameterized query examples, see [utils/readme.md](utils/readme.md#database-helpers).
 
 <a id="running-tests"></a>
 
