@@ -34,7 +34,7 @@
     "@babel/plugin-syntax-typescript": "^7.28.6",
     "@eslint/js": "^9.39.2",
     "@types/node": "^26.6.6",
-    "allure-commandline": "^2.46.1",
+    "allure-commandline": "^2.46.2",
     "allure-cypress": "^3.15.0",
     "allure-js-commons": "^3.14.0",
     "cypress": "^16.3.0",
