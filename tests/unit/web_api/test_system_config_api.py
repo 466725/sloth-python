@@ -429,7 +429,8 @@ class SystemConfigApiTestCase(unittest.TestCase):
             "NOTIFICATION_QUIET_HOURS=23:00-07:00\n"
             "NOTIFICATION_DAILY_DIGEST_ENABLED=true\n"
             "NOTIFICATION_SYSTEM_ERROR_CHANNELS=email\n"
-            "NOTIFICATION_ALERT_CHANNELS=email"
+            "NOTIFICATION_ALERT_CHANNELS=email\n"
+            "NOTIFICATION_REPORT_CHANNELS=email"
         )
         schema_keys = {
             field["key"]
@@ -440,6 +441,7 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertNotIn("NOTIFICATION_DAILY_DIGEST_ENABLED", schema_keys)
         self.assertNotIn("NOTIFICATION_SYSTEM_ERROR_CHANNELS", schema_keys)
         self.assertNotIn("NOTIFICATION_ALERT_CHANNELS", schema_keys)
+        self.assertNotIn("NOTIFICATION_REPORT_CHANNELS", schema_keys)
         self.assertIn("NOTIFICATION_TIMEZONE", schema_keys)
         for include_schema in (True, False):
             payload = self.service.get_config(include_schema=include_schema)
@@ -448,17 +450,20 @@ class SystemConfigApiTestCase(unittest.TestCase):
             self.assertNotIn("NOTIFICATION_DAILY_DIGEST_ENABLED", config_keys)
             self.assertNotIn("NOTIFICATION_SYSTEM_ERROR_CHANNELS", config_keys)
             self.assertNotIn("NOTIFICATION_ALERT_CHANNELS", config_keys)
+            self.assertNotIn("NOTIFICATION_REPORT_CHANNELS", config_keys)
         env_content = self.env_path.read_text(encoding="utf-8")
         self.assertIn("NOTIFICATION_QUIET_HOURS=23:00-07:00", env_content)
         self.assertIn("NOTIFICATION_DAILY_DIGEST_ENABLED=true", env_content)
         self.assertIn("NOTIFICATION_SYSTEM_ERROR_CHANNELS=email", env_content)
         self.assertIn("NOTIFICATION_ALERT_CHANNELS=email", env_content)
+        self.assertIn("NOTIFICATION_REPORT_CHANNELS=email", env_content)
 
     def test_removed_notification_settings_are_rejected_on_update(self) -> None:
         for key in (
             "NOTIFICATION_DAILY_DIGEST_ENABLED",
             "NOTIFICATION_SYSTEM_ERROR_CHANNELS",
             "NOTIFICATION_ALERT_CHANNELS",
+            "NOTIFICATION_REPORT_CHANNELS",
         ):
             with self.subTest(key=key):
                 issues = self.service._collect_issues(

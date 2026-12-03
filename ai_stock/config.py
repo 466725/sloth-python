@@ -604,7 +604,6 @@ class Config:
     stock_email_groups: List[Tuple[List[str], List[str]]] = field(default_factory=list)
 
     # 通知路由策略：留空或 email 表示使用已配置的邮箱
-    notification_report_channels: List[str] = field(default_factory=list)
 
     # 通知降噪机制（Issue #1200 P4）：默认全部关闭，仅对静态通知渠道生效
     notification_dedup_ttl_seconds: int = 0
@@ -1089,9 +1088,6 @@ class Config:
                 r.strip() for r in os.getenv("EMAIL_RECEIVERS", "").split(",") if r.strip()
             ],
             stock_email_groups=cls._parse_stock_email_groups(),
-            notification_report_channels=parse_notification_route_channels(
-                os.getenv("NOTIFICATION_REPORT_CHANNELS")
-            ),
             notification_dedup_ttl_seconds=parse_env_int(
                 os.getenv("NOTIFICATION_DEDUP_TTL_SECONDS"),
                 0,

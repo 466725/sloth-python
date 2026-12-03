@@ -16,7 +16,6 @@ from ai_stock.config import (
 )
 from ai_stock.report.notification_contracts import is_retired_notification_key
 from ai_stock.report.notification_noise import NOTIFICATION_SEVERITIES
-from ai_stock.report.notification_routing import ROUTABLE_NOTIFICATION_CHANNELS
 
 SCHEMA_VERSION = "2026-10-05"
 
@@ -94,7 +93,6 @@ EMAIL_NOTIFICATION_SETTING_KEYS = frozenset(
         "REPORT_INTEGRITY_RETRY",
         "REPORT_HISTORY_COMPARE_N",
         "MERGE_EMAIL_NOTIFICATION",
-        "NOTIFICATION_REPORT_CHANNELS",
         "NOTIFICATION_DEDUP_TTL_SECONDS",
         "NOTIFICATION_COOLDOWN_SECONDS",
         "NOTIFICATION_TIMEZONE",
@@ -1274,34 +1272,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
             {
                 "label": "完整指南：环境变量完整列表",
                 "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#环境变量完整列表",
-            },
-        ],
-        "warning_codes": [],
-    },
-    "NOTIFICATION_REPORT_CHANNELS": {
-        "title": "Report Notification Channels",
-        "description": "Comma-separated route for report notifications. Empty keeps all configured channels.",
-        "category": "notification",
-        "data_type": "array",
-        "ui_control": "textarea",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "",
-        "options": [
-            {"label": channel, "value": channel} for channel in ROUTABLE_NOTIFICATION_CHANNELS
-        ],
-        "validation": {"allowed_values": list(ROUTABLE_NOTIFICATION_CHANNELS), "delimiter": ","},
-        "display_order": 62,
-        "help_key": "settings.notification.channel_routing",
-        "examples": [
-            "NOTIFICATION_REPORT_CHANNELS=email",
-            "NOTIFICATION_REPORT_CHANNELS=",
-        ],
-        "docs": [
-            {
-                "label": "通知渠道与路由",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/notifications.md",
             },
         ],
         "warning_codes": [],

@@ -115,6 +115,7 @@ class SystemConfigService:
         "NOTIFICATION_DAILY_DIGEST_ENABLED",
         "NOTIFICATION_SYSTEM_ERROR_CHANNELS",
         "NOTIFICATION_ALERT_CHANNELS",
+        "NOTIFICATION_REPORT_CHANNELS",
         "GEMINI_MODEL_FALLBACK",
         "VISION_PROVIDER_PRIORITY",
     }
@@ -770,6 +771,7 @@ class SystemConfigService:
                 "NOTIFICATION_DAILY_DIGEST_ENABLED",
                 "NOTIFICATION_SYSTEM_ERROR_CHANNELS",
                 "NOTIFICATION_ALERT_CHANNELS",
+                "NOTIFICATION_REPORT_CHANNELS",
             }:
                 issues.append(
                     {

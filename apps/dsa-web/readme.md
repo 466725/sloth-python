@@ -590,11 +590,7 @@ For inline-image emails, set `MARKDOWN_TO_IMAGE_CHANNELS=email` and install the
 conversion tool required by `MD2IMG_ENGINE`. Conversion failures fall back to the
 regular email report. `MARKDOWN_TO_IMAGE_MAX_CHARS` limits conversion size.
 
-### Routing and noise controls
-
-`NOTIFICATION_REPORT_CHANNELS` accepts only `email` or an empty value. Empty
-means use the configured email transport. Alerts use the configured email
-transport automatically.
+### Notification noise controls
 
 Deduplication, cooldown, notification timezone, and minimum severity remain
 available through `NOTIFICATION_DEDUP_TTL_SECONDS`,

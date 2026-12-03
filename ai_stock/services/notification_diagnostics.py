@@ -14,11 +14,6 @@ from ai_stock.report.notification_noise import (
     is_supported_notification_severity,
     validate_notification_timezone,
 )
-from ai_stock.report.notification_routing import (
-    NOTIFICATION_ROUTE_CONFIGS,
-    ROUTABLE_NOTIFICATION_CHANNELS,
-    split_notification_route_channels,
-)
 
 KeyTier = Literal["minimal", "advanced"]
 IssueSeverity = Literal["error", "warning", "info"]
@@ -108,15 +103,6 @@ KEY_SPECS: Tuple[NotificationKeySpec, ...] = (
     )
     + tuple(
         NotificationKeySpec(
-            key=route["env_key"],
-            tier="advanced",
-            description=route["description"],
-            channel="routing",
-        )
-        for route in NOTIFICATION_ROUTE_CONFIGS.values()
-    )
-    + tuple(
-        NotificationKeySpec(
             key=key,
             tier="advanced",
             description="Optional notification noise-control setting.",
@@ -131,10 +117,6 @@ P0_ACTIONS_ENV_KEYS: Tuple[str, ...] = (
     "EMAIL_PASSWORD",
     "EMAIL_RECEIVERS",
     "EMAIL_SENDER_NAME",
-)
-
-P3_ROUTE_ENV_KEYS: Tuple[str, ...] = tuple(
-    route["env_key"] for route in NOTIFICATION_ROUTE_CONFIGS.values()
 )
 
 P4_NOISE_ACTIONS_ENV_KEYS: Tuple[str, ...] = P4_NOISE_ENV_KEYS
@@ -238,40 +220,6 @@ def run_notification_diagnostics(config: Config) -> NotificationDiagnosticResult
         channel_name="邮件",
         errors=errors,
     )
-
-    configured_set = set(configured)
-    for route_type, route_config in NOTIFICATION_ROUTE_CONFIGS.items():
-        route_channels = getattr(config, route_config["config_attr"], []) or []
-        if not route_channels:
-            continue
-
-        valid_channels, invalid_channels = split_notification_route_channels(route_channels)
-        if invalid_channels:
-            errors.append(
-                _issue(
-                    "error",
-                    "invalid_route_channel",
-                    (
-                        f"{route_config['env_key']} 包含未知通知渠道: {', '.join(invalid_channels)}；"
-                        f"允许值: {', '.join(ROUTABLE_NOTIFICATION_CHANNELS)}。"
-                    ),
-                    key=route_config["env_key"],
-                )
-            )
-
-        disabled_channels = [channel for channel in valid_channels if channel not in configured_set]
-        if disabled_channels:
-            warnings.append(
-                _issue(
-                    "warning",
-                    "route_channel_not_configured",
-                    (
-                        f"{route_config['env_key']} 路由 {route_type} 指向未启用渠道: "
-                        f"{', '.join(disabled_channels)}；这些渠道不会收到该类型通知。"
-                    ),
-                    key=route_config["env_key"],
-                )
-            )
 
     if getattr(config, "notification_timezone", ""):
         try:

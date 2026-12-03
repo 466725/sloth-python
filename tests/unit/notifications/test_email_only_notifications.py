@@ -94,7 +94,6 @@ def test_retired_settings_are_rejected_without_persistence(service, key):
 @pytest.mark.parametrize(
     "key",
     [
-        "NOTIFICATION_REPORT_CHANNELS",
         "MARKDOWN_TO_IMAGE_CHANNELS",
     ],
 )
@@ -113,6 +112,7 @@ def test_old_environment_settings_are_ignored_and_warn_without_values(caplog):
                 "TELEGRAM_BOT_TOKEN": "private-token",
                 "DISCORD_CHANNEL_ID": "private-channel",
                 "MARKDOWN_TO_IMAGE_CHANNELS": "telegram,email",
+                "NOTIFICATION_REPORT_CHANNELS": "email",
                 "NOTIFICATION_ALERT_CHANNELS": "email",
                 "NOTIFICATION_SYSTEM_ERROR_CHANNELS": "email",
                 "EMAIL_SENDER": "sender@example.com",
@@ -124,6 +124,7 @@ def test_old_environment_settings_are_ignored_and_warn_without_values(caplog):
         config = Config._load_from_env()
     assert NotificationService.detect_configured_channels(config) == [NotificationChannel.EMAIL]
     assert config.markdown_to_image_channels == ["email"]
+    assert not hasattr(config, "notification_report_channels")
     assert not hasattr(config, "notification_alert_channels")
     assert not hasattr(config, "notification_system_error_channels")
     assert not hasattr(config, "telegram_bot_token")
@@ -132,13 +133,14 @@ def test_old_environment_settings_are_ignored_and_warn_without_values(caplog):
     assert "private-channel" not in caplog.text
 
 
-def test_alert_route_uses_default_email_without_route_configuration(caplog):
+@pytest.mark.parametrize("route_type", ["report", "alert"])
+def test_routes_use_default_email_without_route_configuration(caplog, route_type):
     config = Config(email_sender="sender@example.com", email_password="app-password")
     with patch("ai_stock.report.notification.get_config", return_value=config):
         notifier = NotificationService()
 
-    assert notifier.get_channels_for_route("alert") == [NotificationChannel.EMAIL]
-    assert "未知通知路由类型 alert" not in caplog.text
+    assert notifier.get_channels_for_route(route_type) == [NotificationChannel.EMAIL]
+    assert f"未知通知路由类型 {route_type}" not in caplog.text
 
 
 def test_email_send_keeps_recipient_groups():

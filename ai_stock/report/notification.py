@@ -27,8 +27,7 @@ from ai_stock.market_phase_summary import (
 )
 from ai_stock.services.decision_signal_summary import format_decision_signal_excerpt
 from ai_stock.report.notification_routing import (
-    get_notification_route_config,
-    split_notification_route_channels,
+    KNOWN_NOTIFICATION_ROUTE_TYPES,
 )
 from ai_stock.report.notification_noise import (
     NotificationNoiseDecision,
@@ -314,28 +313,9 @@ class NotificationService(EmailSender):
         if route_type is None:
             return target_channels
 
-        route_config = get_notification_route_config(route_type)
-        if route_config is None:
-            if str(route_type).strip().lower() != "alert":
-                logger.warning("未知通知路由类型 %s，沿用全部已配置渠道", route_type)
-            return target_channels
-
-        configured_route_channels = getattr(self._config, route_config["config_attr"], []) or []
-        if not configured_route_channels:
-            return target_channels
-
-        valid_channels, invalid_channels = split_notification_route_channels(
-            configured_route_channels
-        )
-        if invalid_channels:
-            logger.warning(
-                "%s 包含未知通知渠道，将忽略: %s",
-                route_config["env_key"],
-                ", ".join(invalid_channels),
-            )
-
-        allowed = set(valid_channels)
-        return [channel for channel in target_channels if channel.value in allowed]
+        if str(route_type).strip().lower() not in KNOWN_NOTIFICATION_ROUTE_TYPES:
+            logger.warning("未知通知路由类型 %s，沿用全部已配置渠道", route_type)
+        return target_channels
 
     def get_channel_names(self) -> str:
         """Return the configured email notification channel name."""

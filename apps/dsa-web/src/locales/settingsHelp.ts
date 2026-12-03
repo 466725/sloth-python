@@ -579,20 +579,6 @@ const settingsHelpZhCN: SettingsHelpMap = {
     impact: ['影响邮件通知的封数和内容组织。'],
     notes: ['关闭后个股分析和大盘复盘会分别发送邮件。'],
   },
-  // ------------------------------------------------------------------
-  // Notification routing
-  // ------------------------------------------------------------------
-  'settings.notification.channel_routing': {
-    title: '通知渠道路由',
-    summary: '为报告通知指定目标推送渠道。',
-    usage: '仅支持 email；留空同样使用已配置的邮箱。',
-    valueNotes: [
-      'NOTIFICATION_REPORT_CHANNELS 控制日常分析报告推送渠道。',
-      '仅支持邮件，需同时配置 EMAIL_SENDER 和 EMAIL_PASSWORD。',
-    ],
-    impact: ['影响不同通知类型的推送目标。'],
-    notes: ['指定的渠道必须已完成对应配置，否则不会生效。'],
-  },
   'settings.notification.dedup': {
     title: '通知去重与冷却',
     summary: '控制静态通知的去重时间窗口和冷却时间。',
@@ -1319,21 +1305,6 @@ const settingsHelpEnUS: SettingsHelpMap = {
     valueNotes: ['Only effective when both stock analysis and market review are enabled.'],
     impact: ['Affects email count and content organization.'],
     notes: ['When disabled, stock analysis and market review are sent as separate emails.'],
-  },
-  // ------------------------------------------------------------------
-  // Notification routing
-  // ------------------------------------------------------------------
-  'settings.notification.channel_routing': {
-    title: 'Notification Channel Routing',
-    summary: 'Specifies the target channel for report notifications.',
-    usage:
-      'Only email is supported; an empty value uses the configured email transport.',
-    valueNotes: [
-      'NOTIFICATION_REPORT_CHANNELS controls daily analysis report delivery.',
-      'Only email is supported; configure both EMAIL_SENDER and EMAIL_PASSWORD.',
-    ],
-    impact: ['Affects the push targets for different notification types.'],
-    notes: ['Specified channels must be properly configured, or they will not work.'],
   },
   'settings.notification.dedup': {
     title: 'Notification Dedup & Cooldown',

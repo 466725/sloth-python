@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Notification route configuration helpers.
+"""Notification channel value helpers.
 
 This module intentionally works with plain strings only. Importing
 ``NotificationChannel`` here would create a dependency cycle with the runtime
@@ -8,22 +8,15 @@ notification service.
 
 from __future__ import annotations
 
-from typing import Dict, Iterable, List, Optional, Tuple
+from typing import Iterable, List, Tuple
 
 ROUTABLE_NOTIFICATION_CHANNELS: Tuple[str, ...] = ("email",)
 ROUTABLE_NOTIFICATION_CHANNEL_SET = frozenset(ROUTABLE_NOTIFICATION_CHANNELS)
-
-NOTIFICATION_ROUTE_CONFIGS: Dict[str, Dict[str, str]] = {
-    "report": {
-        "env_key": "NOTIFICATION_REPORT_CHANNELS",
-        "config_attr": "notification_report_channels",
-        "description": "Routes stock, daily, and market-review report notifications.",
-    },
-}
+KNOWN_NOTIFICATION_ROUTE_TYPES = frozenset({"report", "alert"})
 
 
 def parse_notification_route_channels(raw_value: object) -> List[str]:
-    """Parse comma-separated route channel strings without dropping invalid tokens."""
+    """Parse comma-separated notification channel strings without dropping invalid tokens."""
     if raw_value is None:
         return []
     if isinstance(raw_value, str):
@@ -42,7 +35,7 @@ def parse_notification_route_channels(raw_value: object) -> List[str]:
 
 
 def split_notification_route_channels(channels: Iterable[object]) -> Tuple[List[str], List[str]]:
-    """Return unique valid and invalid route channels while preserving input order."""
+    """Return unique valid and invalid notification channels while preserving input order."""
     valid: List[str] = []
     invalid: List[str] = []
     seen_valid = set()
@@ -57,10 +50,3 @@ def split_notification_route_channels(channels: Iterable[object]) -> Tuple[List[
             invalid.append(channel)
             seen_invalid.add(channel)
     return valid, invalid
-
-
-def get_notification_route_config(route_type: Optional[str]) -> Optional[Dict[str, str]]:
-    """Return route metadata for a normalized route type, or None for unknown routes."""
-    if route_type is None:
-        return None
-    return NOTIFICATION_ROUTE_CONFIGS.get(str(route_type).strip().lower())
