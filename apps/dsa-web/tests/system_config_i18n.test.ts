@@ -41,7 +41,6 @@ const requiredLocalizedKeys = [
   'NOTIFICATION_COOLDOWN_SECONDS',
   'NOTIFICATION_TIMEZONE',
   'NOTIFICATION_MIN_SEVERITY',
-  'NOTIFICATION_DAILY_DIGEST_ENABLED',
   'SCHEDULE_ENABLED',
   'SCHEDULE_RUN_IMMEDIATELY',
   'TRADING_DAY_CHECK_ENABLED',
@@ -82,6 +81,13 @@ describe('systemConfigI18n required key coverage', () => {
       expect(
         getSettingsHelpContent('settings.notification.timezone', undefined, language),
       ).not.toBeNull();
+    }
+  });
+  it('does not provide help for the removed daily digest setting', () => {
+    for (const language of ['zh-CN', 'en']) {
+      expect(
+        getSettingsHelpContent('settings.notification.DAILY_DIGEST_ENABLED', undefined, language),
+      ).toBeNull();
     }
   });
   it('provides zh title and description mapping for known missing keys', () => {

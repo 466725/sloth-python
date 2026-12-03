@@ -157,6 +157,7 @@ def test_legacy_quiet_hours_do_not_suppress_email(legacy_value):
                 "EMAIL_SENDER": "sender@example.com",
                 "EMAIL_PASSWORD": "app-password",
                 "NOTIFICATION_QUIET_HOURS": legacy_value,
+                "NOTIFICATION_DAILY_DIGEST_ENABLED": "true",
             },
             clear=True,
         ),
@@ -175,7 +176,9 @@ def test_legacy_quiet_hours_do_not_suppress_email(legacy_value):
     assert result.success
     send.assert_called_once()
     assert not hasattr(config, "notification_quiet_hours")
+    assert not hasattr(config, "notification_daily_digest_enabled")
     assert "NOTIFICATION_QUIET_HOURS" not in P4_NOISE_ENV_KEYS
+    assert "NOTIFICATION_DAILY_DIGEST_ENABLED" not in P4_NOISE_ENV_KEYS
     assert not any(
         issue.field == "NOTIFICATION_QUIET_HOURS" for issue in config.validate_structured()
     )

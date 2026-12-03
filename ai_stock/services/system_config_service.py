@@ -112,6 +112,7 @@ class SystemConfigService:
         "GEMINI_TEMPERATURE",
         "OPENAI_TEMPERATURE",
         "NOTIFICATION_QUIET_HOURS",
+        "NOTIFICATION_DAILY_DIGEST_ENABLED",
         "GEMINI_MODEL_FALLBACK",
         "VISION_PROVIDER_PRIORITY",
     }
@@ -756,20 +757,23 @@ class SystemConfigService:
     def _collect_issues(
         self, items: Sequence[Dict[str, str]], mask_token: str
     ) -> List[Dict[str, Any]]:
-        """Collect field-level and cross-field validation issues."""
+        """Collect field-level validation issues."""
         saved_config_map = self._manager.read_config_map()
-        display_config_map = self._build_display_config_map(saved_config_map)
-        runtime_config_map = self._build_runtime_display_config_map(display_config_map)
-        effective_map = {
-            **runtime_config_map,
-            **display_config_map,
-        }
         issues: List[Dict[str, Any]] = []
-        updated_map: Dict[str, str] = {}
 
         for item in items:
             key = item["key"].upper()
             value = item["value"]
+            if key == "NOTIFICATION_DAILY_DIGEST_ENABLED":
+                issues.append(
+                    {
+                        "key": key,
+                        "code": "removed_notification_setting",
+                        "message": "Daily digest notifications are not supported.",
+                        "severity": "error",
+                    }
+                )
+                continue
             if is_retired_notification_key(key):
                 issues.append(
                     {
@@ -797,15 +801,8 @@ class SystemConfigService:
                 )
                 continue
 
-            updated_map[key] = value
-            effective_map[key] = value
             issues.extend(self._validate_value(key=key, value=value, field_schema=field_schema))
 
-        issues.extend(
-            self._validate_cross_field(
-                effective_map=effective_map, updated_keys=set(updated_map.keys())
-            )
-        )
         return issues
 
     @staticmethod
@@ -1668,27 +1665,3 @@ class SystemConfigService:
             "MySQL connection is not configured.",
             "Set DATABASE_URL to a MySQL connection URL.",
         )
-
-    @staticmethod
-    def _validate_cross_field(
-        effective_map: Dict[str, str], updated_keys: Set[str]
-    ) -> List[Dict[str, Any]]:
-        """Validate dependencies across multiple keys."""
-        issues: List[Dict[str, Any]] = []
-
-        if parse_env_bool(effective_map.get("NOTIFICATION_DAILY_DIGEST_ENABLED"), default=False):
-            issues.append(
-                {
-                    "key": "NOTIFICATION_DAILY_DIGEST_ENABLED",
-                    "code": "reserved_notification_daily_digest",
-                    "message": (
-                        "NOTIFICATION_DAILY_DIGEST_ENABLED is reserved; "
-                        "the current P4 implementation does not send daily digests."
-                    ),
-                    "severity": "warning",
-                    "expected": "reserved flag only",
-                    "actual": effective_map.get("NOTIFICATION_DAILY_DIGEST_ENABLED", ""),
-                }
-            )
-
-        return issues

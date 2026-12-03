@@ -602,7 +602,6 @@ available through `NOTIFICATION_DEDUP_TTL_SECONDS`,
 `NOTIFICATION_COOLDOWN_SECONDS`, `NOTIFICATION_TIMEZONE`, and
 `NOTIFICATION_MIN_SEVERITY`. Existing `NOTIFICATION_QUIET_HOURS` values are
 ignored and are not removed from `.env`.
-`NOTIFICATION_DAILY_DIGEST_ENABLED` is reserved and does not send a daily digest.
 
 ### Migration and deployment
 

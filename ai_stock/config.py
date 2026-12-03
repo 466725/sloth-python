@@ -613,7 +613,6 @@ class Config:
     notification_cooldown_seconds: int = 0
     notification_timezone: str = ""
     notification_min_severity: str = ""
-    notification_daily_digest_enabled: bool = False
 
     # 单股推送模式：每分析完一只股票立即推送，而不是汇总后推送
     single_stock_notify: bool = False
@@ -1117,10 +1116,6 @@ class Config:
             notification_min_severity=(os.getenv("NOTIFICATION_MIN_SEVERITY") or "")
             .strip()
             .lower(),
-            notification_daily_digest_enabled=parse_env_bool(
-                os.getenv("NOTIFICATION_DAILY_DIGEST_ENABLED"),
-                default=False,
-            ),
             single_stock_notify=os.getenv("SINGLE_STOCK_NOTIFY", "false").lower() == "true",
             report_type=cls._parse_report_type(os.getenv("REPORT_TYPE", "simple")),
             report_language=cls._parse_report_language(report_language_raw),
@@ -1986,17 +1981,6 @@ class Config:
                 )
             )
 
-        if self.notification_daily_digest_enabled:
-            issues.append(
-                ConfigIssue(
-                    severity="warning",
-                    message=(
-                        "NOTIFICATION_DAILY_DIGEST_ENABLED 当前为预留配置；"
-                        "P4 不会发送每日摘要或持久化摘要内容。"
-                    ),
-                    field="NOTIFICATION_DAILY_DIGEST_ENABLED",
-                )
-            )
         return issues
 
     def _validate_vision_configuration(self) -> list[ConfigIssue]:

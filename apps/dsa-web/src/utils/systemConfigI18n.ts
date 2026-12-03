@@ -99,7 +99,6 @@ const fieldTitleMap: Record<string, string> = {
   NOTIFICATION_COOLDOWN_SECONDS: '通知冷却时间（秒）',
   NOTIFICATION_TIMEZONE: '通知时区',
   NOTIFICATION_MIN_SEVERITY: '最小通知级别',
-  NOTIFICATION_DAILY_DIGEST_ENABLED: '启用每日汇总通知',
   REPORT_SUMMARY_ONLY: '仅分析结果摘要',
   REPORT_SHOW_LLM_MODEL: '显示分析模型',
   MAX_WORKERS: '最大并发线程数',
@@ -216,7 +215,6 @@ const fieldDescriptionMap: Record<string, string> = {
   NOTIFICATION_COOLDOWN_SECONDS: '通知冷却时间（秒），避免短时间内频繁打扰。',
   NOTIFICATION_TIMEZONE: '通知时间计算使用的时区。',
   NOTIFICATION_MIN_SEVERITY: '通知最低级别阈值，低于该级别的消息将被忽略。',
-  NOTIFICATION_DAILY_DIGEST_ENABLED: '启用每日汇总通知，按日合并发送摘要。',
   REPORT_SUMMARY_ONLY: '仅推送分析结果摘要，不包含个股详情。多股时适合快速浏览。',
   REPORT_SHOW_LLM_MODEL:
     '在通知报告底部显示本次分析使用的 LLM 模型名称；关闭后隐藏运行时模型信息。仅影响展示，不会影响 provider/model/Base URL、运行时模型保存、迁移或清理。',

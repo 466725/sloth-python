@@ -101,7 +101,6 @@ EMAIL_NOTIFICATION_SETTING_KEYS = frozenset(
         "NOTIFICATION_COOLDOWN_SECONDS",
         "NOTIFICATION_TIMEZONE",
         "NOTIFICATION_MIN_SEVERITY",
-        "NOTIFICATION_DAILY_DIGEST_ENABLED",
     }
 )
 
@@ -1471,31 +1470,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
             },
         ],
         "warning_codes": [],
-    },
-    "NOTIFICATION_DAILY_DIGEST_ENABLED": {
-        "title": "Notification Daily Digest Enabled (Reserved)",
-        "description": "Reserved P4 flag. It is visible for compatibility but does not send daily digests yet.",
-        "category": "notification",
-        "data_type": "boolean",
-        "ui_control": "switch",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "false",
-        "options": [],
-        "validation": {},
-        "display_order": 70,
-        "help_key": "settings.notification.DAILY_DIGEST_ENABLED",
-        "examples": [
-            "NOTIFICATION_DAILY_DIGEST_ENABLED=false",
-        ],
-        "docs": [
-            {
-                "label": "通知渠道与路由",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/notifications.md",
-            },
-        ],
-        "warning_codes": ["reserved_flag"],
     },
     "STOCK_LIST": {
         "title": "Stock List",

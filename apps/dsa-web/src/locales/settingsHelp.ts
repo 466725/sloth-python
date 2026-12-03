@@ -619,14 +619,6 @@ const settingsHelpZhCN: SettingsHelpMap = {
     impact: ['影响静态通知的推送量。'],
     notes: ['动态通知（如告警）有独立的事件和等级评估。'],
   },
-  'settings.notification.DAILY_DIGEST_ENABLED': {
-    title: '每日摘要（预留）',
-    summary: '预留功能开关，当前不会发送每日摘要。',
-    usage: '该字段为 P4 预留功能，当前开启后不会产生任何效果。',
-    valueNotes: ['保留用于后续每日摘要聚合推送功能。'],
-    impact: ['当前无实际影响。'],
-    notes: ['未来版本启用后会聚合当日通知为一条摘要推送。'],
-  },
   // ------------------------------------------------------------------
   // System runtime
   // ------------------------------------------------------------------
@@ -1374,14 +1366,6 @@ const settingsHelpEnUS: SettingsHelpMap = {
     valueNotes: ['Severity levels from low to high: info, warning, error, critical.'],
     impact: ['Affects static notification volume.'],
     notes: ['Dynamic notifications (e.g. alerts) have independent event and severity evaluation.'],
-  },
-  'settings.notification.DAILY_DIGEST_ENABLED': {
-    title: 'Daily Digest (Reserved)',
-    summary: 'Reserved feature flag. Currently does not send daily digests.',
-    usage: 'This is a P4 reserved feature. Enabling it has no effect at this time.',
-    valueNotes: ['Preserved for a future daily digest aggregation feature.'],
-    impact: ['No current effect.'],
-    notes: ["A future version will aggregate the day's notifications into a single digest push."],
   },
   // ------------------------------------------------------------------
   // System runtime

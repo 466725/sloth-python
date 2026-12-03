@@ -300,19 +300,6 @@ def run_notification_diagnostics(config: Config) -> NotificationDiagnosticResult
             )
         )
 
-    if getattr(config, "notification_daily_digest_enabled", False):
-        warnings.append(
-            _issue(
-                "warning",
-                "reserved_daily_digest",
-                (
-                    "NOTIFICATION_DAILY_DIGEST_ENABLED 当前为预留配置；"
-                    "P4 不会发送每日摘要或持久化摘要内容。"
-                ),
-                key="NOTIFICATION_DAILY_DIGEST_ENABLED",
-            )
-        )
-
     return NotificationDiagnosticResult(
         configured_channels=configured,
         errors=tuple(errors),

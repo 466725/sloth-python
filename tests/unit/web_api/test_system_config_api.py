@@ -418,29 +418,40 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual(
             item_map["NOTIFICATION_COOLDOWN_SECONDS"]["schema"]["data_type"], "integer"
         )
-        self.assertEqual(
-            item_map["NOTIFICATION_DAILY_DIGEST_ENABLED"]["schema"]["data_type"], "boolean"
-        )
+        self.assertNotIn("NOTIFICATION_DAILY_DIGEST_ENABLED", item_map)
         min_severity_schema = item_map["NOTIFICATION_MIN_SEVERITY"]["schema"]
         self.assertEqual(min_severity_schema["options"][0]["value"], "")
         self.assertIn("", min_severity_schema["validation"]["enum"])
         self.assertIn("warning", min_severity_schema["validation"]["enum"])
 
-    def test_removed_quiet_hours_are_hidden_without_rewriting_env(self) -> None:
-        self._rewrite_env("NOTIFICATION_QUIET_HOURS=23:00-07:00")
+    def test_removed_notification_settings_are_hidden_without_rewriting_env(self) -> None:
+        self._rewrite_env(
+            "NOTIFICATION_QUIET_HOURS=23:00-07:00\nNOTIFICATION_DAILY_DIGEST_ENABLED=true"
+        )
         schema_keys = {
             field["key"]
             for category in self.service.get_schema()["categories"]
             for field in category["fields"]
         }
         self.assertNotIn("NOTIFICATION_QUIET_HOURS", schema_keys)
+        self.assertNotIn("NOTIFICATION_DAILY_DIGEST_ENABLED", schema_keys)
         self.assertIn("NOTIFICATION_TIMEZONE", schema_keys)
         for include_schema in (True, False):
             payload = self.service.get_config(include_schema=include_schema)
-            self.assertNotIn("NOTIFICATION_QUIET_HOURS", {item["key"] for item in payload["items"]})
-        self.assertIn(
-            "NOTIFICATION_QUIET_HOURS=23:00-07:00", self.env_path.read_text(encoding="utf-8")
+            config_keys = {item["key"] for item in payload["items"]}
+            self.assertNotIn("NOTIFICATION_QUIET_HOURS", config_keys)
+            self.assertNotIn("NOTIFICATION_DAILY_DIGEST_ENABLED", config_keys)
+        env_content = self.env_path.read_text(encoding="utf-8")
+        self.assertIn("NOTIFICATION_QUIET_HOURS=23:00-07:00", env_content)
+        self.assertIn("NOTIFICATION_DAILY_DIGEST_ENABLED=true", env_content)
+
+    def test_removed_daily_digest_setting_is_rejected_on_update(self) -> None:
+        issues = self.service._collect_issues(
+            items=[{"key": "NOTIFICATION_DAILY_DIGEST_ENABLED", "value": "true"}],
+            mask_token="******",
         )
+
+        self.assertEqual(issues[0]["code"], "removed_notification_setting")
 
     def test_get_setup_status_returns_readiness_payload(self) -> None:
         self.env_path.write_text(
