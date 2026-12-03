@@ -29,7 +29,7 @@ def test_alert_guide_documents_delivery_cleanup_and_rollback():
     for required in (
         "AGENT_EVENT_ALERT_RULES_JSON",
         "AGENT_EVENT_MONITOR_ENABLED",
-        "NOTIFICATION_ALERT_CHANNELS",
+        "SMTP settings",
         "cooldown_policy.cooldown_seconds",
         "alert_rules",
         "alert_triggers",

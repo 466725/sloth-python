@@ -316,7 +316,8 @@ class NotificationService(EmailSender):
 
         route_config = get_notification_route_config(route_type)
         if route_config is None:
-            logger.warning("未知通知路由类型 %s，沿用全部已配置渠道", route_type)
+            if str(route_type).strip().lower() != "alert":
+                logger.warning("未知通知路由类型 %s，沿用全部已配置渠道", route_type)
             return target_channels
 
         configured_route_channels = getattr(self._config, route_config["config_attr"], []) or []

@@ -456,9 +456,9 @@ legacy rules from `AGENT_EVENT_ALERT_RULES_JSON`. Rules created or changed throu
 the Web app or API are picked up on a subsequent poll without restarting the
 application.
 
-Triggered alerts use the configured email notification route. Configure
-`NOTIFICATION_ALERT_CHANNELS` and SMTP settings as described in the
-[email notification guide](#email-notifications). Notification noise
+Triggered alerts are sent through the configured email transport; no
+per-alert channel setting is needed. Configure SMTP settings as described in
+the [email notification guide](#email-notifications). Notification noise
 controls also apply to alerts.
 
 Database rules use a 24-hour cooldown by default. Set
@@ -592,8 +592,9 @@ regular email report. `MARKDOWN_TO_IMAGE_MAX_CHARS` limits conversion size.
 
 ### Routing and noise controls
 
-`NOTIFICATION_REPORT_CHANNELS` and `NOTIFICATION_ALERT_CHANNELS` accept only
-`email` or an empty value. Empty means use the configured email transport.
+`NOTIFICATION_REPORT_CHANNELS` accepts only `email` or an empty value. Empty
+means use the configured email transport. Alerts use the configured email
+transport automatically.
 
 Deduplication, cooldown, notification timezone, and minimum severity remain
 available through `NOTIFICATION_DEDUP_TTL_SECONDS`,

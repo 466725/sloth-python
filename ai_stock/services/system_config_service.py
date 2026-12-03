@@ -114,6 +114,7 @@ class SystemConfigService:
         "NOTIFICATION_QUIET_HOURS",
         "NOTIFICATION_DAILY_DIGEST_ENABLED",
         "NOTIFICATION_SYSTEM_ERROR_CHANNELS",
+        "NOTIFICATION_ALERT_CHANNELS",
         "GEMINI_MODEL_FALLBACK",
         "VISION_PROVIDER_PRIORITY",
     }
@@ -768,6 +769,7 @@ class SystemConfigService:
             if key in {
                 "NOTIFICATION_DAILY_DIGEST_ENABLED",
                 "NOTIFICATION_SYSTEM_ERROR_CHANNELS",
+                "NOTIFICATION_ALERT_CHANNELS",
             }:
                 issues.append(
                     {

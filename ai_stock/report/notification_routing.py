@@ -19,11 +19,6 @@ NOTIFICATION_ROUTE_CONFIGS: Dict[str, Dict[str, str]] = {
         "config_attr": "notification_report_channels",
         "description": "Routes stock, daily, and market-review report notifications.",
     },
-    "alert": {
-        "env_key": "NOTIFICATION_ALERT_CHANNELS",
-        "config_attr": "notification_alert_channels",
-        "description": "Routes event-driven alert notifications.",
-    },
 }
 
 
