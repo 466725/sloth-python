@@ -212,8 +212,9 @@ describe('useSystemConfig', () => {
     expect(result.current.itemsByCategory.notification.map((item) => item.key)).toEqual([
       'EMAIL_SENDER',
     ]);
-    expect(result.current.categories.find((category) => category.category === 'notification')?.fields)
-      .toHaveLength(1);
+    expect(
+      result.current.categories.find((category) => category.category === 'notification')?.fields,
+    ).toHaveLength(1);
     expect(result.current.serverItems.map((item) => item.key)).toEqual(
       expect.arrayContaining(hiddenKeys),
     );
