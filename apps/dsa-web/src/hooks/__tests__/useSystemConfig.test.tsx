@@ -154,6 +154,71 @@ describe('useSystemConfig', () => {
     expect(result.current.load).toBe(firstLoad);
   });
 
+  it('hides email presentation options from UI while retaining loaded backend values', async () => {
+    const hiddenKeys = [
+      'EMAIL_SENDER_NAME',
+      'MARKDOWN_TO_IMAGE_CHANNELS',
+      'MARKDOWN_TO_IMAGE_MAX_CHARS',
+      'MD2IMG_ENGINE',
+    ];
+    const emailItems = [
+      {
+        key: 'EMAIL_SENDER',
+        value: 'sender@example.com',
+        rawValueExists: true,
+        isMasked: false,
+        schema: {
+          key: 'EMAIL_SENDER',
+          category: 'notification',
+          dataType: 'string',
+          uiControl: 'text',
+          isSensitive: false,
+          isRequired: false,
+          isEditable: true,
+          options: [],
+          validation: {},
+          displayOrder: 1,
+        },
+      },
+      ...hiddenKeys.map((key, index) => ({
+        key,
+        value: `backend-value-${index}`,
+        rawValueExists: true,
+        isMasked: false,
+        schema: {
+          key,
+          category: 'notification',
+          dataType: 'string',
+          uiControl: 'text',
+          isSensitive: false,
+          isRequired: false,
+          isEditable: true,
+          options: [],
+          validation: {},
+          displayOrder: index + 2,
+        },
+      })),
+    ];
+    getConfig.mockResolvedValueOnce({
+      ...sampleConfig,
+      items: [...sampleConfig.items, ...emailItems],
+    });
+
+    const { result } = renderHook(() => useSystemConfig());
+    await act(async () => {
+      await result.current.load();
+    });
+
+    expect(result.current.itemsByCategory.notification.map((item) => item.key)).toEqual([
+      'EMAIL_SENDER',
+    ]);
+    expect(result.current.categories.find((category) => category.category === 'notification')?.fields)
+      .toHaveLength(1);
+    expect(result.current.serverItems.map((item) => item.key)).toEqual(
+      expect.arrayContaining(hiddenKeys),
+    );
+  });
+
   it('updates the runtime model after save without persisting an inferred override', async () => {
     const inferredConfig = {
       ...sampleLlmConfig,

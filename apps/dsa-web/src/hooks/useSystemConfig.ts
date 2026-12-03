@@ -43,6 +43,13 @@ const CATEGORY_DISPLAY_ORDER: Record<string, number> = {
   uncategorized: 99,
 };
 
+const HIDDEN_UI_CONFIG_KEYS = new Set([
+  'EMAIL_SENDER_NAME',
+  'MARKDOWN_TO_IMAGE_CHANNELS',
+  'MARKDOWN_TO_IMAGE_MAX_CHARS',
+  'MD2IMG_ENGINE',
+]);
+
 function sortItemsByOrder(items: SystemConfigItem[]): SystemConfigItem[] {
   return [...items].sort((a, b) => {
     const left = a.schema?.displayOrder ?? 9999;
@@ -105,6 +112,11 @@ export function useSystemConfig() {
     );
   }, [draftValues, serverItems]);
 
+  const visibleItems = useMemo(
+    () => mergedItems.filter((item) => !HIDDEN_UI_CONFIG_KEYS.has(item.key)),
+    [mergedItems],
+  );
+
   const serverItemByKey = useMemo(() => {
     const map: Record<string, SystemConfigItem> = {};
     for (const item of serverItems) {
@@ -116,7 +128,7 @@ export function useSystemConfig() {
   const categories = useMemo<SystemConfigCategorySchema[]>(() => {
     // Infer tabs from loaded config item schema metadata.
     const categoryMap = new Map<string, SystemConfigCategorySchema>();
-    for (const item of mergedItems) {
+    for (const item of visibleItems) {
       if (!item.schema) {
         continue;
       }
@@ -135,11 +147,11 @@ export function useSystemConfig() {
     }
 
     return [...categoryMap.values()].sort((a, b) => a.displayOrder - b.displayOrder);
-  }, [mergedItems]);
+  }, [visibleItems]);
 
   const itemsByCategory = useMemo(() => {
     const map: Record<string, SystemConfigItem[]> = {};
-    for (const item of mergedItems) {
+    for (const item of visibleItems) {
       const category = item.schema?.category ?? 'uncategorized';
       if (!map[category]) {
         map[category] = [];
@@ -147,7 +159,7 @@ export function useSystemConfig() {
       map[category].push(item);
     }
     return map;
-  }, [mergedItems]);
+  }, [visibleItems]);
 
   const dirtyKeys = useMemo(() => {
     const keys: string[] = [];
