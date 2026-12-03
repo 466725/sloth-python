@@ -96,7 +96,6 @@ EMAIL_NOTIFICATION_SETTING_KEYS = frozenset(
         "MERGE_EMAIL_NOTIFICATION",
         "NOTIFICATION_REPORT_CHANNELS",
         "NOTIFICATION_ALERT_CHANNELS",
-        "NOTIFICATION_SYSTEM_ERROR_CHANNELS",
         "NOTIFICATION_DEDUP_TTL_SECONDS",
         "NOTIFICATION_COOLDOWN_SECONDS",
         "NOTIFICATION_TIMEZONE",
@@ -1327,34 +1326,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "examples": [
             "NOTIFICATION_ALERT_CHANNELS=email",
             "NOTIFICATION_ALERT_CHANNELS=",
-        ],
-        "docs": [
-            {
-                "label": "通知渠道与路由",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/notifications.md",
-            },
-        ],
-        "warning_codes": [],
-    },
-    "NOTIFICATION_SYSTEM_ERROR_CHANNELS": {
-        "title": "System Error Notification Channels",
-        "description": "Comma-separated route reserved for system error notifications. Empty keeps all configured channels.",
-        "category": "notification",
-        "data_type": "array",
-        "ui_control": "textarea",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "",
-        "options": [
-            {"label": channel, "value": channel} for channel in ROUTABLE_NOTIFICATION_CHANNELS
-        ],
-        "validation": {"allowed_values": list(ROUTABLE_NOTIFICATION_CHANNELS), "delimiter": ","},
-        "display_order": 64,
-        "help_key": "settings.notification.channel_routing",
-        "examples": [
-            "NOTIFICATION_SYSTEM_ERROR_CHANNELS=email",
-            "NOTIFICATION_SYSTEM_ERROR_CHANNELS=",
         ],
         "docs": [
             {

@@ -96,7 +96,6 @@ def test_retired_settings_are_rejected_without_persistence(service, key):
     [
         "NOTIFICATION_REPORT_CHANNELS",
         "NOTIFICATION_ALERT_CHANNELS",
-        "NOTIFICATION_SYSTEM_ERROR_CHANNELS",
         "MARKDOWN_TO_IMAGE_CHANNELS",
     ],
 )
@@ -115,6 +114,7 @@ def test_old_environment_settings_are_ignored_and_warn_without_values(caplog):
                 "TELEGRAM_BOT_TOKEN": "private-token",
                 "DISCORD_CHANNEL_ID": "private-channel",
                 "MARKDOWN_TO_IMAGE_CHANNELS": "telegram,email",
+                "NOTIFICATION_SYSTEM_ERROR_CHANNELS": "email",
                 "EMAIL_SENDER": "sender@example.com",
                 "EMAIL_PASSWORD": "app-password",
             },
@@ -124,6 +124,7 @@ def test_old_environment_settings_are_ignored_and_warn_without_values(caplog):
         config = Config._load_from_env()
     assert NotificationService.detect_configured_channels(config) == [NotificationChannel.EMAIL]
     assert config.markdown_to_image_channels == ["email"]
+    assert not hasattr(config, "notification_system_error_channels")
     assert not hasattr(config, "telegram_bot_token")
     assert "TELEGRAM_BOT_TOKEN" in caplog.text
     assert "private-token" not in caplog.text

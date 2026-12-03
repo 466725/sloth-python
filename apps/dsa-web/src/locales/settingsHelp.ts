@@ -585,11 +585,10 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.notification.channel_routing': {
     title: '通知渠道路由',
     summary: '为不同类型的通知指定目标推送渠道。',
-    usage: '三个路由字段分别用于报告、告警和系统错误通知。仅支持 email；留空同样使用已配置的邮箱。',
+    usage: '路由字段用于报告和告警通知。仅支持 email；留空同样使用已配置的邮箱。',
     valueNotes: [
       'NOTIFICATION_REPORT_CHANNELS 控制日常分析报告推送渠道。',
       'NOTIFICATION_ALERT_CHANNELS 控制事件告警推送渠道。',
-      'NOTIFICATION_SYSTEM_ERROR_CHANNELS 控制系统错误推送渠道。',
       '仅支持邮件，需同时配置 EMAIL_SENDER 和 EMAIL_PASSWORD。',
     ],
     impact: ['影响不同通知类型的推送目标。'],
@@ -1329,11 +1328,10 @@ const settingsHelpEnUS: SettingsHelpMap = {
     title: 'Notification Channel Routing',
     summary: 'Specifies target push channels for different notification types.',
     usage:
-      'The routing fields cover reports, alerts, and system errors. Only email is supported; an empty value also uses the configured email transport.',
+      'The routing fields cover reports and alerts. Only email is supported; an empty value also uses the configured email transport.',
     valueNotes: [
       'NOTIFICATION_REPORT_CHANNELS controls daily analysis report delivery.',
       'NOTIFICATION_ALERT_CHANNELS controls event alert delivery.',
-      'NOTIFICATION_SYSTEM_ERROR_CHANNELS controls system error delivery.',
       'Only email is supported; configure both EMAIL_SENDER and EMAIL_PASSWORD.',
     ],
     impact: ['Affects the push targets for different notification types.'],

@@ -592,10 +592,8 @@ regular email report. `MARKDOWN_TO_IMAGE_MAX_CHARS` limits conversion size.
 
 ### Routing and noise controls
 
-`NOTIFICATION_REPORT_CHANNELS`, `NOTIFICATION_ALERT_CHANNELS`, and
-`NOTIFICATION_SYSTEM_ERROR_CHANNELS` accept only `email` or an empty value.
-Empty means use the configured email transport. The system-error route remains
-reserved for future producers.
+`NOTIFICATION_REPORT_CHANNELS` and `NOTIFICATION_ALERT_CHANNELS` accept only
+`email` or an empty value. Empty means use the configured email transport.
 
 Deduplication, cooldown, notification timezone, and minimum severity remain
 available through `NOTIFICATION_DEDUP_TTL_SECONDS`,

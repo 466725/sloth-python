@@ -113,6 +113,7 @@ class SystemConfigService:
         "OPENAI_TEMPERATURE",
         "NOTIFICATION_QUIET_HOURS",
         "NOTIFICATION_DAILY_DIGEST_ENABLED",
+        "NOTIFICATION_SYSTEM_ERROR_CHANNELS",
         "GEMINI_MODEL_FALLBACK",
         "VISION_PROVIDER_PRIORITY",
     }
@@ -764,12 +765,15 @@ class SystemConfigService:
         for item in items:
             key = item["key"].upper()
             value = item["value"]
-            if key == "NOTIFICATION_DAILY_DIGEST_ENABLED":
+            if key in {
+                "NOTIFICATION_DAILY_DIGEST_ENABLED",
+                "NOTIFICATION_SYSTEM_ERROR_CHANNELS",
+            }:
                 issues.append(
                     {
                         "key": key,
                         "code": "removed_notification_setting",
-                        "message": "Daily digest notifications are not supported.",
+                        "message": "This notification setting has been removed.",
                         "severity": "error",
                     }
                 )
