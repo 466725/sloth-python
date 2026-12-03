@@ -9,8 +9,6 @@ import type {
   SystemConfigResponse,
   SystemConfigSchemaResponse,
   SystemConfigValidationErrorResponse,
-  TestNotificationChannelRequest,
-  TestNotificationChannelResponse,
   UpdateSystemConfigRequest,
   UpdateSystemConfigResponse,
   ValidateSystemConfigRequest,
@@ -90,22 +88,6 @@ function toSnakeImportPayload(payload: ImportSystemConfigRequest): Record<string
   };
 }
 
-function toSnakeNotificationTestPayload(
-  payload: TestNotificationChannelRequest,
-): Record<string, unknown> {
-  return {
-    channel: payload.channel,
-    items: (payload.items || []).map((item) => ({
-      key: item.key,
-      value: item.value,
-    })),
-    mask_token: payload.maskToken ?? '******',
-    title: payload.title ?? 'DSA 通知测试',
-    content: payload.content ?? '这是一条来自 DSA Web 设置页的通知测试消息。',
-    timeout_seconds: payload.timeoutSeconds ?? 20,
-  };
-}
-
 export const systemConfigApi = {
   async getConfig(includeSchema = true): Promise<SystemConfigResponse> {
     const response = await apiClient.get<Record<string, unknown>>('/api/v1/system/config', {
@@ -153,16 +135,6 @@ export const systemConfigApi = {
 
   async importDesktopEnv(payload: ImportSystemConfigRequest): Promise<UpdateSystemConfigResponse> {
     return this.importEnv(payload);
-  },
-
-  async testNotificationChannel(
-    payload: TestNotificationChannelRequest,
-  ): Promise<TestNotificationChannelResponse> {
-    const response = await apiClient.post<Record<string, unknown>>(
-      '/api/v1/system/config/notification/test-channel',
-      toSnakeNotificationTestPayload(payload),
-    );
-    return toCamelCase<TestNotificationChannelResponse>(response.data);
   },
 
   async update(payload: UpdateSystemConfigRequest): Promise<UpdateSystemConfigResponse> {

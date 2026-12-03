@@ -225,14 +225,12 @@ test.describe('web smoke', () => {
             timeout: 10_000,
         });
 
-        // Navigate to the Notifications category to find the Send test button
+        // Verify notification settings remain available in English.
         const notificationsTab = page.getByRole('button', {name: /^Notifications\b/});
         await expect(notificationsTab).toBeVisible({timeout: 10_000});
         await notificationsTab.click();
-        await expect(page.getByRole('button', {name: 'Send test'})).toBeVisible({timeout: 10_000});
-        await expect(page.getByRole('textbox', {name: 'Title'})).toHaveValue(
-            'DSA notification test',
-        );
+        await expect(page.getByText('Email Sender', {exact: true})).toBeVisible({timeout: 10_000});
+        await expect(page.getByRole('button', {name: 'Send test'})).toHaveCount(0);
     });
 
     test('backtest page renders filter controls', async ({page}) => {

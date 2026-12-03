@@ -6,7 +6,6 @@ import { createParsedApiError, getParsedApiError, type ParsedApiError } from '..
 import { systemConfigApi } from '../api/systemConfig';
 import { ApiErrorAlert, Button, ConfirmDialog, EmptyState } from '../components/common';
 import {
-  NotificationTestPanel,
   SettingsCategoryNav,
   SettingsAlert,
   SettingsField,
@@ -257,7 +256,6 @@ const SettingsPage: React.FC = () => {
     resetDraft,
     setDraftValue,
     configVersion,
-    maskToken,
     effectivePrimaryModel,
     effectivePrimaryProvider,
     isPrimaryModelDirty,
@@ -326,8 +324,7 @@ const SettingsPage: React.FC = () => {
     };
   }, [canCheckDesktopUpdate, desktopRuntimeApi, t]);
 
-  const rawActiveItems = itemsByCategory[activeCategory] || [];
-  const activeItems = rawActiveItems;
+  const activeItems = itemsByCategory[activeCategory] || [];
   const aiItems = itemsByCategory.ai_model || [];
   const aiByKey = new Map(aiItems.map((item) => [item.key, item]));
   const anspireKey = (itemsByCategory.data_source || []).find(
@@ -983,22 +980,6 @@ const SettingsPage: React.FC = () => {
                   ) : null}
                 </div>
               </SettingsSectionCard>
-            ) : null}
-            {activeCategory === 'notification' ? (
-              <SettingsPanelErrorBoundary
-                title={t('settings.notificationTest')}
-                resetKey={`notification-test:${configVersion}`}
-                diagnosticHint={settingsPanelDiagnosticHint}
-              >
-                <NotificationTestPanel
-                  items={rawActiveItems.map((item) => ({
-                    key: item.key,
-                    value: String(item.value ?? ''),
-                  }))}
-                  maskToken={maskToken}
-                  disabled={isSaving || isLoading}
-                />
-              </SettingsPanelErrorBoundary>
             ) : null}
             {shouldGuardActiveConfigPanel && activeItems.length ? (
               <SettingsPanelErrorBoundary

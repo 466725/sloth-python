@@ -560,10 +560,8 @@ controls the displayed sender name.
 
 ### Testing and delivery diagnostics
 
-The Web notification test sends a real email using the current settings draft.
-It does not save the draft. Only `email` is accepted by
-`POST /api/v1/system/config/notification/test-channel`; other channel names fail
-request validation.
+For API compatibility, `POST /api/v1/system/config/notification/test-channel`
+remains available and accepts only `email`.
 
 Run `python main.py --check-notify` for read-only configuration diagnostics.
 SMTP delivery failures are reported without exposing credentials or invalidating

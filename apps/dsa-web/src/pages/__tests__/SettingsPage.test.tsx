@@ -78,9 +78,6 @@ vi.mock('../../utils/constants', async () => {
 });
 
 vi.mock('../../components/settings', () => ({
-  NotificationTestPanel: ({ items }: { items: Array<{ key: string; value: string }> }) => (
-    <div>通知测试面板:{items.map((item) => item.key).join(',')}</div>
-  ),
   SettingsAlert: ({
     title,
     message,
@@ -308,16 +305,16 @@ function buildSystemConfigState(overrides: ConfigOverride = {}) {
       ],
       notification: [
         {
-          key: 'WECHAT_WEBHOOK_URL',
-          value: 'https://qyapi.example.com/hook',
+          key: 'EMAIL_SENDER',
+          value: 'sender@example.com',
           rawValueExists: true,
           isMasked: false,
           schema: {
-            key: 'WECHAT_WEBHOOK_URL',
+            key: 'EMAIL_SENDER',
             category: 'notification',
             dataType: 'string',
-            uiControl: 'password',
-            isSensitive: true,
+            uiControl: 'text',
+            isSensitive: false,
             isRequired: false,
             isEditable: true,
             options: [],
@@ -1040,14 +1037,17 @@ describe('SettingsPage', () => {
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
   });
 
-  it('renders notification test panel before notification fields', () => {
+  it('renders email settings without a notification test panel', () => {
     useSystemConfigMock.mockReturnValue(buildSystemConfigState({ activeCategory: 'notification' }));
 
     render(<SettingsPage />);
 
-    expect(screen.getByText('通知测试面板:WECHAT_WEBHOOK_URL')).toBeInTheDocument();
-    expect(screen.getByText('WECHAT_WEBHOOK_URL')).toBeInTheDocument();
-    expect(settingsPanelErrorBoundary).toHaveBeenCalledWith('通知测试');
+    expect(screen.queryByText('通知测试')).not.toBeInTheDocument();
+    expect(screen.getByTestId('settings-field-EMAIL_SENDER')).toHaveAttribute(
+      'data-value',
+      'sender@example.com',
+    );
+    expect(settingsPanelErrorBoundary).not.toHaveBeenCalledWith('通知测试');
     expect(settingsPanelErrorBoundary).toHaveBeenCalledWith('通知设置');
   });
 
@@ -1056,7 +1056,7 @@ describe('SettingsPage', () => {
 
     render(<SettingsPage />);
 
-    expect(screen.getAllByText(/浏览器开发者工具控制台与后端日志/)).toHaveLength(2);
+    expect(screen.getAllByText(/浏览器开发者工具控制台与后端日志/)).toHaveLength(1);
     expect(screen.queryByText('desktop.log')).not.toBeInTheDocument();
   });
 
@@ -1066,7 +1066,7 @@ describe('SettingsPage', () => {
 
     render(<SettingsPage />);
 
-    expect(screen.getAllByText('desktop.log')).toHaveLength(2);
+    expect(screen.getAllByText('desktop.log')).toHaveLength(1);
     expect(screen.queryByText(/浏览器开发者工具控制台与后端日志/)).not.toBeInTheDocument();
   });
 

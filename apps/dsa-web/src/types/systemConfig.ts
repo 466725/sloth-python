@@ -137,39 +137,6 @@ export interface ValidateSystemConfigResponse {
   issues: ConfigValidationIssue[];
 }
 
-export type NotificationTestChannel = 'email';
-
-export interface NotificationTestAttempt {
-  channel: NotificationTestChannel;
-  success: boolean;
-  message: string;
-  target?: string | null;
-  errorCode?: string | null;
-  stage: string;
-  retryable: boolean;
-  latencyMs?: number | null;
-  httpStatus?: number | null;
-}
-
-export interface TestNotificationChannelRequest {
-  channel: NotificationTestChannel;
-  items?: SystemConfigUpdateItem[];
-  maskToken?: string;
-  title?: string;
-  content?: string;
-  timeoutSeconds?: number;
-}
-
-export interface TestNotificationChannelResponse {
-  success: boolean;
-  message: string;
-  errorCode?: string | null;
-  stage?: string | null;
-  retryable: boolean;
-  latencyMs?: number | null;
-  attempts: NotificationTestAttempt[];
-}
-
 export interface SystemConfigValidationErrorResponse {
   error: string;
   message: string;
