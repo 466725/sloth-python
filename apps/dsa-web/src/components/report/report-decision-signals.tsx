@@ -14,7 +14,7 @@ import type {
   DecisionSignalFeedbackItem,
   DecisionSignalItem,
   DecisionSignalOutcomeItem,
-} from '../../types/decisionSignals';
+} from '../../types/decision-signals';
 
 interface ReportDecisionSignalsProps {
   recordId?: number;

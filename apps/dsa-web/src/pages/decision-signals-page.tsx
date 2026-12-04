@@ -19,7 +19,7 @@ import {
   DecisionSignalDetails,
 } from '../components/decision-signals/decision-signal-display';
 import { useUiLanguage } from '../contexts/ui-language-context';
-import type { UiTextKey } from '../i18n/uiText';
+import type { UiTextKey } from '../i18n/ui-text';
 import type { DecisionAction, MarketPhaseValue } from '../types/analysis';
 import type {
   DecisionSignalItem,
@@ -31,7 +31,7 @@ import type {
   DecisionSignalOutcomeStatsResponse,
   DecisionSignalSourceType,
   DecisionSignalStatus,
-} from '../types/decisionSignals';
+} from '../types/decision-signals';
 import { cn } from '../utils/cn';
 import { buildDecisionActionLabelMap } from '../utils/decisionAction';
 import {

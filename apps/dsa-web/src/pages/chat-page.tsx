@@ -19,7 +19,7 @@ import {
 import { getParsedApiError } from '../api/error';
 import type { SkillInfo } from '../api/agent';
 import { DashboardStateBlock } from '../components/dashboard';
-import { useAgentChatStore, type Message, type ProgressStep } from '../stores/agentChatStore';
+import { useAgentChatStore, type Message, type ProgressStep } from '../stores/agent-chat-store';
 import { downloadSession, formatSessionAsMarkdown } from '../utils/chatExport';
 import type { ChatFollowUpContext } from '../utils/chatFollowUp';
 import {
@@ -30,13 +30,13 @@ import {
 } from '../utils/chatFollowUp';
 import { isNearBottom } from '../utils/chatScroll';
 import { useUiLanguage } from '../contexts/ui-language-context';
-import { formatUiText, type UiLanguage } from '../i18n/uiText';
+import { formatUiText, type UiLanguage } from '../i18n/ui-text';
 import {
   CHAT_TEXT,
   CHAT_QUICK_QUESTIONS,
   getChatSkillName,
   getChatSkillText,
-} from '../locales/chatText';
+} from '../locales/chat-text';
 import { areStockCodesEquivalent } from '../utils/stockCode';
 
 type LocalizedFeedback = string | ((language: UiLanguage) => string);

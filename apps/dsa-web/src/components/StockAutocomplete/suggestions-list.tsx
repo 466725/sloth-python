@@ -3,7 +3,7 @@
  */
 
 import type { CSSProperties } from 'react';
-import type { StockSuggestion } from '../../types/stockIndex';
+import type { StockSuggestion } from '../../types/stock-index';
 import { Badge } from '../common';
 import { cn } from '../../utils/cn';
 

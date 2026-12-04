@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { analysisApi } from '../../../api/analysis';
 import { historyApi } from '../../../api/history';
-import type { RunFlowSnapshot } from '../../../types/runFlow';
+import type { RunFlowSnapshot } from '../../../types/run-flow';
 import { RunFlowPanel } from '../run-flow-panel';
 
 vi.mock('../../../api/analysis', () => ({

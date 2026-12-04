@@ -6,7 +6,7 @@ import {
   type UiLanguage,
   type UiTextKey,
   type UiTextParams,
-} from '../i18n/uiText';
+} from '../i18n/ui-text';
 import {
   getRuntimeInitialLanguage,
   getUiLanguageStorage,

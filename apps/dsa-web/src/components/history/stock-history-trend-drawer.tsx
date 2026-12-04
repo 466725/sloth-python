@@ -17,7 +17,7 @@ import { formatDateTime } from '../../utils/format';
 import { Badge, Button, Card } from '../common';
 import { DashboardStateBlock } from '../dashboard';
 import { useUiLanguage } from '../../contexts/ui-language-context';
-import type { UiTextKey } from '../../i18n/uiText';
+import type { UiTextKey } from '../../i18n/ui-text';
 
 interface StockHistoryTrendDrawerProps {
   report: AnalysisReport;

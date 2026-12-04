@@ -4,7 +4,7 @@
  * Responsible for loading and parsing stock index data
  */
 
-import type { StockIndexData, StockIndexItem, StockIndexTuple } from '../types/stockIndex';
+import type { StockIndexData, StockIndexItem, StockIndexTuple } from '../types/stock-index';
 import { INDEX_FIELD } from './stockIndexFields';
 
 export interface IndexLoadResult {

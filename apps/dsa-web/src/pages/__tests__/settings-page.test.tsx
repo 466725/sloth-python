@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UiLanguageProvider } from '../../contexts/ui-language-context';
 import { resolveWebBuildInfo } from '../../utils/constants';
 import { UI_LANGUAGE_STORAGE_KEY } from '../../utils/uiLanguage';
-import SettingsPage from '../SettingsPage';
+import SettingsPage from '../settings-page';
 
 const {
   exportEnv,

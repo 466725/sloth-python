@@ -5,7 +5,7 @@ import type {
   RunFlowNode,
   RunFlowSnapshot,
   RunFlowStatus,
-} from '../../types/runFlow';
+} from '../../types/run-flow';
 
 export interface RunFlowTopologyModel {
   lanes: RunFlowLane[];

@@ -17,7 +17,7 @@ import type {
   DecisionSignalOutcomeStatsParams,
   DecisionSignalOutcomeStatsResponse,
   DecisionSignalStatusUpdateRequest,
-} from '../types/decisionSignals';
+} from '../types/decision-signals';
 
 function omitUndefined(input: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined));

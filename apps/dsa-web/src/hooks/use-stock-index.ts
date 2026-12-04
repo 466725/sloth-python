@@ -5,7 +5,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import type { StockIndexItem } from '../types/stockIndex';
+import type { StockIndexItem } from '../types/stock-index';
 import { loadStockIndex } from '../utils/stockIndexLoader';
 import type { IndexLoadResult } from '../utils/stockIndexLoader';
 

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { downloadSession, formatSessionAsMarkdown } from '../chatExport';
 import { buildFollowUpPrompt } from '../chatFollowUp';
-import type { Message } from '../../stores/agentChatStore';
+import type { Message } from '../../stores/agent-chat-store';
 
 const messages: Message[] = [
   { id: 'user-1', role: 'user', content: '请分析茅台' },

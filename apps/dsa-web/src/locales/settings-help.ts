@@ -1,4 +1,4 @@
-import type { SystemConfigDocLink } from '../types/systemConfig';
+import type { SystemConfigDocLink } from '../types/system-config';
 
 export interface SettingsHelpContent {
   title: string;

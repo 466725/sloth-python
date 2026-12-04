@@ -6,7 +6,7 @@ import {
   getDecisionSignalPlanQualityLabel,
   getDecisionSignalSourceTypeLabel,
 } from '../decisionSignalLabels';
-import type { UiTextKey } from '../../i18n/uiText';
+import type { UiTextKey } from '../../i18n/ui-text';
 
 const labels: Partial<Record<UiTextKey, string>> = {
   'decisionSignals.horizon.10d': '10 days',

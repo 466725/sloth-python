@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import AlertsPage from '../AlertsPage';
+import AlertsPage from '../alerts-page';
 import { UiLanguageProvider, useUiLanguage } from '../../contexts/ui-language-context';
 import { UI_LANGUAGE_STORAGE_KEY } from '../../utils/uiLanguage';
 import {
@@ -9,7 +9,7 @@ import {
   ALERT_NOTIFICATION_STATUS_LABELS,
   ALERT_PAGE_TEXT,
   ALERT_TRIGGER_STATUS_LABELS,
-} from '../../locales/featureText';
+} from '../../locales/feature-text';
 
 function LanguageControls() {
   const { setLanguage } = useUiLanguage();

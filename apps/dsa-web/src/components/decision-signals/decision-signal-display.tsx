@@ -2,7 +2,7 @@ import type React from 'react';
 import { PanelRightOpen } from 'lucide-react';
 import { Badge, Card, JsonViewer } from '../common';
 import { useUiLanguage } from '../../contexts/ui-language-context';
-import type { UiLanguage, UiTextKey } from '../../i18n/uiText';
+import type { UiLanguage, UiTextKey } from '../../i18n/ui-text';
 import type {
   DecisionSignalFeedbackItem,
   DecisionSignalFeedbackValue,
@@ -10,7 +10,7 @@ import type {
   DecisionSignalOutcomeItem,
   DecisionSignalOutcomeValue,
   DecisionSignalStatus,
-} from '../../types/decisionSignals';
+} from '../../types/decision-signals';
 import {
   buildDecisionActionLabelMap,
   getDecisionActionLabel,

@@ -2,7 +2,7 @@ import type React from 'react';
 import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useUiLanguage } from '../../contexts/ui-language-context';
-import type { UiTextKey } from '../../i18n/uiText';
+import type { UiTextKey } from '../../i18n/ui-text';
 import { UiLanguageToggle } from '../i18n/ui-language-toggle';
 import { ThemeToggle } from '../theme/theme-toggle';
 

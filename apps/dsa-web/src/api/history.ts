@@ -10,7 +10,7 @@ import type {
   RunDiagnosticSummary,
   StockBarResponse,
 } from '../types/analysis';
-import type { RunFlowSnapshot } from '../types/runFlow';
+import type { RunFlowSnapshot } from '../types/run-flow';
 
 // ============ API 接口 ============
 

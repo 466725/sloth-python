@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { analysisApi } from '../../api/analysis';
 import { historyApi } from '../../api/history';
-import type { RunFlowSnapshot } from '../../types/runFlow';
+import type { RunFlowSnapshot } from '../../types/run-flow';
 import type { UseTaskStreamOptions } from '../use-task-stream';
 import { useRunFlowSnapshot } from '../use-run-flow-snapshot';
 

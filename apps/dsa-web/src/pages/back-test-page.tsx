@@ -14,7 +14,7 @@ import {
   Tooltip,
 } from '../components/common';
 import { useUiLanguage } from '../contexts/ui-language-context';
-import { formatUiText, type UiLanguage } from '../i18n/uiText';
+import { formatUiText, type UiLanguage } from '../i18n/ui-text';
 import {
   BACKTEST_DIRECTION_EXPECTED_LABELS,
   BACKTEST_MOVEMENT_LABELS,
@@ -23,7 +23,7 @@ import {
   BACKTEST_PHASE_LABELS,
   BACKTEST_STATUS_LABELS,
   BACKTEST_TEXT,
-} from '../locales/featureText';
+} from '../locales/feature-text';
 import type {
   BacktestResultItem,
   BacktestRunResponse,

@@ -4,8 +4,8 @@ import type {
   DecisionSignalMarket,
   DecisionSignalPlanQuality,
   DecisionSignalSourceType,
-} from '../types/decisionSignals';
-import type { UiTextKey } from '../i18n/uiText';
+} from '../types/decision-signals';
+import type { UiTextKey } from '../i18n/ui-text';
 
 type Translator = (key: UiTextKey) => string;
 

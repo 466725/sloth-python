@@ -18,10 +18,10 @@ import { RunFlowPanel } from '../components/run-flow';
 import { TaskPanel } from '../components/tasks';
 import { useDashboardLifecycle, useHomeDashboardState } from '../hooks';
 import { useUiLanguage } from '../contexts/ui-language-context';
-import type { SetupStatusResponse } from '../types/systemConfig';
+import type { SetupStatusResponse } from '../types/system-config';
 import { normalizeReportLanguage } from '../utils/reportLanguage';
 import type { MarketReviewPayload, StockBarItem, TaskInfo } from '../types/analysis';
-import type { RunFlowSnapshotSource } from '../types/runFlow';
+import type { RunFlowSnapshotSource } from '../types/run-flow';
 
 type MarketReviewNotice = {
   variant: 'success' | 'warning' | 'danger';

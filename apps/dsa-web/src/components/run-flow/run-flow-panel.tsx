@@ -4,7 +4,7 @@ import { AlertCircle, RefreshCw, Workflow } from 'lucide-react';
 import { Button, EmptyState, InlineAlert } from '../common';
 import { useRunFlowSnapshot } from '../../hooks/use-run-flow-snapshot';
 import { useUiLanguage } from '../../contexts/ui-language-context';
-import type { RunFlowNode, RunFlowSnapshotSource } from '../../types/runFlow';
+import type { RunFlowNode, RunFlowSnapshotSource } from '../../types/run-flow';
 import { RunFlowEventList } from './run-flow-event-list';
 import { RunFlowGraph } from './run-flow-graph';
 import { RunFlowNodeDetails } from './run-flow-node-details';

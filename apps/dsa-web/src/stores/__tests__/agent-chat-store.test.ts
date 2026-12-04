@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAgentChatStore } from '../agentChatStore';
+import { useAgentChatStore } from '../agent-chat-store';
 
 vi.mock('../../api/agent', () => ({
   agentApi: {

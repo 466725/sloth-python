@@ -13,7 +13,7 @@ import type {
   UpdateSystemConfigResponse,
   ValidateSystemConfigRequest,
   ValidateSystemConfigResponse,
-} from '../types/systemConfig';
+} from '../types/system-config';
 
 export class SystemConfigValidationError extends Error {
   issues: SystemConfigValidationErrorResponse['issues'];

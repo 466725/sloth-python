@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { StockAutocomplete } from '../stock-auto-complete';
-import type { StockIndexItem, StockSuggestion } from '../../../types/stockIndex';
+import type { StockIndexItem, StockSuggestion } from '../../../types/stock-index';
 
 let stockIndexHookImpl: () => {
   index: StockIndexItem[];

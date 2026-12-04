@@ -1,5 +1,5 @@
-import type { SystemConfigCategory } from '../types/systemConfig';
-import type { UiLanguage } from '../i18n/uiText';
+import type { SystemConfigCategory } from '../types/system-config';
+import type { UiLanguage } from '../i18n/ui-text';
 
 const categoryTitleMap: Record<UiLanguage, Record<SystemConfigCategory, string>> = {
   zh: {

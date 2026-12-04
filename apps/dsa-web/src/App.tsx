@@ -4,17 +4,17 @@ import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-route
 import { Shell } from './components/common';
 import { RouteOutletBoundary } from './components/layout/route-boundary';
 import { UiLanguageProvider } from './contexts/ui-language-context';
-import { useAgentChatStore } from './stores/agentChatStore';
+import { useAgentChatStore } from './stores/agent-chat-store';
 import './App.css';
 
-const HomePage = lazy(() => import('./pages/HomePage'));
-const BacktestPage = lazy(() => import('./pages/BacktestPage'));
-const SettingsPage = lazy(() => import('./pages/SettingsPage'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
-const ChatPage = lazy(() => import('./pages/ChatPage'));
-const DecisionSignalsPage = lazy(() => import('./pages/DecisionSignalsPage'));
-const AlertsPage = lazy(() => import('./pages/AlertsPage'));
-const TokenUsagePage = lazy(() => import('./pages/TokenUsagePage'));
+const HomePage = lazy(() => import('./pages/home-page'));
+const BacktestPage = lazy(() => import('./pages/back-test-page'));
+const SettingsPage = lazy(() => import('./pages/settings-page'));
+const NotFoundPage = lazy(() => import('./pages/not-found-page'));
+const ChatPage = lazy(() => import('./pages/chat-page'));
+const DecisionSignalsPage = lazy(() => import('./pages/decision-signals-page'));
+const AlertsPage = lazy(() => import('./pages/alerts-page'));
+const TokenUsagePage = lazy(() => import('./pages/token-usage-page'));
 
 const AppContent: React.FC = () => {
   const location = useLocation();

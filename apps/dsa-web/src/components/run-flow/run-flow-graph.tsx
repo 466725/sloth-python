@@ -3,7 +3,7 @@ import { useMemo, useId } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Badge, StatusDot } from '../common';
 import { useUiLanguage } from '../../contexts/ui-language-context';
-import type { RunFlowEdge, RunFlowLane, RunFlowNode, RunFlowStatus } from '../../types/runFlow';
+import type { RunFlowEdge, RunFlowLane, RunFlowNode, RunFlowStatus } from '../../types/run-flow';
 import {
   compactText,
   formatDateTime,

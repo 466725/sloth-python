@@ -7,7 +7,7 @@
  * - Contains match: code contains, name contains, pinyin contains
  */
 
-import type { StockIndexItem, StockSuggestion } from '../types/stockIndex';
+import type { StockIndexItem, StockSuggestion } from '../types/stock-index';
 import { normalizeQuery } from './normalizeQuery';
 import { MATCH_SCORE, SEARCH_CONFIG } from './stockIndexFields';
 

@@ -8,8 +8,8 @@ import type {
   DecisionSignalListResponse,
   DecisionSignalOutcomeListResponse,
   DecisionSignalOutcomeStatsResponse,
-} from '../../types/decisionSignals';
-import DecisionSignalsPage from '../DecisionSignalsPage';
+} from '../../types/decision-signals';
+import DecisionSignalsPage from '../decision-signals-page';
 
 vi.mock('../../api/decisionSignals', () => ({
   decisionSignalsApi: {

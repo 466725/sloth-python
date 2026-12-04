@@ -8,7 +8,7 @@ import type {
   RunFlowNode,
   RunFlowSnapshot,
   RunFlowSnapshotSource,
-} from '../types/runFlow';
+} from '../types/run-flow';
 import { useTaskStream } from './use-task-stream';
 
 interface UseRunFlowSnapshotOptions {

@@ -1,6 +1,6 @@
 import type { BacktestPhaseFilter } from '../types/backtest';
 import type { AlertTargetScope, AlertType } from '../types/alerts';
-import type { UiLanguage } from '../i18n/uiText';
+import type { UiLanguage } from '../i18n/ui-text';
 
 type Option<T extends string = string> = { value: T; label: string };
 const alertTypes: AlertType[] = ['price_change_percent'];

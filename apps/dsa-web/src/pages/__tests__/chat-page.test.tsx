@@ -3,15 +3,15 @@ import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router-d
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createParsedApiError } from '../../api/error';
 import { historyApi } from '../../api/history';
-import type { Message } from '../../stores/agentChatStore';
-import ChatPage from '../ChatPage';
+import type { Message } from '../../stores/agent-chat-store';
+import ChatPage from '../chat-page';
 import {
   extractStockCodeFromMessage,
   extractStockCodesFromMessage,
 } from '../../utils/chatStockCode';
 import { UiLanguageProvider, useUiLanguage } from '../../contexts/ui-language-context';
 import { UI_LANGUAGE_STORAGE_KEY } from '../../utils/uiLanguage';
-import { CHAT_TEXT, CHAT_QUICK_QUESTIONS, getChatSkillText } from '../../locales/chatText';
+import { CHAT_TEXT, CHAT_QUICK_QUESTIONS, getChatSkillText } from '../../locales/chat-text';
 
 function LanguageControls() {
   const { setLanguage } = useUiLanguage();

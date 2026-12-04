@@ -4,14 +4,14 @@ import { getParsedApiError, type ParsedApiError } from '../../api/error';
 import { systemConfigApi } from '../../api/system-config';
 import type { AlertDirection, AlertRuleCreateRequest, AlertSeverity } from '../../types/alerts';
 import { useUiLanguage } from '../../contexts/ui-language-context';
-import { formatUiText } from '../../i18n/uiText';
+import { formatUiText } from '../../i18n/ui-text';
 import {
   ALERT_CHANGE_DIRECTION_OPTIONS,
   ALERT_FORM_TEXT,
   ALERT_SCOPE_LABELS,
   ALERT_SEVERITY_OPTIONS,
   ALERT_TYPE_LABELS,
-} from '../../locales/featureText';
+} from '../../locales/feature-text';
 import { validateStockCode } from '../../utils/validation';
 import { ApiErrorAlert, Button, Card, Checkbox, Input, Select } from '../common';
 

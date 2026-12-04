@@ -1,11 +1,11 @@
-import type { UiTextKey } from '../../i18n/uiText';
+import type { UiTextKey } from '../../i18n/ui-text';
 import type {
   RunFlowEdgeKind,
   RunFlowEventSeverity,
   RunFlowNode,
   RunFlowNodeKind,
   RunFlowStatus,
-} from '../../types/runFlow';
+} from '../../types/run-flow';
 
 export type RunFlowT = (key: UiTextKey, params?: Record<string, string | number>) => string;
 

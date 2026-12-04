@@ -1,7 +1,7 @@
 import type { AnalysisReport } from '../types/analysis';
 import { historyApi } from '../api/history';
 import { validateStockCode } from './validation';
-import type { UiLanguage } from '../i18n/uiText';
+import type { UiLanguage } from '../i18n/ui-text';
 
 export interface ChatFollowUpContext {
   stock_code: string;

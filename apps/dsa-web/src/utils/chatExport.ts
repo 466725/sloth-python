@@ -1,6 +1,6 @@
-import type { Message } from '../stores/agentChatStore';
-import type { UiLanguage } from '../i18n/uiText';
-import { CHAT_TEXT, getChatSkillName } from '../locales/chatText';
+import type { Message } from '../stores/agent-chat-store';
+import type { UiLanguage } from '../i18n/ui-text';
+import { CHAT_TEXT, getChatSkillName } from '../locales/chat-text';
 
 /**
  * Format chat messages as Markdown for export.

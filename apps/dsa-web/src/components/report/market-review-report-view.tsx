@@ -12,7 +12,7 @@ import {
   Workflow,
 } from 'lucide-react';
 import { historyApi } from '../../api/history';
-import { formatUiText, UI_TEXT } from '../../i18n/uiText';
+import { formatUiText, UI_TEXT } from '../../i18n/ui-text';
 import type {
   AnalysisReport,
   MarketReviewPayload,

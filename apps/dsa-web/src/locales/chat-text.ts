@@ -1,5 +1,5 @@
 import type { SkillInfo } from '../api/agent';
-import type { UiLanguage } from '../i18n/uiText';
+import type { UiLanguage } from '../i18n/ui-text';
 
 const zh = {
   documentTitle: '问股 - DSA',

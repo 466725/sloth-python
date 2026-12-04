@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { RunFlowEdge, RunFlowLane, RunFlowNode } from '../../../types/runFlow';
+import type { RunFlowEdge, RunFlowLane, RunFlowNode } from '../../../types/run-flow';
 import { RunFlowGraph } from '../run-flow-graph';
 
 const lanes: RunFlowLane[] = [

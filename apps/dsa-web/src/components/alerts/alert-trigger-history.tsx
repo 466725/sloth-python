@@ -5,8 +5,8 @@ import type { AlertTriggerItem } from '../../types/alerts';
 import { formatDateTime } from '../../utils/format';
 import { getMarketPhaseSummaryLabel } from '../../utils/marketPhase';
 import { useUiLanguage } from '../../contexts/ui-language-context';
-import { formatUiText, type UiLanguage } from '../../i18n/uiText';
-import { ALERT_HISTORY_TEXT, ALERT_TRIGGER_STATUS_LABELS } from '../../locales/featureText';
+import { formatUiText, type UiLanguage } from '../../i18n/ui-text';
+import { ALERT_HISTORY_TEXT, ALERT_TRIGGER_STATUS_LABELS } from '../../locales/feature-text';
 
 function statusVariant(status: string): 'success' | 'warning' | 'danger' | 'default' {
   if (status === 'triggered') return 'success';

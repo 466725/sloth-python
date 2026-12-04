@@ -16,7 +16,7 @@ import {
   StatCard,
 } from '../components/common';
 import { useUiLanguage } from '../contexts/ui-language-context';
-import type { UiLanguage, UiTextKey, UiTextParams } from '../i18n/uiText';
+import type { UiLanguage, UiTextKey, UiTextParams } from '../i18n/ui-text';
 import { cn } from '../utils/cn';
 
 type Translate = (key: UiTextKey, params?: UiTextParams) => string;

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Monitor, Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useUiLanguage } from '../../contexts/ui-language-context';
-import type { UiTextKey } from '../../i18n/uiText';
+import type { UiTextKey } from '../../i18n/ui-text';
 import { cn } from '../../utils/cn';
 
 type ThemeOption = 'light' | 'dark' | 'system';

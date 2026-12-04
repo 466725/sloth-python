@@ -11,7 +11,7 @@ import type {
   TaskStatus,
   TaskListResponse,
 } from '../types/analysis';
-import type { RunFlowSnapshot } from '../types/runFlow';
+import type { RunFlowSnapshot } from '../types/run-flow';
 
 // ============ API Interfaces ============
 

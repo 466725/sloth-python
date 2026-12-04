@@ -10,7 +10,7 @@ import type {
   SystemConfigCategorySchema,
   SystemConfigItem,
   SystemConfigUpdateItem,
-} from '../types/systemConfig';
+} from '../types/system-config';
 
 type ToastState =
   | {

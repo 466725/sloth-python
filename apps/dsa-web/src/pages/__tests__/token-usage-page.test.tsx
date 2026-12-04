@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UiLanguageProvider } from '../../contexts/ui-language-context';
-import TokenUsagePage from '../TokenUsagePage';
+import TokenUsagePage from '../token-usage-page';
 
 const { get } = vi.hoisted(() => ({
   get: vi.fn(),

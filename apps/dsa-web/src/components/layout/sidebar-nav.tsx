@@ -9,9 +9,9 @@ import {
   Settings2,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
-import { useAgentChatStore } from '../../stores/agentChatStore';
+import { useAgentChatStore } from '../../stores/agent-chat-store';
 import { useUiLanguage } from '../../contexts/ui-language-context';
-import type { UiTextKey } from '../../i18n/uiText';
+import type { UiTextKey } from '../../i18n/ui-text';
 import { cn } from '../../utils/cn';
 import { StatusDot } from '../common/status-dot';
 import { UiLanguageToggle } from '../i18n/ui-language-toggle';

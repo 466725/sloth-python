@@ -2,7 +2,7 @@ import { useEffect, useRef, useCallback, useState, type MutableRefObject } from 
 import { analysisApi } from '../api/analysis';
 import { toCamelCase } from '../api/utils';
 import type { TaskInfo } from '../types/analysis';
-import type { RunFlowEvent } from '../types/runFlow';
+import type { RunFlowEvent } from '../types/run-flow';
 
 /**
  * SSE event types.

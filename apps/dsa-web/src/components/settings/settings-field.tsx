@@ -5,15 +5,15 @@ import type {
   ConfigValidationIssue,
   SystemConfigFieldSchema,
   SystemConfigItem,
-} from '../../types/systemConfig';
+} from '../../types/system-config';
 import { useUiLanguage } from '../../contexts/ui-language-context';
-import { getSettingsHelpContent } from '../../locales/settingsHelp';
+import { getSettingsHelpContent } from '../../locales/settings-help';
 import {
   getFieldDescriptionZh,
   getFieldOptionLabel,
   getFieldTitleZh,
 } from '../../utils/systemConfigI18n';
-import type { UiLanguage, UiTextKey } from '../../i18n/uiText';
+import type { UiLanguage, UiTextKey } from '../../i18n/ui-text';
 import { cn } from '../../utils/cn';
 import { SettingsHelpButton } from './settings-help-button';
 

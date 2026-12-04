@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { RunFlowNode } from '../../../types/runFlow';
+import type { RunFlowNode } from '../../../types/run-flow';
 import { RunFlowNodeDetails } from '../run-flow-node-details';
 
 describe('RunFlowNodeDetails', () => {

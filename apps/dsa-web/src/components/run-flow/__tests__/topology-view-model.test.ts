@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RunFlowSnapshot } from '../../../types/runFlow';
+import type { RunFlowSnapshot } from '../../../types/run-flow';
 import { buildRunFlowTopologyModel } from '../topology-view-model';
 
 const baseSnapshot: RunFlowSnapshot = {

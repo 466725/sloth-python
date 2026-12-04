@@ -5,7 +5,7 @@
  */
 
 import { useState, useCallback, useRef, useEffect } from 'react';
-import type { StockIndexItem, StockSuggestion } from '../types/stockIndex';
+import type { StockIndexItem, StockSuggestion } from '../types/stock-index';
 import { searchStocks } from '../utils/searchStocks';
 import { SEARCH_CONFIG } from '../utils/stockIndexFields';
 

@@ -31,12 +31,12 @@ import type {
 } from '../types/alerts';
 import { formatDateTime } from '../utils/format';
 import { useUiLanguage } from '../contexts/ui-language-context';
-import { formatUiText, type UiLanguage } from '../i18n/uiText';
+import { formatUiText, type UiLanguage } from '../i18n/ui-text';
 import {
   ALERT_NOTIFICATION_CHANNEL_LABELS,
   ALERT_NOTIFICATION_STATUS_LABELS,
   ALERT_PAGE_TEXT,
-} from '../locales/featureText';
+} from '../locales/feature-text';
 
 const PAGE_SIZE = 20;
 

@@ -1,5 +1,5 @@
 import type { AnalysisContextPackOverview, MarketPhaseSummary } from './analysis';
-import type { DecisionSignalItem } from './decisionSignals';
+import type { DecisionSignalItem } from './decision-signals';
 
 export type AlertType = 'price_change_percent';
 export type AlertSeverity = 'info' | 'warning' | 'critical';

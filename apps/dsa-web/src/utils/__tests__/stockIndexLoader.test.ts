@@ -11,7 +11,7 @@ import {
   getPopularStocks,
   groupStocksByMarket,
 } from '../stockIndexLoader';
-import type { StockIndexData, StockIndexItem } from '../../types/stockIndex';
+import type { StockIndexData, StockIndexItem } from '../../types/stock-index';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 // Mock fetch

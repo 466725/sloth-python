@@ -3,7 +3,7 @@
  */
 
 import { searchStocks } from '../searchStocks';
-import type { StockIndexItem } from '../../types/stockIndex';
+import type { StockIndexItem } from '../../types/stock-index';
 import { describe, expect, test } from 'vitest';
 
 const mockIndex: StockIndexItem[] = [

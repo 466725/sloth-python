@@ -3,7 +3,7 @@ import { analysisApi, DuplicateTaskError } from '../../api/analysis';
 import { historyApi } from '../../api/history';
 import type { TaskInfo, TaskListResponse } from '../../types/analysis';
 import { getRecentStartDate, getTodayInShanghai } from '../../utils/format';
-import { useStockPoolStore } from '../stockPoolStore';
+import { useStockPoolStore } from '../stock-pool-store';
 
 vi.mock('../../api/history', () => ({
   historyApi: {

@@ -2,9 +2,9 @@ import { CircleHelp, ExternalLink, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import type React from 'react';
 import { createPortal } from 'react-dom';
-import type { SystemConfigFieldSchema } from '../../types/systemConfig';
+import type { SystemConfigFieldSchema } from '../../types/system-config';
 import { useUiLanguage } from '../../contexts/ui-language-context';
-import { getSettingsHelpContent } from '../../locales/settingsHelp';
+import { getSettingsHelpContent } from '../../locales/settings-help';
 import { cn } from '../../utils/cn';
 import { Tooltip } from '../common';
 

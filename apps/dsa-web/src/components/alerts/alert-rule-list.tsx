@@ -3,14 +3,14 @@ import { useState } from 'react';
 import { Bell, FlaskConical, Pause, Play, Trash2 } from 'lucide-react';
 import { Badge, Button, Card, ConfirmDialog, EmptyState, Pagination, Select } from '../common';
 import { useUiLanguage } from '../../contexts/ui-language-context';
-import { formatUiText } from '../../i18n/uiText';
+import { formatUiText } from '../../i18n/ui-text';
 import {
   ALERT_ENABLED_FILTER_OPTIONS,
   ALERT_LIST_TEXT,
   ALERT_SEVERITY_LABELS,
   ALERT_TYPE_FILTER_OPTIONS,
   ALERT_TYPE_LABELS,
-} from '../../locales/featureText';
+} from '../../locales/feature-text';
 import type { AlertRuleItem, AlertType } from '../../types/alerts';
 import { formatDateTime } from '../../utils/format';
 
