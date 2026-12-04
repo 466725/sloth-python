@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 from datetime import date, datetime
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -138,7 +139,7 @@ def test_reuses_same_day_market_review_history_without_running_review() -> None:
     run_review.assert_not_called()
 
 
-def test_does_not_reuse_same_day_history_on_report_language_mismatch() -> None:
+def test_does_not_reuse_same_day_history_on_report_language_mismatch(tmp_path: Path) -> None:
     db = MagicMock()
     db.get_analysis_history.return_value = [
         _history_record(
@@ -172,7 +173,7 @@ def test_does_not_reuse_same_day_history_on_report_language_mismatch() -> None:
     ) as run_review:
         context = service.get_context(
             region="cn",
-            config=SimpleNamespace(report_language="zh"),
+            config=SimpleNamespace(report_language="zh", state_dir=tmp_path),
             notifier=MagicMock(),
             analyzer=MagicMock(),
             search_service=MagicMock(),
@@ -184,7 +185,7 @@ def test_does_not_reuse_same_day_history_on_report_language_mismatch() -> None:
     run_review.assert_called_once()
 
 
-def test_query_scoped_fallback_reuses_current_run_runtime_cache() -> None:
+def test_query_scoped_fallback_reuses_current_run_runtime_cache(tmp_path: Path) -> None:
     db = MagicMock()
     db.get_analysis_history.return_value = []
     service = DailyMarketContextService(
@@ -212,7 +213,7 @@ def test_query_scoped_fallback_reuses_current_run_runtime_cache() -> None:
     ):
         generated = service.get_context(
             region="cn",
-            config=SimpleNamespace(report_language="zh"),
+            config=SimpleNamespace(report_language="zh", state_dir=tmp_path),
             notifier=MagicMock(),
             analyzer=MagicMock(),
             search_service=MagicMock(),
@@ -238,7 +239,7 @@ def test_query_scoped_fallback_reuses_current_run_runtime_cache() -> None:
     run_review.assert_not_called()
 
 
-def test_query_scoped_runtime_cache_is_reused_without_key_scope_match() -> None:
+def test_query_scoped_runtime_cache_is_reused_without_key_scope_match(tmp_path: Path) -> None:
     db = MagicMock()
     db.get_analysis_history.return_value = []
     service = DailyMarketContextService(
@@ -266,7 +267,7 @@ def test_query_scoped_runtime_cache_is_reused_without_key_scope_match() -> None:
     ):
         generated = service.get_context(
             region="cn",
-            config=SimpleNamespace(report_language="zh"),
+            config=SimpleNamespace(report_language="zh", state_dir=tmp_path),
             notifier=MagicMock(),
             analyzer=MagicMock(),
             search_service=MagicMock(),
@@ -755,7 +756,7 @@ def test_readonly_mode_can_still_use_cached_history_without_generation() -> None
     run_review.assert_not_called()
 
 
-def test_prewarm_generation_does_not_persist_market_review_history() -> None:
+def test_prewarm_generation_does_not_persist_market_review_history(tmp_path: Path) -> None:
     db = MagicMock()
     db.get_analysis_history.return_value = []
     service = DailyMarketContextService(
@@ -786,7 +787,7 @@ def test_prewarm_generation_does_not_persist_market_review_history() -> None:
     ) as run_review:
         context = service.get_context(
             region="cn",
-            config=SimpleNamespace(report_language="zh"),
+            config=SimpleNamespace(report_language="zh", state_dir=tmp_path),
             notifier=notifier,
             analyzer=analyzer,
             search_service=search_service,
@@ -801,7 +802,7 @@ def test_prewarm_generation_does_not_persist_market_review_history() -> None:
     assert kwargs["persist_history"] is False
 
 
-def test_force_refresh_runs_market_review_without_notification() -> None:
+def test_force_refresh_runs_market_review_without_notification(tmp_path: Path) -> None:
     db = MagicMock()
     db.get_analysis_history.return_value = [_history_record(created_at=datetime(2026, 6, 6, 9, 30))]
     service = DailyMarketContextService(
@@ -826,7 +827,7 @@ def test_force_refresh_runs_market_review_without_notification() -> None:
     notifier = MagicMock()
     analyzer = MagicMock()
     search_service = MagicMock()
-    config = SimpleNamespace(report_language="zh")
+    config = SimpleNamespace(report_language="zh", state_dir=tmp_path)
     with patch(
         "ai_stock.services.daily_market_context.run_market_review",
         return_value=result,
