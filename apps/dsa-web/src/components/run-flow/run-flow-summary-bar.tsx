@@ -1,7 +1,7 @@
 import type React from 'react';
 import { Clock, Database, GitBranch, MessageSquareText, Workflow } from 'lucide-react';
 import { Badge, StatusDot } from '../common';
-import { useUiLanguage } from '../../contexts/UiLanguageContext';
+import { useUiLanguage } from '../../contexts/ui-language-context';
 import type { RunFlowSnapshot } from '../../types/runFlow';
 import {
   compactText,

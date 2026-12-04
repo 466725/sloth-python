@@ -9,7 +9,7 @@ import {
   extractStockCodeFromMessage,
   extractStockCodesFromMessage,
 } from '../../utils/chatStockCode';
-import { UiLanguageProvider, useUiLanguage } from '../../contexts/UiLanguageContext';
+import { UiLanguageProvider, useUiLanguage } from '../../contexts/ui-language-context';
 import { UI_LANGUAGE_STORAGE_KEY } from '../../utils/uiLanguage';
 import { CHAT_TEXT, CHAT_QUICK_QUESTIONS, getChatSkillText } from '../../locales/chatText';
 

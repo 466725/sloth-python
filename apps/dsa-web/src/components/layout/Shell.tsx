@@ -7,7 +7,7 @@ import { SidebarNav } from './sidebar-nav';
 import { cn } from '../../utils/cn';
 import { ThemeToggle } from '../theme/theme-toggle';
 import { UiLanguageToggle } from '../i18n/ui-language-toggle';
-import { useUiLanguage } from '../../contexts/UiLanguageContext';
+import { useUiLanguage } from '../../contexts/ui-language-context';
 
 type ShellProps = {
   children?: React.ReactNode;

@@ -8,7 +8,7 @@ import { Badge, Button, Card, ScoreGauge } from '../common';
 import { formatDateTime } from '../../utils/format';
 import { getMarketPhaseSummaryLabel, getPartialBarLabel } from '../../utils/marketPhase';
 import { getReportText, normalizeReportLanguage } from '../../utils/reportLanguage';
-import { useUiLanguage } from '../../contexts/UiLanguageContext';
+import { useUiLanguage } from '../../contexts/ui-language-context';
 
 interface ReportOverviewProps {
   meta: ReportMeta;

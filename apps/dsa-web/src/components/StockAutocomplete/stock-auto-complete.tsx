@@ -9,8 +9,8 @@ import { Component, useRef, useEffect, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { useStockIndex } from '../../hooks/useStockIndex';
-import { useAutocomplete } from '../../hooks/useAutocomplete';
+import { useStockIndex } from '../../hooks/use-stock-index';
+import { useAutocomplete } from '../../hooks/use-auto-complete';
 import { SuggestionsList } from './suggestions-list';
 import { cn } from '../../utils/cn';
 

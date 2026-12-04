@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { UiLanguageProvider } from '../../../contexts/UiLanguageContext';
+import { UiLanguageProvider } from '../../../contexts/ui-language-context';
 import { UI_LANGUAGE_STORAGE_KEY } from '../../../utils/uiLanguage';
 import { SettingsCategoryNav } from '../settings-category-nav';
 

@@ -29,7 +29,7 @@ import {
   sanitizeFollowUpStockName,
 } from '../utils/chatFollowUp';
 import { isNearBottom } from '../utils/chatScroll';
-import { useUiLanguage } from '../contexts/UiLanguageContext';
+import { useUiLanguage } from '../contexts/ui-language-context';
 import { formatUiText, type UiLanguage } from '../i18n/uiText';
 import {
   CHAT_TEXT,

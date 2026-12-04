@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useDashboardLifecycle } from '../useDashboardLifecycle';
-import { useTaskStream } from '../useTaskStream';
+import { useDashboardLifecycle } from '../use-dashboard-lifecycle';
+import { useTaskStream } from '../use-task-stream';
 
 vi.mock('../useTaskStream', () => ({
   useTaskStream: vi.fn(),

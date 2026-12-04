@@ -6,7 +6,7 @@ import type {
   SystemConfigFieldSchema,
   SystemConfigItem,
 } from '../../types/systemConfig';
-import { useUiLanguage } from '../../contexts/UiLanguageContext';
+import { useUiLanguage } from '../../contexts/ui-language-context';
 import { getSettingsHelpContent } from '../../locales/settingsHelp';
 import {
   getFieldDescriptionZh,

@@ -8,7 +8,7 @@ import {
   DecisionSignalCard,
   DecisionSignalDetails,
 } from '../decision-signals/decision-signal-display';
-import { useUiLanguage } from '../../contexts/UiLanguageContext';
+import { useUiLanguage } from '../../contexts/ui-language-context';
 import type { ReportType } from '../../types/analysis';
 import type {
   DecisionSignalFeedbackItem,

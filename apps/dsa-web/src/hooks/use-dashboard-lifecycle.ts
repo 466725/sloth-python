@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { TaskInfo } from '../types/analysis';
-import { useTaskStream } from './useTaskStream';
+import { useTaskStream } from './use-task-stream';
 
 type UseDashboardLifecycleOptions = {
   loadInitialHistory: () => Promise<void>;

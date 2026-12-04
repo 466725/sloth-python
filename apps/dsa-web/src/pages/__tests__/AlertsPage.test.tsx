@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AlertsPage from '../AlertsPage';
-import { UiLanguageProvider, useUiLanguage } from '../../contexts/UiLanguageContext';
+import { UiLanguageProvider, useUiLanguage } from '../../contexts/ui-language-context';
 import { UI_LANGUAGE_STORAGE_KEY } from '../../utils/uiLanguage';
 import {
   ALERT_HISTORY_TEXT,

@@ -6,7 +6,7 @@ import { buildDecisionActionLabelMap, getDecisionActionLabel } from '../../utils
 import { formatDateTime } from '../../utils/format';
 import { getMarketPhaseSummaryLabel } from '../../utils/marketPhase';
 import { truncateStockName } from '../../utils/stockName';
-import { useUiLanguage } from '../../contexts/UiLanguageContext';
+import { useUiLanguage } from '../../contexts/ui-language-context';
 
 interface HistoryListItemProps {
   item: HistoryItem;

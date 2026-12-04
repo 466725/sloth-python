@@ -1,7 +1,7 @@
 import type React from 'react';
 import { PanelRightOpen } from 'lucide-react';
 import { Badge, Card, JsonViewer } from '../common';
-import { useUiLanguage } from '../../contexts/UiLanguageContext';
+import { useUiLanguage } from '../../contexts/ui-language-context';
 import type { UiLanguage, UiTextKey } from '../../i18n/uiText';
 import type {
   DecisionSignalFeedbackItem,

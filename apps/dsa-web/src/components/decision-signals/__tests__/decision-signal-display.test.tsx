@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { UiLanguageProvider } from '../../../contexts/UiLanguageContext';
+import { UiLanguageProvider } from '../../../contexts/ui-language-context';
 import type { DecisionSignalItem } from '../../../types/decisionSignals';
 import { DecisionSignalCard, DecisionSignalDetails } from '../decision-signal-display';
 

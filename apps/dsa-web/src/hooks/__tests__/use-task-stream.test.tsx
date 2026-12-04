@@ -1,6 +1,6 @@
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useTaskStream } from '../useTaskStream';
+import { useTaskStream } from '../use-task-stream';
 
 const { getTaskStreamUrl } = vi.hoisted(() => ({
   getTaskStreamUrl: vi.fn(() => 'http://localhost/api/v1/analysis/tasks/stream'),

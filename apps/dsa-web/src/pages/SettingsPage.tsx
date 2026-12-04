@@ -1,7 +1,7 @@
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useSystemConfig } from '../hooks';
-import { useUiLanguage } from '../contexts/UiLanguageContext';
+import { useUiLanguage } from '../contexts/ui-language-context';
 import { createParsedApiError, getParsedApiError, type ParsedApiError } from '../api/error';
 import { systemConfigApi } from '../api/system-config';
 import { ApiErrorAlert, Button, ConfirmDialog, EmptyState } from '../components/common';

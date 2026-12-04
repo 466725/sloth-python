@@ -4,7 +4,7 @@ import { Badge, Button, ScrollArea } from '../common';
 import { DashboardPanelHeader, DashboardStateBlock } from '../dashboard';
 import { StockBarItemComponent } from './stock-bar-item';
 import type { StockBarItem as StockBarItemType } from '../../types/analysis';
-import { useUiLanguage } from '../../contexts/UiLanguageContext';
+import { useUiLanguage } from '../../contexts/ui-language-context';
 
 interface StockBarProps {
   items: StockBarItemType[];

@@ -18,7 +18,7 @@ import {
   DecisionSignalCard,
   DecisionSignalDetails,
 } from '../components/decision-signals/decision-signal-display';
-import { useUiLanguage } from '../contexts/UiLanguageContext';
+import { useUiLanguage } from '../contexts/ui-language-context';
 import type { UiTextKey } from '../i18n/uiText';
 import type { DecisionAction, MarketPhaseValue } from '../types/analysis';
 import type {

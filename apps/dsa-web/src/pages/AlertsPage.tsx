@@ -30,7 +30,7 @@ import type {
   AlertType,
 } from '../types/alerts';
 import { formatDateTime } from '../utils/format';
-import { useUiLanguage } from '../contexts/UiLanguageContext';
+import { useUiLanguage } from '../contexts/ui-language-context';
 import { formatUiText, type UiLanguage } from '../i18n/uiText';
 import {
   ALERT_NOTIFICATION_CHANNEL_LABELS,

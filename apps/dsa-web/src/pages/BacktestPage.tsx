@@ -13,7 +13,7 @@ import {
   StatusDot,
   Tooltip,
 } from '../components/common';
-import { useUiLanguage } from '../contexts/UiLanguageContext';
+import { useUiLanguage } from '../contexts/ui-language-context';
 import { formatUiText, type UiLanguage } from '../i18n/uiText';
 import {
   BACKTEST_DIRECTION_EXPECTED_LABELS,

@@ -1,6 +1,6 @@
 import type React from 'react';
 import type { ParsedApiError } from '../../api/error';
-import { useUiLanguage } from '../../contexts/UiLanguageContext';
+import { useUiLanguage } from '../../contexts/ui-language-context';
 
 interface ApiErrorAlertProps {
   error: ParsedApiError;

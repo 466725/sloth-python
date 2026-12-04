@@ -1,7 +1,7 @@
 import type React from 'react';
 import { useId, useState } from 'react';
 import { Lock, Key } from 'lucide-react';
-import { useUiLanguage } from '../../contexts/UiLanguageContext';
+import { useUiLanguage } from '../../contexts/ui-language-context';
 import { cn } from '../../utils/cn';
 import { EyeToggleIcon } from './eye-toggle-icon';
 

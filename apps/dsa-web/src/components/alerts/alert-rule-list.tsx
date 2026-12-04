@@ -2,7 +2,7 @@ import type React from 'react';
 import { useState } from 'react';
 import { Bell, FlaskConical, Pause, Play, Trash2 } from 'lucide-react';
 import { Badge, Button, Card, ConfirmDialog, EmptyState, Pagination, Select } from '../common';
-import { useUiLanguage } from '../../contexts/UiLanguageContext';
+import { useUiLanguage } from '../../contexts/ui-language-context';
 import { formatUiText } from '../../i18n/uiText';
 import {
   ALERT_ENABLED_FILTER_OPTIONS,

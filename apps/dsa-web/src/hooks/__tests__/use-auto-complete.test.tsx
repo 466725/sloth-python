@@ -4,7 +4,7 @@
 
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAutocomplete } from '../useAutocomplete';
+import { useAutocomplete } from '../use-auto-complete';
 import type { StockIndexItem } from '../../types/stockIndex';
 
 const searchStocksMock = vi.fn();

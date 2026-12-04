@@ -1,6 +1,6 @@
 import type React from 'react';
 import { createPortal } from 'react-dom';
-import { useUiLanguage } from '../../contexts/UiLanguageContext';
+import { useUiLanguage } from '../../contexts/ui-language-context';
 
 interface ConfirmDialogProps {
   isOpen: boolean;

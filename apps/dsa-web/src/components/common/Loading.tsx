@@ -1,5 +1,5 @@
 import React from 'react';
-import { useUiLanguage } from '../../contexts/UiLanguageContext';
+import { useUiLanguage } from '../../contexts/ui-language-context';
 
 interface LoadingProps {
   label?: string;

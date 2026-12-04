@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useWatchlist } from '../useWatchlist';
+import { useWatchlist } from '../use-watchlist';
 
 const { mockGetWatchlist, mockAddToWatchlist, mockRemoveFromWatchlist } = vi.hoisted(() => ({
   mockGetWatchlist: vi.fn(),

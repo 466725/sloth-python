@@ -1,7 +1,7 @@
 import type React from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { UiLanguageProvider } from '../../contexts/UiLanguageContext';
+import { UiLanguageProvider } from '../../contexts/ui-language-context';
 import { resolveWebBuildInfo } from '../../utils/constants';
 import { UI_LANGUAGE_STORAGE_KEY } from '../../utils/uiLanguage';
 import SettingsPage from '../SettingsPage';

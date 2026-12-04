@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useUiLanguage } from '../../contexts/UiLanguageContext';
+import { useUiLanguage } from '../../contexts/ui-language-context';
 
 interface JsonViewerProps {
   data: Record<string, unknown> | unknown[] | null | undefined;

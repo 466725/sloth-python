@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { UiLanguageProvider } from '../UiLanguageContext';
+import { UiLanguageProvider } from '../ui-language-context';
 import {
   getRuntimeInitialLanguage,
   persistUiLanguage,

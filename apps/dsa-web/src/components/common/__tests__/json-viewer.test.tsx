@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import type React from 'react';
 import { describe, expect, it } from 'vitest';
-import { UiLanguageProvider } from '../../../contexts/UiLanguageContext';
+import { UiLanguageProvider } from '../../../contexts/ui-language-context';
 import { JsonViewer } from '../json-viewer';
 
 function renderJsonViewer(data: React.ComponentProps<typeof JsonViewer>['data']) {

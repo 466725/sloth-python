@@ -9,7 +9,7 @@ import type {
   RunFlowSnapshot,
   RunFlowSnapshotSource,
 } from '../types/runFlow';
-import { useTaskStream } from './useTaskStream';
+import { useTaskStream } from './use-task-stream';
 
 interface UseRunFlowSnapshotOptions {
   source?: RunFlowSnapshotSource | null;

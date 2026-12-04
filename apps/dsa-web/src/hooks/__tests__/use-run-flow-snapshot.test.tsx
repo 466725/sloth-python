@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { analysisApi } from '../../api/analysis';
 import { historyApi } from '../../api/history';
 import type { RunFlowSnapshot } from '../../types/runFlow';
-import type { UseTaskStreamOptions } from '../useTaskStream';
-import { useRunFlowSnapshot } from '../useRunFlowSnapshot';
+import type { UseTaskStreamOptions } from '../use-task-stream';
+import { useRunFlowSnapshot } from '../use-run-flow-snapshot';
 
 vi.mock('../../api/analysis', () => ({
   analysisApi: {

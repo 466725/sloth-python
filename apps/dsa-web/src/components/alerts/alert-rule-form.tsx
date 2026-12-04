@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { getParsedApiError, type ParsedApiError } from '../../api/error';
 import { systemConfigApi } from '../../api/system-config';
 import type { AlertDirection, AlertRuleCreateRequest, AlertSeverity } from '../../types/alerts';
-import { useUiLanguage } from '../../contexts/UiLanguageContext';
+import { useUiLanguage } from '../../contexts/ui-language-context';
 import { formatUiText } from '../../i18n/uiText';
 import {
   ALERT_CHANGE_DIRECTION_OPTIONS,
