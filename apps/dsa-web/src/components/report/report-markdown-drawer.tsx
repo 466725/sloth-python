@@ -61,7 +61,7 @@ const ReportMarkdownLoadingState: React.FC<{ message: string }> = ({ message }) 
 );
 
 const LazyReportMarkdownPanel = lazy(() =>
-  import('./ReportMarkdownPanel').then((m) => ({ default: m.ReportMarkdownPanel })),
+  import('./report-markdown-panel').then((m) => ({ default: m.ReportMarkdownPanel })),
 );
 
 const ReportMarkdownChunkErrorState: React.FC<{

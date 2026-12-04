@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ReportOverview } from '../ReportOverview';
+import { ReportOverview } from '../report-vverview';
 
 const baseMeta = {
   queryId: 'q-1',

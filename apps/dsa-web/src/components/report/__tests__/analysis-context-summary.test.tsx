@@ -6,8 +6,8 @@ import type {
   AnalysisReport,
   AnalysisResult,
 } from '../../../types/analysis';
-import { AnalysisContextSummary } from '../AnalysisContextSummary';
-import { ReportSummary } from '../ReportSummary';
+import { AnalysisContextSummary } from '../analysis-context-summary';
+import { ReportSummary } from '../report-summary';
 
 vi.mock('../../../api/history', () => ({
   historyApi: {

@@ -2,7 +2,7 @@ import type React from 'react';
 import { useCallback, useState } from 'react';
 import type { ReportLanguage } from '../../types/analysis';
 import { Drawer } from '../common/drawer';
-import { ReportMarkdownPanel } from './ReportMarkdownPanel';
+import { ReportMarkdownPanel } from './report-markdown-panel';
 
 export interface ReportMarkdownProps {
   recordId: number;

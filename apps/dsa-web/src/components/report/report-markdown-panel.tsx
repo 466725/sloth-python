@@ -5,7 +5,7 @@ import type { ReportLanguage } from '../../types/analysis';
 import { markdownToPlainText } from '../../utils/markdown';
 import { getReportText, normalizeReportLanguage } from '../../utils/reportLanguage';
 import { Tooltip } from '../common/tooltip';
-import { ReportMarkdownBody } from './ReportMarkdownBody';
+import { ReportMarkdownBody } from './report-markdown-body';
 
 export interface ReportMarkdownPanelProps {
   recordId: number;

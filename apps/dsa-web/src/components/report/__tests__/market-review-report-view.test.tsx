@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { AnalysisReport, MarketReviewPayload } from '../../../types/analysis';
-import { MarketReviewReportView } from '../MarketReviewReportView';
+import { MarketReviewReportView } from '../market-review-report-view';
 
 vi.mock('../../../api/history', () => ({
   historyApi: {

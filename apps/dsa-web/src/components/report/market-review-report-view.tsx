@@ -23,7 +23,7 @@ import { markdownToPlainText } from '../../utils/markdown';
 import { getReportText, normalizeReportLanguage } from '../../utils/reportLanguage';
 import { Card } from '../common';
 import { Tooltip } from '../common/tooltip';
-import { ReportMarkdownBody } from './ReportMarkdownBody';
+import { ReportMarkdownBody } from './report-markdown-body';
 
 interface MarketReviewReportViewProps {
   report?: AnalysisReport;

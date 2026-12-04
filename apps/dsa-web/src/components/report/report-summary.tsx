@@ -1,13 +1,13 @@
 import React from 'react';
 import type { AnalysisResult, AnalysisReport } from '../../types/analysis';
-import { ReportOverview } from './ReportOverview';
-import { ReportStrategy } from './ReportStrategy';
-import { ReportDecisionSignals } from './ReportDecisionSignals';
-import { ReportNews } from './ReportNews';
-import { ReportDetails } from './ReportDetails';
-import { ReportDiagnostics } from './ReportDiagnostics';
-import { AnalysisContextSummary } from './AnalysisContextSummary';
-import { MarketReviewReportView } from './MarketReviewReportView';
+import { ReportOverview } from './report-vverview';
+import { ReportStrategy } from './report-strategy';
+import { ReportDecisionSignals } from './report-decision-signals';
+import { ReportNews } from './report-news';
+import { ReportDetails } from './report-details';
+import { ReportDiagnostics } from './report-diagnostics';
+import { AnalysisContextSummary } from './analysis-context-summary';
+import { MarketReviewReportView } from './market-review-report-view';
 import { getReportText, normalizeReportLanguage } from '../../utils/reportLanguage';
 
 interface ReportSummaryProps {

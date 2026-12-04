@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const renderDrawer = async (onClose = vi.fn()) => {
-  const { ReportMarkdownDrawer } = await import('../ReportMarkdownDrawer');
+  const { ReportMarkdownDrawer } = await import('../report-markdown-drawer');
 
   render(
     <ReportMarkdownDrawer recordId={1} stockName="贵州茅台" stockCode="600519" onClose={onClose} />,

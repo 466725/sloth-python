@@ -8,7 +8,7 @@ import type {
   DecisionSignalItem,
   DecisionSignalOutcomeItem,
 } from '../../../types/decisionSignals';
-import { ReportDecisionSignals } from '../ReportDecisionSignals';
+import { ReportDecisionSignals } from '../report-decision-signals';
 
 vi.mock('../../../api/decisionSignals', () => ({
   decisionSignalsApi: {

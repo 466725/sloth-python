@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { historyApi } from '../../../api/history';
-import { ReportNews } from '../ReportNews';
+import { ReportNews } from '../report-news';
 
 vi.mock('../../../api/history', () => ({
   historyApi: {

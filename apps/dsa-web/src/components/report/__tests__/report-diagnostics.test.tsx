@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { historyApi } from '../../../api/history';
 import type { RunDiagnosticSummary } from '../../../types/analysis';
-import { ReportDiagnostics } from '../ReportDiagnostics';
+import { ReportDiagnostics } from '../report-diagnostics';
 
 vi.mock('../../../api/history', () => ({
   historyApi: {

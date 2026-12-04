@@ -11,9 +11,9 @@ import { ApiErrorAlert, Button, Drawer, EmptyState, InlineAlert } from '../compo
 import { DashboardStateBlock } from '../components/dashboard';
 import { StockAutocomplete } from '../components/StockAutocomplete';
 import { StockHistoryTrendDrawer, StockBar } from '../components/history';
-import { ReportMarkdownDrawer } from '../components/report/ReportMarkdownDrawer';
-import { MarketReviewReportView } from '../components/report/MarketReviewReportView';
-import { ReportSummary } from '../components/report/ReportSummary';
+import { ReportMarkdownDrawer } from '../components/report/report-markdown-drawer';
+import { MarketReviewReportView } from '../components/report/market-review-report-view';
+import { ReportSummary } from '../components/report/report-summary';
 import { RunFlowPanel } from '../components/run-flow';
 import { TaskPanel } from '../components/tasks';
 import { useDashboardLifecycle, useHomeDashboardState } from '../hooks';
