@@ -11,7 +11,7 @@ import type { ErrorInfo, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useStockIndex } from '../../hooks/useStockIndex';
 import { useAutocomplete } from '../../hooks/useAutocomplete';
-import { SuggestionsList } from './SuggestionsList';
+import { SuggestionsList } from './suggestions-list';
 import { cn } from '../../utils/cn';
 
 const AUTOCOMPLETE_INPUT_CLASS =

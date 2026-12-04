@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SettingsPanelErrorBoundary } from '../SettingsPanelErrorBoundary';
+import { SettingsPanelErrorBoundary } from '../settings-panel-error-boundary';
 
 function ThrowingPanel({
   message = 'mock settings panel crash',

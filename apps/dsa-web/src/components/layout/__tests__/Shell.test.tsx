@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { ThemeProvider } from '../../theme/ThemeProvider';
+import { ThemeProvider } from '../../theme/theme-provider';
 import { Shell } from '../shell';
 
 vi.mock('../../../stores/agentChatStore', () => ({

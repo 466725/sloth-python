@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { useUiLanguage } from '../../contexts/UiLanguageContext';
 import type { UiTextKey } from '../../i18n/uiText';
 import { UiLanguageToggle } from '../i18n/ui-language-toggle';
-import { ThemeToggle } from '../theme/ThemeToggle';
+import { ThemeToggle } from '../theme/theme-toggle';
 
 type ShellHeaderProps = {
   collapsed: boolean;

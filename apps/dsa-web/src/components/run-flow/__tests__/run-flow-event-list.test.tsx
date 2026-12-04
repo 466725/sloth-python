@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { RunFlowEvent } from '../../../types/runFlow';
-import { RunFlowEventList } from '../RunFlowEventList';
+import { RunFlowEventList } from '../run-flow-event-list';
 
 const events: RunFlowEvent[] = [
   {

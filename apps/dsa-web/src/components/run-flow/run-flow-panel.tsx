@@ -5,11 +5,11 @@ import { Button, EmptyState, InlineAlert } from '../common';
 import { useRunFlowSnapshot } from '../../hooks/useRunFlowSnapshot';
 import { useUiLanguage } from '../../contexts/UiLanguageContext';
 import type { RunFlowNode, RunFlowSnapshotSource } from '../../types/runFlow';
-import { RunFlowEventList } from './RunFlowEventList';
-import { RunFlowGraph } from './RunFlowGraph';
-import { RunFlowNodeDetails } from './RunFlowNodeDetails';
-import { RunFlowSummaryBar } from './RunFlowSummaryBar';
-import { buildRunFlowTopologyModel } from './topologyViewModel';
+import { RunFlowEventList } from './run-flow-event-list';
+import { RunFlowGraph } from './run-flow-graph';
+import { RunFlowNodeDetails } from './run-flow-node-details';
+import { RunFlowSummaryBar } from './run-flow-summary-bar';
+import { buildRunFlowTopologyModel } from './topology-view-model';
 
 interface RunFlowPanelProps {
   source: RunFlowSnapshotSource | null;

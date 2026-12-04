@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { UiLanguageProvider, useUiLanguage } from '../../../contexts/UiLanguageContext';
 import { UI_LANGUAGE_STORAGE_KEY } from '../../../utils/uiLanguage';
-import { SettingsField } from '../SettingsField';
+import { SettingsField } from '../settings-field';
 
 describe('SettingsField', () => {
   it('shows the active inferred primary model without setting an override', () => {

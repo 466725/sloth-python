@@ -28,6 +28,6 @@ export * from './confirm-dialog';
 export * from '../layout/shell';
 export * from '../layout/sidebar-nav';
 export * from '../layout/shell-header';
-export * from '../theme/ThemeProvider';
-export * from '../theme/ThemeToggle';
+export * from '../theme/theme-provider';
+export * from '../theme/theme-toggle';
 export * from './particle-background';

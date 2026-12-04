@@ -2,7 +2,7 @@
  * StockAutocomplete component exports
  */
 
-export { StockAutocomplete } from './StockAutocomplete';
-export type { StockAutocompleteProps } from './StockAutocomplete';
-export { SuggestionsList } from './SuggestionsList';
-export type { SuggestionsListProps } from './SuggestionsList';
+export { StockAutocomplete } from './stock-auto-complete';
+export type { StockAutocompleteProps } from './stock-auto-complete';
+export { SuggestionsList } from './suggestions-list';
+export type { SuggestionsListProps } from './suggestions-list';

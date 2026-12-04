@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { ThemeProvider } from '../ThemeProvider';
-import { ThemeToggle } from '../ThemeToggle';
+import { ThemeProvider } from '../theme-provider';
+import { ThemeToggle } from '../theme-toggle';
 
 beforeAll(() => {
   Object.defineProperty(window, 'matchMedia', {

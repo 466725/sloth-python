@@ -15,7 +15,7 @@ import {
 } from '../../utils/systemConfigI18n';
 import type { UiLanguage, UiTextKey } from '../../i18n/uiText';
 import { cn } from '../../utils/cn';
-import { SettingsHelpButton } from './SettingsHelpButton';
+import { SettingsHelpButton } from './settings-help-button';
 
 function normalizeSelectOptions(
   key: string,

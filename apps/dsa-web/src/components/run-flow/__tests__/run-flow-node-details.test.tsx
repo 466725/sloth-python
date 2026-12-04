@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { RunFlowNode } from '../../../types/runFlow';
-import { RunFlowNodeDetails } from '../RunFlowNodeDetails';
+import { RunFlowNodeDetails } from '../run-flow-node-details';
 
 describe('RunFlowNodeDetails', () => {
   it('hides provider metrics that do not apply to queue nodes', () => {

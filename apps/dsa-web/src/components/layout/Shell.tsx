@@ -5,7 +5,7 @@ import { Outlet } from 'react-router-dom';
 import { Drawer } from '../common/drawer';
 import { SidebarNav } from './sidebar-nav';
 import { cn } from '../../utils/cn';
-import { ThemeToggle } from '../theme/ThemeToggle';
+import { ThemeToggle } from '../theme/theme-toggle';
 import { UiLanguageToggle } from '../i18n/ui-language-toggle';
 import { useUiLanguage } from '../../contexts/UiLanguageContext';
 

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { TaskPanel } from '../TaskPanel';
+import { TaskPanel } from '../task-panel';
 import type { TaskInfo } from '../../../types/analysis';
 
 const baseTask: TaskInfo = {
