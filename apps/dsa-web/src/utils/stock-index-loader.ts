@@ -5,7 +5,7 @@
  */
 
 import type { StockIndexData, StockIndexItem, StockIndexTuple } from '../types/stock-index';
-import { INDEX_FIELD } from './stockIndexFields';
+import { INDEX_FIELD } from './stock-index-fields';
 
 export interface IndexLoadResult {
   /** Index data */

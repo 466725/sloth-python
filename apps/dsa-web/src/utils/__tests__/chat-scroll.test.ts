@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isNearBottom } from '../chatScroll';
+import { isNearBottom } from '../chat-scroll';
 
 describe('isNearBottom', () => {
   it('returns true when the viewport is within the default threshold', () => {

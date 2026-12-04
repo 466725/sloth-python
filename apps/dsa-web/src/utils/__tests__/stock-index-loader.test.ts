@@ -10,7 +10,7 @@ import {
   findStockInIndex,
   getPopularStocks,
   groupStocksByMarket,
-} from '../stockIndexLoader';
+} from '../stock-index-loader';
 import type { StockIndexData, StockIndexItem } from '../../types/stock-index';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 

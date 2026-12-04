@@ -2,7 +2,7 @@
  * searchStocks unit tests.
  */
 
-import { searchStocks } from '../searchStocks';
+import { searchStocks } from '../search-stocks';
 import type { StockIndexItem } from '../../types/stock-index';
 import { describe, expect, test } from 'vitest';
 

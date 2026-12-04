@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UiLanguageProvider } from '../../contexts/ui-language-context';
 import { resolveWebBuildInfo } from '../../utils/constants';
-import { UI_LANGUAGE_STORAGE_KEY } from '../../utils/uiLanguage';
+import { UI_LANGUAGE_STORAGE_KEY } from '../../utils/ui-language';
 import SettingsPage from '../settings-page';
 
 const {

@@ -12,7 +12,7 @@ import {
   getDecisionActionLabel,
   getDecisionActionTone,
   type DecisionActionLabelMap,
-} from '../../utils/decisionAction';
+} from '../../utils/decision-action';
 import { formatDateTime } from '../../utils/format';
 import { Badge, Button, Card } from '../common';
 import { DashboardStateBlock } from '../dashboard';

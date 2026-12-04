@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { downloadSession, formatSessionAsMarkdown } from '../chatExport';
-import { buildFollowUpPrompt } from '../chatFollowUp';
+import { downloadSession, formatSessionAsMarkdown } from '../chat-export';
+import { buildFollowUpPrompt } from '../chat-follow-up';
 import type { Message } from '../../stores/agent-chat-store';
 
 const messages: Message[] = [

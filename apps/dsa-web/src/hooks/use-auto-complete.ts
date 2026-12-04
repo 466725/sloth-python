@@ -6,8 +6,8 @@
 
 import { useState, useCallback, useRef, useEffect } from 'react';
 import type { StockIndexItem, StockSuggestion } from '../types/stock-index';
-import { searchStocks } from '../utils/searchStocks';
-import { SEARCH_CONFIG } from '../utils/stockIndexFields';
+import { searchStocks } from '../utils/search-stocks';
+import { SEARCH_CONFIG } from '../utils/stock-index-fields';
 
 export interface UseAutocompleteOptions {
   /** Minimum query length */

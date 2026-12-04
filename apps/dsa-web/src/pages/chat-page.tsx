@@ -20,15 +20,15 @@ import { getParsedApiError } from '../api/error';
 import type { SkillInfo } from '../api/agent';
 import { DashboardStateBlock } from '../components/dashboard';
 import { useAgentChatStore, type Message, type ProgressStep } from '../stores/agent-chat-store';
-import { downloadSession, formatSessionAsMarkdown } from '../utils/chatExport';
-import type { ChatFollowUpContext } from '../utils/chatFollowUp';
+import { downloadSession, formatSessionAsMarkdown } from '../utils/chat-export';
+import type { ChatFollowUpContext } from '../utils/chat-follow-up';
 import {
   parseFollowUpRecordId,
   resolveChatFollowUpContext,
   sanitizeFollowUpStockCode,
   sanitizeFollowUpStockName,
-} from '../utils/chatFollowUp';
-import { isNearBottom } from '../utils/chatScroll';
+} from '../utils/chat-follow-up';
+import { isNearBottom } from '../utils/chat-scroll';
 import { useUiLanguage } from '../contexts/ui-language-context';
 import { formatUiText, type UiLanguage } from '../i18n/ui-text';
 import {
@@ -37,7 +37,7 @@ import {
   getChatSkillName,
   getChatSkillText,
 } from '../locales/chat-text';
-import { areStockCodesEquivalent } from '../utils/stockCode';
+import { areStockCodesEquivalent } from '../utils/stock-code';
 
 type LocalizedFeedback = string | ((language: UiLanguage) => string);
 const resolveFeedback = (feedback: LocalizedFeedback, language: UiLanguage) =>

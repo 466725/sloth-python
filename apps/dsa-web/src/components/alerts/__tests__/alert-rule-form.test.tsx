@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AlertRuleForm } from '../alert-rule-form';
 import { systemConfigApi } from '../../../api/system-config';
 import { UiLanguageProvider, useUiLanguage } from '../../../contexts/ui-language-context';
-import { UI_LANGUAGE_STORAGE_KEY } from '../../../utils/uiLanguage';
+import { UI_LANGUAGE_STORAGE_KEY } from '../../../utils/ui-language';
 
 vi.mock('../../../api/systemConfig', () => ({
   systemConfigApi: {

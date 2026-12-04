@@ -4,7 +4,7 @@ import {
   findMatchingStockCode,
   includesStockCode,
   normalizeStockCode,
-} from '../stockCode';
+} from '../stock-code';
 
 describe('normalizeStockCode', () => {
   it('keeps clean A-share codes as-is', () => {

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { historyApi } from '../../api/history';
 import type { ReportLanguage } from '../../types/analysis';
 import { markdownToPlainText } from '../../utils/markdown';
-import { getReportText, normalizeReportLanguage } from '../../utils/reportLanguage';
+import { getReportText, normalizeReportLanguage } from '../../utils/report-language';
 import { Tooltip } from '../common/tooltip';
 import { ReportMarkdownBody } from './report-markdown-body';
 

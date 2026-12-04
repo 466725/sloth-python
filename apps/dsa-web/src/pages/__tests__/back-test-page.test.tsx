@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UiLanguageProvider } from '../../contexts/ui-language-context';
-import { UI_LANGUAGE_STORAGE_KEY } from '../../utils/uiLanguage';
+import { UI_LANGUAGE_STORAGE_KEY } from '../../utils/ui-language';
 import BacktestPage from '../back-test-page';
 
 const { mockGetResults, mockGetOverallPerformance, mockGetStockPerformance, mockRun } = vi.hoisted(

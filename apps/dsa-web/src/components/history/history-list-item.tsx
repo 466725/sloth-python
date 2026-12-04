@@ -2,10 +2,10 @@ import type React from 'react';
 import { Badge } from '../common';
 import type { HistoryItem } from '../../types/analysis';
 import { getSentimentColor } from '../../types/analysis';
-import { buildDecisionActionLabelMap, getDecisionActionLabel } from '../../utils/decisionAction';
+import { buildDecisionActionLabelMap, getDecisionActionLabel } from '../../utils/decision-action';
 import { formatDateTime } from '../../utils/format';
-import { getMarketPhaseSummaryLabel } from '../../utils/marketPhase';
-import { truncateStockName } from '../../utils/stockName';
+import { getMarketPhaseSummaryLabel } from '../../utils/market-phase';
+import { truncateStockName } from '../../utils/stock-name';
 import { useUiLanguage } from '../../contexts/ui-language-context';
 
 interface HistoryListItemProps {

@@ -6,7 +6,7 @@ import { ApiErrorAlert, Card } from '../common';
 import { DashboardPanelHeader, DashboardStateBlock } from '../dashboard';
 import { historyApi } from '../../api/history';
 import type { NewsIntelItem, ReportLanguage } from '../../types/analysis';
-import { getReportText, normalizeReportLanguage } from '../../utils/reportLanguage';
+import { getReportText, normalizeReportLanguage } from '../../utils/report-language';
 
 interface ReportNewsProps {
   recordId?: number; // 分析历史记录主键 ID

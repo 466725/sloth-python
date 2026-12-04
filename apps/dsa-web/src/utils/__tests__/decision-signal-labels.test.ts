@@ -5,7 +5,7 @@ import {
   getDecisionSignalMarketPhaseLabel,
   getDecisionSignalPlanQualityLabel,
   getDecisionSignalSourceTypeLabel,
-} from '../decisionSignalLabels';
+} from '../decision-signal-labels';
 import type { UiTextKey } from '../../i18n/ui-text';
 
 const labels: Partial<Record<UiTextKey, string>> = {

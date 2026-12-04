@@ -14,7 +14,7 @@ import {
   isStockCodeLike,
   isStockNameLike,
   isPinyinLike,
-} from '../normalizeQuery';
+} from '../normalize-query';
 import { describe, expect, test } from 'vitest';
 
 describe('normalizeQuery', () => {

@@ -1,5 +1,5 @@
 import { validateStockCode } from './validation';
-import { normalizeStockCode } from './stockCode';
+import { normalizeStockCode } from './stock-code';
 
 const EXCHANGE_PREFIXES = new Set(['SH', 'SZ', 'BJ', 'HK', 'US', 'SS']);
 const LOWERCASE_TICKER_CONTEXT_RE =

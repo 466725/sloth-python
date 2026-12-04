@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UiLanguageProvider } from '../../../contexts/ui-language-context';
-import { UI_LANGUAGE_STORAGE_KEY } from '../../../utils/uiLanguage';
+import { UI_LANGUAGE_STORAGE_KEY } from '../../../utils/ui-language';
 import { StockHistoryTrendDrawer } from '../stock-history-trend-drawer';
 import type { AnalysisReport, HistoryItem } from '../../../types/analysis';
 

@@ -6,7 +6,7 @@ import {
   persistUiLanguage,
   resolveInitialUiLanguage,
   UI_LANGUAGE_STORAGE_KEY,
-} from '../../utils/uiLanguage';
+} from '../../utils/ui-language';
 import { UiLanguageToggle } from '../../components/i18n/ui-language-toggle';
 
 function createStorage(value: string | null): Storage {

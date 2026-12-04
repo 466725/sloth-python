@@ -16,15 +16,15 @@ import {
   getDecisionActionLabel,
   getDecisionActionTone,
   type DecisionActionTone,
-} from '../../utils/decisionAction';
+} from '../../utils/decision-action';
 import { cn } from '../../utils/cn';
-import { parseDecisionSignalDate } from '../../utils/decisionSignalTime';
+import { parseDecisionSignalDate } from '../../utils/decision-signal-time';
 import {
   getDecisionSignalHorizonLabel,
   getDecisionSignalMarketLabel,
   getDecisionSignalMarketPhaseLabel,
   getDecisionSignalPlanQualityLabel,
-} from '../../utils/decisionSignalLabels';
+} from '../../utils/decision-signal-labels';
 
 type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'info' | 'history';
 

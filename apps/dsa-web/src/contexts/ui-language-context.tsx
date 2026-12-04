@@ -11,7 +11,7 @@ import {
   getRuntimeInitialLanguage,
   getUiLanguageStorage,
   persistUiLanguage,
-} from '../utils/uiLanguage';
+} from '../utils/ui-language';
 
 type UiLanguageContextValue = {
   language: UiLanguage;

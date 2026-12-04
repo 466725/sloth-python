@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
-import { UI_LANGUAGE_STORAGE_KEY } from './utils/uiLanguage';
+import { UI_LANGUAGE_STORAGE_KEY } from './utils/ui-language';
 
 const { chatPageShouldThrow, setCurrentRoute, useAgentChatStoreMock } = vi.hoisted(() => {
   const setCurrentRoute = vi.fn();

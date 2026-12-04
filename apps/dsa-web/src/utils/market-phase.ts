@@ -4,7 +4,7 @@ import type {
   MarketPhaseValue,
   ReportLanguage,
 } from '../types/analysis';
-import { normalizeReportLanguage } from './reportLanguage';
+import { normalizeReportLanguage } from './report-language';
 
 const REQUEST_PHASE_LABELS: Record<ReportLanguage, Record<AnalysisPhase, string>> = {
   zh: {

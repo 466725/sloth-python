@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useTheme } from 'next-themes';
 import { getSentimentLabel, type ReportLanguage } from '../../types/analysis';
 import { cn } from '../../utils/cn';
-import { normalizeReportLanguage, getReportText } from '../../utils/reportLanguage';
+import { normalizeReportLanguage, getReportText } from '../../utils/report-language';
 
 interface ScoreGaugeProps {
   score: number;

@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { UiLanguageProvider, useUiLanguage } from '../../../contexts/ui-language-context';
-import { UI_LANGUAGE_STORAGE_KEY } from '../../../utils/uiLanguage';
+import { UI_LANGUAGE_STORAGE_KEY } from '../../../utils/ui-language';
 import { SettingsField } from '../settings-field';
 
 describe('SettingsField', () => {

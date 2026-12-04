@@ -8,8 +8,8 @@ import { systemConfigApi } from '../../api/system-config';
 import { UiLanguageProvider } from '../../contexts/ui-language-context';
 import { useStockPoolStore } from '../../stores';
 import type { RunFlowSnapshot } from '../../types/run-flow';
-import { getReportText, normalizeReportLanguage } from '../../utils/reportLanguage';
-import { UI_LANGUAGE_STORAGE_KEY } from '../../utils/uiLanguage';
+import { getReportText, normalizeReportLanguage } from '../../utils/report-language';
+import { UI_LANGUAGE_STORAGE_KEY } from '../../utils/ui-language';
 import HomePage from '../home-page';
 
 const navigateMock = vi.fn();

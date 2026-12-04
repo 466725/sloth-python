@@ -30,8 +30,8 @@ import type {
   PerformanceMetrics,
   BacktestPhaseFilter,
 } from '../types/backtest';
-import { buildDecisionActionLabelMap, getDecisionActionLabel } from '../utils/decisionAction';
-import { getMarketPhaseSummaryLabel } from '../utils/marketPhase';
+import { buildDecisionActionLabelMap, getDecisionActionLabel } from '../utils/decision-action';
+import { getMarketPhaseSummaryLabel } from '../utils/market-phase';
 
 const BACKTEST_INPUT_CLASS =
   'input-surface input-focus-glow h-11 w-full rounded-xl border bg-transparent px-4 text-sm transition-all focus:outline-none disabled:cursor-not-allowed disabled:opacity-60';

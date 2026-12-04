@@ -8,9 +8,9 @@ import ChatPage from '../chat-page';
 import {
   extractStockCodeFromMessage,
   extractStockCodesFromMessage,
-} from '../../utils/chatStockCode';
+} from '../../utils/chat-stock-code';
 import { UiLanguageProvider, useUiLanguage } from '../../contexts/ui-language-context';
-import { UI_LANGUAGE_STORAGE_KEY } from '../../utils/uiLanguage';
+import { UI_LANGUAGE_STORAGE_KEY } from '../../utils/ui-language';
 import { CHAT_TEXT, CHAT_QUICK_QUESTIONS, getChatSkillText } from '../../locales/chat-text';
 
 function LanguageControls() {

@@ -8,7 +8,7 @@ import { ReportDetails } from './report-details';
 import { ReportDiagnostics } from './report-diagnostics';
 import { AnalysisContextSummary } from './analysis-context-summary';
 import { MarketReviewReportView } from './market-review-report-view';
-import { getReportText, normalizeReportLanguage } from '../../utils/reportLanguage';
+import { getReportText, normalizeReportLanguage } from '../../utils/report-language';
 
 interface ReportSummaryProps {
   data: AnalysisResult | AnalysisReport;

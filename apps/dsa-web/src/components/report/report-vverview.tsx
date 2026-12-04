@@ -6,8 +6,8 @@ import type {
 } from '../../types/analysis';
 import { Badge, Button, Card, ScoreGauge } from '../common';
 import { formatDateTime } from '../../utils/format';
-import { getMarketPhaseSummaryLabel, getPartialBarLabel } from '../../utils/marketPhase';
-import { getReportText, normalizeReportLanguage } from '../../utils/reportLanguage';
+import { getMarketPhaseSummaryLabel, getPartialBarLabel } from '../../utils/market-phase';
+import { getReportText, normalizeReportLanguage } from '../../utils/report-language';
 import { useUiLanguage } from '../../contexts/ui-language-context';
 
 interface ReportOverviewProps {

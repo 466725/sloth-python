@@ -3,7 +3,7 @@ import { Activity } from 'lucide-react';
 import { Badge, Card, EmptyState, Loading } from '../common';
 import type { AlertTriggerItem } from '../../types/alerts';
 import { formatDateTime } from '../../utils/format';
-import { getMarketPhaseSummaryLabel } from '../../utils/marketPhase';
+import { getMarketPhaseSummaryLabel } from '../../utils/market-phase';
 import { useUiLanguage } from '../../contexts/ui-language-context';
 import { formatUiText, type UiLanguage } from '../../i18n/ui-text';
 import { ALERT_HISTORY_TEXT, ALERT_TRIGGER_STATUS_LABELS } from '../../locales/feature-text';

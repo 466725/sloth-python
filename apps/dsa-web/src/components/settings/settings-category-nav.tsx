@@ -1,7 +1,7 @@
 import type React from 'react';
 import { Badge } from '../common';
 import { useUiLanguage } from '../../contexts/ui-language-context';
-import { getCategoryDescription, getCategoryTitle } from '../../utils/systemConfigI18n';
+import { getCategoryDescription, getCategoryTitle } from '../../utils/system-configI-18n';
 import type { SystemConfigCategorySchema, SystemConfigItem } from '../../types/system-config';
 import { cn } from '../../utils/cn';
 

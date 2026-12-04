@@ -14,7 +14,7 @@ import {
   SettingsSectionCard,
 } from '../components/settings';
 import { WEB_BUILD_INFO } from '../utils/constants';
-import { getCategoryDescription } from '../utils/systemConfigI18n';
+import { getCategoryDescription } from '../utils/system-configI-18n';
 import type { SystemConfigCategory } from '../types/system-config';
 import type { UiTextKey } from '../i18n/ui-text';
 

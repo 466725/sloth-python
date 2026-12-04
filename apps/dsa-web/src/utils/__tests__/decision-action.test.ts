@@ -5,7 +5,7 @@ import {
   getLegacyDecisionAction,
   getDecisionActionTone,
   getLegacyDecisionActionLabel,
-} from '../decisionAction';
+} from '../decision-action';
 
 const englishLabels: DecisionActionLabelMap = {
   buy: 'Buy',

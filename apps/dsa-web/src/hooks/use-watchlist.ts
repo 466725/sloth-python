@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { systemConfigApi } from '../api/system-config';
-import { findMatchingStockCode, includesStockCode } from '../utils/stockCode';
+import { findMatchingStockCode, includesStockCode } from '../utils/stock-code';
 
 export interface UseWatchlistReturn {
   watchlistCodes: string[];

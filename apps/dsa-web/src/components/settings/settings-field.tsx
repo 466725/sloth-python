@@ -12,7 +12,7 @@ import {
   getFieldDescriptionZh,
   getFieldOptionLabel,
   getFieldTitleZh,
-} from '../../utils/systemConfigI18n';
+} from '../../utils/system-configI-18n';
 import type { UiLanguage, UiTextKey } from '../../i18n/ui-text';
 import { cn } from '../../utils/cn';
 import { SettingsHelpButton } from './settings-help-button';

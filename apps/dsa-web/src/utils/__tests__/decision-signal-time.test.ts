@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseDecisionSignalDate } from '../decisionSignalTime';
+import { parseDecisionSignalDate } from '../decision-signal-time';
 
 describe('parseDecisionSignalDate', () => {
   it('treats timezone-less DecisionSignal ISO strings as UTC', () => {

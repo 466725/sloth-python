@@ -8,8 +8,8 @@
  */
 
 import type { StockIndexItem, StockSuggestion } from '../types/stock-index';
-import { normalizeQuery } from './normalizeQuery';
-import { MATCH_SCORE, SEARCH_CONFIG } from './stockIndexFields';
+import { normalizeQuery } from './normalize-query';
+import { MATCH_SCORE, SEARCH_CONFIG } from './stock-index-fields';
 
 const SUPPORTED_STOCK_MARKETS = new Set(['CN', 'US', 'INDEX', 'ETF', 'BSE']);
 

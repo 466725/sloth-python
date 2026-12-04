@@ -20,7 +20,7 @@ import type {
   ReportLanguage,
 } from '../../types/analysis';
 import { markdownToPlainText } from '../../utils/markdown';
-import { getReportText, normalizeReportLanguage } from '../../utils/reportLanguage';
+import { getReportText, normalizeReportLanguage } from '../../utils/report-language';
 import { Card } from '../common';
 import { Tooltip } from '../common/tooltip';
 import { ReportMarkdownBody } from './report-markdown-body';

@@ -3,7 +3,7 @@ import { ChevronDown, RefreshCw, Workflow } from 'lucide-react';
 import { Badge, Button, Card, StatusDot, Tooltip } from '../common';
 import { DashboardPanelHeader } from '../dashboard';
 import type { TaskInfo } from '../../types/analysis';
-import { getRequestedPhaseLabel } from '../../utils/marketPhase';
+import { getRequestedPhaseLabel } from '../../utils/market-phase';
 import { useUiLanguage } from '../../contexts/ui-language-context';
 
 /**

@@ -33,12 +33,12 @@ import type {
   DecisionSignalStatus,
 } from '../types/decision-signals';
 import { cn } from '../utils/cn';
-import { buildDecisionActionLabelMap } from '../utils/decisionAction';
+import { buildDecisionActionLabelMap } from '../utils/decision-action';
 import {
   getDecisionSignalMarketLabel,
   getDecisionSignalMarketPhaseLabel,
   getDecisionSignalSourceTypeLabel,
-} from '../utils/decisionSignalLabels';
+} from '../utils/decision-signal-labels';
 
 const PAGE_SIZE = 20;
 
