@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AlertRuleList } from '../AlertRuleList';
+import { AlertRuleList } from '../alert-rule-list';
 import type { AlertRuleItem } from '../../../types/alerts';
 
 const rules: AlertRuleItem[] = [

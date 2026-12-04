@@ -4,14 +4,14 @@ import { BellRing } from 'lucide-react';
 import { alertsApi } from '../api/alerts';
 import type { ParsedApiError } from '../api/error';
 import { getParsedApiError } from '../api/error';
-import { AlertRuleForm } from '../components/alerts/AlertRuleForm';
+import { AlertRuleForm } from '../components/alerts/alert-rule-form';
 import {
   AlertRuleList,
   type AlertRuleBusyState,
   type AlertRuleEnabledFilter,
   type AlertTypeFilter,
-} from '../components/alerts/AlertRuleList';
-import { AlertTriggerHistory } from '../components/alerts/AlertTriggerHistory';
+} from '../components/alerts/alert-rule-list';
+import { AlertTriggerHistory } from '../components/alerts/alert-trigger-history';
 import {
   ApiErrorAlert,
   AppPage,
