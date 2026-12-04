@@ -2,7 +2,7 @@ import type React from 'react';
 import { useState, useCallback, useRef, useEffect, useId } from 'react';
 import { Badge, Button, ScrollArea } from '../common';
 import { DashboardPanelHeader, DashboardStateBlock } from '../dashboard';
-import { StockBarItemComponent } from './StockBarItem';
+import { StockBarItemComponent } from './stock-bar-item';
 import type { StockBarItem as StockBarItemType } from '../../types/analysis';
 import { useUiLanguage } from '../../contexts/UiLanguageContext';
 

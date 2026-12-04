@@ -3,7 +3,7 @@ import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useUiLanguage } from '../../contexts/UiLanguageContext';
 import type { UiTextKey } from '../../i18n/uiText';
-import { UiLanguageToggle } from '../i18n/UiLanguageToggle';
+import { UiLanguageToggle } from '../i18n/ui-language-toggle';
 import { ThemeToggle } from '../theme/ThemeToggle';
 
 type ShellHeaderProps = {

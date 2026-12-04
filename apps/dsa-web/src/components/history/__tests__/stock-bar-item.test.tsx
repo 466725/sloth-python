@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { StockBarItemComponent } from '../StockBarItem';
+import { StockBarItemComponent } from '../stock-bar-item';
 import type { StockBarItem } from '../../../types/analysis';
 
 const issue1600Item: StockBarItem = {

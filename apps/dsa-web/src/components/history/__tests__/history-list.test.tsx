@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { HistoryList } from '../HistoryList';
+import { HistoryList } from '../history-list';
 import type { HistoryItem } from '../../../types/analysis';
 
 const baseProps = {

@@ -1,5 +1,5 @@
-export { HistoryList } from './HistoryList';
-export { HistoryListItem } from './HistoryListItem';
-export { StockBar } from './StockBar';
-export { StockBarItemComponent } from './StockBarItem';
-export { StockHistoryTrendDrawer } from './StockHistoryTrendDrawer';
+export { HistoryList } from './history-list';
+export { HistoryListItem } from './history-list-item';
+export { StockBar } from './stock-bar';
+export { StockBarItemComponent } from './stock-bar-item';
+export { StockHistoryTrendDrawer } from './stock-history-trend-drawer';

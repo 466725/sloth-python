@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { DashboardStateBlock } from '../DashboardStateBlock';
+import { DashboardStateBlock } from '../dashboard-state-block';
 
 describe('DashboardStateBlock', () => {
   it('renders the title as a paragraph by default', () => {

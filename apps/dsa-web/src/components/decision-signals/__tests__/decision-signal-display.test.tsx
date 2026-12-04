@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { UiLanguageProvider } from '../../../contexts/UiLanguageContext';
 import type { DecisionSignalItem } from '../../../types/decisionSignals';
-import { DecisionSignalCard, DecisionSignalDetails } from '../DecisionSignalDisplay';
+import { DecisionSignalCard, DecisionSignalDetails } from '../decision-signal-display';
 
 const signal: DecisionSignalItem = {
   id: 7,

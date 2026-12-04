@@ -2,7 +2,7 @@ import type React from 'react';
 import { lazy, useEffect } from 'react';
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import { Shell } from './components/common';
-import { RouteOutletBoundary } from './components/layout/RouteBoundary';
+import { RouteOutletBoundary } from './components/layout/route-boundary';
 import { UiLanguageProvider } from './contexts/UiLanguageContext';
 import { useAgentChatStore } from './stores/agentChatStore';
 import './App.css';

@@ -7,7 +7,7 @@ import {
   resolveInitialUiLanguage,
   UI_LANGUAGE_STORAGE_KEY,
 } from '../../utils/uiLanguage';
-import { UiLanguageToggle } from '../../components/i18n/UiLanguageToggle';
+import { UiLanguageToggle } from '../../components/i18n/ui-language-toggle';
 
 function createStorage(value: string | null): Storage {
   const store = new Map<string, string>();

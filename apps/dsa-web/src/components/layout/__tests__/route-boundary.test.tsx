@@ -3,8 +3,8 @@ import { lazy } from 'react';
 import type React from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
-import { RouteOutletBoundary } from '../RouteBoundary';
-import { Shell } from '../Shell';
+import { RouteOutletBoundary } from '../route-boundary';
+import { Shell } from '../shell';
 
 vi.mock('../../../stores/agentChatStore', () => {
   const state = { completionBadge: false };

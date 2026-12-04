@@ -14,7 +14,7 @@ import { useUiLanguage } from '../../contexts/UiLanguageContext';
 import type { UiTextKey } from '../../i18n/uiText';
 import { cn } from '../../utils/cn';
 import { StatusDot } from '../common/status-dot';
-import { UiLanguageToggle } from '../i18n/UiLanguageToggle';
+import { UiLanguageToggle } from '../i18n/ui-language-toggle';
 import { ThemeToggle } from '../theme/ThemeToggle';
 
 type SidebarNavProps = {

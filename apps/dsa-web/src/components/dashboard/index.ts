@@ -1,2 +1,2 @@
-export * from './DashboardPanelHeader';
-export * from './DashboardStateBlock';
+export * from './dashboard-panel-header';
+export * from './dashboard-state-block';

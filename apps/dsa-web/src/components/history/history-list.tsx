@@ -3,7 +3,7 @@ import { useRef, useCallback, useEffect, useId } from 'react';
 import type { HistoryItem } from '../../types/analysis';
 import { Badge, Button, ScrollArea } from '../common';
 import { DashboardPanelHeader, DashboardStateBlock } from '../dashboard';
-import { HistoryListItem } from './HistoryListItem';
+import { HistoryListItem } from './history-list-item';
 import { useUiLanguage } from '../../contexts/UiLanguageContext';
 
 interface HistoryListProps {

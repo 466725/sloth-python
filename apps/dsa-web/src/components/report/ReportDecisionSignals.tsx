@@ -7,7 +7,7 @@ import { ApiErrorAlert, Card, Drawer, EmptyState } from '../common';
 import {
   DecisionSignalCard,
   DecisionSignalDetails,
-} from '../decision-signals/DecisionSignalDisplay';
+} from '../decision-signals/decision-signal-display';
 import { useUiLanguage } from '../../contexts/UiLanguageContext';
 import type { ReportType } from '../../types/analysis';
 import type {
