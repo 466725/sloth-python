@@ -154,12 +154,13 @@ describe('useSystemConfig', () => {
     expect(result.current.load).toBe(firstLoad);
   });
 
-  it('hides email presentation options from UI while retaining loaded backend values', async () => {
+  it('hides notification options from UI while retaining loaded backend values', async () => {
     const hiddenKeys = [
       'EMAIL_SENDER_NAME',
       'MARKDOWN_TO_IMAGE_CHANNELS',
       'MARKDOWN_TO_IMAGE_MAX_CHARS',
       'MD2IMG_ENGINE',
+      'SINGLE_STOCK_NOTIFY',
     ];
     const emailItems = [
       {
@@ -182,7 +183,7 @@ describe('useSystemConfig', () => {
       },
       ...hiddenKeys.map((key, index) => ({
         key,
-        value: `backend-value-${index}`,
+        value: key === 'SINGLE_STOCK_NOTIFY' ? 'false' : `backend-value-${index}`,
         rawValueExists: true,
         isMasked: false,
         schema: {
@@ -218,6 +219,9 @@ describe('useSystemConfig', () => {
     expect(result.current.serverItems.map((item) => item.key)).toEqual(
       expect.arrayContaining(hiddenKeys),
     );
+    expect(
+      result.current.serverItems.find((item) => item.key === 'SINGLE_STOCK_NOTIFY')?.value,
+    ).toBe('false');
   });
 
   it('updates the runtime model after save without persisting an inferred override', async () => {

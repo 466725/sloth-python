@@ -15,6 +15,17 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         Config.reset_instance()
 
     @patch("ai_stock.config.setup_env")
+    def test_single_stock_notify_defaults_to_enabled_and_honors_explicit_values(
+        self, _mock_setup_env
+    ):
+        self.assertTrue(Config().single_stock_notify)
+        for value, expected in ((None, True), ("true", True), ("false", False)):
+            with self.subTest(value=value):
+                env = {} if value is None else {"SINGLE_STOCK_NOTIFY": value}
+                with patch.dict(os.environ, env, clear=True):
+                    self.assertEqual(Config._load_from_env().single_stock_notify, expected)
+
+    @patch("ai_stock.config.setup_env")
     def test_removed_openai_vision_model_is_ignored(self, _mock_setup_env):
         for vision_model in ("", "gemini/current"):
             with (

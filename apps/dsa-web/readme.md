@@ -581,7 +581,13 @@ which stocks are analyzed. Unmatched stocks use the default recipients. Aggregat
 reports are generated separately for each recipient group; a failed group does
 not prevent later groups from receiving their reports.
 
-Existing report controls remain supported: `SINGLE_STOCK_NOTIFY`, `REPORT_TYPE`,
+When email notifications are enabled and configured, each completed stock
+analysis sends a separate email by default instead of a combined stock report.
+Existing `SINGLE_STOCK_NOTIFY=false` settings continue to request a combined
+report; this setting is not shown in Web settings. Per-stock notifications
+also prevent merging stock and market-review emails.
+
+Existing report controls remain supported: `REPORT_TYPE`,
 `REPORT_LANGUAGE`, `REPORT_SUMMARY_ONLY`, `REPORT_SHOW_LLM_MODEL`, and
 `MERGE_EMAIL_NOTIFICATION`. Template, integrity, and history-comparison controls
 are unchanged.

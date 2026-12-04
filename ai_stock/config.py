@@ -612,7 +612,7 @@ class Config:
     notification_min_severity: str = ""
 
     # 单股推送模式：每分析完一只股票立即推送，而不是汇总后推送
-    single_stock_notify: bool = False
+    single_stock_notify: bool = True
 
     # 报告类型：simple(精简) 或 full(完整)
     report_type: str = "simple"
@@ -1104,7 +1104,7 @@ class Config:
             notification_min_severity=(os.getenv("NOTIFICATION_MIN_SEVERITY") or "")
             .strip()
             .lower(),
-            single_stock_notify=os.getenv("SINGLE_STOCK_NOTIFY", "false").lower() == "true",
+            single_stock_notify=os.getenv("SINGLE_STOCK_NOTIFY", "true").lower() == "true",
             report_type=cls._parse_report_type(os.getenv("REPORT_TYPE", "simple")),
             report_language=cls._parse_report_language(report_language_raw),
             report_summary_only=os.getenv("REPORT_SUMMARY_ONLY", "false").lower() == "true",

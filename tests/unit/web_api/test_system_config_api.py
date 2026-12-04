@@ -80,6 +80,13 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual(item_map["GEMINI_API_KEY"]["value"], "secret-key-value")
         self.assertFalse(item_map["GEMINI_API_KEY"]["is_masked"])
 
+    def test_single_stock_notify_schema_default_matches_runtime(self) -> None:
+        with patch.dict(os.environ, {}, clear=True):
+            payload = self.service.get_config(include_schema=True)
+        item = next(item for item in payload["items"] if item["key"] == "SINGLE_STOCK_NOTIFY")
+        self.assertEqual(item["value"], "true")
+        self.assertEqual(item["schema"]["default_value"], "true")
+
     def test_config_reports_runtime_primary_model_without_persisting_inference(self) -> None:
         self._rewrite_env("")
         cases = [

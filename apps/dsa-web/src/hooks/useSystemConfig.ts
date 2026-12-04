@@ -48,6 +48,7 @@ const HIDDEN_UI_CONFIG_KEYS = new Set([
   'MARKDOWN_TO_IMAGE_CHANNELS',
   'MARKDOWN_TO_IMAGE_MAX_CHARS',
   'MD2IMG_ENGINE',
+  'SINGLE_STOCK_NOTIFY',
 ]);
 
 function sortItemsByOrder(items: SystemConfigItem[]): SystemConfigItem[] {

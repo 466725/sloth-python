@@ -18,6 +18,7 @@ from tests.unit.llm.litellm_stub import ensure_litellm_stub
 ensure_litellm_stub()
 
 from ai_stock.analyzer import AnalysisResult
+from ai_stock.config import Config
 from ai_stock.core.pipeline import StockAnalysisPipeline
 from ai_stock.enums import ReportType
 
@@ -93,7 +94,7 @@ class TestPipelineSingleStockNotify(unittest.TestCase):
         pipeline.config = SimpleNamespace(
             stock_list=["000001", "600519"],
             refresh_stock_list=lambda: None,
-            single_stock_notify=True,
+            single_stock_notify=Config().single_stock_notify,
             report_type="simple",
             analysis_delay=0,
         )
