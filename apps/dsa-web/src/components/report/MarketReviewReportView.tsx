@@ -22,7 +22,7 @@ import type {
 import { markdownToPlainText } from '../../utils/markdown';
 import { getReportText, normalizeReportLanguage } from '../../utils/reportLanguage';
 import { Card } from '../common';
-import { Tooltip } from '../common/Tooltip';
+import { Tooltip } from '../common/tooltip';
 import { ReportMarkdownBody } from './ReportMarkdownBody';
 
 interface MarketReviewReportViewProps {

@@ -2,7 +2,7 @@ import type React from 'react';
 import { Component, lazy, Suspense, useCallback, useState } from 'react';
 import type { ReportLanguage } from '../../types/analysis';
 import { getReportText, normalizeReportLanguage } from '../../utils/reportLanguage';
-import { Drawer } from '../common/Drawer';
+import { Drawer } from '../common/drawer';
 
 interface ReportMarkdownDrawerProps {
   recordId: number;
