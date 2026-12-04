@@ -1,7 +1,7 @@
 import type React from 'react';
 import { useEffect, useState } from 'react';
 import { getParsedApiError, type ParsedApiError } from '../../api/error';
-import { systemConfigApi } from '../../api/systemConfig';
+import { systemConfigApi } from '../../api/system-config';
 import type { AlertDirection, AlertRuleCreateRequest, AlertSeverity } from '../../types/alerts';
 import { useUiLanguage } from '../../contexts/UiLanguageContext';
 import { formatUiText } from '../../i18n/uiText';

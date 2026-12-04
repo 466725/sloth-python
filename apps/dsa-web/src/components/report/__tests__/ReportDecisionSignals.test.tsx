@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { decisionSignalsApi } from '../../../api/decisionSignals';
+import { decisionSignalsApi } from '../../../api/decision-signals';
 import { UiLanguageProvider } from '../../../contexts/UiLanguageContext';
 import type {
   DecisionSignalFeedbackItem,

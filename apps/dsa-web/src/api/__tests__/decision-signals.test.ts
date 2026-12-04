@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { decisionSignalsApi } from '../decisionSignals';
+import { decisionSignalsApi } from '../decision-signals';
 
 const { get, post, patch, put } = vi.hoisted(() => ({
   get: vi.fn(),

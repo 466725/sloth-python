@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSystemConfig } from '../hooks';
 import { useUiLanguage } from '../contexts/UiLanguageContext';
 import { createParsedApiError, getParsedApiError, type ParsedApiError } from '../api/error';
-import { systemConfigApi } from '../api/systemConfig';
+import { systemConfigApi } from '../api/system-config';
 import { ApiErrorAlert, Button, ConfirmDialog, EmptyState } from '../components/common';
 import {
   SettingsCategoryNav,

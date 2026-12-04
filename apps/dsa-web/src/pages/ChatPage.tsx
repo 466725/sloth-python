@@ -5,7 +5,7 @@ import remarkGfm from 'remark-gfm';
 import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { agentApi } from '../api/agent';
-import { systemConfigApi } from '../api/systemConfig';
+import { systemConfigApi } from '../api/system-config';
 import {
   ApiErrorAlert,
   Badge,

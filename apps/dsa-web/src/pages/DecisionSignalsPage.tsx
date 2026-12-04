@@ -1,7 +1,7 @@
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, BarChart3, RefreshCw } from 'lucide-react';
-import { decisionSignalsApi } from '../api/decisionSignals';
+import { decisionSignalsApi } from '../api/decision-signals';
 import { getParsedApiError, type ParsedApiError } from '../api/error';
 import {
   ApiErrorAlert,

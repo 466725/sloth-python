@@ -4,7 +4,7 @@ import {
   systemConfigApi,
   SystemConfigConflictError,
   SystemConfigValidationError,
-} from '../api/systemConfig';
+} from '../api/system-config';
 import type {
   ConfigValidationIssue,
   SystemConfigCategorySchema,
