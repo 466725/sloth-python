@@ -83,6 +83,7 @@ The Claude Agent SDK folder also contains individual feature examples, such as
 and [plugins](skill_spring/claude_code/claude_agent_sdk/examples/plugins/demo-plugin/commands/greet.md).
 
 <!-- Table of Contents -->
+
 <a id="table-of-contents"></a>
 
 ## 📑 Table of Contents
@@ -161,39 +162,39 @@ Runtime settings are read from environment variables. Shared test and AI-generat
 
 ### Shared URLs
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `TANGERINE_URL` | `https://www.tangerine.ca/en/personal` | Base URL for Tangerine UI tests |
-| `DEEP_SEEK_URL` | `https://api.deepseek.com` | DeepSeek-compatible API endpoint |
-| `OPENAI_URL` | `https://api.openai.com/v1` | OpenAI-compatible API endpoint |
+| Variable        | Default                                | Purpose                          |
+| --------------- | -------------------------------------- | -------------------------------- |
+| `TANGERINE_URL` | `https://www.tangerine.ca/en/personal` | Base URL for Tangerine UI tests  |
+| `DEEP_SEEK_URL` | `https://api.deepseek.com`             | DeepSeek-compatible API endpoint |
+| `OPENAI_URL`    | `https://api.openai.com/v1`            | OpenAI-compatible API endpoint   |
 
 ### UI and Playwright
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `UI_LOCALE` | `en-US` | Browser locale for Playwright tests |
-| `SLEEP_TIME` | `1` | Generic delay used by selected fixtures |
-| `COOKIE_BANNER_TIMEOUT_SECONDS` | `5` | Timeout for Tangerine cookie-banner handling |
-| `PW_HEADLESS` | `false` | Run Playwright headlessly (`1/0`, `true/false`, `yes/no`, `on/off`) |
+| Variable                        | Default | Purpose                                                             |
+| ------------------------------- | ------- | ------------------------------------------------------------------- |
+| `UI_LOCALE`                     | `en-US` | Browser locale for Playwright tests                                 |
+| `SLEEP_TIME`                    | `1`     | Generic delay used by selected fixtures                             |
+| `COOKIE_BANNER_TIMEOUT_SECONDS` | `5`     | Timeout for Tangerine cookie-banner handling                        |
+| `PW_HEADLESS`                   | `false` | Run Playwright headlessly (`1/0`, `true/false`, `yes/no`, `on/off`) |
 
 ### AI test generation
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `AI_GEN_MODEL` | `gpt-4.1` | LLM model identifier |
-| `AI_GEN_BASE_URL` | `OPENAI_URL` | API endpoint used by the generator |
-| `AI_GEN_MAX_DOM_CHARS` | `12000` | Maximum DOM characters sent to the model |
-| `AI_GEN_OUTPUT_DIR` | `temps/ai/ai_gen` | Directory for generated tests |
+| Variable               | Default           | Purpose                                  |
+| ---------------------- | ----------------- | ---------------------------------------- |
+| `AI_GEN_MODEL`         | `gpt-4.1`         | LLM model identifier                     |
+| `AI_GEN_BASE_URL`      | `OPENAI_URL`      | API endpoint used by the generator       |
+| `AI_GEN_MAX_DOM_CHARS` | `12000`           | Maximum DOM characters sent to the model |
+| `AI_GEN_OUTPUT_DIR`    | `temps/ai/ai_gen` | Directory for generated tests            |
 
 Set the required provider key, such as `OPENAI_API_KEY`, through the environment before using AI features. Never commit credentials to the repository.
 
 ### Optional qTest integration
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `QTEST_BASE_URL` | `https://yourcompany.qtestnet.com` | qTest API base URL |
-| `QTEST_PROJECT_ID` | `123456` | qTest project identifier |
-| `QTEST_API_TOKEN` | `your_token_here` | qTest authentication token |
+| Variable           | Default                            | Purpose                    |
+| ------------------ | ---------------------------------- | -------------------------- |
+| `QTEST_BASE_URL`   | `https://yourcompany.qtestnet.com` | qTest API base URL         |
+| `QTEST_PROJECT_ID` | `123456`                           | qTest project identifier   |
+| `QTEST_API_TOKEN`  | `your_token_here`                  | qTest authentication token |
 
 Quick local check for shared settings:
 
@@ -264,12 +265,12 @@ The service is exposed at `localhost:3306` by default. Set `SLOTH_MYSQL_PORT` be
 
 The default local connection values are:
 
-| Setting | Value |
-| --- | --- |
-| Host | `127.0.0.1` |
-| Port | `3306` |
-| Database | `slothdb` |
-| User | `slothuser` |
+| Setting  | Value          |
+| -------- | -------------- |
+| Host     | `127.0.0.1`    |
+| Port     | `3306`         |
+| Database | `slothdb`      |
+| User     | `slothuser`    |
 | Password | `slothpass123` |
 
 Override these local defaults with `SLOTH_MYSQL_DB`, `SLOTH_MYSQL_USER`, `SLOTH_MYSQL_PASSWORD`, and `SLOTH_MYSQL_ROOT_PASSWORD` before the first `docker compose ... up` command. Do not use the default passwords outside local development.
@@ -405,13 +406,13 @@ This opens the sign-in flow through the shared UI fixture and self-healing locat
 
 ### Components
 
-| Component | Responsibility |
-| --- | --- |
+| Component                        | Responsibility                                     |
+| -------------------------------- | -------------------------------------------------- |
 | `self_healing/element_finder.py` | Tries the primary locator and configured fallbacks |
-| `self_healing/dom_similarity.py` | Finds likely replacements in the current page DOM |
-| `self_healing/self_healing.py` | Coordinates recovery and optional locator updates |
-| `self_healing/locator_store.py` | Loads and persists keyed locator definitions |
-| `tests/pytest_tests` | Stores the Tangerine locator JSON files |
+| `self_healing/dom_similarity.py` | Finds likely replacements in the current page DOM  |
+| `self_healing/self_healing.py`   | Coordinates recovery and optional locator updates  |
+| `self_healing/locator_store.py`  | Loads and persists keyed locator definitions       |
+| `tests/pytest_tests`             | Stores the Tangerine locator JSON files            |
 
 ### Recovery flow
 
@@ -456,11 +457,11 @@ or the current working directory. Absolute paths are preserved.
 
 ### CLI options
 
-| Option | Default | Description |
-| --- | --- | --- |
-| `--model` | `AI_GEN_MODEL` (`gpt-4.1`) | LLM model name |
-| `--base-url` | `AI_GEN_BASE_URL` | OpenAI-compatible API endpoint |
-| `--headless` | `false` | Run context collection headlessly (`true`/`false`) |
+| Option       | Default                    | Description                                        |
+| ------------ | -------------------------- | -------------------------------------------------- |
+| `--model`    | `AI_GEN_MODEL` (`gpt-4.1`) | LLM model name                                     |
+| `--base-url` | `AI_GEN_BASE_URL`          | OpenAI-compatible API endpoint                     |
+| `--headless` | `false`                    | Run context collection headlessly (`true`/`false`) |
 
 ### Additional examples
 
@@ -529,12 +530,12 @@ DSA combines market data, technical analysis, news, and language models to produ
 
 ### Overview
 
-| Area | What it provides |
-| --- | --- |
-| Analysis | Reports for A-shares and U.S. equities |
+| Area              | What it provides                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------------------- |
+| Analysis          | Reports for A-shares and U.S. equities                                                                        |
 | Data and research | Quotes, historical bars, technical indicators, fundamentals, news, and source-quality context where available |
-| Web workspace | Watchlists, reports, history, strategy chat, backtesting, alerts, and settings |
-| Operations | CLI, FastAPI/Web service, local scheduler, Docker, and optional email delivery |
+| Web workspace     | Watchlists, reports, history, strategy chat, backtesting, alerts, and settings                                |
+| Operations        | CLI, FastAPI/Web service, local scheduler, Docker, and optional email delivery                                |
 
 The application supports A-share and U.S. equities. Provider coverage may vary by market; missing data is not a zero value or a market signal.
 
@@ -560,15 +561,15 @@ Open `http://127.0.0.1:8000`; the interactive API reference is at `/docs`. For a
 
 ### Run modes
 
-| Goal | Command |
-| --- | --- |
-| Analyze the configured watchlist | `python main.py` |
-| Analyze selected symbols | `python main.py --stocks 600519,hk00700,AAPL` |
-| Review market conditions | `python main.py --market-review` |
-| Run scheduled analysis | `python main.py --schedule` |
-| Start Web/API without an initial analysis | `python main.py --serve-only` |
-| Start Web/API and run an analysis | `python main.py --serve` |
-| Run the local Web launcher | `python webui.py` |
+| Goal                                      | Command                                       |
+| ----------------------------------------- | --------------------------------------------- |
+| Analyze the configured watchlist          | `python main.py`                              |
+| Analyze selected symbols                  | `python main.py --stocks 600519,hk00700,AAPL` |
+| Review market conditions                  | `python main.py --market-review`              |
+| Run scheduled analysis                    | `python main.py --schedule`                   |
+| Start Web/API without an initial analysis | `python main.py --serve-only`                 |
+| Start Web/API and run an analysis         | `python main.py --serve`                      |
+| Run the local Web launcher                | `python webui.py`                             |
 
 ### Deployment and configuration
 
@@ -593,23 +594,23 @@ The Web/API service has no built-in authentication. Keep it on a trusted private
 
 ### Learning paths
 
-| Directory | Focus |
-| --- | --- |
-| [`algorithms/`](skill_spring/algorithms/) | Algorithms, data structures, problem-solving patterns, and machine learning exercises |
-| [`concepts/`](skill_spring/concepts/) | Practical programming and test-automation concepts, from browser contexts to CI/CD |
-| [`claude_code/`](skill_spring/claude_code/) | Claude, MCP, prompting, retrieval, tool use, and agent-oriented research |
-| [`web_scraping/`](skill_spring/web_scraping/) | Web scraping, browser utilities, networking, and data collection experiments |
-| [`fun_part/`](skill_spring/fun_part/) | Small games, creative programs, exploratory utilities, and learning experiments |
+| Directory                                     | Focus                                                                                 |
+| --------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [`algorithms/`](skill_spring/algorithms/)     | Algorithms, data structures, problem-solving patterns, and machine learning exercises |
+| [`concepts/`](skill_spring/concepts/)         | Practical programming and test-automation concepts, from browser contexts to CI/CD    |
+| [`claude_code/`](skill_spring/claude_code/)   | Claude, MCP, prompting, retrieval, tool use, and agent-oriented research              |
+| [`web_scraping/`](skill_spring/web_scraping/) | Web scraping, browser utilities, networking, and data collection experiments          |
+| [`fun_part/`](skill_spring/fun_part/)         | Small games, creative programs, exploratory utilities, and learning experiments       |
 
 ### IDE Setup For `skill_spring/claude_code` Subprojects
 
 `skill_spring` is the repository's learning and research area. It contains algorithms, test-automation concepts, web-scraping exercises, and Claude/MCP experiments.
 
-| Area | Starting point |
-| --- | --- |
-| Algorithms and data structures | [skill_spring/algorithms/](skill_spring/algorithms/) |
-| Test-automation concepts | [skill_spring/concepts/](skill_spring/concepts/) |
-| Claude, MCP, and agent experiments | [skill_spring/claude_code/](skill_spring/claude_code/) |
+| Area                               | Starting point                                                                                                |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Algorithms and data structures     | [skill_spring/algorithms/](skill_spring/algorithms/)                                                          |
+| Test-automation concepts           | [skill_spring/concepts/](skill_spring/concepts/)                                                              |
+| Claude, MCP, and agent experiments | [skill_spring/claude_code/](skill_spring/claude_code/)                                                        |
 | Web scraping and small experiments | [skill_spring/web_scraping/](skill_spring/web_scraping/) and [skill_spring/fun_part/](skill_spring/fun_part/) |
 
 Each runnable subproject carries its own setup instructions. For the Claude/MCP index and notebook guide, see [Skill Spring Learning Notes](skill_spring/claude_code/claude_code_learning.md).
@@ -634,7 +635,7 @@ sloth-python/
 ├── .vscode/                    # Workspace settings
 ├── pyproject.toml              # Python dependencies, tooling, and pytest configuration
 ├── readme.md                   # Project overview and quick-start guide
-├── contributing.md            # Repository development conventions and workflows
+├── contributing.md             # Repository development conventions and workflows
 └── uv.lock                     # uv dependency lock file
 ```
 
@@ -720,12 +721,12 @@ Sloth Python is distributed under the **MIT License**.
 
 ### Permissions
 
-| Use | Permitted |
-| --- | --- |
-| Commercial use | Yes |
-| Private use | Yes |
-| Modification | Yes |
-| Distribution | Yes |
+| Use            | Permitted |
+| -------------- | --------- |
+| Commercial use | Yes       |
+| Private use    | Yes       |
+| Modification   | Yes       |
+| Distribution   | Yes       |
 
 ### Condition
 
