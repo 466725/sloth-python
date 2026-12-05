@@ -14,6 +14,20 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
     def tearDown(self):
         Config.reset_instance()
 
+    @patch("ai_stock.config.setup_env")
+    def test_removed_agent_skill_directory_variables_are_ignored(self, _mock_setup_env):
+        with patch.dict(
+            os.environ,
+            {
+                "AGENT_SKILL_DIR": "my_skills",
+                "AGENT_STRATEGY_DIR": "my_strategies",
+            },
+            clear=True,
+        ):
+            config = Config._load_from_env()
+
+        self.assertFalse(hasattr(config, "agent_skill_dir"))
+
     def test_proxy_settings_in_dotenv_are_not_loaded_or_configured(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             env_path = Path(temp_dir) / ".env"

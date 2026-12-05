@@ -36,7 +36,7 @@ application documentation that owns them.
 - [Analysis Context Pack](apps/dsa-web/readme.md#analysis-context-pack) —
   analysis inputs, data-quality metadata, prompt summaries, and public overview.
 - [Trading strategies](apps/dsa-web/readme.md#trading-strategies) — built-in
-  YAML strategies, custom definitions, and strategy-writing examples.
+  YAML strategies and their selection in the Ask experience.
 
 ## Development and testing
 
@@ -543,10 +543,9 @@ The application supports A-share and U.S. equities. Provider coverage may vary b
 
 The current built-in strategies are YAML files in
 [`ai_stock/strategies/`](ai_stock/strategies/);
-Stock Analyzer is no longer a built-in strategy. Custom strategies can be
-loaded from `AGENT_SKILL_DIR` as YAML files or Markdown skill bundles. See the
+Stock Analyzer is no longer a built-in strategy. See the
 [trading strategies guide](apps/dsa-web/readme.md#trading-strategies) for
-examples and configuration.
+details about the built-in strategies.
 
 ### Quick start
 

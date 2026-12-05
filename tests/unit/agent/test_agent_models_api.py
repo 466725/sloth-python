@@ -210,7 +210,7 @@ class AgentSkillsEndpointTestCase(unittest.TestCase):
         manager = SkillManager()
         manager.load_builtin_skills()
         with patch("ai_stock.agent.factory.get_skill_manager", return_value=manager):
-            payload = agent._build_skills_response(_build_config()).model_dump()
+            payload = agent._build_skills_response().model_dump()
 
         ids = {item["id"] for item in payload["skills"]}
         self.assertNotIn("chan_theory", ids)

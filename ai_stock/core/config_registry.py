@@ -2001,32 +2001,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         ],
         "warning_codes": [],
     },
-    "AGENT_SKILL_DIR": {
-        "title": "Agent Strategy Dir",
-        "description": "Directory containing agent strategy-skill definition files (YAML or skill.md bundles).",
-        "category": "agent",
-        "data_type": "string",
-        "ui_control": "text",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "ai_stock/strategies",
-        "options": [],
-        "validation": {},
-        "display_order": 40,
-        "help_key": "settings.agent.AGENT_SKILL_DIR",
-        "examples": [
-            "AGENT_SKILL_DIR=ai_stock/strategies",
-            "AGENT_SKILL_DIR=my_strategies",
-        ],
-        "docs": [
-            {
-                "label": "完整指南：Agent 配置",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#环境变量完整列表",
-            },
-        ],
-        "warning_codes": [],
-    },
     "AGENT_ARCH": {
         "title": "Agent Architecture",
         "description": "Agent execution architecture. 'single' uses the classic ReAct executor; 'multi' uses the orchestrator pipeline with specialised sub-agents.",

@@ -115,7 +115,6 @@ const fieldTitleMap: Record<string, string> = {
   AGENT_MODE: '启用 Agent 策略问股',
   AGENT_MAX_STEPS: 'Agent 最大步数',
   AGENT_SKILLS: 'Agent 激活策略',
-  AGENT_SKILL_DIR: 'Agent 策略目录',
   AGENT_ARCH: 'Agent 架构模式',
   AGENT_ORCHESTRATOR_MODE: '编排模式',
   AGENT_ORCHESTRATOR_TIMEOUT_S: 'Agent 超时（秒）',
@@ -228,7 +227,6 @@ const fieldDescriptionMap: Record<string, string> = {
     'Agent 最大推理步数上限。保持默认 10 时，各子 Agent 按自身预设步数运行；调高到高于默认值时，所有子 Agent 统一采用该值；调低到低于某子 Agent 默认值时，该 Agent 会被封顶。',
   AGENT_SKILLS:
     '逗号分隔的交易策略列表。留空时使用 metadata 里声明的主默认策略 skill（内置默认是 bull_trend）；也可填写 all 启用全部策略。',
-  AGENT_SKILL_DIR: '存放 Agent 策略定义文件的目录路径，支持 YAML 与 skill.md bundle。',
   AGENT_ARCH: '选择 Agent 执行架构。single 为经典单 Agent；multi 为多 Agent 编排（实验性）。',
   AGENT_ORCHESTRATOR_MODE:
     'Multi-Agent 编排深度。quick（技术→决策）、standard（技术→情报→决策）、full（含风控）、specialist（含策略专家评估）。',

@@ -192,11 +192,11 @@ async def get_agent_models():
     )
 
 
-def _build_skills_response(config) -> SkillsResponse:
+def _build_skills_response() -> SkillsResponse:
     from ai_stock.agent.factory import get_skill_manager
     from ai_stock.agent.skills.defaults import get_primary_default_skill_id
 
-    skill_manager = get_skill_manager(config)
+    skill_manager = get_skill_manager()
     available_skills = sorted(
         [skill for skill in skill_manager.list_skills() if getattr(skill, "user_invocable", True)],
         key=lambda skill: (
@@ -220,13 +220,13 @@ async def get_skills():
     """
     Get available agent strategy skills.
     """
-    return _build_skills_response(get_config())
+    return _build_skills_response()
 
 
 @router.get("/strategies", response_model=StrategiesResponse, include_in_schema=False)
 async def get_strategies():
     """Compatibility alias for legacy clients."""
-    payload = _build_skills_response(get_config())
+    payload = _build_skills_response()
     return StrategiesResponse(
         strategies=payload.skills,
         default_strategy_id=payload.default_skill_id,

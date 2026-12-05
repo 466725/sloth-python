@@ -3,11 +3,10 @@
 Trading skill base classes and SkillManager.
 
 Skills are pluggable trading analysis modules defined in **natural language**
-(YAML files). Each skill describes a common or custom trading pattern
+(YAML files). Each skill describes a supported trading pattern
 (e.g., 龙头策略, 缩量回踩, 均线金叉) used for analysis and push notifications.
 
-Users can write custom skills by creating a YAML file — no Python code needed.
-The built-in YAML files live under ``ai_stock/strategies/``.
+Built-in strategies are defined in YAML and loaded from ``ai_stock/strategies/``.
 """
 
 import logging
@@ -27,7 +26,7 @@ _BUILTIN_SKILLS_DIR = Path(__file__).resolve().parent.parent.parent / "strategie
 class Skill:
     """A trading skill that can be injected into the agent prompt.
 
-    Each skill represents a common or custom trading pattern used
+    Each skill represents a supported trading pattern used
     for stock analysis and push notifications. Strategies are typically
     loaded from YAML files written in natural language.
 
@@ -42,7 +41,7 @@ class Skill:
         allowed_tools: Optional allowlist metadata from skill.md frontmatter.
         aliases: Optional alias phrases used by natural-language selectors.
         enabled: Whether this skill is currently active.
-        source: Origin of this skill — "builtin" or file path of a custom definition.
+        source: Origin of this skill, such as built-in or programmatic.
         entrypoint: Definition file path (YAML or skill.md).
         bundle_dir: Skill bundle directory when loaded from skill.md.
         disable_model_invocation: Whether the model should avoid auto-invoking this skill.
@@ -309,15 +308,13 @@ class SkillManager:
 
     Supports loading skills from:
     1. YAML files in the built-in ``ai_stock/strategies/`` directory
-    2. YAML files in a user-specified custom directory
-    3. Programmatic ``Skill`` instances (backward compatible)
+    2. Programmatic ``Skill`` instances (backward compatible)
 
     Usage::
 
         manager = SkillManager()
-        # Load built-in + custom skills from YAML
+        # Load built-in skills from YAML
         manager.load_builtin_skills()
-        manager.load_custom_skills("./my_skills")
         # Or register programmatically
         manager.register(some_skill)
         # Activate and generate prompt
@@ -352,42 +349,9 @@ class SkillManager:
         logger.info(f"Loaded {len(skills)} built-in skills from {skills_dir}")
         return len(skills)
 
-    def load_custom_skills(self, directory: Union[str, Path, None]) -> int:
-        """Load custom skills from a user-specified directory.
-
-        Custom skills override built-in ones if names conflict.
-
-        Args:
-            directory: Path to the custom skill directory.
-                       If None or empty, does nothing.
-
-        Returns:
-            Number of skills loaded.
-        """
-        if not directory:
-            return 0
-
-        directory = Path(directory)
-        if not directory.is_dir():
-            logger.warning(f"Custom skill directory does not exist: {directory}")
-            return 0
-
-        skills = load_skills_from_directory(directory)
-        for skill in skills:
-            if skill.name in self._skills:
-                logger.info(f"Custom skill '{skill.name}' overrides built-in")
-            self.register(skill)
-
-        logger.info(f"Loaded {len(skills)} custom skills from {directory}")
-        return len(skills)
-
     def load_builtin_strategies(self) -> int:
         """Compatibility wrapper for older call sites."""
         return self.load_builtin_skills()
-
-    def load_custom_strategies(self, directory: Union[str, Path, None]) -> int:
-        """Compatibility wrapper for older call sites."""
-        return self.load_custom_skills(directory)
 
     def get(self, name: str) -> Optional[Skill]:
         """Get a skill by name."""

@@ -269,7 +269,7 @@ describe('ChatPage', () => {
     expect(container.textContent).not.toMatch(/\p{Script=Han}/u);
   });
 
-  it('translates all built-in skill labels and preserves custom skill metadata', () => {
+  it('translates built-in skill labels and preserves unrecognized skill metadata', () => {
     expect(Object.keys(CHAT_TEXT.en).sort()).toEqual(Object.keys(CHAT_TEXT.zh).sort());
     expect(CHAT_QUICK_QUESTIONS.en.map((question) => question.skill)).toEqual(
       CHAT_QUICK_QUESTIONS.zh.map((question) => question.skill),
@@ -291,9 +291,11 @@ describe('ChatPage', () => {
       expect(translated.description).not.toMatch(/\p{Script=Han}/u);
       expect(getChatSkillText(original, 'zh')).toBe(original);
     }
-    const custom = { id: 'custom', name: '自定义策略', description: '自定义说明' };
-    expect(getChatSkillText(custom, 'en')).toBe(custom);
-    expect(getChatSkillText({ ...custom, id: 'constructor' }, 'en').name).toBe(custom.name);
+    const unrecognized = { id: 'unrecognized', name: '未知策略', description: '未知说明' };
+    expect(getChatSkillText(unrecognized, 'en')).toBe(unrecognized);
+    expect(getChatSkillText({ ...unrecognized, id: 'constructor' }, 'en').name).toBe(
+      unrecognized.name,
+    );
   });
 
   it('updates controls, dates, badges and mobile selectors while preserving conversations', async () => {

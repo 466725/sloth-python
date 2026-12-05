@@ -573,7 +573,6 @@ class Config:
     _agent_mode_explicit: bool = False  # True when AGENT_MODE was explicitly set in env
     agent_max_steps: int = AGENT_MAX_STEPS_DEFAULT
     agent_skills: List[str] = field(default_factory=list)
-    agent_skill_dir: Optional[str] = None
     agent_arch: str = "single"  # Agent architecture: 'single' (legacy) or 'multi' (orchestrator)
     agent_orchestrator_mode: str = "standard"  # Orchestrator mode: quick/standard/full/specialist
     agent_orchestrator_timeout_s: int = (
@@ -1010,7 +1009,6 @@ class Config:
                 minimum=1,
             ),
             agent_skills=[s.strip() for s in os.getenv("AGENT_SKILLS", "").split(",") if s.strip()],
-            agent_skill_dir=os.getenv("AGENT_SKILL_DIR") or os.getenv("AGENT_STRATEGY_DIR"),
             agent_arch=os.getenv("AGENT_ARCH", "single").lower(),
             agent_orchestrator_mode=os.getenv("AGENT_ORCHESTRATOR_MODE", "standard").lower(),
             agent_orchestrator_timeout_s=parse_env_int(

@@ -114,6 +114,16 @@ describe('systemConfigI18n required key coverage', () => {
     expect(getSettingsHelpContent('settings.system.HTTP_PROXY', undefined, 'en')).toBeNull();
   });
 
+  it('does not expose the removed custom strategy directory setting', () => {
+    for (const language of ['zh-CN', 'en']) {
+      expect(
+        getSettingsHelpContent('settings.agent.AGENT_SKILL_DIR', undefined, language),
+      ).toBeNull();
+    }
+    expect(getFieldTitleZh('AGENT_SKILL_DIR', 'AGENT_SKILL_DIR')).toBe('AGENT_SKILL_DIR');
+    expect(getFieldDescriptionZh('AGENT_SKILL_DIR', 'fallback')).toBe('fallback');
+  });
+
   it('documents LLM usage HMAC privacy boundaries', () => {
     const zh = getSettingsHelpContent(
       'settings.ai_model.LLM_USAGE_HMAC_SECRET',

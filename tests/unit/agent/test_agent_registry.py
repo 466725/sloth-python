@@ -867,39 +867,6 @@ Use RESTful naming and consistent validation.
         finally:
             shutil.rmtree(tmpdir)
 
-    def test_custom_overrides_builtin(self):
-        """Custom strategy with same name should override built-in."""
-        import tempfile, os
-        from ai_stock.agent.skills.base import SkillManager
-
-        manager = SkillManager()
-        manager.load_builtin_strategies()
-
-        # Verify dragon_head exists as builtin
-        original = manager.get("dragon_head")
-        self.assertIsNotNone(original)
-        self.assertEqual(original.source, "builtin")
-
-        # Create a custom directory with an overriding strategy
-        tmpdir = tempfile.mkdtemp()
-        try:
-            with open(os.path.join(tmpdir, "dragon_head.yaml"), "w", encoding="utf-8") as f:
-                f.write("""
-name: dragon_head
-display_name: 自定义龙头策略
-description: 我自己的龙头策略
-instructions: 按照我的规则分析龙头股
-""")
-            manager.load_custom_strategies(tmpdir)
-
-            overridden = manager.get("dragon_head")
-            self.assertEqual(overridden.display_name, "自定义龙头策略")
-            self.assertIn(tmpdir, overridden.source)
-        finally:
-            import shutil
-
-            shutil.rmtree(tmpdir)
-
     def test_builtin_strategies_have_source_field(self):
         """All built-in strategies should have source='builtin'."""
         from ai_stock.agent.skills.base import SkillManager

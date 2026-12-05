@@ -81,7 +81,6 @@ class SystemConfigService:
     }
 
     _DISPLAY_KEY_ALIASES: Dict[str, Tuple[str, ...]] = {
-        "AGENT_SKILL_DIR": ("AGENT_SKILL_DIR", "AGENT_STRATEGY_DIR"),
         "AGENT_SKILL_AUTOWEIGHT": ("AGENT_SKILL_AUTOWEIGHT", "AGENT_STRATEGY_AUTOWEIGHT"),
         "AGENT_SKILL_ROUTING": ("AGENT_SKILL_ROUTING", "AGENT_STRATEGY_ROUTING"),
     }
@@ -109,6 +108,8 @@ class SystemConfigService:
         "OPENAI_VISION_MODEL",
         "LLM_CHANNELS",
         "AGENT_LITELLM_MODEL",
+        "AGENT_SKILL_DIR",
+        "AGENT_STRATEGY_DIR",
         "GEMINI_TEMPERATURE",
         "OPENAI_TEMPERATURE",
         "NOTIFICATION_QUIET_HOURS",
@@ -811,6 +812,16 @@ class SystemConfigService:
                         "key": key,
                         "code": "removed_network_setting",
                         "message": "Proxy configuration is no longer supported.",
+                        "severity": "error",
+                    }
+                )
+                continue
+            if key in {"AGENT_SKILL_DIR", "AGENT_STRATEGY_DIR"}:
+                issues.append(
+                    {
+                        "key": key,
+                        "code": "removed_agent_setting",
+                        "message": "Custom strategy directories are no longer supported.",
                         "severity": "error",
                     }
                 )

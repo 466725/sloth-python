@@ -38,12 +38,6 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 _TOOL_REGISTRY = None
 _SKILL_MANAGER_PROTOTYPE = None
-# Sentinel used as initial value so None (i.e. no custom dir) compares as "changed"
-# on the very first call, forcing a build rather than accidentally skipping it.
-_SENTINEL = object()
-# Track which custom_dir the prototype was built with so we can invalidate
-# the cache if AGENT_SKILL_DIR changes at runtime (e.g. via config reload).
-_SKILL_MANAGER_CUSTOM_DIR: object = _SENTINEL
 
 
 @dataclass
@@ -204,50 +198,25 @@ def get_tool_registry():
     return _TOOL_REGISTRY
 
 
-def get_skill_manager(config=None):
+def get_skill_manager():
     """Return a deepcopy-clone of the cached SkillManager prototype.
 
     The prototype is initialised from disk on first call; subsequent calls
     return ``copy.deepcopy(prototype)`` which is ~10× faster than re-reading
     YAML files.  Each clone is independent so ``.activate()`` calls do not
     bleed between requests.
-
-    Cache invalidation: if ``config.agent_skill_dir`` changes at runtime
-    (e.g. via the web settings reload), the prototype is rebuilt automatically.
     """
-    global _SKILL_MANAGER_PROTOTYPE, _SKILL_MANAGER_CUSTOM_DIR
+    global _SKILL_MANAGER_PROTOTYPE
 
-    if config is None:
-        from ai_stock.config import get_config
-
-        config = get_config()
-
-    current_custom_dir = getattr(config, "agent_skill_dir", None)
-    if _SKILL_MANAGER_PROTOTYPE is not None and current_custom_dir == _SKILL_MANAGER_CUSTOM_DIR:
+    if _SKILL_MANAGER_PROTOTYPE is not None:
         return copy.deepcopy(_SKILL_MANAGER_PROTOTYPE)
 
     from ai_stock.agent.skills.base import SkillManager
 
-    if _SKILL_MANAGER_PROTOTYPE is not None:
-        logger.info(
-            "[AgentFactory] SkillManager prototype invalidated (agent_skill_dir changed: %r -> %r)",
-            _SKILL_MANAGER_CUSTOM_DIR,
-            current_custom_dir,
-        )
-
     skill_manager = SkillManager()
     skill_manager.load_builtin_skills()
 
-    if current_custom_dir:
-        try:
-            skill_manager.load_custom_skills(current_custom_dir)
-        except Exception as exc:
-            logger.warning(
-                "[AgentFactory] Failed to load custom skills from %s: %s", current_custom_dir, exc
-            )
-
     _SKILL_MANAGER_PROTOTYPE = skill_manager
-    _SKILL_MANAGER_CUSTOM_DIR = current_custom_dir
     logger.info(
         "[AgentFactory] SkillManager prototype cached (%d skills)", len(skill_manager._skills)
     )
@@ -267,7 +236,7 @@ def resolve_skill_prompt_state(config=None, skills: Optional[List[str]] = None) 
         get_default_trading_skill_policy,
     )
 
-    skill_manager = get_skill_manager(config)
+    skill_manager = get_skill_manager()
     skill_catalog = list(skill_manager.list_skills())
     available_skill_ids = {
         str(getattr(skill, "name", "")).strip()
