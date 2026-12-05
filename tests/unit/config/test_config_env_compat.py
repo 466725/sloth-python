@@ -15,6 +15,22 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         Config.reset_instance()
 
     @patch("ai_stock.config.setup_env")
+    def test_legacy_searxng_environment_settings_are_ignored(self, _mock_setup_env):
+        with patch.dict(
+            os.environ,
+            {
+                "SEARXNG_BASE_URLS": "https://private.example",
+                "SEARXNG_PUBLIC_INSTANCES_ENABLED": "false",
+            },
+            clear=True,
+        ):
+            config = Config._load_from_env()
+
+        self.assertEqual(config.searxng_base_urls, [])
+        self.assertTrue(config.searxng_public_instances_enabled)
+        self.assertTrue(config.has_search_capability_enabled())
+
+    @patch("ai_stock.config.setup_env")
     def test_single_stock_notify_defaults_to_enabled_and_honors_explicit_values(
         self, _mock_setup_env
     ):

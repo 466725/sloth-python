@@ -309,24 +309,13 @@ class TestValidateStructuredNotification:
         assert ("NOTIFICATION_TIMEZONE", "error") in errors
         assert ("NOTIFICATION_MIN_SEVERITY", "error") in errors
 
-    def test_no_search_engine_is_info(self):
-        cfg = _make_config(searxng_public_instances_enabled=False)
-        issues = cfg.validate_structured()
-        info = [i for i in issues if i.severity == "info"]
-        assert any("搜索引擎" in i.message for i in info)
-        search_issue = next(i for i in info if "搜索引擎" in i.message)
-        assert search_issue.field == "BOCHA_API_KEYS"
-
-    def test_searxng_configured_no_search_info(self):
-        """When searxng_base_urls is configured, no 'unconfigured search engine' info."""
-        cfg = _make_config(searxng_base_urls=["https://searx.example.org"])
-        issues = cfg.validate_structured()
-        info = [i for i in issues if i.severity == "info"]
-        assert not any("搜索引擎" in i.message and "未配置" in i.message for i in info)
-
     def test_public_searxng_enabled_no_search_info(self):
-        """Public SearXNG mode also counts as search capability."""
-        cfg = _make_config(searxng_public_instances_enabled=True)
+        """Public discovery remains available even with legacy constructor values."""
+        cfg = _make_config(
+            searxng_base_urls=["https://private.example"],
+            searxng_public_instances_enabled=False,
+        )
+        assert cfg.has_search_capability_enabled()
         issues = cfg.validate_structured()
         info = [i for i in issues if i.severity == "info"]
         assert not any("搜索引擎" in i.message and "未配置" in i.message for i in info)

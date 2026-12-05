@@ -39,6 +39,20 @@ class TestMarketReviewRuntimeCompatibility(unittest.TestCase):
             has_search_capability_enabled=lambda: False,
         )
 
+    def test_search_runtime_ignores_legacy_searxng_config(self) -> None:
+        config = self._base_config()
+        config.has_search_capability_enabled = lambda: True
+        config.searxng_base_urls = ["https://private.example"]
+        config.searxng_public_instances_enabled = False
+        with (
+            patch("ai_stock.report.notification.NotificationService"),
+            patch("ai_stock.search_service.SearchService") as search_cls,
+        ):
+            build_market_review_runtime(config)
+        kwargs = search_cls.call_args.kwargs
+        self.assertNotIn("searxng_base_urls", kwargs)
+        self.assertNotIn("searxng_public_instances_enabled", kwargs)
+
     def test_build_market_review_runtime_includes_legacy_provider_configs(self) -> None:
         config = self._base_config()
         config.openai_api_key = "openai-key"

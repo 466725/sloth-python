@@ -15,7 +15,14 @@ if "newspaper" not in sys.modules:
     mock_np.Config = MagicMock()
     sys.modules["newspaper"] = mock_np
 
-from ai_stock.search_service import SearchService, SearXNGSearchProvider
+from ai_stock.search_service import (
+    BochaSearchProvider,
+    SearchResponse,
+    SearchService,
+    SearXNGSearchProvider,
+    get_search_service,
+    reset_search_service,
+)
 
 
 class TestSearXNGSearchProvider(unittest.TestCase):
@@ -454,6 +461,43 @@ class TestSearXNGSearchProvider(unittest.TestCase):
 
         self.assertTrue(service.is_available)
         self.assertTrue(any(provider.name == "SearXNG" for provider in service._providers))
+
+    @patch.object(SearXNGSearchProvider, "_get_public_instances")
+    @patch("ai_stock.search_service.requests.get")
+    @patch.object(BochaSearchProvider, "search")
+    def test_singleton_uses_public_instance_despite_legacy_config(
+        self, mock_bocha, mock_get, mock_discovery
+    ):
+        from ai_stock.config import Config
+
+        config = Config(
+            bocha_api_keys=["test-key"],
+            searxng_base_urls=["https://private.example"],
+            searxng_public_instances_enabled=False,
+        )
+        mock_bocha.return_value = SearchResponse(
+            query="", results=[], provider="Bocha", success=False, error_message="unavailable"
+        )
+        mock_discovery.return_value = ["https://public.example"]
+        mock_get.return_value = self._response(json_payload={"results": []})
+        reset_search_service()
+        try:
+            with patch("ai_stock.config.get_config", return_value=config):
+                service = get_search_service()
+                response = service.search_stock_events("AAPL", "Apple")
+            self.assertTrue(response.success)
+            mock_bocha.assert_called_once()
+            mock_discovery.assert_called_once()
+            self.assertEqual(mock_get.call_args.args[0], "https://public.example/search")
+        finally:
+            reset_search_service()
+
+    @patch.object(SearXNGSearchProvider, "_get_public_instances", return_value=[])
+    def test_public_discovery_failure_returns_search_failure(self, mock_discovery):
+        response = SearchService().search_stock_events("AAPL", "Apple")
+        self.assertFalse(response.success)
+        self.assertTrue(response.error_message)
+        mock_discovery.assert_called_once()
 
 
 if __name__ == "__main__":

@@ -142,14 +142,6 @@ const settingsHelpZhCN: SettingsHelpMap = {
     impact: ['影响新闻检索覆盖度、时效性和 Agent/报告中的外部信息。'],
     notes: ['搜索服务可能有额度、限流和地区可用性差异。'],
   },
-  'settings.data_source.SEARXNG_BASE_URLS': {
-    title: 'SearXNG 实例地址',
-    summary: '配置自建或可信 SearXNG 搜索实例。',
-    usage: '多个实例使用英文逗号分隔；自建实例需要启用 JSON 输出格式。',
-    valueNotes: ['禁用公开实例自动发现后，只会使用这里配置的实例。'],
-    impact: ['影响无商业搜索 Key 时的新闻和网页搜索兜底能力。'],
-    notes: ['公共实例稳定性不可控，生产环境建议使用自建或可信实例。'],
-  },
   'settings.data_source.ENABLE_CHIP_DISTRIBUTION': {
     title: '筹码分布分析',
     summary: '控制是否启用筹码分布相关分析。',
@@ -807,14 +799,6 @@ const settingsHelpEnUS: SettingsHelpMap = {
     valueNotes: ['Search results enrich news, announcements, and market context.'],
     impact: ['Affects news coverage and external information in reports or Agent flows.'],
     notes: ['Search services can differ in quota, rate limits, and regional availability.'],
-  },
-  'settings.data_source.SEARXNG_BASE_URLS': {
-    title: 'SearXNG URLs',
-    summary: 'Configures self-hosted or trusted SearXNG search instances.',
-    usage: 'Use comma-separated URLs. Self-hosted instances should enable JSON output.',
-    valueNotes: ['When public discovery is disabled, only these instances are used.'],
-    impact: ['Affects fallback web search when commercial search keys are absent.'],
-    notes: ['For production, prefer self-hosted or trusted instances over public ones.'],
   },
   'settings.data_source.ENABLE_CHIP_DISTRIBUTION': {
     title: 'Chip Distribution',

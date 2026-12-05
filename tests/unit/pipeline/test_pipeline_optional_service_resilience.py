@@ -14,6 +14,7 @@ def _make_config() -> SimpleNamespace:
         save_context_snapshot=False,
         bocha_api_keys=[],
         tavily_api_keys=[],
+        anspire_api_keys=[],
         brave_api_keys=[],
         serpapi_keys=[],
         searxng_base_urls=[],
@@ -37,6 +38,16 @@ def _build_pipeline(config: SimpleNamespace) -> StockAnalysisPipeline:
         patch("ai_stock.core.pipeline.NotificationService", return_value=MagicMock()),
     ):
         return StockAnalysisPipeline(config=config)
+
+
+def test_pipeline_ignores_legacy_searxng_config():
+    config = _make_config()
+    config.searxng_base_urls = ["https://private.example"]
+    with patch("ai_stock.core.pipeline.SearchService") as search_cls:
+        _build_pipeline(config)
+    kwargs = search_cls.call_args.kwargs
+    assert "searxng_base_urls" not in kwargs
+    assert "searxng_public_instances_enabled" not in kwargs
 
 
 def test_search_service_init_failure_logs_traceback_and_failure_state(caplog):

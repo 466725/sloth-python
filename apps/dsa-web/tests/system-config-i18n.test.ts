@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { getSettingsHelpContent } from '../src/locales/settingsHelp';
+import { getSettingsHelpContent } from '../src/locales/settings-help';
 import {
   getFieldDescriptionZh,
   getFieldOptionLabelZh,
   getFieldTitleZh,
-} from '../src/utils/systemConfigI18n';
+} from '../src/utils/system-configI-18n';
 
 const requiredLocalizedKeys = [
   'TICKFLOW_API_KEY',
   'STOCK_INDEX_REMOTE_UPDATE_ENABLED',
-  'SEARXNG_BASE_URLS',
   'ENABLE_REALTIME_QUOTE',
   'ENABLE_CHIP_DISTRIBUTION',
   'PYTDX_HOST',
@@ -96,11 +95,12 @@ describe('systemConfigI18n required key coverage', () => {
     });
   });
 
-  it('uses a Chinese primary title for SearXNG base URLs', () => {
-    const title = getFieldTitleZh('SEARXNG_BASE_URLS', 'SEARXNG_BASE_URLS');
-
-    expect(title).toBe('SearXNG 自建实例地址');
-    expect(title).not.toBe('SearXNG Base URLs');
+  it('does not provide help for removed SearXNG settings', () => {
+    for (const language of ['zh-CN', 'en']) {
+      expect(
+        getSettingsHelpContent('settings.data_source.SEARXNG_BASE_URLS', undefined, language),
+      ).toBeNull();
+    }
   });
 
   it('documents LLM usage HMAC privacy boundaries', () => {

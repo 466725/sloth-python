@@ -117,6 +117,8 @@ class SystemConfigService:
         "NOTIFICATION_ALERT_CHANNELS",
         "NOTIFICATION_REPORT_CHANNELS",
         "REPORT_SUMMARY_ONLY",
+        "SEARXNG_BASE_URLS",
+        "SEARXNG_PUBLIC_INSTANCES_ENABLED",
         "GEMINI_MODEL_FALLBACK",
         "VISION_PROVIDER_PRIORITY",
     }
@@ -780,6 +782,16 @@ class SystemConfigService:
                         "key": key,
                         "code": "removed_notification_setting",
                         "message": "This notification setting has been removed.",
+                        "severity": "error",
+                    }
+                )
+                continue
+            if key in {"SEARXNG_BASE_URLS", "SEARXNG_PUBLIC_INSTANCES_ENABLED"}:
+                issues.append(
+                    {
+                        "key": key,
+                        "code": "removed_search_setting",
+                        "message": "SearXNG uses public instances automatically; this setting is no longer supported.",
                         "severity": "error",
                     }
                 )

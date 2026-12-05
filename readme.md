@@ -577,6 +577,8 @@ Docker Compose defines separate server and analyzer services. Start the Web/API 
 
 `STOCK_LIST` in `.env` controls the analysis universe. Search and market-data sources use provider keys and fallbacks configured through environment variables or Web Settings. Email is the supported notification transport; configure it only if report or alert delivery is needed. Detailed feature behavior is in the [LLM provider guide](ai_stock/llm/llm-providers.md) and [DSA Web feature guides](apps/dsa-web/readme.md#web-workflows).
 
+Search automatically discovers public SearXNG instances via searx.space as a fallback; no setup is needed. Search queries sent to these third-party instances leave your machine, and their availability is not guaranteed. Legacy `SEARXNG_BASE_URLS` and `SEARXNG_PUBLIC_INSTANCES_ENABLED` entries are ignored and may be removed from `.env`.
+
 The Web/API service has no built-in authentication. Keep it on a trusted private network or place it behind an authenticated HTTPS reverse proxy; do not expose it directly to the public Internet.
 
 ### API and Web references
