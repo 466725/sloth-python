@@ -47,7 +47,7 @@ from ai_stock.report.report_language import (
     normalize_report_language,
 )
 from ai_stock.utils.sanitize import sanitize_diagnostic_text
-from ai_stock.utils.data_processing import normalize_model_used
+from ai_stock.utils.data_processing import format_configured_llm_temperature, normalize_model_used
 from ai_stock.report import EmailSender
 
 logger = logging.getLogger(__name__)
@@ -235,6 +235,22 @@ class NotificationService(EmailSender):
             if model:
                 models.append(model)
         return list(dict.fromkeys(models))
+
+    def _append_llm_metadata(
+        self,
+        lines: List[str],
+        results: List[AnalysisResult],
+        labels: Dict[str, str],
+        separator: str,
+    ) -> None:
+        if not results or not self._should_show_llm_model():
+            return
+        models = self._collect_models_used(results)
+        if models:
+            lines.append(f"*{labels['analysis_model_label']}{separator} {', '.join(models)}*")
+        temperature = format_configured_llm_temperature(self._config)
+        if temperature is not None:
+            lines.append(f"*{labels['configured_temperature_label']}{separator} {temperature}*")
 
     def _public_phase_pack_excerpt(self, result: AnalysisResult, report_language: str) -> str:
         return format_public_phase_pack_excerpt(
@@ -561,6 +577,7 @@ class NotificationService(EmailSender):
                 f"*{labels['generated_at_label']}：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}*",
             ]
         )
+        self._append_llm_metadata(report_lines, results, labels, "：")
 
         return "\n".join(report_lines)
 
@@ -979,9 +996,7 @@ class NotificationService(EmailSender):
                 f"*{labels['generated_at_label']}：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}*",
             ]
         )
-        models = self._collect_models_used(results)
-        if models:
-            report_lines.append(f"*{labels['analysis_model_label']}：{', '.join(models)}*")
+        self._append_llm_metadata(report_lines, results, labels, "：")
 
         return "\n".join(report_lines)
 
@@ -1140,9 +1155,7 @@ class NotificationService(EmailSender):
 
         # 底部
         lines.append(f"*{labels['report_time_label']}: {datetime.now().strftime('%H:%M')}*")
-        models = self._collect_models_used(results)
-        if models:
-            lines.append(f"*{labels['analysis_model_label']}: {', '.join(models)}*")
+        self._append_llm_metadata(lines, results, labels, ":")
 
         content = "\n".join(lines)
 
@@ -1227,9 +1240,7 @@ class NotificationService(EmailSender):
             lines.append("")
 
         # 底部（模型行在 --- 之前，Issue #528）
-        models = self._collect_models_used(results)
-        if models:
-            lines.append(f"*{labels['analysis_model_label']}: {', '.join(models)}*")
+        self._append_llm_metadata(lines, results, labels, ":")
         lines.extend(
             [
                 "---",
@@ -1302,9 +1313,7 @@ class NotificationService(EmailSender):
                 lines.append(signal_excerpt)
         lines.append("")
         lines.append(f"*{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}*")
-        models = self._collect_models_used(results)
-        if models:
-            lines.append(f"*{labels['analysis_model_label']}: {', '.join(models)}*")
+        self._append_llm_metadata(lines, results, labels, ":")
         return "\n".join(lines)
 
     def generate_single_stock_report(self, result: AnalysisResult) -> str:
@@ -1440,10 +1449,7 @@ class NotificationService(EmailSender):
         self._append_fundamental_blocks(lines, result)
 
         lines.append("---")
-        if self._should_show_llm_model():
-            model_used = normalize_model_used(getattr(result, "model_used", None))
-            if model_used:
-                lines.append(f"*{labels['analysis_model_label']}: {model_used}*")
+        self._append_llm_metadata(lines, [result], labels, ":")
         lines.append(f"*{labels['not_investment_advice']}*")
 
         return "\n".join(lines)

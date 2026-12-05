@@ -20,3 +20,6 @@
 {% if show_llm_model and models_used %}
 *{{ labels.analysis_model_label }}: {{ models_used|join(', ') }}*
 {% endif %}
+{% if results and configured_temperature is not none %}
+*{{ labels.configured_temperature_label }}: {{ configured_temperature }}*
+{% endif %}

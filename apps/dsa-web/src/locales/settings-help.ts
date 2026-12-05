@@ -516,10 +516,10 @@ const settingsHelpZhCN: SettingsHelpMap = {
   // Report configuration
   // ------------------------------------------------------------------
   'settings.report.REPORT_SHOW_LLM_MODEL': {
-    title: '报告显示模型名',
-    summary: '在报告页脚展示本次分析使用的 LLM 模型名称。',
-    usage: '开启后，通知报告页脚会显示模型标识；关闭后隐藏。',
-    valueNotes: ['仅影响报告渲染，不改变模型选择、运行时路由或迁移行为。'],
+    title: '报告显示模型名和温度',
+    summary: '在报告页脚展示分析模型名称和当前配置的 LLM 温度。',
+    usage: '开启后，通知报告页脚显示模型标识和当前配置温度；关闭后隐藏两项。',
+    valueNotes: ['部分模型使用服务商默认温度；配置温度不一定是实际使用的温度。'],
     impact: ['影响通知报告中的模型信息可见性。'],
     notes: ['用于排查模型切换问题时可以临时开启。'],
   },
@@ -1222,11 +1222,11 @@ const settingsHelpEnUS: SettingsHelpMap = {
   // Report configuration
   // ------------------------------------------------------------------
   'settings.report.REPORT_SHOW_LLM_MODEL': {
-    title: 'Show Model Name in Reports',
-    summary: 'Display the LLM model name in report footers.',
+    title: 'Show Model and Temperature in Reports',
+    summary: 'Display the LLM model name and current configured temperature in report footers.',
     usage:
-      'When enabled, the notification footer shows the model identifier. When disabled, it is hidden.',
-    valueNotes: ['Only affects report rendering, not model selection, routing, or migration.'],
+      'When enabled, the notification footer shows the model and configured temperature. When disabled, both are hidden.',
+    valueNotes: ['Some models use provider-default temperature rather than the configured value.'],
     impact: ['Affects model information visibility in notification reports.'],
     notes: ['Enable temporarily when diagnosing model switching issues.'],
   },

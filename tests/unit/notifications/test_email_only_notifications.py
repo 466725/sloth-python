@@ -166,6 +166,50 @@ def test_removed_summary_setting_does_not_remove_report_details(renderer_enabled
             assert "Distinct stock analysis" in report
 
 
+@pytest.mark.parametrize("renderer_enabled", [False, True])
+@pytest.mark.parametrize("visible", [False, True])
+@pytest.mark.parametrize(
+    ("language", "temperature_label"),
+    [("en", "Configured temperature"), ("zh", "当前配置温度")],
+)
+def test_report_footers_show_configured_temperature_with_model_visibility(
+    renderer_enabled, visible, language, temperature_label
+):
+    config = Config(
+        llm_temperature=0.0,
+        report_renderer_enabled=renderer_enabled,
+        report_show_llm_model=visible,
+    )
+    result = AnalysisResult(
+        code="AAPL",
+        name="Apple",
+        sentiment_score=72,
+        operation_advice="Hold",
+        trend_prediction="Up",
+        analysis_summary="Stock analysis",
+        model_used="example/model",
+        report_language=language,
+    )
+    with (
+        patch("ai_stock.report.notification.get_config", return_value=config),
+        patch("ai_stock.services.report_renderer.get_config", return_value=config),
+    ):
+        notifier = NotificationService()
+        reports = [
+            notifier.generate_daily_report([result]),
+            notifier.generate_dashboard_report([result]),
+            notifier.generate_wechat_dashboard([result]),
+            notifier.generate_wechat_summary([result]),
+            notifier.generate_brief_report([result]),
+            notifier.generate_single_stock_report(result),
+        ]
+    for report in reports:
+        assert (temperature_label in report) is visible
+        assert ("example/model" in report) is visible
+        if visible:
+            assert "0.0" in report
+
+
 @pytest.mark.parametrize("route_type", ["report", "alert"])
 def test_routes_use_default_email_without_route_configuration(caplog, route_type):
     config = Config(email_sender="sender@example.com", email_password="app-password")

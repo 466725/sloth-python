@@ -847,8 +847,8 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "display_order": 60,
     },
     "REPORT_SHOW_LLM_MODEL": {
-        "title": "Show LLM Model in Reports",
-        "description": "Show the LLM model name in notification report footers. Disable to hide runtime model metadata. This option only affects report rendering and does not change runtime provider/model/Base URL/LiteLLM routing, migration, persistence, or cleanup behavior.",
+        "title": "Show LLM Model and Temperature in Reports",
+        "description": "Show the model name and current configured LLM temperature in report footers. Some models use provider-default temperature. This only affects display, not LLM routing or settings.",
         "category": "notification",
         "data_type": "boolean",
         "ui_control": "switch",

@@ -592,6 +592,10 @@ Existing report controls remain supported: `REPORT_TYPE`,
 `MERGE_EMAIL_NOTIFICATION`. Template, integrity, and history-comparison controls
 are unchanged.
 
+When `REPORT_SHOW_LLM_MODEL` is enabled, report footers also show the current
+configured LLM temperature. Some models use the provider's default temperature
+instead, and the current value may differ from that used for an older analysis.
+
 For inline-image emails, set `MARKDOWN_TO_IMAGE_CHANNELS=email` and install the
 conversion tool required by `MD2IMG_ENGINE`. Conversion failures fall back to the
 regular email report. `MARKDOWN_TO_IMAGE_MAX_CHARS` limits conversion size.

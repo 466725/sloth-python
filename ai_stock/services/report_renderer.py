@@ -31,7 +31,7 @@ from ai_stock.report.report_language import (
     localize_trend_prediction,
     normalize_report_language,
 )
-from ai_stock.utils.data_processing import normalize_model_used
+from ai_stock.utils.data_processing import format_configured_llm_temperature, normalize_model_used
 
 logger = logging.getLogger(__name__)
 
@@ -156,7 +156,9 @@ def render(
     buy_count = sum(1 for r in results if getattr(r, "decision_type", "") == "buy")
     sell_count = sum(1 for r in results if getattr(r, "decision_type", "") == "sell")
     hold_count = sum(1 for r in results if getattr(r, "decision_type", "") in ("hold", ""))
-    show_llm_model = bool(getattr(get_config(), "report_show_llm_model", True))
+    config = get_config()
+    show_llm_model = bool(getattr(config, "report_show_llm_model", True))
+    configured_temperature = format_configured_llm_temperature(config) if show_llm_model else None
     models_used: List[str] = []
     if show_llm_model:
         for result in results:
@@ -207,6 +209,7 @@ def render(
         "report_language": report_language,
         "models_used": models_used,
         "show_llm_model": show_llm_model,
+        "configured_temperature": configured_temperature,
         "market_status_line": market_status_line(),
         "escape_md": _escape_md,
         "clean_sniper": _clean_sniper_value,
@@ -224,6 +227,7 @@ def render(
         safe_extra_context = dict(extra_context)
         safe_extra_context.pop("labels", None)
         safe_extra_context.pop("report_language", None)
+        safe_extra_context.pop("configured_temperature", None)
         context.update(safe_extra_context)
 
     try:

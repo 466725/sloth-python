@@ -4,10 +4,24 @@ Shared data parsing and normalization helpers.
 """
 
 import json
+import logging
+import math
 from typing import Any, Dict, List, Optional
 
 
 _MODEL_PLACEHOLDER_VALUES = {"unknown", "error", "none", "null", "n/a"}
+logger = logging.getLogger(__name__)
+
+
+def format_configured_llm_temperature(config: Any) -> Optional[str]:
+    """Return the configured temperature when it is a valid numeric value."""
+    value = getattr(config, "llm_temperature", None)
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        logger.warning("Cannot display invalid configured LLM temperature.")
+        return None
+    return str(value)
 
 
 def normalize_model_used(value: Any) -> Optional[str]:

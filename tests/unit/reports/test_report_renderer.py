@@ -56,6 +56,7 @@ def _make_renderer_config(show_llm_model: bool = True) -> MagicMock:
     config.report_templates_dir = "ai_stock/templates"
     config.report_language = "zh"
     config.report_show_llm_model = show_llm_model
+    config.llm_temperature = 0.7
     return config
 
 
@@ -184,6 +185,16 @@ class TestReportRenderer(unittest.TestCase):
         self.assertIn("分析模型: gemini/gemini-2.5-flash", visible)
         self.assertNotIn("分析模型", hidden)
         self.assertNotIn("gemini/gemini-2.5-flash", hidden)
+
+    def test_extra_context_cannot_override_temperature_visibility(self) -> None:
+        with patch(
+            "ai_stock.services.report_renderer.get_config",
+            return_value=_make_renderer_config(False),
+        ):
+            out = render("brief", [_make_result()], extra_context={"configured_temperature": "0.9"})
+        self.assertIsNotNone(out)
+        self.assertNotIn("当前配置温度", out)
+        self.assertNotIn("0.9", out)
 
     def test_render_templates_show_compact_market_status_only(self) -> None:
         r = _make_result()

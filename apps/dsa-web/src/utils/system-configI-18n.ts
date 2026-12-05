@@ -96,7 +96,7 @@ const fieldTitleMap: Record<string, string> = {
   NOTIFICATION_COOLDOWN_SECONDS: '通知冷却时间（秒）',
   NOTIFICATION_TIMEZONE: '通知时区',
   NOTIFICATION_MIN_SEVERITY: '最小通知级别',
-  REPORT_SHOW_LLM_MODEL: '显示分析模型',
+  REPORT_SHOW_LLM_MODEL: '显示分析模型和温度',
   MAX_WORKERS: '最大并发线程数',
   SCHEDULE_ENABLED: '启用定时任务',
   SCHEDULE_RUN_IMMEDIATELY: '保存后立即执行定时任务',
@@ -209,7 +209,7 @@ const fieldDescriptionMap: Record<string, string> = {
   NOTIFICATION_TIMEZONE: '通知时间计算使用的时区。',
   NOTIFICATION_MIN_SEVERITY: '通知最低级别阈值，低于该级别的消息将被忽略。',
   REPORT_SHOW_LLM_MODEL:
-    '在通知报告底部显示本次分析使用的 LLM 模型名称；关闭后隐藏运行时模型信息。仅影响展示，不会影响 provider/model/Base URL、运行时模型保存、迁移或清理。',
+    '在报告页脚显示分析模型及当前配置的 LLM 温度；部分模型使用服务商默认温度。关闭后隐藏两项信息，不影响 LLM 设置。',
   MAX_WORKERS: '异步任务队列最大并发数。配置保存后，队列空闲时会自动应用；繁忙时延后生效。',
   SCHEDULE_ENABLED: '启用每日定时分析任务。',
   SCHEDULE_RUN_IMMEDIATELY: '保存定时配置后立即触发一次任务。',
