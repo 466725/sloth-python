@@ -25,7 +25,7 @@ x-common: &common
     - ../ai_stock/stock_data:/app/data
     - ../temps/logs:/app/logs
     - ../temps/reports:/app/reports
-    - ../strategies:/app/strategies:ro
+    - ../ai_stock/strategies:/app/ai_stock/strategies:ro
     # Longbridge OAuth token cache persistence; entrypoint repairs container-side ownership for dsa user.
     # Create ../longbridge_tokens on the host before copying an authorized token cache into it.
     # - ../longbridge_tokens:/home/dsa/.longbridge

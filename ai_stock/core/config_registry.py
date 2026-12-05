@@ -2010,13 +2010,13 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "is_sensitive": False,
         "is_required": False,
         "is_editable": True,
-        "default_value": "strategies",
+        "default_value": "ai_stock/strategies",
         "options": [],
         "validation": {},
         "display_order": 40,
         "help_key": "settings.agent.AGENT_SKILL_DIR",
         "examples": [
-            "AGENT_SKILL_DIR=strategies",
+            "AGENT_SKILL_DIR=ai_stock/strategies",
             "AGENT_SKILL_DIR=my_strategies",
         ],
         "docs": [

@@ -20,7 +20,7 @@ and deployment files selected by the `applyTo` pattern above.
   `.github/copilot-instructions.md`, scoped instructions, and repository skills
   as needed.
 - The [strategy skills guide](../../apps/dsa-web/readme.md#strategy-skills)
-  and `strategies/` describe product behavior, not repository governance.
+  and `ai_stock/strategies/` describe product behavior, not repository governance.
 - If only one language version of a document is updated, explain why its
   counterpart was not synchronized.
 

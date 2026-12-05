@@ -260,10 +260,10 @@ Start the backend and/or `npm run dev` here first, then follow the respective pa
 
 ### Trading Strategies
 
-The [`strategies/`](../../strategies/) directory contains natural-language trading
-strategies. YAML definitions can live directly there; Markdown skill bundles
-belong in subdirectories containing `skill.md`. Both formats are loaded
-automatically at runtime for use in chat and analysis.
+The [`ai_stock/strategies/`](../../ai_stock/strategies/) directory contains
+natural-language trading strategies. YAML definitions can live directly there;
+Markdown skill bundles belong in subdirectories containing `skill.md`. Both
+formats are loaded automatically at runtime for use in chat and analysis.
 
 In the user interface and documentation, these capabilities are called
 "strategies". In code, configuration, and API fields, they are called `skill`,
@@ -354,8 +354,8 @@ instructions: |
 
 #### Custom Strategy Directory
 
-In addition to the built-in strategies in `strategies/`, you can specify a
-custom strategy directory using an environment variable:
+In addition to the built-in strategies in `ai_stock/strategies/`, you can
+specify a custom strategy directory using an environment variable:
 
 ```env
 AGENT_SKILL_DIR=./my_skills

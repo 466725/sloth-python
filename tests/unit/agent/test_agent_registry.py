@@ -34,7 +34,7 @@ from ai_stock.agent.skills.base import Skill, SkillManager
 def _builtin_strategy_names() -> set[str]:
     import yaml
 
-    strategies_dir = Path(__file__).resolve().parents[3] / "strategies"
+    strategies_dir = Path(__file__).resolve().parents[3] / "ai_stock" / "strategies"
     names = {
         yaml.safe_load(path.read_text(encoding="utf-8"))["name"]
         for pattern in ("*.yaml", "*.yml")
@@ -410,6 +410,7 @@ class TestBuiltinSkills(unittest.TestCase):
 
         manager = SkillManager()
         expected = _builtin_strategy_names()
+        self.assertEqual(len(expected), 8)
         count = manager.load_builtin_strategies()
         self.assertEqual(count, len(expected), "Should load all built-in YAML and Markdown skills")
 

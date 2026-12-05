@@ -7,7 +7,7 @@ Skills are pluggable trading analysis modules defined in **natural language**
 (e.g., 龙头策略, 缩量回踩, 均线金叉) used for analysis and push notifications.
 
 Users can write custom skills by creating a YAML file — no Python code needed.
-The built-in YAML files still live under ``strategies/`` for compatibility.
+The built-in YAML files live under ``ai_stock/strategies/``.
 """
 
 import logging
@@ -19,8 +19,8 @@ from typing import Dict, List, Optional, Union
 
 logger = logging.getLogger(__name__)
 
-# Built-in skill YAML directory (project_root/strategies/ kept for compatibility)
-_BUILTIN_SKILLS_DIR = Path(__file__).resolve().parent.parent.parent.parent / "strategies"
+# Built-in skill YAML directory inside the ai_stock package.
+_BUILTIN_SKILLS_DIR = Path(__file__).resolve().parent.parent.parent / "strategies"
 
 
 @dataclass
@@ -308,7 +308,7 @@ class SkillManager:
     """Manages trading skills and generates combined prompt instructions.
 
     Supports loading skills from:
-    1. YAML files in the built-in ``strategies/`` directory
+    1. YAML files in the built-in ``ai_stock/strategies/`` directory
     2. YAML files in a user-specified custom directory
     3. Programmatic ``Skill`` instances (backward compatible)
 
@@ -334,7 +334,7 @@ class SkillManager:
         logger.debug(f"Registered skill: {skill.name} ({skill.display_name})")
 
     def load_builtin_skills(self) -> int:
-        """Load all built-in skills from the compatibility `strategies/` directory.
+        """Load all built-in skills from the `ai_stock/strategies/` directory.
 
         Returns:
             Number of skills loaded.

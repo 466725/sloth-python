@@ -541,7 +541,8 @@ The application supports A-share and U.S. equities. Provider coverage may vary b
 
 ### Trading strategies
 
-The current built-in strategies are YAML files in [`strategies/`](strategies/);
+The current built-in strategies are YAML files in
+[`ai_stock/strategies/`](ai_stock/strategies/);
 Stock Analyzer is no longer a built-in strategy. Custom strategies can be
 loaded from `AGENT_SKILL_DIR` as YAML files or Markdown skill bundles. See the
 [trading strategies guide](apps/dsa-web/readme.md#trading-strategies) for

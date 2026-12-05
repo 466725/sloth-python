@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../.
 def _builtin_strategy_names() -> set[str]:
     import yaml
 
-    strategies_dir = Path(__file__).resolve().parents[3] / "strategies"
+    strategies_dir = Path(__file__).resolve().parents[3] / "ai_stock" / "strategies"
     names = {
         yaml.safe_load(path.read_text(encoding="utf-8"))["name"]
         for pattern in ("*.yaml", "*.yml")

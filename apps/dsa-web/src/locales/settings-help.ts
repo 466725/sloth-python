@@ -332,7 +332,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
     usage: '使用英文逗号分隔策略名；留空使用默认策略（bull_trend）；设为 all 启用全部策略。',
     valueNotes: [
       '设置具体策略（非 all）时，定时任务会自动使用 Agent pipeline。',
-      '可用策略取决于 strategies/ 目录中的定义文件。',
+      '可用策略取决于 ai_stock/strategies/ 目录中的定义文件。',
     ],
     impact: ['影响 Agent 分析时使用的策略选择和最终信号综合。'],
     notes: ['自定义策略需放在 AGENT_SKILL_DIR 指定的目录中。'],
@@ -341,7 +341,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
     title: '策略目录',
     summary: '存放 Agent 策略定义文件的目录。',
     usage: '填写相对于项目根目录的路径；目录内可放置 YAML 或 skill.md 格式的策略定义。',
-    valueNotes: ['默认 strategies 目录包含内置策略。'],
+    valueNotes: ['默认 ai_stock/strategies 目录包含内置策略。'],
     impact: ['影响 Agent 可发现的策略列表。'],
     notes: ['修改目录后需要确保新目录中包含有效的策略定义文件。'],
   },
@@ -987,7 +987,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
       'Use comma-separated strategy names. Leave empty for the default (bull_trend). Set to all to enable all strategies.',
     valueNotes: [
       'Setting specific strategies (not all) makes scheduled tasks automatically use the Agent pipeline.',
-      'Available strategies depend on the definition files in the strategies/ directory.',
+      'Available strategies depend on the definition files in the ai_stock/strategies/ directory.',
     ],
     impact: ['Affects strategy selection and final signal aggregation in Agent analysis.'],
     notes: ['Custom strategies must be placed in the AGENT_SKILL_DIR directory.'],
@@ -997,7 +997,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
     summary: 'Directory containing Agent strategy definition files.',
     usage:
       'Enter a path relative to the project root. The directory can contain YAML or skill.md strategy definitions.',
-    valueNotes: ['The default strategies directory includes built-in strategies.'],
+    valueNotes: ['The default ai_stock/strategies directory includes built-in strategies.'],
     impact: ['Affects which strategies the Agent can discover.'],
     notes: ['After changing the directory, make sure it contains valid strategy definition files.'],
   },
