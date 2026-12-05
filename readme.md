@@ -579,6 +579,8 @@ Docker Compose defines separate server and analyzer services. Start the Web/API 
 
 Search automatically discovers public SearXNG instances via searx.space as a fallback; no setup is needed. Search queries sent to these third-party instances leave your machine, and their availability is not guaranteed. Legacy `SEARXNG_BASE_URLS` and `SEARXNG_PUBLIC_INSTANCES_ENABLED` entries are ignored and may be removed from `.env`.
 
+Reports use built-in formatting. Custom Jinja2 report templates are no longer supported; legacy `REPORT_TEMPLATES_DIR` and `REPORT_RENDERER_ENABLED` entries are ignored and may be removed from `.env`. Settings updates and imports reject these removed keys. Historical signal comparisons remain available in full reports.
+
 The Web/API service has no built-in authentication. Keep it on a trusted private network or place it behind an authenticated HTTPS reverse proxy; do not expose it directly to the public Internet.
 
 ### API and Web references

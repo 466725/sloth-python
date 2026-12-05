@@ -188,9 +188,9 @@ const settingsHelpZhCN: SettingsHelpMap = {
   },
   'settings.notification.report_output': {
     title: '报告输出设置',
-    summary: '控制通知报告的详细程度、语言和模板输出。',
+    summary: '控制通知报告的详细程度和语言。',
     usage: 'REPORT_TYPE 可选 simple/full/brief，REPORT_LANGUAGE 可选 zh/en。',
-    valueNotes: ['报告语言影响默认模板和通知文案，不等同于前端界面语言。'],
+    valueNotes: ['报告语言影响报告和通知文案，不等同于前端界面语言。'],
     impact: ['影响通知正文长度、语言和阅读体验。'],
     notes: ['full 报告可能更长，部分平台可能触发分段发送。'],
   },
@@ -515,22 +515,6 @@ const settingsHelpZhCN: SettingsHelpMap = {
     impact: ['影响通知报告中的模型信息可见性。'],
     notes: ['用于排查模型切换问题时可以临时开启。'],
   },
-  'settings.report.REPORT_TEMPLATES_DIR': {
-    title: '报告模板目录',
-    summary: 'Jinja2 报告模板的存放目录。',
-    usage: '填写相对于项目根目录的路径；目录内放置 Jinja2 模板文件。',
-    valueNotes: ['需要同时开启 REPORT_RENDERER_ENABLED 才会使用模板渲染。'],
-    impact: ['影响报告渲染使用的模板来源。'],
-    notes: ['自定义模板需要符合 Jinja2 语法并包含必要的变量占位。'],
-  },
-  'settings.report.REPORT_RENDERER_ENABLED': {
-    title: '报告渲染引擎',
-    summary: '启用 Jinja2 模板渲染引擎处理报告输出。',
-    usage: '默认关闭；开启后报告会通过 Jinja2 模板渲染，支持自定义格式。',
-    valueNotes: ['默认关闭以确保零回归风险。'],
-    impact: ['影响报告最终输出格式。'],
-    notes: ['开启前请确认 REPORT_TEMPLATES_DIR 中有有效的模板文件。'],
-  },
   'settings.report.REPORT_INTEGRITY_ENABLED': {
     title: '报告完整性校验',
     summary: 'LLM 输出后校验必填字段，缺失时重试或使用占位符。',
@@ -853,7 +837,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
   },
   'settings.notification.report_output': {
     title: 'Report Output',
-    summary: 'Controls notification detail level, language, and template output.',
+    summary: 'Controls notification detail level and language.',
     usage: 'REPORT_TYPE supports simple/full/brief. REPORT_LANGUAGE supports zh/en.',
     valueNotes: [
       'Report language affects default report and notification text, not the Web UI language.',
@@ -1213,26 +1197,6 @@ const settingsHelpEnUS: SettingsHelpMap = {
     valueNotes: ['Some models use provider-default temperature rather than the configured value.'],
     impact: ['Affects model information visibility in notification reports.'],
     notes: ['Enable temporarily when diagnosing model switching issues.'],
-  },
-  'settings.report.REPORT_TEMPLATES_DIR': {
-    title: 'Report Templates Directory',
-    summary: 'Directory for Jinja2 report templates.',
-    usage:
-      'Enter a path relative to the project root. Place Jinja2 template files in the directory.',
-    valueNotes: ['REPORT_RENDERER_ENABLED must also be on for templates to take effect.'],
-    impact: ['Affects the template source used for report rendering.'],
-    notes: [
-      'Custom templates must follow Jinja2 syntax and include required variable placeholders.',
-    ],
-  },
-  'settings.report.REPORT_RENDERER_ENABLED': {
-    title: 'Report Rendering Engine',
-    summary: 'Enable the Jinja2 template rendering engine for report output.',
-    usage:
-      'Off by default. When enabled, reports are rendered through Jinja2 templates for custom formatting.',
-    valueNotes: ['Default is off for zero regression risk.'],
-    impact: ['Affects the final report output format.'],
-    notes: ['Make sure REPORT_TEMPLATES_DIR contains valid template files before enabling.'],
   },
   'settings.report.REPORT_INTEGRITY_ENABLED': {
     title: 'Report Integrity Check',

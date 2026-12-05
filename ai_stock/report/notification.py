@@ -639,7 +639,6 @@ class NotificationService(EmailSender):
         Returns:
             Markdown 格式的决策仪表盘日报
         """
-        config = get_config()
         report_language = self._get_report_language(results)
         labels = get_report_labels(report_language)
         reason_label = "Rationale" if report_language == "en" else "操作理由"
@@ -648,23 +647,10 @@ class NotificationService(EmailSender):
         ma_label = "Moving Averages" if report_language == "en" else "均线"
         volume_analysis_label = "Volume" if report_language == "en" else "量能"
         news_heading = "News Flow" if report_language == "en" else "消息面"
-        if getattr(config, "report_renderer_enabled", False) and results:
-            from ai_stock.services.report_renderer import render
-
-            out = render(
-                platform="markdown",
-                results=results,
-                report_date=report_date,
-                extra_context={
-                    **self._get_history_compare_context(results),
-                    "report_language": report_language,
-                },
-            )
-            if out:
-                return out
-
         if report_date is None:
             report_date = datetime.now().strftime("%Y-%m-%d")
+
+        history_by_code = self._get_history_compare_context(results)["history_by_code"]
 
         # 按评分排序（高分在前）
         sorted_results = sorted(results, key=lambda x: x.sentiment_score, reverse=True)
@@ -982,6 +968,31 @@ class NotificationService(EmailSender):
                         ]
                     )
 
+            history = history_by_code.get(result.code, [])
+            if history:
+                report_lines.extend(
+                    [
+                        f"### 📜 {labels['history_compare_heading']}",
+                        f"| {labels['time_label']} | {labels['score_label']} | "
+                        f"{labels['advice_label']} | {labels['trend_label']} |",
+                        "|------|------|------|------|",
+                    ]
+                )
+                for item in history:
+                    created_at = item.get("created_at")
+                    score = item.get("sentiment_score")
+                    advice = localize_operation_advice(
+                        item.get("operation_advice") or "N/A", report_language
+                    )
+                    trend = localize_trend_prediction(
+                        item.get("trend_prediction") or "N/A", report_language
+                    )
+                    report_lines.append(
+                        f"| {created_at[:16] if created_at else 'N/A'} | "
+                        f"{score if score is not None else 'N/A'} | {advice} | {trend} |"
+                    )
+                report_lines.append("")
+
             report_lines.extend(
                 [
                     "---",
@@ -1012,20 +1023,8 @@ class NotificationService(EmailSender):
         Returns:
             精简版决策仪表盘
         """
-        config = get_config()
         report_language = self._get_report_language(results)
         labels = get_report_labels(report_language)
-        if getattr(config, "report_renderer_enabled", False) and results:
-            from ai_stock.services.report_renderer import render
-
-            out = render(
-                platform="wechat",
-                results=results,
-                report_date=datetime.now().strftime("%Y-%m-%d"),
-                extra_context={"report_language": report_language},
-            )
-            if out:
-                return out
 
         report_date = datetime.now().strftime("%Y-%m-%d")
 
@@ -1272,19 +1271,6 @@ class NotificationService(EmailSender):
             report_date = datetime.now().strftime("%Y-%m-%d")
         report_language = self._get_report_language(results)
         labels = get_report_labels(report_language)
-        config = get_config()
-        if getattr(config, "report_renderer_enabled", False) and results:
-            from ai_stock.services.report_renderer import render
-
-            out = render(
-                platform="brief",
-                results=results,
-                report_date=report_date,
-                extra_context={"report_language": report_language},
-            )
-            if out:
-                return out
-        # Fallback: brief summary from dashboard report
         if not results:
             return f"# {report_date} {labels['brief_title']}\n\n{labels['no_results']}"
         sorted_results = sorted(results, key=lambda x: x.sentiment_score, reverse=True)

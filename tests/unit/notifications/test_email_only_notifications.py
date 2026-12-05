@@ -134,15 +134,13 @@ def test_old_environment_settings_are_ignored_and_warn_without_values(caplog):
     assert "private-channel" not in caplog.text
 
 
-@pytest.mark.parametrize("renderer_enabled", [False, True])
-def test_removed_summary_setting_does_not_remove_report_details(renderer_enabled):
+def test_removed_summary_setting_does_not_remove_report_details():
     with (
         patch("ai_stock.config.setup_env"),
         patch.dict("os.environ", {"REPORT_SUMMARY_ONLY": "true"}, clear=True),
     ):
         config = Config._load_from_env()
     assert not hasattr(config, "report_summary_only")
-    config.report_renderer_enabled = renderer_enabled
     result = AnalysisResult(
         code="AAPL",
         name="Apple",
@@ -153,10 +151,7 @@ def test_removed_summary_setting_does_not_remove_report_details(renderer_enabled
         dashboard={"core_conclusion": {"one_sentence": "Distinct stock analysis"}},
         report_language="en",
     )
-    with (
-        patch("ai_stock.report.notification.get_config", return_value=config),
-        patch("ai_stock.services.report_renderer.get_config", return_value=config),
-    ):
+    with patch("ai_stock.report.notification.get_config", return_value=config):
         notifier = NotificationService()
         for report in (
             notifier.generate_daily_report([result]),
@@ -166,18 +161,16 @@ def test_removed_summary_setting_does_not_remove_report_details(renderer_enabled
             assert "Distinct stock analysis" in report
 
 
-@pytest.mark.parametrize("renderer_enabled", [False, True])
 @pytest.mark.parametrize("visible", [False, True])
 @pytest.mark.parametrize(
     ("language", "temperature_label"),
     [("en", "Configured temperature"), ("zh", "当前配置温度")],
 )
 def test_report_footers_show_configured_temperature_with_model_visibility(
-    renderer_enabled, visible, language, temperature_label
+    visible, language, temperature_label
 ):
     config = Config(
         llm_temperature=0.0,
-        report_renderer_enabled=renderer_enabled,
         report_show_llm_model=visible,
     )
     result = AnalysisResult(
@@ -190,10 +183,7 @@ def test_report_footers_show_configured_temperature_with_model_visibility(
         model_used="example/model",
         report_language=language,
     )
-    with (
-        patch("ai_stock.report.notification.get_config", return_value=config),
-        patch("ai_stock.services.report_renderer.get_config", return_value=config),
-    ):
+    with patch("ai_stock.report.notification.get_config", return_value=config):
         notifier = NotificationService()
         reports = [
             notifier.generate_daily_report([result]),
@@ -208,6 +198,107 @@ def test_report_footers_show_configured_temperature_with_model_visibility(
         assert ("example/model" in report) is visible
         if visible:
             assert "0.0" in report
+
+
+def test_legacy_template_settings_do_not_change_built_in_reports(tmp_path):
+    for name in ("report_markdown.j2", "report_brief.j2", "report_wechat.j2"):
+        (tmp_path / name).write_text("CUSTOM TEMPLATE MARKER", encoding="utf-8")
+    with (
+        patch("ai_stock.config.setup_env"),
+        patch.dict(
+            "os.environ",
+            {"REPORT_TEMPLATES_DIR": str(tmp_path), "REPORT_RENDERER_ENABLED": "true"},
+            clear=True,
+        ),
+    ):
+        config = Config._load_from_env()
+    assert not hasattr(config, "report_templates_dir")
+    assert not hasattr(config, "report_renderer_enabled")
+    result = AnalysisResult(
+        code="AAPL",
+        name="Apple",
+        sentiment_score=72,
+        operation_advice="Hold",
+        trend_prediction="Up",
+        analysis_summary="Stock analysis",
+        report_language="en",
+    )
+    with patch("ai_stock.report.notification.get_config", return_value=config):
+        notifier = NotificationService()
+        reports = [
+            notifier.generate_dashboard_report([result]),
+            notifier.generate_brief_report([result]),
+            notifier.generate_wechat_dashboard([result]),
+        ]
+    assert all("Apple" in report and "CUSTOM TEMPLATE MARKER" not in report for report in reports)
+
+
+@pytest.mark.parametrize(
+    ("language", "heading"),
+    [("en", "Historical Signal Comparison"), ("zh", "历史信号对比")],
+)
+def test_full_report_preserves_optional_history_comparison(language, heading):
+    config = Config(report_history_compare_n=2)
+    result = AnalysisResult(
+        code="AAPL",
+        name="Apple",
+        sentiment_score=72,
+        operation_advice="Hold",
+        trend_prediction="Up",
+        query_id="current-run",
+        report_language=language,
+    )
+    other_result = AnalysisResult(
+        code="MSFT",
+        name="Microsoft",
+        sentiment_score=40,
+        operation_advice="Hold",
+        trend_prediction="Up",
+        report_language=language,
+    )
+    history = {
+        "AAPL": [
+            {
+                "created_at": "2026-12-01T10:30:00",
+                "sentiment_score": 0,
+                "operation_advice": "Hold",
+                "trend_prediction": "Up",
+            }
+        ]
+    }
+    with (
+        patch("ai_stock.report.notification.get_config", return_value=config),
+        patch(
+            "ai_stock.services.history_comparison_service.get_signal_changes_batch",
+            return_value=history,
+        ) as fetch_history,
+    ):
+        notifier = NotificationService()
+        report = notifier.generate_dashboard_report([result, other_result])
+        notifier.generate_dashboard_report([result, other_result])
+    fetch_history.assert_called_once_with(
+        ["AAPL", "MSFT"], limit=2, exclude_query_ids={"AAPL": "current-run"}
+    )
+    assert heading in report
+    assert "2026-12-01T10:30 | 0" in report
+    assert report.index("Apple (AAPL)") < report.index(heading) < report.index("Microsoft (MSFT)")
+
+
+def test_full_report_skips_history_lookup_when_disabled():
+    config = Config(report_history_compare_n=0)
+    result = AnalysisResult(
+        code="AAPL",
+        name="Apple",
+        sentiment_score=72,
+        operation_advice="Hold",
+        trend_prediction="Up",
+    )
+    with (
+        patch("ai_stock.report.notification.get_config", return_value=config),
+        patch("ai_stock.services.history_comparison_service.get_signal_changes_batch") as fetch,
+    ):
+        NotificationService().generate_dashboard_report([result])
+    fetch.assert_not_called()
 
 
 @pytest.mark.parametrize("route_type", ["report", "alert"])

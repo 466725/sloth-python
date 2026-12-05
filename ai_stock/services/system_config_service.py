@@ -117,6 +117,8 @@ class SystemConfigService:
         "NOTIFICATION_ALERT_CHANNELS",
         "NOTIFICATION_REPORT_CHANNELS",
         "REPORT_SUMMARY_ONLY",
+        "REPORT_TEMPLATES_DIR",
+        "REPORT_RENDERER_ENABLED",
         "SEARXNG_BASE_URLS",
         "SEARXNG_PUBLIC_INSTANCES_ENABLED",
         "GEMINI_MODEL_FALLBACK",
@@ -776,6 +778,8 @@ class SystemConfigService:
                 "NOTIFICATION_ALERT_CHANNELS",
                 "NOTIFICATION_REPORT_CHANNELS",
                 "REPORT_SUMMARY_ONLY",
+                "REPORT_TEMPLATES_DIR",
+                "REPORT_RENDERER_ENABLED",
             }:
                 issues.append(
                     {

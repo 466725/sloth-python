@@ -86,8 +86,6 @@ EMAIL_NOTIFICATION_SETTING_KEYS = frozenset(
         "SINGLE_STOCK_NOTIFY",
         "REPORT_TYPE",
         "REPORT_LANGUAGE",
-        "REPORT_TEMPLATES_DIR",
-        "REPORT_RENDERER_ENABLED",
         "REPORT_INTEGRITY_ENABLED",
         "REPORT_INTEGRITY_RETRY",
         "REPORT_HISTORY_COMPARE_N",
@@ -1021,7 +1019,7 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
     },
     "REPORT_LANGUAGE": {
         "title": "Report Language",
-        "description": "Default output language for reports and notification templates. Supported values: zh, en.",
+        "description": "Default output language for reports and notifications. Supported values: zh, en.",
         "category": "notification",
         "data_type": "string",
         "ui_control": "select",
@@ -1039,58 +1037,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "examples": [
             "REPORT_LANGUAGE=zh",
             "REPORT_LANGUAGE=en",
-        ],
-        "docs": [
-            {
-                "label": "完整指南：环境变量完整列表",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#环境变量完整列表",
-            },
-        ],
-        "warning_codes": [],
-    },
-    "REPORT_TEMPLATES_DIR": {
-        "title": "Report Templates Dir",
-        "description": "Directory for Jinja2 report templates (relative to project root).",
-        "category": "notification",
-        "data_type": "string",
-        "ui_control": "text",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "ai_stock/templates",
-        "options": [],
-        "validation": {},
-        "display_order": 57,
-        "help_key": "settings.report.REPORT_TEMPLATES_DIR",
-        "examples": [
-            "REPORT_TEMPLATES_DIR=ai_stock/templates",
-            "REPORT_TEMPLATES_DIR=custom_templates",
-        ],
-        "docs": [
-            {
-                "label": "完整指南：环境变量完整列表",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#环境变量完整列表",
-            },
-        ],
-        "warning_codes": [],
-    },
-    "REPORT_RENDERER_ENABLED": {
-        "title": "Report Renderer Enabled",
-        "description": "Enable Jinja2 template rendering for reports. Default false for zero regression.",
-        "category": "notification",
-        "data_type": "boolean",
-        "ui_control": "switch",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "false",
-        "options": [],
-        "validation": {},
-        "display_order": 58,
-        "help_key": "settings.report.REPORT_RENDERER_ENABLED",
-        "examples": [
-            "REPORT_RENDERER_ENABLED=true",
-            "REPORT_RENDERER_ENABLED=false",
         ],
         "docs": [
             {

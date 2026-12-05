@@ -27,9 +27,7 @@ const requiredLocalizedKeys = [
   'SINGLE_STOCK_NOTIFY',
   'REPORT_TYPE',
   'REPORT_LANGUAGE',
-  'REPORT_TEMPLATES_DIR',
   'REPORT_INTEGRITY_ENABLED',
-  'REPORT_RENDERER_ENABLED',
   'REPORT_INTEGRITY_RETRY',
   'REPORT_HISTORY_COMPARE_N',
   'MERGE_EMAIL_NOTIFICATION',
@@ -100,6 +98,14 @@ describe('systemConfigI18n required key coverage', () => {
       expect(
         getSettingsHelpContent('settings.data_source.SEARXNG_BASE_URLS', undefined, language),
       ).toBeNull();
+    }
+  });
+
+  it('does not provide help for removed report template settings', () => {
+    for (const language of ['zh-CN', 'en']) {
+      for (const key of ['REPORT_TEMPLATES_DIR', 'REPORT_RENDERER_ENABLED']) {
+        expect(getSettingsHelpContent(`settings.report.${key}`, undefined, language)).toBeNull();
+      }
     }
   });
 
