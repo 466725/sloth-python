@@ -107,7 +107,6 @@ const fieldTitleMap: Record<string, string> = {
   SAVE_CONTEXT_SNAPSHOT: '保存分析上下文快照',
   SCHEDULE_TIME: '定时任务时间',
   DEBUG: '调试模式',
-  HTTP_PROXY: 'HTTP 代理',
   LOG_DIR: '日志目录',
   LOG_LEVEL: '日志级别',
   WEBUI_ENABLED: '默认启动 WebUI',
@@ -217,7 +216,6 @@ const fieldDescriptionMap: Record<string, string> = {
     '控制是否持久化整份分析历史 context_snapshot；关闭后不会保存低敏输入概览、市场阶段摘要和增强上下文，但不影响当次分析的 pack 构建或 Prompt 摘要。',
   SCHEDULE_TIME: '每日定时任务执行时间，格式为 HH:MM。',
   DEBUG: '启用调试模式，输出更多诊断日志。',
-  HTTP_PROXY: '网络代理地址，可留空。',
   LOG_DIR: '应用日志输出目录；需对运行用户或容器可写，修改后通常需要重启进程才完全生效。',
   LOG_LEVEL: '设置日志输出级别。',
   WEBUI_ENABLED:

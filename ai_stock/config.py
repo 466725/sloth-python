@@ -38,6 +38,11 @@ from ai_stock.llm import generation_params as llm_generation_params
 
 logger = logging.getLogger(__name__)
 
+LEGACY_PROXY_ENV_KEYS = frozenset({"HTTP_PROXY", "HTTPS_PROXY"})
+_PROXY_ENVIRONMENT_NAMES = LEGACY_PROXY_ENV_KEYS | frozenset(
+    key.lower() for key in LEGACY_PROXY_ENV_KEYS
+)
+
 
 @dataclass
 class ConfigIssue:
@@ -469,7 +474,15 @@ def setup_env(override: bool = False):
         env_path = Path(env_file)
     else:
         env_path = Path(__file__).parent.parent / ".env"
-    load_dotenv(dotenv_path=env_path, override=override)
+    inherited_proxy_values = {key: os.environ.get(key) for key in _PROXY_ENVIRONMENT_NAMES}
+    try:
+        load_dotenv(dotenv_path=env_path, override=override)
+    finally:
+        for key, value in inherited_proxy_values.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
 
 
 @dataclass
@@ -662,8 +675,6 @@ class Config:
     # === 系统配置 ===
     max_workers: int = 3  # 低并发防封禁
     debug: bool = False
-    http_proxy: Optional[str] = None  # HTTP 代理 (例如: http://127.0.0.1:10809)
-    https_proxy: Optional[str] = None  # HTTPS 代理
 
     # === 定时任务配置 ===
     schedule_enabled: bool = False  # 是否启用定时任务
@@ -832,8 +843,6 @@ class Config:
                 "MARKDOWN_TO_IMAGE_CHANNELS only supports email; ignored channels: %s",
                 ", ".join(invalid_image_channels),
             )
-
-        cls._configure_proxy_environment()
 
         # 解析自选股列表（逗号分隔，统一为大写 Issue #355）
         stock_list_str = cls._resolve_env_value(
@@ -1134,8 +1143,6 @@ class Config:
             ),
             debug=os.getenv("DEBUG", "false").lower() == "true",
             config_validate_mode=os.getenv("CONFIG_VALIDATE_MODE", "warn").lower(),
-            http_proxy=os.getenv("HTTP_PROXY"),
-            https_proxy=os.getenv("HTTPS_PROXY"),
             schedule_enabled=cls._resolve_env_value(
                 "SCHEDULE_ENABLED",
                 default="false",
@@ -1215,40 +1222,6 @@ class Config:
                 minimum=1,
             ),
         )
-
-    @staticmethod
-    def _configure_proxy_environment() -> None:
-        """Set proxy variables while bypassing domestic market data domains."""
-        http_proxy = os.getenv("HTTP_PROXY") or os.getenv("http_proxy")
-        if not http_proxy:
-            return
-
-        domestic_domains = [
-            "eastmoney.com",
-            "sina.com.cn",
-            "163.com",
-            "baostock.com",
-            "sse.com.cn",
-            "szse.cn",
-            "csindex.com.cn",
-            "cninfo.com.cn",
-            "localhost",
-            "127.0.0.1",
-        ]
-        current_no_proxy = os.getenv("NO_PROXY") or os.getenv("no_proxy") or ""
-        existing_domains = current_no_proxy.split(",") if current_no_proxy else []
-        final_domains = list(set(existing_domains + domestic_domains))
-        final_no_proxy = ",".join(filter(None, final_domains))
-
-        os.environ["NO_PROXY"] = final_no_proxy
-        os.environ["no_proxy"] = final_no_proxy
-        os.environ["HTTP_PROXY"] = http_proxy
-        os.environ["http_proxy"] = http_proxy
-
-        https_proxy = os.getenv("HTTPS_PROXY") or os.getenv("https_proxy")
-        if https_proxy:
-            os.environ["HTTPS_PROXY"] = https_proxy
-            os.environ["https_proxy"] = https_proxy
 
     @classmethod
     def _load_llm_environment_config(cls) -> _LLMEnvironmentConfig:

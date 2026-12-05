@@ -68,9 +68,6 @@ WEB_SETTINGS_HIDDEN_FROM_UI = {
     "DATABASE_URL",
     "DOCKER_DATABASE_URL",
     "STATE_DIR",
-    "USE_PROXY",
-    "PROXY_HOST",
-    "PROXY_PORT",
 }
 
 EMAIL_NOTIFICATION_SETTING_KEYS = frozenset(
@@ -1301,32 +1298,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
             },
         ],
         "warning_codes": ["local_timezone"],
-    },
-    "HTTP_PROXY": {
-        "title": "HTTP Proxy",
-        "description": "Optional HTTP proxy endpoint.",
-        "category": "system",
-        "data_type": "string",
-        "ui_control": "text",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": None,
-        "options": [],
-        "validation": {},
-        "display_order": 20,
-        "help_key": "settings.system.HTTP_PROXY",
-        "examples": [
-            "HTTP_PROXY=http://127.0.0.1:7890",
-            "HTTPS_PROXY=http://127.0.0.1:7890",
-        ],
-        "docs": [
-            {
-                "label": "完整指南：环境变量完整列表",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#环境变量完整列表",
-            },
-        ],
-        "warning_codes": ["network_scope"],
     },
     "LOG_LEVEL": {
         "title": "Log Level",

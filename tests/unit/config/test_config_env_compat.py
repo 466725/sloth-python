@@ -14,6 +14,52 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
     def tearDown(self):
         Config.reset_instance()
 
+    def test_proxy_settings_in_dotenv_are_not_loaded_or_configured(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            env_path = Path(temp_dir) / ".env"
+            env_path.write_text(
+                "HTTP_PROXY=http://legacy-proxy.example:8080\n"
+                "HTTPS_PROXY=http://legacy-proxy.example:8080\n"
+                "DEBUG=true\n",
+                encoding="utf-8",
+            )
+            with (
+                patch("ai_stock.config.Config._capture_bootstrap_runtime_env_overrides"),
+                patch.dict(os.environ, {"ENV_FILE": str(env_path)}, clear=True),
+            ):
+                setup_env()
+                self.assertNotIn("HTTP_PROXY", os.environ)
+                self.assertNotIn("HTTPS_PROXY", os.environ)
+                self.assertNotIn("http_proxy", os.environ)
+                self.assertNotIn("https_proxy", os.environ)
+                self.assertEqual(os.environ["DEBUG"], "true")
+                config = Config._load_from_env()
+
+        self.assertFalse(hasattr(config, "http_proxy"))
+        self.assertFalse(hasattr(config, "https_proxy"))
+
+    def test_setup_env_preserves_process_level_proxy_environment(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            env_path = Path(temp_dir) / ".env"
+            env_path.write_text("HTTP_PROXY=http://dotenv-proxy.example:8080\n", encoding="utf-8")
+            with (
+                patch("ai_stock.config.Config._capture_bootstrap_runtime_env_overrides"),
+                patch.dict(
+                    os.environ,
+                    {
+                        "ENV_FILE": str(env_path),
+                        "HTTP_PROXY": "http://process-proxy.example:8080",
+                    },
+                    clear=True,
+                ),
+            ):
+                setup_env(override=True)
+
+                self.assertEqual(
+                    os.environ.get("HTTP_PROXY"),
+                    "http://process-proxy.example:8080",
+                )
+
     @patch("ai_stock.config.setup_env")
     def test_legacy_searxng_environment_settings_are_ignored(self, _mock_setup_env):
         with patch.dict(

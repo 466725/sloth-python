@@ -30,20 +30,10 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
 from dotenv import dotenv_values
-from ai_stock.config import setup_env
+from ai_stock.config import LEGACY_PROXY_ENV_KEYS, setup_env
 
 _INITIAL_PROCESS_ENV = dict(os.environ)
 setup_env()
-
-# Proxy configuration - controlled by the USE_PROXY environment variable; disabled by default
-# Proxy configuration is automatically skipped in GitHub Actions
-if os.getenv("GITHUB_ACTIONS") != "true" and os.getenv("USE_PROXY", "false").lower() == "true":
-    # Enable the proxy in local development (configure PROXY_HOST and PROXY_PORT in .env)
-    proxy_host = os.getenv("PROXY_HOST", "127.0.0.1")
-    proxy_port = os.getenv("PROXY_PORT", "10809")
-    proxy_url = f"http://{proxy_host}:{proxy_port}"
-    os.environ["http_proxy"] = proxy_url
-    os.environ["https_proxy"] = proxy_url
 
 import argparse
 import logging
@@ -104,7 +94,7 @@ def _read_active_env_values() -> Optional[Dict[str, str]]:
     return {
         str(key): "" if value is None else str(value)
         for key, value in values.items()
-        if key is not None
+        if key is not None and str(key).upper() not in LEGACY_PROXY_ENV_KEYS
     }
 
 
@@ -116,11 +106,7 @@ _env_bootstrapped = True
 
 
 def _bootstrap_environment() -> None:
-    """Load .env and apply optional local proxy settings.
-
-    Guarded to be idempotent so it can safely be called from lazy-import
-    paths used by API / bot consumers.
-    """
+    """Load .env once for API and bot consumers using lazy imports."""
     global _env_bootstrapped
     if _env_bootstrapped:
         return
@@ -128,13 +114,6 @@ def _bootstrap_environment() -> None:
     from ai_stock.config import setup_env
 
     setup_env()
-
-    if os.getenv("GITHUB_ACTIONS") != "true" and os.getenv("USE_PROXY", "false").lower() == "true":
-        proxy_host = os.getenv("PROXY_HOST", "127.0.0.1")
-        proxy_port = os.getenv("PROXY_PORT", "10809")
-        proxy_url = f"http://{proxy_host}:{proxy_port}"
-        os.environ["http_proxy"] = proxy_url
-        os.environ["https_proxy"] = proxy_url
 
     _env_bootstrapped = True
 
@@ -181,8 +160,8 @@ def _setup_runtime_logging(log_dir: str, debug: bool = False) -> bool:
 def _get_stock_analysis_pipeline():
     """Lazily import StockAnalysisPipeline for external consumers.
 
-    Also ensures env/proxy bootstrap has run so that API / bot consumers
-    that never call ``main()`` still get ``USE_PROXY`` applied.
+    Also ensures environment bootstrap has run for API / bot consumers
+    that never call ``main()``.
     """
     _bootstrap_environment()
     from ai_stock.core.pipeline import StockAnalysisPipeline as _Pipeline

@@ -1531,6 +1531,28 @@ class MainScheduleModeTestCase(unittest.TestCase):
         main._LazyPipelineDescriptor._resolved = None
         main._env_bootstrapped = False
 
+    def test_bootstrap_ignores_legacy_proxy_settings(self) -> None:
+        previous_bootstrapped = main._env_bootstrapped
+        main._env_bootstrapped = False
+        try:
+            with (
+                patch.dict(
+                    os.environ,
+                    {
+                        "USE_PROXY": "true",
+                        "PROXY_HOST": "legacy-proxy.example",
+                        "PROXY_PORT": "8080",
+                    },
+                    clear=True,
+                ),
+                patch("ai_stock.config.setup_env"),
+            ):
+                main._bootstrap_environment()
+                self.assertNotIn("http_proxy", os.environ)
+                self.assertNotIn("https_proxy", os.environ)
+        finally:
+            main._env_bootstrapped = previous_bootstrapped
+
         with (
             patch("main._bootstrap_environment", wraps=main._bootstrap_environment) as mock_boot,
             patch(

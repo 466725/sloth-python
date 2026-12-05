@@ -377,7 +377,7 @@ describe('agentChatStore.startStream', () => {
     expect(state.messages).toHaveLength(1);
     expect(state.chatError).toMatchObject({
       title: '连接上游服务超时',
-      message: '服务端访问外部依赖时超时，请稍后重试，或检查当前网络与代理设置。',
+      message: '服务端访问外部依赖时超时，请稍后重试，或检查当前网络和出网配置。',
       category: 'upstream_timeout',
       rawMessage: 'connect timeout while calling upstream provider',
     });

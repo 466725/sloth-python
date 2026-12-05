@@ -299,14 +299,6 @@ const settingsHelpZhCN: SettingsHelpMap = {
     ],
     notes: ['关闭后休市日可能生成缺少实时行情的报告。'],
   },
-  'settings.system.HTTP_PROXY': {
-    title: '网络代理',
-    summary: '为外部 API、模型服务或搜索请求配置代理地址。',
-    usage: '填写 http://host:port 形式；HTTPS_PROXY 可用于 HTTPS 请求代理。',
-    valueNotes: ['代理是否生效取决于底层库和运行环境变量读取方式。'],
-    impact: ['影响数据源、LLM、搜索和通知等外部网络请求。'],
-    notes: ['不要把代理地址写成只在本机可见但容器不可达的 127.0.0.1。'],
-  },
   // ------------------------------------------------------------------
   // Agent configuration
   // ------------------------------------------------------------------
@@ -958,14 +950,6 @@ const settingsHelpEnUS: SettingsHelpMap = {
       'Affects scheduled jobs, CLI runs, and GitHub Actions manual runs on holidays; the Web/API market-review button submits directly.',
     ],
     notes: ['Disabling it can produce reports with missing realtime quotes on closed markets.'],
-  },
-  'settings.system.HTTP_PROXY': {
-    title: 'Network Proxy',
-    summary: 'Sets a proxy for external API, model, or search requests.',
-    usage: 'Use http://host:port format. HTTPS_PROXY can be used for HTTPS proxying.',
-    valueNotes: ['Whether it applies depends on the underlying library and environment handling.'],
-    impact: ['Affects data sources, LLM, search, and notification network calls.'],
-    notes: ['Inside containers, 127.0.0.1 points to the container, not the host machine.'],
   },
   // ------------------------------------------------------------------
   // Agent configuration

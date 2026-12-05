@@ -109,6 +109,11 @@ describe('systemConfigI18n required key coverage', () => {
     }
   });
 
+  it('does not provide help for the removed proxy setting', () => {
+    expect(getSettingsHelpContent('settings.system.HTTP_PROXY', undefined, 'zh-CN')).toBeNull();
+    expect(getSettingsHelpContent('settings.system.HTTP_PROXY', undefined, 'en')).toBeNull();
+  });
+
   it('documents LLM usage HMAC privacy boundaries', () => {
     const zh = getSettingsHelpContent(
       'settings.ai_model.LLM_USAGE_HMAC_SECRET',

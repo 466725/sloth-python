@@ -119,6 +119,11 @@ class SystemConfigService:
         "REPORT_SUMMARY_ONLY",
         "REPORT_TEMPLATES_DIR",
         "REPORT_RENDERER_ENABLED",
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "USE_PROXY",
+        "PROXY_HOST",
+        "PROXY_PORT",
         "SEARXNG_BASE_URLS",
         "SEARXNG_PUBLIC_INSTANCES_ENABLED",
         "GEMINI_MODEL_FALLBACK",
@@ -796,6 +801,16 @@ class SystemConfigService:
                         "key": key,
                         "code": "removed_search_setting",
                         "message": "SearXNG uses public instances automatically; this setting is no longer supported.",
+                        "severity": "error",
+                    }
+                )
+                continue
+            if key in {"HTTP_PROXY", "HTTPS_PROXY", "USE_PROXY", "PROXY_HOST", "PROXY_PORT"}:
+                issues.append(
+                    {
+                        "key": key,
+                        "code": "removed_network_setting",
+                        "message": "Proxy configuration is no longer supported.",
                         "severity": "error",
                     }
                 )

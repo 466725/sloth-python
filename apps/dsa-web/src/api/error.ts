@@ -399,7 +399,7 @@ export function parseApiError(error: unknown): ParsedApiError {
   ) {
     return createParsedApiError({
       title: '连接上游服务超时',
-      message: '服务端访问外部依赖时超时，请稍后重试，或检查当前网络与代理设置。',
+      message: '服务端访问外部依赖时超时，请稍后重试，或检查当前网络和出网配置。',
       rawMessage,
       status,
       category: 'upstream_timeout',
@@ -423,7 +423,7 @@ export function parseApiError(error: unknown): ParsedApiError {
     return createParsedApiError({
       title: '服务端无法访问外部依赖',
       message:
-        '页面已连接到本地服务，但本地服务访问外部模型或数据接口失败，请检查代理、DNS 或出网配置。',
+        '页面已连接到本地服务，但本地服务访问外部模型或数据接口失败，请检查 DNS 和出网配置。',
       rawMessage,
       status,
       category: 'upstream_network',

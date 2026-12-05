@@ -554,6 +554,40 @@ class SystemConfigApiTestCase(unittest.TestCase):
                     )
         self.assertEqual(self.env_path.read_text(encoding="utf-8"), content)
 
+    def test_removed_proxy_settings_are_hidden_and_rejected_without_rewriting_env(self) -> None:
+        content = (
+            "HTTP_PROXY=http://legacy-proxy.example:8080\n"
+            "HTTPS_PROXY=http://legacy-proxy.example:8080\n"
+            "USE_PROXY=true\n"
+            "PROXY_HOST=legacy-proxy.example\n"
+            "PROXY_PORT=8080\n"
+        )
+        self._rewrite_env(content.rstrip())
+        keys = {"HTTP_PROXY", "HTTPS_PROXY", "USE_PROXY", "PROXY_HOST", "PROXY_PORT"}
+        schema_keys = {
+            field["key"]
+            for category in self.service.get_schema()["categories"]
+            for field in category["fields"]
+        }
+        self.assertTrue(keys.isdisjoint(schema_keys))
+        for include_schema in (True, False):
+            payload = self.service.get_config(include_schema=include_schema)
+            self.assertTrue(keys.isdisjoint(item["key"] for item in payload["items"]))
+        version = self.manager.get_config_version()
+        for key in keys:
+            with self.subTest(key=key):
+                items = [{"key": key, "value": "http://legacy-proxy.example:8080"}]
+                self.assertFalse(self.service.validate(items)["valid"])
+                with self.assertRaises(ConfigValidationError):
+                    self.service.update(version, items, reload_now=False)
+                with self.assertRaises(ConfigValidationError):
+                    self.service.import_env(
+                        config_version=version,
+                        content=f"{key}=http://legacy-proxy.example:8080",
+                        reload_now=False,
+                    )
+        self.assertEqual(self.env_path.read_text(encoding="utf-8"), content)
+
     def test_get_setup_status_returns_readiness_payload(self) -> None:
         self.env_path.write_text(
             "\n".join(
