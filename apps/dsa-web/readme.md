@@ -588,7 +588,7 @@ report; this setting is not shown in Web settings. Per-stock notifications
 also prevent merging stock and market-review emails.
 
 Existing report controls remain supported: `REPORT_TYPE`,
-`REPORT_LANGUAGE`, `REPORT_SUMMARY_ONLY`, `REPORT_SHOW_LLM_MODEL`, and
+`REPORT_LANGUAGE`, `REPORT_SHOW_LLM_MODEL`, and
 `MERGE_EMAIL_NOTIFICATION`. Template, integrity, and history-comparison controls
 are unchanged.
 

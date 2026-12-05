@@ -116,6 +116,7 @@ class SystemConfigService:
         "NOTIFICATION_SYSTEM_ERROR_CHANNELS",
         "NOTIFICATION_ALERT_CHANNELS",
         "NOTIFICATION_REPORT_CHANNELS",
+        "REPORT_SUMMARY_ONLY",
         "GEMINI_MODEL_FALLBACK",
         "VISION_PROVIDER_PRIORITY",
     }
@@ -772,6 +773,7 @@ class SystemConfigService:
                 "NOTIFICATION_SYSTEM_ERROR_CHANNELS",
                 "NOTIFICATION_ALERT_CHANNELS",
                 "NOTIFICATION_REPORT_CHANNELS",
+                "REPORT_SUMMARY_ONLY",
             }:
                 issues.append(
                     {

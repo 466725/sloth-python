@@ -86,7 +86,6 @@ def render(
     platform: str,
     results: List[AnalysisResult],
     report_date: Optional[str] = None,
-    summary_only: bool = False,
     extra_context: Optional[Dict[str, Any]] = None,
 ) -> Optional[str]:
     """
@@ -96,7 +95,6 @@ def render(
         platform: One of: markdown, wechat, brief
         results: List of AnalysisResult
         report_date: Report date string (default: today)
-        summary_only: Whether to output summary only
         extra_context: Additional template context
 
     Returns:
@@ -202,7 +200,6 @@ def render(
         "report_timestamp": report_timestamp,
         "results": sorted_results,
         "enriched": sorted_enriched,  # Sorted by sentiment_score desc
-        "summary_only": summary_only,
         "buy_count": buy_count,
         "sell_count": sell_count,
         "hold_count": hold_count,

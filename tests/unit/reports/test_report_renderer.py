@@ -72,34 +72,24 @@ def _with_decision_signal_summary(result: AnalysisResult) -> AnalysisResult:
 class TestReportRenderer(unittest.TestCase):
     """Report renderer tests."""
 
-    def test_render_markdown_summary_only(self) -> None:
-        """Markdown platform renders with summary_only."""
-        r = _make_result()
-        out = render("markdown", [r], summary_only=True)
-        self.assertIsNotNone(out)
-        self.assertIn("决策仪表盘", out)
-        self.assertIn("贵州茅台", out)
-        self.assertIn("持有", out)
-
     def test_render_markdown_full(self) -> None:
         """Markdown platform renders full report."""
         r = _make_result()
-        out = render("markdown", [r], summary_only=False)
+        out = render("markdown", [r])
         self.assertIsNotNone(out)
         self.assertIn("核心结论", out)
         self.assertIn("作战计划", out)
         self.assertNotIn("盘中决策护栏", out)
 
     def test_render_markdown_includes_decision_signal_excerpt(self) -> None:
-        """Markdown summary and full templates include DecisionSignal excerpts."""
-        for summary_only in (True, False):
-            r = _with_decision_signal_summary(_make_result())
-            out = render("markdown", [r], summary_only=summary_only)
-            self.assertIsNotNone(out)
-            self.assertIn("AI 决策信号", out)
-            self.assertIn("动作: 卖出", out)
-            self.assertIn("周期: 1d", out)
-            self.assertIn("理由: 技术面走弱", out)
+        """Markdown reports include DecisionSignal excerpts."""
+        r = _with_decision_signal_summary(_make_result())
+        out = render("markdown", [r])
+        self.assertIsNotNone(out)
+        self.assertIn("AI 决策信号", out)
+        self.assertIn("动作: 卖出", out)
+        self.assertIn("周期: 1d", out)
+        self.assertIn("理由: 技术面走弱", out)
 
     def test_render_markdown_phase_decision_section(self) -> None:
         """Markdown renders phase_decision when present."""
@@ -119,7 +109,7 @@ class TestReportRenderer(unittest.TestCase):
             }
         )
 
-        out = render("markdown", [r], summary_only=False)
+        out = render("markdown", [r])
 
         self.assertIsNotNone(out)
         self.assertIn("盘中决策护栏", out)
@@ -146,7 +136,7 @@ class TestReportRenderer(unittest.TestCase):
             }
         )
 
-        out = render("markdown", [r], summary_only=False)
+        out = render("markdown", [r])
 
         self.assertIsNotNone(out)
         self.assertNotIn("盘中决策护栏", out)
@@ -159,15 +149,14 @@ class TestReportRenderer(unittest.TestCase):
         self.assertIn("贵州茅台", out)
 
     def test_render_wechat_includes_decision_signal_excerpt(self) -> None:
-        """Wechat summary and full templates include DecisionSignal excerpts."""
-        for summary_only in (True, False):
-            r = _with_decision_signal_summary(_make_result())
-            out = render("wechat", [r], summary_only=summary_only)
-            self.assertIsNotNone(out)
-            self.assertIn("AI 决策信号", out)
-            self.assertIn("动作: 卖出", out)
-            self.assertIn("周期: 1d", out)
-            self.assertIn("理由: 技术面走弱", out)
+        """Wechat reports include DecisionSignal excerpts."""
+        r = _with_decision_signal_summary(_make_result())
+        out = render("wechat", [r])
+        self.assertIsNotNone(out)
+        self.assertIn("AI 决策信号", out)
+        self.assertIn("动作: 卖出", out)
+        self.assertIn("周期: 1d", out)
+        self.assertIn("理由: 技术面走弱", out)
 
     def test_render_brief(self) -> None:
         """Brief platform renders 3-5 sentence summary."""
@@ -247,7 +236,7 @@ class TestReportRenderer(unittest.TestCase):
         )
         us.market_phase_summary = {"market": "us", "phase": "premarket"}
 
-        out = render("markdown", [cn, us], summary_only=True)
+        out = render("markdown", [cn, us])
 
         self.assertIsNotNone(out)
         self.assertIn("市场状态：A股 · 盘后", out)
@@ -259,7 +248,7 @@ class TestReportRenderer(unittest.TestCase):
         with patch(
             "ai_stock.services.report_renderer.get_config", return_value=_make_renderer_config(True)
         ):
-            out = render("markdown", [r], summary_only=True)
+            out = render("markdown", [r])
 
         self.assertIsNotNone(out)
         self.assertIn("报告生成时间：", out)
@@ -274,7 +263,7 @@ class TestReportRenderer(unittest.TestCase):
             analysis_summary="Momentum remains constructive.",
             report_language="en",
         )
-        out = render("markdown", [r], summary_only=True)
+        out = render("markdown", [r])
         self.assertIsNotNone(out)
         self.assertIn("Decision Dashboard", out)
         self.assertIn("Summary", out)
@@ -305,7 +294,7 @@ class TestReportRenderer(unittest.TestCase):
             "source": "polygon",
         }
 
-        out = render("markdown", [r], summary_only=False)
+        out = render("markdown", [r])
 
         self.assertIsNotNone(out)
         self.assertIn("Market Snapshot", out)
@@ -326,7 +315,7 @@ class TestReportRenderer(unittest.TestCase):
             }
         )
 
-        out = render("markdown", [r], summary_only=False)
+        out = render("markdown", [r])
 
         self.assertIsNotNone(out)
         self.assertIn("**筹码**: 筹码分布未启用或数据源暂不可用，未纳入筹码判断。", out)
@@ -340,6 +329,6 @@ class TestReportRenderer(unittest.TestCase):
 
     def test_render_empty_results_returns_content(self) -> None:
         """Empty results still produces header."""
-        out = render("markdown", [], summary_only=True)
+        out = render("markdown", [])
         self.assertIsNotNone(out)
         self.assertIn("0", out)

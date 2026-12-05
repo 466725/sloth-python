@@ -17,7 +17,6 @@
 {% endfor %}
 
 ---
-{% if not summary_only %}
 {% for e in enriched %}
 {% set result = e.result %}
 {% set dashboard = result.dashboard if result.dashboard else {} %}
@@ -196,7 +195,6 @@
 
 ---
 {% endfor %}
-{% endif %}
 
 *{{ labels.generated_at_label }}：{{ report_timestamp }}*
 {% if show_llm_model and models_used %}

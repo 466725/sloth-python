@@ -515,14 +515,6 @@ const settingsHelpZhCN: SettingsHelpMap = {
   // ------------------------------------------------------------------
   // Report configuration
   // ------------------------------------------------------------------
-  'settings.report.REPORT_SUMMARY_ONLY': {
-    title: '仅推送摘要',
-    summary: '只推送分析摘要，不推送个股详情。适合跟踪大量股票时快速概览。',
-    usage: '开启后，通知只包含整体摘要信息；关闭后包含每只股票的详细分析。',
-    valueNotes: ['跟踪股票较多时开启可减少通知篇幅。'],
-    impact: ['影响通知推送的内容详细程度。'],
-    notes: ['不影响 Web 端报告查看。'],
-  },
   'settings.report.REPORT_SHOW_LLM_MODEL': {
     title: '报告显示模型名',
     summary: '在报告页脚展示本次分析使用的 LLM 模型名称。',
@@ -1229,16 +1221,6 @@ const settingsHelpEnUS: SettingsHelpMap = {
   // ------------------------------------------------------------------
   // Report configuration
   // ------------------------------------------------------------------
-  'settings.report.REPORT_SUMMARY_ONLY': {
-    title: 'Summary Only',
-    summary:
-      'Push only the analysis summary without per-stock details. Useful for quick overview when tracking many stocks.',
-    usage:
-      'When enabled, notifications contain only overall summary info. When disabled, detailed per-stock analysis is included.',
-    valueNotes: ['Enable when tracking many stocks to reduce notification length.'],
-    impact: ['Affects notification content detail level.'],
-    notes: ['Does not affect report viewing in the Web UI.'],
-  },
   'settings.report.REPORT_SHOW_LLM_MODEL': {
     title: 'Show Model Name in Reports',
     summary: 'Display the LLM model name in report footers.',

@@ -11,6 +11,7 @@ from tests.unit.llm.litellm_stub import ensure_litellm_stub
 
 ensure_litellm_stub()
 
+from ai_stock.analyzer import AnalysisResult
 from ai_stock.config import Config
 from ai_stock.core.config_manager import ConfigManager
 from ai_stock.core.config_registry import build_schema_response, get_registered_field_keys
@@ -131,6 +132,38 @@ def test_old_environment_settings_are_ignored_and_warn_without_values(caplog):
     assert "TELEGRAM_BOT_TOKEN" in caplog.text
     assert "private-token" not in caplog.text
     assert "private-channel" not in caplog.text
+
+
+@pytest.mark.parametrize("renderer_enabled", [False, True])
+def test_removed_summary_setting_does_not_remove_report_details(renderer_enabled):
+    with (
+        patch("ai_stock.config.setup_env"),
+        patch.dict("os.environ", {"REPORT_SUMMARY_ONLY": "true"}, clear=True),
+    ):
+        config = Config._load_from_env()
+    assert not hasattr(config, "report_summary_only")
+    config.report_renderer_enabled = renderer_enabled
+    result = AnalysisResult(
+        code="AAPL",
+        name="Apple",
+        sentiment_score=72,
+        operation_advice="Hold",
+        trend_prediction="Up",
+        analysis_summary="Distinct stock analysis",
+        dashboard={"core_conclusion": {"one_sentence": "Distinct stock analysis"}},
+        report_language="en",
+    )
+    with (
+        patch("ai_stock.report.notification.get_config", return_value=config),
+        patch("ai_stock.services.report_renderer.get_config", return_value=config),
+    ):
+        notifier = NotificationService()
+        for report in (
+            notifier.generate_daily_report([result]),
+            notifier.generate_dashboard_report([result]),
+            notifier.generate_wechat_dashboard([result]),
+        ):
+            assert "Distinct stock analysis" in report
 
 
 @pytest.mark.parametrize("route_type", ["report", "alert"])

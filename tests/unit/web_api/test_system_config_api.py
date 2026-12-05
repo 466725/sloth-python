@@ -22,7 +22,7 @@ from api.v1.schemas.system_config import (
 )
 from ai_stock.config import ANSPIRE_LLM_BASE_URL_DEFAULT, Config, get_api_keys_for_model
 from ai_stock.core.config_manager import ConfigManager
-from ai_stock.services.system_config_service import SystemConfigService
+from ai_stock.services.system_config_service import ConfigValidationError, SystemConfigService
 
 
 class SystemConfigApiTestCase(unittest.TestCase):
@@ -437,7 +437,8 @@ class SystemConfigApiTestCase(unittest.TestCase):
             "NOTIFICATION_DAILY_DIGEST_ENABLED=true\n"
             "NOTIFICATION_SYSTEM_ERROR_CHANNELS=email\n"
             "NOTIFICATION_ALERT_CHANNELS=email\n"
-            "NOTIFICATION_REPORT_CHANNELS=email"
+            "NOTIFICATION_REPORT_CHANNELS=email\n"
+            "REPORT_SUMMARY_ONLY=true"
         )
         schema_keys = {
             field["key"]
@@ -449,6 +450,7 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertNotIn("NOTIFICATION_SYSTEM_ERROR_CHANNELS", schema_keys)
         self.assertNotIn("NOTIFICATION_ALERT_CHANNELS", schema_keys)
         self.assertNotIn("NOTIFICATION_REPORT_CHANNELS", schema_keys)
+        self.assertNotIn("REPORT_SUMMARY_ONLY", schema_keys)
         self.assertIn("NOTIFICATION_TIMEZONE", schema_keys)
         for include_schema in (True, False):
             payload = self.service.get_config(include_schema=include_schema)
@@ -458,12 +460,14 @@ class SystemConfigApiTestCase(unittest.TestCase):
             self.assertNotIn("NOTIFICATION_SYSTEM_ERROR_CHANNELS", config_keys)
             self.assertNotIn("NOTIFICATION_ALERT_CHANNELS", config_keys)
             self.assertNotIn("NOTIFICATION_REPORT_CHANNELS", config_keys)
+            self.assertNotIn("REPORT_SUMMARY_ONLY", config_keys)
         env_content = self.env_path.read_text(encoding="utf-8")
         self.assertIn("NOTIFICATION_QUIET_HOURS=23:00-07:00", env_content)
         self.assertIn("NOTIFICATION_DAILY_DIGEST_ENABLED=true", env_content)
         self.assertIn("NOTIFICATION_SYSTEM_ERROR_CHANNELS=email", env_content)
         self.assertIn("NOTIFICATION_ALERT_CHANNELS=email", env_content)
         self.assertIn("NOTIFICATION_REPORT_CHANNELS=email", env_content)
+        self.assertIn("REPORT_SUMMARY_ONLY=true", env_content)
 
     def test_removed_notification_settings_are_rejected_on_update(self) -> None:
         for key in (
@@ -471,6 +475,7 @@ class SystemConfigApiTestCase(unittest.TestCase):
             "NOTIFICATION_SYSTEM_ERROR_CHANNELS",
             "NOTIFICATION_ALERT_CHANNELS",
             "NOTIFICATION_REPORT_CHANNELS",
+            "REPORT_SUMMARY_ONLY",
         ):
             with self.subTest(key=key):
                 issues = self.service._collect_issues(
@@ -478,6 +483,22 @@ class SystemConfigApiTestCase(unittest.TestCase):
                     mask_token="******",
                 )
                 self.assertEqual(issues[0]["code"], "removed_notification_setting")
+
+    def test_removed_report_summary_setting_cannot_be_saved_or_imported(self) -> None:
+        version = self.manager.get_config_version()
+        original = self.env_path.read_text(encoding="utf-8")
+        self.assertFalse(
+            self.service.validate([{"key": "REPORT_SUMMARY_ONLY", "value": "true"}])["valid"]
+        )
+        with self.assertRaises(ConfigValidationError):
+            self.service.update(
+                version, [{"key": "REPORT_SUMMARY_ONLY", "value": "true"}], reload_now=False
+            )
+        with self.assertRaises(ConfigValidationError):
+            self.service.import_env(
+                config_version=version, content="REPORT_SUMMARY_ONLY=true", reload_now=False
+            )
+        self.assertEqual(self.env_path.read_text(encoding="utf-8"), original)
 
     def test_get_setup_status_returns_readiness_payload(self) -> None:
         self.env_path.write_text(
