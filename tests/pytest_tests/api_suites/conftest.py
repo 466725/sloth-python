@@ -117,6 +117,7 @@ def api_env(
 
     _strip_developer_env(monkeypatch)
     monkeypatch.setenv("ENV_FILE", str(env_file))
+    monkeypatch.setenv("STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setenv("DATABASE_URL", mysql_db_url)
     monkeypatch.delenv("DOCKER_DATABASE_URL", raising=False)
     monkeypatch.delenv("DSA_IN_DOCKER", raising=False)

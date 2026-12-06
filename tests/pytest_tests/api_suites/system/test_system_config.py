@@ -13,6 +13,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from ai_stock.config import Config
 from tests.pytest_tests.api_suites.base import BaseAPITest
 
 pytestmark = pytest.mark.api
@@ -23,6 +24,44 @@ def current_version(client: TestClient) -> str:
     response = client.get("/api/v1/system/config")
     assert response.status_code == 200, response.text
     return response.json()["config_version"]
+
+
+class TestGetSystemLanguage(BaseAPITest):
+    """``GET /api/v1/system/language``."""
+
+    ENDPOINT = "/api/v1/system/language"
+    METHOD = "get"
+
+    def test_returns_the_persisted_language(
+        self, api_client: TestClient, api_spec: dict[str, Any]
+    ) -> None:
+        assert api_client.put(self.ENDPOINT, json={"language": "en"}).status_code == 200
+        Config.reset_instance()
+        body = self.assert_matches_spec(api_spec, api_client.get(self.ENDPOINT))
+        assert body == {"language": "en"}
+
+
+class TestUpdateSystemLanguage(BaseAPITest):
+    """``PUT /api/v1/system/language``."""
+
+    ENDPOINT = "/api/v1/system/language"
+    METHOD = "put"
+
+    @pytest.mark.parametrize("language", ["zh", "en"])
+    def test_persists_the_language(
+        self, api_client: TestClient, api_spec: dict[str, Any], language: str
+    ) -> None:
+        response = api_client.put(self.ENDPOINT, json={"language": language})
+        body = self.assert_matches_spec(api_spec, response)
+        assert body == {"language": language}
+        Config.reset_instance()
+        assert api_client.get(self.ENDPOINT).json() == {"language": language}
+
+    def test_rejects_an_unsupported_language(self, api_client: TestClient) -> None:
+        assert api_client.put(self.ENDPOINT, json={"language": "zh"}).status_code == 200
+        response = api_client.put(self.ENDPOINT, json={"language": "fr"})
+        self.assert_validation_error(response, field="language")
+        assert api_client.get(self.ENDPOINT).json() == {"language": "zh"}
 
 
 class TestGetSystemConfig(BaseAPITest):

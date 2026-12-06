@@ -2280,6 +2280,68 @@
         }
       }
     },
+    "/api/v1/system/language": {
+      "get": {
+        "tags": [
+          "SystemConfig"
+        ],
+        "summary": "Get System Language",
+        "description": "Return the shared UI and report language.",
+        "operationId": "get_system_language_api_v1_system_language_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemLanguageSetting"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "SystemConfig"
+        ],
+        "summary": "Update System Language",
+        "description": "Persist the shared language for future analyses and other processes.",
+        "operationId": "update_system_language_api_v1_system_language_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SystemLanguageSetting"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemLanguageSetting"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/system/config": {
       "get": {
         "tags": [
@@ -7836,6 +7898,28 @@
               }
             ],
             "title": "Error"
+          },
+          "ai_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Model"
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature"
           }
         },
         "type": "object",
@@ -9802,6 +9886,18 @@
             "title": "Model Used",
             "description": "分析历史记录中的模型快照，仅用于展示历史元数据；不参与模型配置或运行时路由决策"
           },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature",
+            "description": "实际发送的 LLM 温度；未记录或使用服务商默认值时为空"
+          },
           "market_phase_summary": {
             "anyOf": [
               {
@@ -11617,6 +11713,18 @@
             "title": "Model Used",
             "description": "历史报告元数据中的模型快照，仅用于展示，不影响 Provider/Model/Base URL 运行时路由"
           },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature",
+            "description": "实际发送的 LLM 温度；未记录或使用服务商默认值时为空"
+          },
           "market_phase_summary": {
             "anyOf": [
               {
@@ -12519,6 +12627,18 @@
             ],
             "title": "Model",
             "description": "Sanitized model name observed in diagnostics"
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature",
+            "description": "Recorded temperature for the model"
           },
           "data_source_count": {
             "type": "integer",
@@ -13508,6 +13628,16 @@
             "type": "array",
             "title": "Items"
           },
+          "effective_primary_model": {
+            "type": "string",
+            "title": "Effective Primary Model",
+            "default": ""
+          },
+          "effective_primary_provider": {
+            "type": "string",
+            "title": "Effective Primary Provider",
+            "default": ""
+          },
           "updated_at": {
             "anyOf": [
               {
@@ -13596,6 +13726,24 @@
         ],
         "title": "SystemConfigValidationErrorResponse",
         "description": "Error payload for failed update validation."
+      },
+      "SystemLanguageSetting": {
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "title": "Language"
+          }
+        },
+        "type": "object",
+        "required": [
+          "language"
+        ],
+        "title": "SystemLanguageSetting",
+        "description": "Language shared by the UI and newly generated reports."
       },
       "TaskAccepted": {
         "properties": {
