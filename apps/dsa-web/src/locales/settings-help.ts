@@ -188,9 +188,9 @@ const settingsHelpZhCN: SettingsHelpMap = {
   },
   'settings.notification.report_output': {
     title: '报告输出设置',
-    summary: '控制通知报告的详细程度和语言。',
-    usage: 'REPORT_TYPE 可选 simple/full/brief，REPORT_LANGUAGE 可选 zh/en。',
-    valueNotes: ['报告语言影响报告和通知文案，不等同于前端界面语言。'],
+    summary: '控制通知报告的详细程度。',
+    usage: 'REPORT_TYPE 可选 simple/full/brief。',
+    valueNotes: ['新报告和通知的语言跟随侧边栏中的系统语言。'],
     impact: ['影响通知正文长度、语言和阅读体验。'],
     notes: ['full 报告可能更长，部分平台可能触发分段发送。'],
   },
@@ -799,11 +799,9 @@ const settingsHelpEnUS: SettingsHelpMap = {
   },
   'settings.notification.report_output': {
     title: 'Report Output',
-    summary: 'Controls notification detail level and language.',
-    usage: 'REPORT_TYPE supports simple/full/brief. REPORT_LANGUAGE supports zh/en.',
-    valueNotes: [
-      'Report language affects default report and notification text, not the Web UI language.',
-    ],
+    summary: 'Controls notification detail level.',
+    usage: 'REPORT_TYPE supports simple/full/brief.',
+    valueNotes: ['New reports and notifications follow the system language in the sidebar.'],
     impact: ['Affects notification length, language, and readability.'],
     notes: ['Full reports can be long and may be split by some platforms.'],
   },

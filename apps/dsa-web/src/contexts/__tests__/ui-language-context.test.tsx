@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UiLanguageProvider } from '../ui-language-context';
+import { systemLanguageApi } from '../../api/system-language';
 import {
   getRuntimeInitialLanguage,
   persistUiLanguage,
@@ -8,6 +9,10 @@ import {
   UI_LANGUAGE_STORAGE_KEY,
 } from '../../utils/ui-language';
 import { UiLanguageToggle } from '../../components/i18n/ui-language-toggle';
+
+vi.mock('../../api/system-language', () => ({
+  systemLanguageApi: { get: vi.fn(), update: vi.fn() },
+}));
 
 function createStorage(value: string | null): Storage {
   const store = new Map<string, string>();
@@ -32,6 +37,11 @@ function createStorage(value: string | null): Storage {
 }
 
 describe('UiLanguageContext', () => {
+  afterEach(() => {
+    vi.resetAllMocks();
+    localStorage.clear();
+  });
+
   it('resolves explicit storage choice before browser language', () => {
     expect(
       resolveInitialUiLanguage({
@@ -121,13 +131,55 @@ describe('UiLanguageContext', () => {
       </UiLanguageProvider>,
     );
 
-    const toggle = screen.getByRole('button', { name: '切换界面语言' });
-    expect(screen.getByText('界面语言')).toBeInTheDocument();
+    const toggle = screen.getByRole('button', { name: '切换系统语言' });
+    expect(screen.getByText('系统语言')).toBeInTheDocument();
 
     fireEvent.click(toggle);
 
     expect(localStorage.getItem(UI_LANGUAGE_STORAGE_KEY)).toBe('en');
-    expect(screen.getByRole('button', { name: 'Switch UI language' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Switch system language' })).toBeInTheDocument();
     expect(screen.getByText('English')).toBeInTheDocument();
+  });
+
+  it('uses the shared language, persists a toggle, and refreshes changes from other clients', async () => {
+    localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'en');
+    vi.mocked(systemLanguageApi.get).mockResolvedValueOnce('zh').mockResolvedValueOnce('zh');
+    vi.mocked(systemLanguageApi.update).mockResolvedValueOnce('en');
+    render(
+      <UiLanguageProvider syncWithServer>
+        <UiLanguageToggle />
+      </UiLanguageProvider>,
+    );
+
+    const toggle = await screen.findByRole('button', { name: '切换系统语言' });
+    await waitFor(() => expect(toggle).toBeEnabled());
+    expect(localStorage.getItem(UI_LANGUAGE_STORAGE_KEY)).toBe('zh');
+    fireEvent.click(toggle);
+    await screen.findByRole('button', { name: 'Switch system language' });
+    expect(systemLanguageApi.update).toHaveBeenCalledWith('en');
+    expect(localStorage.getItem(UI_LANGUAGE_STORAGE_KEY)).toBe('en');
+
+    fireEvent.focus(window);
+    await screen.findByRole('button', { name: '切换系统语言' });
+    expect(localStorage.getItem(UI_LANGUAGE_STORAGE_KEY)).toBe('zh');
+  });
+
+  it('shows a synchronization error and can refresh after a failed update', async () => {
+    localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'zh');
+    vi.mocked(systemLanguageApi.get).mockResolvedValue('zh');
+    vi.mocked(systemLanguageApi.update).mockRejectedValueOnce(new Error('offline'));
+    render(
+      <UiLanguageProvider syncWithServer>
+        <UiLanguageToggle />
+      </UiLanguageProvider>,
+    );
+
+    const toggle = screen.getByRole('button', { name: '切换系统语言' });
+    await waitFor(() => expect(toggle).toBeEnabled());
+    fireEvent.click(toggle);
+    expect(await screen.findByRole('alert')).toHaveTextContent('语言同步失败');
+    expect(localStorage.getItem(UI_LANGUAGE_STORAGE_KEY)).toBe('zh');
+    fireEvent.click(screen.getByRole('button', { name: '重试' }));
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
   });
 });

@@ -31,8 +31,9 @@ const zh = {
   'language.english': 'English',
   'language.short.en': 'EN',
   'language.short.zh': '中',
-  'language.toggle': '切换界面语言',
-  'language.uiLanguage': '界面语言',
+  'language.syncError': '语言同步失败，请重试。',
+  'language.toggle': '切换系统语言',
+  'language.uiLanguage': '系统语言',
 
   'theme.dark': '深色',
   'theme.light': '浅色',
@@ -601,8 +602,9 @@ const en: Record<UiTextKey, string> = {
   'language.english': 'English',
   'language.short.en': 'EN',
   'language.short.zh': '中',
-  'language.toggle': 'Switch UI language',
-  'language.uiLanguage': 'UI language',
+  'language.syncError': 'Language sync failed. Please retry.',
+  'language.toggle': 'Switch system language',
+  'language.uiLanguage': 'System language',
 
   'theme.dark': 'Dark',
   'theme.light': 'Light',

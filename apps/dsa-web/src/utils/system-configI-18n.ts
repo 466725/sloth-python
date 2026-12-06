@@ -83,7 +83,6 @@ const fieldTitleMap: Record<string, string> = {
   MD2IMG_ENGINE: '邮件图片转换引擎',
   SINGLE_STOCK_NOTIFY: '单股单独通知',
   REPORT_TYPE: '报告类型',
-  REPORT_LANGUAGE: '报告语言',
   REPORT_INTEGRITY_ENABLED: '报告完整性检查',
   REPORT_INTEGRITY_RETRY: '报告完整性重试次数',
   REPORT_HISTORY_COMPARE_N: '历史对比期数',
@@ -185,7 +184,6 @@ const fieldDescriptionMap: Record<string, string> = {
   MD2IMG_ENGINE: '邮件内嵌图片使用的已安装转换工具。',
   SINGLE_STOCK_NOTIFY: '启用后按个股分别推送通知；关闭则合并为单条消息。',
   REPORT_TYPE: '通知报告展示粒度（如 simple/full/brief）。',
-  REPORT_LANGUAGE: '通知报告语言（zh/en）。',
   REPORT_INTEGRITY_ENABLED: '启用报告完整性检查，避免发送缺字段或异常内容。',
   REPORT_INTEGRITY_RETRY: '报告完整性检查失败时的重试次数。',
   REPORT_HISTORY_COMPARE_N: '通知中引用历史报告做对比时的回看期数。',
@@ -263,12 +261,6 @@ const fieldOptionLabelMap: Record<string, Record<string, string>> = {
     full: '完整',
     brief: '简报',
   },
-  REPORT_LANGUAGE: {
-    zh: '中文',
-    en: '英文',
-    chinese: '中文',
-    english: '英文',
-  },
   NOTIFICATION_MIN_SEVERITY: {
     '': '未设置',
     'not set': '未设置',
@@ -326,12 +318,6 @@ const fieldOptionLabelMapEn: Record<string, Record<string, string>> = {
     simple: 'Simple',
     full: 'Full',
     brief: 'Brief',
-  },
-  REPORT_LANGUAGE: {
-    zh: 'Chinese',
-    en: 'English',
-    chinese: 'Chinese',
-    english: 'English',
   },
   NOTIFICATION_MIN_SEVERITY: {
     '': 'Not set',

@@ -1004,7 +1004,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "examples": [
             "REPORT_TYPE=simple",
             "REPORT_TYPE=full",
-            "REPORT_LANGUAGE=zh",
         ],
         "docs": [
             {
@@ -2558,7 +2557,7 @@ def get_category_definitions() -> List[Dict[str, Any]]:
 
 
 # Read from .env at runtime; not exposed in the Web settings editor.
-RUNTIME_ONLY_SETTING_KEYS = frozenset({"STOCK_LIST"})
+RUNTIME_ONLY_SETTING_KEYS = frozenset({"STOCK_LIST", "REPORT_LANGUAGE"})
 
 
 def get_registered_field_keys() -> List[str]:

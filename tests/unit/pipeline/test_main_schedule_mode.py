@@ -18,6 +18,7 @@ ensure_litellm_stub()
 _ENV_BEFORE_MAIN_IMPORT = dict(os.environ)
 import main
 from ai_stock.config import Config
+from ai_stock.system_language import write_system_language
 
 _MAIN_IMPORT_ENV_ADDITIONS = frozenset(set(os.environ) - set(_ENV_BEFORE_MAIN_IMPORT))
 _MAIN_IMPORT_ENV_OVERRIDES = {
@@ -293,6 +294,19 @@ class MainScheduleModeTestCase(unittest.TestCase):
 
         self.assertIs(reloaded_config, runtime_config)
         get_config_mock.assert_called_once_with()
+
+    def test_reload_runtime_config_uses_shared_language_over_legacy_override(self) -> None:
+        with (
+            patch.dict(
+                os.environ,
+                {"STATE_DIR": self.temp_dir.name, "REPORT_LANGUAGE": "zh"},
+            ),
+            patch.object(main, "_INITIAL_PROCESS_ENV", {"REPORT_LANGUAGE": "zh"}),
+            patch.object(main, "_RUNTIME_ENV_FILE_KEYS", set()),
+        ):
+            self.assertEqual(main._reload_runtime_config().report_language, "zh")
+            write_system_language(self.temp_dir.name, "en")
+            self.assertEqual(main._reload_runtime_config().report_language, "en")
 
     def test_reload_env_file_values_preserves_managed_env_vars_when_read_fails(self) -> None:
         with (

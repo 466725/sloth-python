@@ -10,6 +10,12 @@ from pydantic import BaseModel, ConfigDict, Field
 NotificationTestChannel = Literal["email"]
 
 
+class SystemLanguageSetting(BaseModel):
+    """Language shared by the UI and newly generated reports."""
+
+    language: Literal["zh", "en"]
+
+
 class SystemConfigOption(BaseModel):
     """Select option metadata for frontend rendering."""
 

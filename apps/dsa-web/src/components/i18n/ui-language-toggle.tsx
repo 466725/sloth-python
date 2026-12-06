@@ -24,7 +24,8 @@ export const UiLanguageToggle: React.FC<UiLanguageToggleProps> = ({
   iconClassName,
   labelClassName,
 }) => {
-  const { language, setLanguage, t } = useUiLanguage();
+  const { language, setLanguage, languagePending, languageSyncError, refreshLanguage, t } =
+    useUiLanguage();
   const nextLanguage = language === 'zh' ? 'en' : 'zh';
   const isNavVariant = variant === 'nav';
   const isRailVariant = variant === 'rail';
@@ -35,6 +36,7 @@ export const UiLanguageToggle: React.FC<UiLanguageToggleProps> = ({
       <button
         type="button"
         onClick={() => setLanguage(nextLanguage)}
+        disabled={languagePending}
         className={cn(
           triggerClassName
             ? triggerClassName
@@ -70,6 +72,14 @@ export const UiLanguageToggle: React.FC<UiLanguageToggleProps> = ({
           <span className="hidden sm:inline">{label}</span>
         )}
       </button>
+      {languageSyncError ? (
+        <div role="alert" className="text-xs text-red-600">
+          {t('language.syncError')}{' '}
+          <button type="button" className="underline" onClick={refreshLanguage}>
+            {t('common.retry')}
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 };

@@ -2,12 +2,15 @@
 """Integration tests for system configuration API endpoints."""
 
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from fastapi import HTTPException
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from tests.unit.llm.litellm_stub import ensure_litellm_stub
@@ -71,6 +74,61 @@ class SystemConfigApiTestCase(unittest.TestCase):
         Config.reset_instance()
         self.manager = ConfigManager(env_path=self.env_path)
         self.service = SystemConfigService(manager=self.manager)
+
+    def test_shared_language_controls_new_config_and_survives_reload(self) -> None:
+        app = FastAPI()
+        app.include_router(system_config.router)
+        client = TestClient(app)
+        with patch.dict(os.environ, {"REPORT_LANGUAGE": "zh"}):
+            Config.reset_instance()
+            in_flight = Config.get_instance()
+            self.assertEqual(client.get("/language").json(), {"language": "zh"})
+            self.assertEqual(
+                client.put("/language", json={"language": "en"}).json(), {"language": "en"}
+            )
+            self.assertEqual(in_flight.report_language, "zh")
+            self.assertEqual(Config.get_instance().report_language, "en")
+            Config.reset_instance()
+            self.assertEqual(Config.get_instance().report_language, "en")
+            self.assertEqual(client.get("/language").json(), {"language": "en"})
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    "from ai_stock.config import get_config; print(get_config().report_language)",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+                env=os.environ.copy(),
+            )
+            self.assertEqual(result.stdout.strip().splitlines()[-1], "en")
+            self.assertEqual(client.put("/language", json={"language": "fr"}).status_code, 422)
+            self.assertEqual(client.get("/language").json(), {"language": "en"})
+
+    def test_shared_language_errors_are_not_silenced(self) -> None:
+        app = FastAPI()
+        app.include_router(system_config.router)
+        client = TestClient(app, raise_server_exceptions=False)
+        with patch(
+            "api.v1.endpoints.system_config.write_system_language", side_effect=OSError("disk")
+        ):
+            self.assertEqual(client.put("/language", json={"language": "en"}).status_code, 500)
+        (Path(self.temp_dir.name) / "system-language").write_text("invalid", encoding="utf-8")
+        self.assertEqual(client.get("/language").status_code, 500)
+
+    def test_report_language_is_hidden_from_settings(self) -> None:
+        self._rewrite_env("REPORT_LANGUAGE=en")
+        for include_schema in (True, False):
+            with self.subTest(include_schema=include_schema):
+                keys = {item["key"] for item in self.service.get_config(include_schema)["items"]}
+                self.assertNotIn("REPORT_LANGUAGE", keys)
+        keys = {
+            field["key"]
+            for category in self.service.get_schema()["categories"]
+            for field in category["fields"]
+        }
+        self.assertNotIn("REPORT_LANGUAGE", keys)
 
     def test_get_config_keeps_regular_secret_value_unmasked(self) -> None:
         payload = system_config.get_system_config(

@@ -501,9 +501,15 @@ report; this setting is not shown in Web settings. Per-stock notifications
 also prevent merging stock and market-review emails.
 
 Existing report controls remain supported: `REPORT_TYPE`,
-`REPORT_LANGUAGE`, `REPORT_SHOW_LLM_MODEL`, and
+`REPORT_SHOW_LLM_MODEL`, and
 `MERGE_EMAIL_NOTIFICATION`. Template, integrity, and history-comparison controls
 are unchanged.
+
+The sidebar language is shared by the UI and new reports, including scheduled
+and CLI reports. It is saved in `STATE_DIR/system-language`; all DSA processes
+that should share the setting must use the same persistent `STATE_DIR`. Before
+the first sidebar change, the existing `REPORT_LANGUAGE` configuration supplies
+the initial language (default `zh`). Existing reports keep their original language.
 
 When `REPORT_SHOW_LLM_MODEL` is enabled, report footers also show the current
 configured LLM temperature. Some models use the provider's default temperature

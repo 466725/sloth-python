@@ -10,6 +10,7 @@ A股自选股智能分析系统 - 配置管理模块
 3. 提供类型安全的配置访问接口
 """
 
+import copy
 import logging
 import os
 import re
@@ -20,6 +21,7 @@ from dataclasses import dataclass, field
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
 
+from ai_stock.system_language import read_system_language
 from ai_stock.report.report_language import (
     is_supported_report_language_value,
     normalize_report_language,
@@ -805,6 +807,11 @@ class Config:
         """
         if cls._instance is None:
             cls._instance = cls._load_from_env()
+        language = read_system_language(cls._instance.state_dir)
+        if language is not None and language != cls._instance.report_language:
+            updated = copy.copy(cls._instance)
+            updated.report_language = language
+            cls._instance = updated
         return cls._instance
 
     @classmethod

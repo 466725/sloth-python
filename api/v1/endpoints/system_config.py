@@ -17,6 +17,7 @@ from api.v1.schemas.system_config import (
     SystemConfigSchemaResponse,
     SetupStatusResponse,
     SystemConfigValidationErrorResponse,
+    SystemLanguageSetting,
     TestNotificationChannelRequest,
     TestNotificationChannelResponse,
     UpdateSystemConfigRequest,
@@ -30,10 +31,26 @@ from ai_stock.services.system_config_service import (
     ConfigValidationError,
     SystemConfigService,
 )
+from ai_stock.config import get_config
+from ai_stock.system_language import write_system_language
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+
+@router.get("/language", response_model=SystemLanguageSetting)
+def get_system_language() -> SystemLanguageSetting:
+    """Return the shared UI and report language."""
+    return SystemLanguageSetting(language=get_config().report_language)
+
+
+@router.put("/language", response_model=SystemLanguageSetting)
+def update_system_language(request: SystemLanguageSetting) -> SystemLanguageSetting:
+    """Persist the shared language for future analyses and other processes."""
+    config = get_config()
+    write_system_language(config.state_dir, request.language)
+    return SystemLanguageSetting(language=get_config().report_language)
 
 
 class EnvBackupAccessDenied(Exception):

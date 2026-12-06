@@ -296,6 +296,7 @@ class SystemConfigService:
             for key in all_keys
             if not key.upper().startswith(self._REMOVED_CONFIG_KEY_PREFIXES)
             and key.upper() not in self._REMOVED_CONFIG_KEYS
+            and key.upper() != "REPORT_LANGUAGE"
             and not self._WEB_SETTINGS_LLM_CHANNEL_SUPPORT_KEY_RE.match(key.upper())
             and not is_retired_notification_key(key)
         }
