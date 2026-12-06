@@ -1210,9 +1210,13 @@ class AnalysisHistoryTestCase(unittest.TestCase):
             service = HistoryService(self.db)
             detail = service._record_to_detail_dict(row)
 
-        self.assertIsNotNone(detail)
-        self.assertIsInstance(detail.get("raw_result"), dict)
-        self.assertIsNone(detail.get("model_used"))
+            self.assertEqual(detail["raw_result"], {"model_used": "unknown", "extra": "v"})
+            self.assertEqual(detail["model_used"], "gemini/gemini-2.0-flash")
+
+            row.ai_model = None
+            self.assertIsNone(service._record_to_detail_dict(row)["model_used"])
+            row.raw_result = {"model_used": "legacy/model"}
+            self.assertEqual(service._record_to_detail_dict(row)["model_used"], "legacy/model")
 
     def test_history_detail_prefers_raw_sniper_strings(self) -> None:
         """History detail should display the original sniper point strings from raw_result."""

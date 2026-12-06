@@ -115,7 +115,9 @@ describe('systemConfigI18n required key coverage', () => {
   it('does not expose the removed debug mode setting', () => {
     for (const language of ['zh-CN', 'en']) {
       expect(getSettingsHelpContent('settings.system.DEBUG', undefined, language)).toBeNull();
-      expect(getSettingsHelpContent('settings.system.LOG_LEVEL', undefined, language)).not.toBeNull();
+      expect(
+        getSettingsHelpContent('settings.system.LOG_LEVEL', undefined, language),
+      ).not.toBeNull();
     }
     expect(getFieldTitleZh('DEBUG', 'DEBUG')).toBe('DEBUG');
     expect(getFieldDescriptionZh('DEBUG', 'fallback')).toBe('fallback');
