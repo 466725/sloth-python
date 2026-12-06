@@ -8,7 +8,7 @@ const { getConfig, validate, update } = vi.hoisted(() => ({
   update: vi.fn(),
 }));
 
-vi.mock('../../api/systemConfig', () => ({
+vi.mock('../../api/system-config', () => ({
   systemConfigApi: {
     getConfig,
     validate,
@@ -152,6 +152,45 @@ describe('useSystemConfig', () => {
 
     expect(getConfig).toHaveBeenCalledTimes(1);
     expect(result.current.load).toBe(firstLoad);
+  });
+
+  it('does not save an untouched field merely because it has a default', async () => {
+    getConfig.mockResolvedValue({
+      ...sampleConfig,
+      items: [
+        ...sampleConfig.items,
+        {
+          key: 'BIAS_THRESHOLD',
+          value: '',
+          rawValueExists: false,
+          isMasked: false,
+          schema: {
+            key: 'BIAS_THRESHOLD',
+            category: 'data_source',
+            dataType: 'number',
+            uiControl: 'number',
+            isSensitive: false,
+            isRequired: false,
+            isEditable: true,
+            defaultValue: '5.0',
+            options: [],
+            validation: {},
+            displayOrder: 2,
+          },
+        },
+      ],
+    });
+    const { result } = renderHook(() => useSystemConfig());
+    await act(async () => {
+      await result.current.load();
+    });
+    expect(result.current.hasDirty).toBe(false);
+    expect(result.current.getChangedItems()).toEqual([]);
+    act(() => result.current.setDraftValue('LOG_LEVEL', 'DEBUG'));
+    await act(async () => {
+      await result.current.save();
+    });
+    expect(update.mock.calls[0][0].items).toEqual([{ key: 'LOG_LEVEL', value: 'DEBUG' }]);
   });
 
   it('hides notification options from UI while retaining loaded backend values', async () => {

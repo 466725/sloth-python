@@ -523,6 +523,7 @@ const zh = {
   'settings.fallbackVersionWarning':
     '当前 package.json 仍为占位版本 0.0.0，页面已自动回退展示构建标识，避免误判旧资源仍在生效。',
   'settings.fieldAddKey': '添加 Key',
+  'settings.fieldDefault': '默认值：{value}',
   'settings.fieldDelete': '删除',
   'settings.fieldSensitiveHint': '敏感内容默认隐藏，可点击眼睛图标查看明文。',
   'settings.fieldSensitiveMultiHint': ' 支持添加多个输入框进行增删。',
@@ -1117,6 +1118,7 @@ const en: Record<UiTextKey, string> = {
   'settings.fallbackVersionWarning':
     'package.json is still the placeholder version 0.0.0. The page falls back to the build ID so old static assets are not misread as current.',
   'settings.fieldAddKey': 'Add key',
+  'settings.fieldDefault': 'Default: {value}',
   'settings.fieldDelete': 'Delete',
   'settings.fieldSensitiveHint':
     'Sensitive content is hidden by default. Click the eye icon to reveal plaintext.',

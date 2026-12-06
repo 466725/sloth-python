@@ -91,6 +91,10 @@ function renderFieldControl(
     'input-surface input-focus-glow h-11 w-full rounded-xl border bg-transparent px-4 text-sm transition-all focus:outline-none disabled:cursor-not-allowed disabled:opacity-60';
   const controlType = schema?.uiControl ?? 'text';
   const isMultiValue = isMultiValueField(item);
+  const defaultPlaceholder =
+    schema?.isSensitive || controlType === 'password'
+      ? undefined
+      : schema?.defaultValue || undefined;
 
   if (item.key === 'LITELLM_MODEL') {
     return (
@@ -139,6 +143,7 @@ function renderFieldControl(
         id={controlId}
         className={`${commonClass} min-h-[92px] resize-y py-3`}
         value={value}
+        placeholder={defaultPlaceholder}
         disabled={disabled || !schema?.isEditable}
         onChange={(event) => onChange(event.target.value)}
       />
@@ -260,6 +265,7 @@ function renderFieldControl(
       type={inputType}
       className={commonClass}
       value={value}
+      placeholder={defaultPlaceholder}
       disabled={disabled || !schema?.isEditable}
       onChange={(event) => onChange(event.target.value)}
     />
@@ -296,6 +302,19 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
   const [isPasswordEditable, setIsPasswordEditable] = useState(false);
   const [isEditingPrimary, setEditingPrimary] = useState(false);
   const controlId = `setting-${item.key}`;
+  const defaultValue = schema?.defaultValue;
+  const showDefault =
+    Boolean(defaultValue) && !schema?.isSensitive && schema?.uiControl !== 'password';
+  const defaultLabel =
+    schema?.uiControl === 'select'
+      ? normalizeSelectOptions(item.key, schema.options, language).find(
+          (option) => option.value === defaultValue,
+        )?.label || defaultValue
+      : schema?.uiControl === 'switch'
+        ? defaultValue?.toLowerCase() === 'true'
+          ? t('common.enabled')
+          : t('common.disabled')
+        : defaultValue;
 
   return (
     <div
@@ -354,6 +373,12 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
           primaryModelDirty,
         )}
       </div>
+
+      {showDefault ? (
+        <p className="mt-2 text-xs text-muted-text">
+          {t('settings.fieldDefault', { value: defaultLabel ?? '' })}
+        </p>
+      ) : null}
 
       {item.key === 'LITELLM_MODEL' &&
       effectivePrimaryModel &&

@@ -3,9 +3,116 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { UiLanguageProvider, useUiLanguage } from '../../../contexts/ui-language-context';
 import { UI_LANGUAGE_STORAGE_KEY } from '../../../utils/ui-language';
+import type { SystemConfigItem } from '../../../types/system-config';
 import { SettingsField } from '../settings-field';
 
 describe('SettingsField', () => {
+  it('shows the bias default without changing the saved or edited value', () => {
+    const onChange = vi.fn();
+    const item: SystemConfigItem = {
+      key: 'BIAS_THRESHOLD',
+      value: '',
+      rawValueExists: false,
+      isMasked: false,
+      schema: {
+        key: 'BIAS_THRESHOLD',
+        title: 'Bias Threshold (%)',
+        category: 'data_source',
+        dataType: 'number',
+        uiControl: 'number',
+        isSensitive: false,
+        isRequired: false,
+        isEditable: true,
+        defaultValue: '5.0',
+        options: [],
+        validation: {},
+        displayOrder: 1,
+      },
+    };
+    const { rerender } = render(<SettingsField item={item} value="" onChange={onChange} />);
+    const input = screen.getByRole('spinbutton');
+    expect(input).toHaveValue(null);
+    expect(input).toHaveAttribute('placeholder', '5.0');
+    expect(screen.getByText('默认值：5.0')).toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+
+    rerender(<SettingsField item={item} value="8" onChange={onChange} />);
+    expect(input).toHaveValue(8);
+    fireEvent.change(input, { target: { value: '' } });
+    expect(onChange).toHaveBeenCalledWith('BIAS_THRESHOLD', '');
+    rerender(
+      <SettingsField item={{ ...item, rawValueExists: true }} value="" onChange={onChange} />,
+    );
+    expect(input).toHaveValue(null);
+  });
+
+  it('shows localized defaults for select fields without selecting or saving them', () => {
+    const onChange = vi.fn();
+    const item: SystemConfigItem = {
+      key: 'TEST_SELECT',
+      value: '',
+      rawValueExists: false,
+      isMasked: false,
+      schema: {
+        key: 'TEST_SELECT',
+        title: 'Test select',
+        category: 'system',
+        dataType: 'string',
+        uiControl: 'select',
+        isSensitive: false,
+        isRequired: false,
+        isEditable: true,
+        defaultValue: 'short',
+        options: [
+          { value: 'short', label: 'Short' },
+          { value: 'long', label: 'Long' },
+        ],
+        validation: {},
+        displayOrder: 1,
+      },
+    };
+    const previousLanguage = localStorage.getItem(UI_LANGUAGE_STORAGE_KEY);
+    localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'en');
+    try {
+      render(
+        <UiLanguageProvider>
+          <SettingsField item={item} value="" onChange={onChange} />
+        </UiLanguageProvider>,
+      );
+      expect(screen.getByText('Default: Short')).toBeInTheDocument();
+      expect(screen.getByRole('combobox')).toHaveValue('');
+      expect(onChange).not.toHaveBeenCalled();
+    } finally {
+      if (previousLanguage === null) localStorage.removeItem(UI_LANGUAGE_STORAGE_KEY);
+      else localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, previousLanguage);
+    }
+  });
+
+  it('does not expose defaults for sensitive controls', () => {
+    const item: SystemConfigItem = {
+      key: 'TEST_SECRET',
+      value: '',
+      rawValueExists: false,
+      isMasked: false,
+      schema: {
+        key: 'TEST_SECRET',
+        category: 'system',
+        dataType: 'string',
+        uiControl: 'password',
+        isSensitive: true,
+        isRequired: false,
+        isEditable: true,
+        defaultValue: 'example-secret',
+        options: [],
+        validation: {},
+        displayOrder: 1,
+      },
+    };
+    render(<SettingsField item={item} value="" onChange={vi.fn()} />);
+    expect(screen.queryByText(/example-secret/)).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('example-secret')).not.toBeInTheDocument();
+  });
+
   it('shows the active inferred primary model without setting an override', () => {
     const onChange = vi.fn();
     const item = {
