@@ -568,14 +568,6 @@ const settingsHelpZhCN: SettingsHelpMap = {
     impact: ['影响日志输出量和详细程度。'],
     notes: ['修改后部分运行时组件可能需要重启才能完全生效。'],
   },
-  'settings.system.DEBUG': {
-    title: '调试模式',
-    summary: '开启调试模式，输出详细日志信息。',
-    usage: '开启后会输出更多内部状态和调试信息。',
-    valueNotes: ['生产环境建议关闭以减少日志量。'],
-    impact: ['影响日志详细程度和运行时行为。'],
-    notes: ['调试模式可能影响性能，不建议长期开启。'],
-  },
   'settings.system.MAX_WORKERS': {
     title: '最大并发线程数',
     summary: '控制同时执行的股票分析线程数量。',
@@ -1242,14 +1234,6 @@ const settingsHelpEnUS: SettingsHelpMap = {
     ],
     impact: ['Affects log output volume and detail.'],
     notes: ['Some runtime components may need a restart for full effect.'],
-  },
-  'settings.system.DEBUG': {
-    title: 'Debug Mode',
-    summary: 'Enables debug mode with verbose logging.',
-    usage: 'When enabled, more internal state and debug information is output.',
-    valueNotes: ['Disable in production to reduce log volume.'],
-    impact: ['Affects log detail and runtime behavior.'],
-    notes: ['Debug mode can affect performance; not recommended for long-term use.'],
   },
   'settings.system.MAX_WORKERS': {
     title: 'Max Workers',

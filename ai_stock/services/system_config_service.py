@@ -97,6 +97,7 @@ class SystemConfigService:
         "LLM_USAGE_HMAC_SECRET",
     }
     _REMOVED_CONFIG_KEYS: Set[str] = {
+        "DEBUG",
         "AIHUBMIX_KEY",
         "SNAPSHOT_SOURCE_PRIORITY",
         "INDUSTRY_PROVIDER",
@@ -778,6 +779,16 @@ class SystemConfigService:
         for item in items:
             key = item["key"].upper()
             value = item["value"]
+            if key == "DEBUG":
+                issues.append(
+                    {
+                        "key": key,
+                        "code": "removed_system_setting",
+                        "message": "The debug mode setting has been removed.",
+                        "severity": "error",
+                    }
+                )
+                continue
             if key in {
                 "NOTIFICATION_DAILY_DIGEST_ENABLED",
                 "NOTIFICATION_SYSTEM_ERROR_CHANNELS",

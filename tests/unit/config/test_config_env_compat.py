@@ -28,13 +28,21 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
 
         self.assertFalse(hasattr(config, "agent_skill_dir"))
 
+    @patch("ai_stock.config.setup_env")
+    def test_removed_debug_setting_is_ignored(self, _mock_setup_env):
+        with patch.dict(os.environ, {"DEBUG": "true", "LOG_LEVEL": "INFO"}, clear=True):
+            config = Config._load_from_env()
+
+        self.assertFalse(hasattr(config, "debug"))
+        self.assertEqual(config.log_level, "INFO")
+
     def test_proxy_settings_in_dotenv_are_not_loaded_or_configured(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             env_path = Path(temp_dir) / ".env"
             env_path.write_text(
                 "HTTP_PROXY=http://legacy-proxy.example:8080\n"
                 "HTTPS_PROXY=http://legacy-proxy.example:8080\n"
-                "DEBUG=true\n",
+                "LOG_LEVEL=INFO\n",
                 encoding="utf-8",
             )
             with (
@@ -46,7 +54,7 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
                 self.assertNotIn("HTTPS_PROXY", os.environ)
                 self.assertNotIn("http_proxy", os.environ)
                 self.assertNotIn("https_proxy", os.environ)
-                self.assertEqual(os.environ["DEBUG"], "true")
+                self.assertEqual(os.environ["LOG_LEVEL"], "INFO")
                 config = Config._load_from_env()
 
         self.assertFalse(hasattr(config, "http_proxy"))

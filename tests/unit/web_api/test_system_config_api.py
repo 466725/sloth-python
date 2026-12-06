@@ -588,6 +588,34 @@ class SystemConfigApiTestCase(unittest.TestCase):
                     )
         self.assertEqual(self.env_path.read_text(encoding="utf-8"), content)
 
+    def test_removed_debug_setting_is_hidden_and_rejected(self) -> None:
+        content = "DEBUG=true\nLOG_LEVEL=INFO\n"
+        self._rewrite_env(content.rstrip())
+        schema_keys = {
+            field["key"]
+            for category in self.service.get_schema()["categories"]
+            for field in category["fields"]
+        }
+        self.assertNotIn("DEBUG", schema_keys)
+        self.assertIn("LOG_LEVEL", schema_keys)
+        for include_schema in (True, False):
+            payload = self.service.get_config(include_schema=include_schema)
+            keys = {item["key"] for item in payload["items"]}
+            self.assertNotIn("DEBUG", keys)
+            self.assertIn("LOG_LEVEL", keys)
+        version = self.manager.get_config_version()
+        items = [{"key": "DEBUG", "value": "false"}]
+        self.assertFalse(self.service.validate(items)["valid"])
+        with self.assertRaises(ConfigValidationError):
+            self.service.update(version, items, reload_now=False)
+        with self.assertRaises(ConfigValidationError):
+            self.service.import_env(config_version=version, content="DEBUG=false", reload_now=False)
+        self.assertEqual(self.env_path.read_text(encoding="utf-8"), content)
+        self.service.update(version, [{"key": "LOG_LEVEL", "value": "WARNING"}], reload_now=False)
+        self.assertEqual(
+            self.env_path.read_text(encoding="utf-8"), "DEBUG=true\nLOG_LEVEL=WARNING\n"
+        )
+
     def test_removed_agent_skill_directory_settings_are_hidden_and_rejected(self) -> None:
         content = "AGENT_SKILL_DIR=./my_skills\nAGENT_STRATEGY_DIR=./my_strategies\n"
         self._rewrite_env(content.rstrip())

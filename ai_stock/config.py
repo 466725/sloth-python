@@ -673,7 +673,6 @@ class Config:
 
     # === 系统配置 ===
     max_workers: int = 3  # 低并发防封禁
-    debug: bool = False
 
     # === 定时任务配置 ===
     schedule_enabled: bool = False  # 是否启用定时任务
@@ -1139,7 +1138,6 @@ class Config:
             max_workers=parse_env_int(
                 os.getenv("MAX_WORKERS"), 3, field_name="MAX_WORKERS", minimum=1
             ),
-            debug=os.getenv("DEBUG", "false").lower() == "true",
             config_validate_mode=os.getenv("CONFIG_VALIDATE_MODE", "warn").lower(),
             schedule_enabled=cls._resolve_env_value(
                 "SCHEDULE_ENABLED",
@@ -2020,7 +2018,6 @@ if __name__ == "__main__":
     print(f"自选股列表: {config.stock_list}")
     print(f"数据目录: {config.state_dir}")
     print(f"最大并发数: {config.max_workers}")
-    print(f"调试模式: {config.debug}")
 
     # 验证配置
     warnings = config.validate()

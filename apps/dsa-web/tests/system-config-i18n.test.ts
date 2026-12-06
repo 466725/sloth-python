@@ -48,7 +48,6 @@ const requiredLocalizedKeys = [
   'MARKET_REVIEW_REGION',
   'ANALYSIS_DELAY',
   'SAVE_CONTEXT_SNAPSHOT',
-  'DEBUG',
   'AGENT_DEEP_RESEARCH_BUDGET',
   'AGENT_DEEP_RESEARCH_TIMEOUT',
   'AGENT_EVENT_MONITOR_ENABLED',
@@ -112,6 +111,15 @@ describe('systemConfigI18n required key coverage', () => {
   it('does not provide help for the removed proxy setting', () => {
     expect(getSettingsHelpContent('settings.system.HTTP_PROXY', undefined, 'zh-CN')).toBeNull();
     expect(getSettingsHelpContent('settings.system.HTTP_PROXY', undefined, 'en')).toBeNull();
+  });
+
+  it('does not expose the removed debug mode setting', () => {
+    for (const language of ['zh-CN', 'en']) {
+      expect(getSettingsHelpContent('settings.system.DEBUG', undefined, language)).toBeNull();
+      expect(getSettingsHelpContent('settings.system.LOG_LEVEL', undefined, language)).not.toBeNull();
+    }
+    expect(getFieldTitleZh('DEBUG', 'DEBUG')).toBe('DEBUG');
+    expect(getFieldDescriptionZh('DEBUG', 'fallback')).toBe('fallback');
   });
 
   it('does not expose the removed custom strategy directory setting', () => {
