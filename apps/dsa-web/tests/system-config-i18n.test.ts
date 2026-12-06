@@ -47,7 +47,6 @@ const requiredLocalizedKeys = [
   'DAILY_MARKET_CONTEXT_ENABLED',
   'MARKET_REVIEW_REGION',
   'ANALYSIS_DELAY',
-  'SAVE_CONTEXT_SNAPSHOT',
   'AGENT_DEEP_RESEARCH_BUDGET',
   'AGENT_DEEP_RESEARCH_TIMEOUT',
   'AGENT_EVENT_MONITOR_ENABLED',
@@ -196,25 +195,15 @@ describe('systemConfigI18n option label localization', () => {
   });
 });
 
-describe('SAVE_CONTEXT_SNAPSHOT settings help contract', () => {
-  it('describes the persistence boundary without implying old records are changed', () => {
-    const help = getSettingsHelpContent(
-      'settings.system.SAVE_CONTEXT_SNAPSHOT',
-      undefined,
-      'zh-CN',
-    );
-    const text = [
-      help?.summary,
-      help?.usage,
-      ...(help?.valueNotes ?? []),
-      ...(help?.impact ?? []),
-      ...(help?.notes ?? []),
-    ].join('\n');
-
-    expect(text).toContain('新历史记录');
-    expect(text).toContain('不关闭当次 AnalysisContextPack 构建');
-    expect(text).toContain('不关闭 LLM Prompt');
-    expect(text).not.toContain('旧记录');
+describe('SAVE_CONTEXT_SNAPSHOT settings removal', () => {
+  it('does not expose the retired setting', () => {
+    for (const language of ['zh-CN', 'en']) {
+      expect(
+        getSettingsHelpContent('settings.system.SAVE_CONTEXT_SNAPSHOT', undefined, language),
+      ).toBeNull();
+    }
+    expect(getFieldTitleZh('SAVE_CONTEXT_SNAPSHOT', 'fallback')).toBe('fallback');
+    expect(getFieldDescriptionZh('SAVE_CONTEXT_SNAPSHOT', 'fallback')).toBe('fallback');
   });
 });
 

@@ -85,7 +85,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
             "workers": 1,
             "force_run": False,
             "single_notify": False,
-            "no_context_snapshot": False,
         }
         defaults.update(overrides)
         return SimpleNamespace(**defaults)
@@ -107,6 +106,12 @@ class MainScheduleModeTestCase(unittest.TestCase):
         }
         defaults.update(overrides)
         return _DummyConfig(**defaults)
+
+    def test_removed_snapshot_cli_flag_is_rejected(self) -> None:
+        with patch("sys.argv", ["main.py", "--no-context-snapshot"]):
+            with self.assertRaises(SystemExit) as exc:
+                main.parse_arguments()
+        self.assertEqual(exc.exception.code, 2)
 
     def test_start_api_server_fails_before_thread_when_port_is_busy(self) -> None:
         config = self._make_config(log_level="INFO")

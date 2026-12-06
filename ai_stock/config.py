@@ -657,9 +657,6 @@ class Config:
     database_url: str = field(default="", repr=False)
     state_dir: str = "./ai_stock/stock_data"
 
-    # 是否保存分析上下文快照（用于历史回溯）
-    save_context_snapshot: bool = True
-
     # === 回测配置 ===
     backtest_enabled: bool = True
     backtest_eval_window_days: int = 10
@@ -1112,7 +1109,6 @@ class Config:
             == "true",
             database_url=resolve_database_url(os.environ),
             state_dir=os.getenv("STATE_DIR", "./ai_stock/stock_data"),
-            save_context_snapshot=os.getenv("SAVE_CONTEXT_SNAPSHOT", "true").lower() == "true",
             backtest_enabled=os.getenv("BACKTEST_ENABLED", "true").lower() == "true",
             backtest_eval_window_days=parse_env_int(
                 os.getenv("BACKTEST_EVAL_WINDOW_DAYS"),

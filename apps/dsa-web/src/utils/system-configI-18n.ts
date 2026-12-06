@@ -104,7 +104,6 @@ const fieldTitleMap: Record<string, string> = {
   MARKET_REVIEW_REGION: '大盘复盘市场',
   MARKET_REVIEW_COLOR_SCHEME: '大盘复盘涨跌颜色',
   ANALYSIS_DELAY: '分析启动延迟（秒）',
-  SAVE_CONTEXT_SNAPSHOT: '保存分析上下文快照',
   SCHEDULE_TIME: '定时任务时间',
   LOG_DIR: '日志目录',
   LOG_LEVEL: '日志级别',
@@ -210,8 +209,6 @@ const fieldDescriptionMap: Record<string, string> = {
   MARKET_REVIEW_COLOR_SCHEME:
     '控制大盘复盘指数涨跌幅图标颜色：green_up 为绿涨红跌，red_up 为红涨绿跌。',
   ANALYSIS_DELAY: '启动任务前的延迟秒数，可用于等待依赖服务就绪。',
-  SAVE_CONTEXT_SNAPSHOT:
-    '控制是否持久化整份分析历史 context_snapshot；关闭后不会保存低敏输入概览、市场阶段摘要和增强上下文，但不影响当次分析的 pack 构建或 Prompt 摘要。',
   SCHEDULE_TIME: '每日定时任务执行时间，格式为 HH:MM。',
   LOG_DIR: '应用日志输出目录；需对运行用户或容器可写，修改后通常需要重启进程才完全生效。',
   LOG_LEVEL: '设置日志输出级别。',

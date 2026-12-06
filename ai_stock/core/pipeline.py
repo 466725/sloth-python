@@ -164,7 +164,6 @@ class StockAnalysisPipeline:
         query_id: Optional[str] = None,
         trace_id: Optional[str] = None,
         query_source: Optional[str] = None,
-        save_context_snapshot: Optional[bool] = None,
         progress_callback: Optional[Callable[[int, str], None]] = None,
         analysis_skills: Optional[List[str]] = None,
         analysis_phase: str = "auto",
@@ -183,11 +182,6 @@ class StockAnalysisPipeline:
         self.query_id = query_id
         self.trace_id = trace_id or query_id
         self.query_source = self._resolve_query_source(query_source)
-        self.save_context_snapshot = (
-            self.config.save_context_snapshot
-            if save_context_snapshot is None
-            else save_context_snapshot
-        )
         self.progress_callback = progress_callback
         self.analysis_skills = list(analysis_skills) if analysis_skills is not None else None
         self.analysis_phase = analysis_phase or "auto"
@@ -795,7 +789,7 @@ class StockAnalysisPipeline:
                         report_type=report_type.value,
                         news_content=news_context,
                         context_snapshot=context_snapshot,
-                        save_snapshot=self.save_context_snapshot,
+                        save_snapshot=True,
                     )
                     valid_saved_history_id = (
                         isinstance(saved_history_id, int)
@@ -1437,7 +1431,7 @@ class StockAnalysisPipeline:
                         report_type=report_type.value,
                         news_content=None,
                         context_snapshot=agent_context_snapshot,
-                        save_snapshot=self.save_context_snapshot,
+                        save_snapshot=True,
                     )
                     valid_saved_history_id = (
                         isinstance(saved_history_id, int)
@@ -2335,9 +2329,6 @@ class StockAnalysisPipeline:
         notification_run: Optional[Dict[str, Any]] = None,
     ) -> None:
         """Patch persisted history diagnostics with notification outcomes."""
-        if not getattr(self, "save_context_snapshot", True):
-            return
-
         db = getattr(self, "db", None)
         updater = getattr(db, "update_analysis_history_diagnostics", None)
         if not callable(updater):

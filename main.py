@@ -320,10 +320,6 @@ Examples:
         help="FastAPI service bind address (default: 0.0.0.0)",
     )
 
-    parser.add_argument(
-        "--no-context-snapshot", action="store_true", help="Do not save analysis context snapshots"
-    )
-
     # === Backtest ===
     parser.add_argument(
         "--backtest",
@@ -626,9 +622,6 @@ def run_full_analysis(
         )
 
         # Create the scheduler
-        save_context_snapshot = None
-        if getattr(args, "no_context_snapshot", False):
-            save_context_snapshot = False
         query_id = uuid.uuid4().hex
         market_review_region = (
             effective_region
@@ -659,7 +652,6 @@ def run_full_analysis(
             max_workers=args.workers,
             query_id=query_id,
             query_source="cli",
-            save_context_snapshot=save_context_snapshot,
             daily_market_context_enabled=should_use_daily_market_context,
             daily_market_context_allow_generate=should_use_daily_market_context,
         )

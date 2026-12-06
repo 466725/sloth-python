@@ -311,7 +311,7 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
         self.assertIsNone(artifacts_without_chip.chip_data)
 
     def test_legacy_pipeline_passes_market_phase_context_to_analyzer_only(self):
-        pipeline = _make_pipeline(agent_mode=False, save_context_snapshot=True)
+        pipeline = _make_pipeline(agent_mode=False, save_context_snapshot=False)
         phase_payload = _phase_payload()
         phase_context = SimpleNamespace(to_dict=MagicMock(return_value=phase_payload))
 
@@ -411,7 +411,7 @@ class PipelineMarketPhaseContextTestCase(unittest.TestCase):
         self.assertNotIn("analysis_context_pack_overview", save_kwargs["context_snapshot"])
 
     def test_agent_legacy_context_gets_runtime_key_but_history_snapshot_strips_it(self):
-        pipeline = _make_pipeline(agent_mode=True, save_context_snapshot=True)
+        pipeline = _make_pipeline(agent_mode=True, save_context_snapshot=False)
         pipeline._ensure_agent_history = MagicMock()
         phase_payload = _phase_payload()
 

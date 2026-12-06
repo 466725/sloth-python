@@ -36,6 +36,13 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertFalse(hasattr(config, "debug"))
         self.assertEqual(config.log_level, "INFO")
 
+    @patch("ai_stock.config.setup_env")
+    def test_removed_snapshot_setting_is_ignored(self, _mock_setup_env):
+        with patch.dict(os.environ, {"SAVE_CONTEXT_SNAPSHOT": "false"}, clear=True):
+            config = Config._load_from_env()
+
+        self.assertFalse(hasattr(config, "save_context_snapshot"))
+
     def test_proxy_settings_in_dotenv_are_not_loaded_or_configured(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             env_path = Path(temp_dir) / ".env"

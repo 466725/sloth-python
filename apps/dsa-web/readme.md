@@ -704,11 +704,11 @@ history snapshot. The separately rendered public overview may be stored at the
 top level of `analysis_history.context_snapshot` alongside existing diagnostic
 and analysis context data.
 
-`SAVE_CONTEXT_SNAPSHOT` defaults to `true`. Setting it to `false`, or using the
-CLI option `--no-context-snapshot`, stops saving the history context snapshot.
-It does **not** disable pack construction or prompt-summary generation for the
-current analysis. With snapshot persistence disabled, historical API responses
-may therefore lack the persisted overview and other snapshot-derived context.
+Successful analyses save the available context snapshot automatically, including
+enhanced context, market-phase summaries and diagnostics. The former
+`SAVE_CONTEXT_SNAPSHOT` setting no longer disables persistence, and
+`--no-context-snapshot` is no longer supported. Existing records are not changed.
+Snapshot storage remains subject to successful database writes.
 
 No database migration is required for the pack overview. Older snapshots without
 the overview or newer data-quality fields remain readable; absent values are

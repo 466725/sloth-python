@@ -170,7 +170,7 @@ class TestPipelineSingleStockNotify(unittest.TestCase):
         pipeline.analyze_stock = MagicMock(return_value=_make_result("600519"))
         pipeline.notifier = _TrackingNotifier()
         pipeline.db = MagicMock()
-        pipeline.save_context_snapshot = True
+        pipeline.save_context_snapshot = False
 
         pipeline.process_single_stock(
             code="600519",

@@ -98,6 +98,7 @@ class SystemConfigService:
     }
     _REMOVED_CONFIG_KEYS: Set[str] = {
         "DEBUG",
+        "SAVE_CONTEXT_SNAPSHOT",
         "AIHUBMIX_KEY",
         "SNAPSHOT_SOURCE_PRIORITY",
         "INDUSTRY_PROVIDER",
@@ -785,6 +786,16 @@ class SystemConfigService:
                         "key": key,
                         "code": "removed_system_setting",
                         "message": "The debug mode setting has been removed.",
+                        "severity": "error",
+                    }
+                )
+                continue
+            if key == "SAVE_CONTEXT_SNAPSHOT":
+                issues.append(
+                    {
+                        "key": key,
+                        "code": "removed_system_setting",
+                        "message": "Context snapshot persistence is always enabled.",
                         "severity": "error",
                     }
                 )
