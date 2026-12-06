@@ -27,11 +27,12 @@ except ModuleNotFoundError:
 try:
     from fastapi.testclient import TestClient
     from api.app import create_app
-    from api.v1.endpoints.history import get_history_detail, get_stock_bar
+    from api.v1.endpoints.history import get_history_detail, get_history_list, get_stock_bar
 except ModuleNotFoundError:
     TestClient = None
     create_app = None
     get_history_detail = None
+    get_history_list = None
     get_stock_bar = None
 
 from ai_stock.config import Config
@@ -115,6 +116,79 @@ def _market_phase_summary() -> dict:
         "analysis_intent": "auto",
         "warnings": ["partial_bar"],
     }
+
+
+@pytest.mark.parametrize("temperature", [0.0, 0.4, None])
+def test_report_history_exposes_recorded_model_temperature(temperature) -> None:
+    record = AnalysisHistory(
+        id=1,
+        query_id="metadata",
+        code="600519",
+        name="Stock",
+        report_type="detailed",
+        sentiment_score=50,
+        operation_advice="持有",
+        raw_result=json.dumps({"model_used": "old/model"}),
+        ai_model="openai/actual",
+        temperature=temperature,
+    )
+    db = MagicMock()
+    db.get_analysis_history_by_id.return_value = record
+    db.get_analysis_history_paginated.return_value = ([record], 1)
+
+    service = HistoryService(db)
+    detail = service._record_to_detail_dict(record)
+    item = service._record_to_list_item_dict(record)
+    assert (detail["model_used"], detail["temperature"]) == ("openai/actual", temperature)
+    assert (item["model_used"], item["temperature"]) == ("openai/actual", temperature)
+    if get_history_detail is not None:
+        response = get_history_detail("1", db_manager=db)
+        assert response.meta.model_used == "openai/actual"
+        assert response.meta.temperature == temperature
+    if get_history_list is not None:
+        response = get_history_list(
+            stock_code=None,
+            report_type=None,
+            start_date=None,
+            end_date=None,
+            page=1,
+            limit=20,
+            db_manager=db,
+        )
+        assert response.items[0].model_used == "openai/actual"
+        assert response.items[0].temperature == temperature
+
+
+def test_live_analysis_uses_matching_history_temperature() -> None:
+    from ai_stock.services.analysis_service import AnalysisService
+    from api.v1.endpoints.analysis import _build_analysis_report
+
+    service = AnalysisService.__new__(AnalysisService)
+    service.repo = MagicMock()
+    service.repo.get_by_query_id.return_value = SimpleNamespace(
+        ai_model="openai/actual", temperature=0.0
+    )
+    service._build_analysis_response = MagicMock(
+        return_value={
+            "report": {
+                "meta": {"model_used": "old/model", "report_language": "en"},
+                "summary": {},
+            }
+        }
+    )
+    result = SimpleNamespace(success=True, code="600519")
+    with (
+        patch("ai_stock.config.get_config"),
+        patch("ai_stock.core.pipeline.StockAnalysisPipeline") as pipeline,
+    ):
+        pipeline.return_value.process_single_stock.return_value = result
+        response = service.analyze_stock("600519", query_id="query")
+
+    service.repo.get_by_query_id.assert_called_once_with("query", code="600519")
+    assert response["report"]["meta"]["model_used"] == "openai/actual"
+    assert response["report"]["meta"]["temperature"] == 0.0
+    report = _build_analysis_report(response["report"], "query", "600519", "Stock")
+    assert (report.meta.model_used, report.meta.temperature) == ("openai/actual", 0.0)
 
 
 @pytest.mark.usefixtures("mysql_unittest")

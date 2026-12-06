@@ -111,6 +111,7 @@ class RunFlowSummary(BaseModel):
     )
     fallback_count: int = Field(0, ge=0, description="Fallback or retry transitions")
     model: Optional[str] = Field(None, description="Sanitized model name observed in diagnostics")
+    temperature: Optional[float] = Field(None, description="Recorded temperature for the model")
     data_source_count: int = Field(
         0, ge=0, description="Data source nodes represented in the graph"
     )

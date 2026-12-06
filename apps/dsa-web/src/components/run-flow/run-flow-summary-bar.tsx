@@ -72,7 +72,9 @@ export const RunFlowSummaryBar: React.FC<RunFlowSummaryBarProps> = ({ snapshot }
             ) : null}
             {snapshot.summary.model ? (
               <span className="home-accent-chip px-2 py-0.5">
-                {t('runFlow.summary.model')}: {compactText(snapshot.summary.model, 36)}
+                {t('runFlow.summary.model')}: {compactText(snapshot.summary.model, 36)} ·{' '}
+                {t('runFlow.temperature')}:{' '}
+                {snapshot.summary.temperature ?? t('runFlow.temperatureUnavailable')}
               </span>
             ) : null}
             <span className="home-accent-chip px-2 py-0.5">

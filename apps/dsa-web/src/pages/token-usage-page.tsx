@@ -91,6 +91,7 @@ const ModelUsageCard: React.FC<{
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="truncate text-base font-semibold text-foreground">{model.model}</h3>
+          <p className="mt-1 text-xs text-secondary-text">{t('usage.temperatureAggregate')}</p>
           <p className="mt-1 text-xs text-secondary-text">
             {t('usage.calls', { count: formatNumber(model.calls, language) })}
           </p>
@@ -352,6 +353,9 @@ const TokenUsagePage: React.FC = () => {
                             <td className="min-w-56 px-4 py-3">
                               <div className="max-w-[18rem] truncate font-medium text-foreground">
                                 {item.model}
+                              </div>
+                              <div className="text-xs text-secondary-text">
+                                {t('usage.temperatureUnrecorded')}
                               </div>
                               {item.stockCode ? (
                                 <div className="text-xs text-secondary-text">{item.stockCode}</div>

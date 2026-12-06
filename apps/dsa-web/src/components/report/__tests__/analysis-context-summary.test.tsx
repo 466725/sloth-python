@@ -219,6 +219,33 @@ describe('ReportSummary analysis context placement', () => {
     vi.clearAllMocks();
   });
 
+  it.each([
+    ['zh', 0, '分析模型: openai/example · 温度: 0'],
+    ['en', 0.3, 'Model: openai/example · Temperature: 0.3'],
+    ['en', null, 'Model: openai/example · Temperature: Not recorded or provider default'],
+  ] as const)('shows the recorded model temperature in %s', (language, temperature, expected) => {
+    const report: AnalysisReport = {
+      meta: {
+        queryId: 'q1',
+        stockCode: '600519',
+        stockName: 'Stock',
+        reportType: 'detailed',
+        reportLanguage: language,
+        createdAt: '2026-04-10T12:00:00',
+        modelUsed: 'openai/example',
+        temperature,
+      },
+      summary: {
+        analysisSummary: '',
+        operationAdvice: '',
+        trendPrediction: '',
+        sentimentScore: 0,
+      },
+    };
+    render(<ReportSummary data={report} />);
+    expect(screen.getByText(expected)).toBeInTheDocument();
+  });
+
   it('renders strategy and news before context, diagnostics and traceability', async () => {
     vi.mocked(historyApi.getNews).mockResolvedValue({
       total: 0,

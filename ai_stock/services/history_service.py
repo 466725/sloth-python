@@ -292,7 +292,9 @@ class HistoryService:
 
     def _record_to_list_item_dict(self, record) -> Dict[str, Any]:
         raw_result = parse_json_field(getattr(record, "raw_result", None))
-        model_used = raw_result.get("model_used") if isinstance(raw_result, dict) else None
+        model_used = getattr(record, "ai_model", None) or (
+            raw_result.get("model_used") if isinstance(raw_result, dict) else None
+        )
         display_code = self._display_stock_code(record.code)
         market_fields = self._extract_history_market_fields(
             getattr(record, "context_snapshot", None)
@@ -316,6 +318,7 @@ class HistoryService:
             "action": action_fields["action"],
             "action_label": action_fields["action_label"],
             "model_used": normalize_model_used(model_used),
+            "temperature": getattr(record, "temperature", None),
             "created_at": record.created_at.isoformat() if record.created_at else None,
             "market_phase_summary": market_phase_summary,
             **market_fields,
@@ -544,7 +547,9 @@ class HistoryService:
         """
         raw_result = parse_json_field(record.raw_result)
 
-        model_used = (raw_result or {}).get("model_used") if isinstance(raw_result, dict) else None
+        model_used = getattr(record, "ai_model", None) or (
+            raw_result.get("model_used") if isinstance(raw_result, dict) else None
+        )
         model_used = normalize_model_used(model_used)
         sniper_points = self._get_display_sniper_points(record, raw_result)
 
@@ -571,6 +576,7 @@ class HistoryService:
             "report_type": record.report_type,
             "created_at": record.created_at.isoformat() if record.created_at else None,
             "model_used": model_used,
+            "temperature": getattr(record, "temperature", None),
             "analysis_summary": market_review_content or record.analysis_summary,
             "operation_advice": record.operation_advice,
             "action": action_fields["action"],

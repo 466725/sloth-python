@@ -1050,7 +1050,8 @@ def get_analysis_status(task_id: str) -> TaskStatus:
                 )
 
             model_used = normalize_model_used(
-                (raw_result or {}).get("model_used") if isinstance(raw_result, dict) else None
+                getattr(record, "ai_model", None)
+                or ((raw_result or {}).get("model_used") if isinstance(raw_result, dict) else None)
             )
             report_language = normalize_report_language(
                 (raw_result or {}).get("report_language") if isinstance(raw_result, dict) else None
@@ -1126,6 +1127,7 @@ def get_analysis_status(task_id: str) -> TaskStatus:
                     report_language=report_language,
                     created_at=record.created_at.isoformat() if record.created_at else None,
                     model_used=model_used,
+                    temperature=getattr(record, "temperature", None),
                     current_price=current_price,
                     change_pct=change_pct,
                     market_phase_summary=market_phase_summary,
@@ -1292,6 +1294,7 @@ def _build_analysis_report(
         current_price=current_price,
         change_pct=change_pct,
         model_used=normalize_model_used(meta_data.get("model_used")),
+        temperature=meta_data.get("temperature"),
         market_phase_summary=market_phase_summary,
     )
 

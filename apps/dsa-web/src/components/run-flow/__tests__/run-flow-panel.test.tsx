@@ -240,6 +240,19 @@ describe('RunFlowPanel', () => {
     vi.clearAllMocks();
   });
 
+  it('displays the recorded model temperature in the summary and graph', async () => {
+    vi.mocked(analysisApi.getTaskFlow).mockResolvedValue({
+      ...snapshot,
+      summary: { ...snapshot.summary, temperature: 0 },
+      nodes: snapshot.nodes.map((node) =>
+        node.kind === 'model' ? { ...node, metadata: { temperature: 0 } } : node,
+      ),
+    });
+    render(<RunFlowPanel source={{ type: 'task', taskId: 'task-1' }} />);
+    expect(await screen.findByText('模型: DeepSeek · 温度: 0')).toBeInTheDocument();
+    expect(screen.getByTestId('run-flow-node-llm')).toHaveTextContent('DeepSeek · 温度: 0');
+  });
+
   it('renders loading state while the snapshot request is pending', () => {
     vi.mocked(analysisApi.getTaskFlow).mockReturnValue(new Promise(() => undefined));
 

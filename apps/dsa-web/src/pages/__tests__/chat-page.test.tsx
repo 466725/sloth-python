@@ -107,7 +107,7 @@ vi.mock('../../api/agent', () => ({
   },
 }));
 
-vi.mock('../../api/systemConfig', () => ({
+vi.mock('../../api/system-config', () => ({
   systemConfigApi: {
     getConfig: mockGetSystemConfig,
     update: mockUpdateSystemConfig,
@@ -117,7 +117,7 @@ vi.mock('../../api/systemConfig', () => ({
   },
 }));
 
-vi.mock('../../utils/chatExport', () => ({
+vi.mock('../../utils/chat-export', () => ({
   downloadSession: mockDownloadSession,
   formatSessionAsMarkdown: mockFormatSessionAsMarkdown,
 }));
@@ -128,7 +128,7 @@ vi.mock('../../api/history', () => ({
   },
 }));
 
-vi.mock('../../stores/agentChatStore', () => {
+vi.mock('../../stores/agent-chat-store', () => {
   const useAgentChatStore = (selector?: (state: typeof mockStoreState) => unknown) =>
     typeof selector === 'function' ? selector(mockStoreState) : mockStoreState;
 
@@ -228,12 +228,14 @@ describe('ChatPage', () => {
       await screen.findByText('AI model: openai/example · Temperature: 0'),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('AI model: openai/gpt-5 · Temperature: Provider default'),
+      screen.getByText('AI model: openai/gpt-5 · Temperature: Not recorded or provider default'),
     ).toBeInTheDocument();
     expect(screen.getAllByText(/AI model:/)).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: 'Chinese' }));
     expect(screen.getByText('AI 模型: openai/example · 温度: 0')).toBeInTheDocument();
-    expect(screen.getByText('AI 模型: openai/gpt-5 · 温度: 服务商默认')).toBeInTheDocument();
+    expect(
+      screen.getByText('AI 模型: openai/gpt-5 · 温度: 未记录或服务商默认'),
+    ).toBeInTheDocument();
   });
 
   it('renders the empty Ask interface and built-in strategies in persisted English', async () => {

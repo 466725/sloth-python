@@ -322,6 +322,18 @@ def build_history_run_flow_snapshot(
         _append_edge(edges, "context_pack", "llm", "data", "unknown", label="生成")
         last_analysis_node = "llm"
 
+    recorded_model = normalize_model_used(getattr(record, "ai_model", None))
+    last_model_node = nodes[last_analysis_node]
+    if (
+        recorded_model
+        and last_model_node.get("provider") == recorded_model
+        and last_model_node.get("status") in {"success", "fallback"}
+    ):
+        last_model_node["metadata"]["temperature"] = getattr(record, "temperature", None)
+        for event in events:
+            if event.get("node_id") == last_analysis_node and event.get("type") == "llm_run":
+                event["metadata"]["temperature"] = getattr(record, "temperature", None)
+
     last_artifact_node = _append_history_runs(
         nodes,
         edges,
@@ -370,6 +382,8 @@ def build_history_run_flow_snapshot(
         summary["model"] = _safe_text(
             normalize_model_used(raw.get("model_used")) if raw else None, max_length=120
         )
+    if recorded_model and summary.get("model") == recorded_model:
+        summary["temperature"] = getattr(record, "temperature", None)
 
     return RunFlowSnapshot.model_validate(
         {

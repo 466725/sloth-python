@@ -79,6 +79,17 @@ const formatModelName = (
   return parts[parts.length - 1] || model;
 };
 
+const formatModelWithTemperature = (
+  model: string | undefined,
+  temperature: number | null | undefined,
+  t: (key: UiTextKey, params?: Record<string, string | number>) => string,
+): string => {
+  const name = formatModelName(model, t);
+  return model?.trim()
+    ? `${name} · ${t('stockTrend.temperature')}: ${temperature ?? t('stockTrend.temperatureUnavailable')}`
+    : name;
+};
+
 type AdviceSource = Pick<
   HistoryItem,
   'operationAdvice' | 'trendPrediction' | 'action' | 'actionLabel'
@@ -117,8 +128,10 @@ const summarizeView = (
     .filter((score): score is number => typeof score === 'number' && Number.isFinite(score));
   const current = items.find((item) => item.id === currentId) || items[0];
   const models = new Map<string, number>();
+  const modelNames = new Set<string>();
   items.forEach((item) => {
-    const model = formatModelName(item.modelUsed, t);
+    modelNames.add(formatModelName(item.modelUsed, t));
+    const model = formatModelWithTemperature(item.modelUsed, item.temperature, t);
     models.set(model, (models.get(model) || 0) + 1);
   });
 
@@ -126,7 +139,9 @@ const summarizeView = (
     ? scores.reduce((sum, score) => sum + score, 0) / scores.length
     : undefined;
   const modelEntries = Array.from(models.entries()).sort((a, b) => b[1] - a[1]);
-  const currentModel = formatModelName(current?.modelUsed || report.meta.modelUsed, t);
+  const currentModel = current?.modelUsed
+    ? formatModelWithTemperature(current.modelUsed, current.temperature, t)
+    : formatModelWithTemperature(report.meta.modelUsed, report.meta.temperature, t);
 
   return {
     currentScore: current?.sentimentScore ?? report.summary.sentimentScore,
@@ -148,7 +163,7 @@ const summarizeView = (
         .map(([model, count]) => `${model} ${t('stockTrend.modelCountSuffix', { count })}`)
         .join(' / ') || t('stockTrend.neverRecorded'),
     currentModel,
-    modelCount: modelEntries.length,
+    modelCount: modelNames.size,
   };
 };
 
@@ -160,7 +175,7 @@ const MetricCard: React.FC<{
 }> = ({ label, value, hint, title }) => (
   <div className="rounded-xl border border-border/70 bg-background/45 px-4 py-3">
     <p className="text-xs text-secondary-text">{label}</p>
-    <p className="mt-1 truncate text-lg font-semibold text-foreground" title={title}>
+    <p className="mt-1 break-words text-lg font-semibold text-foreground" title={title}>
       {value}
     </p>
     {hint ? <p className="mt-1 text-xs text-muted-text">{hint}</p> : null}
@@ -431,10 +446,14 @@ export const StockHistoryTrendDrawer: React.FC<StockHistoryTrendDrawerProps> = (
                           {isPresent(item.turnoverRate) ? '%' : ''}
                         </td>
                         <td
-                          className="truncate px-3 py-3 text-secondary-text"
-                          title={item.modelUsed || t('stockTrend.noModelTitle')}
+                          className="break-words px-3 py-3 text-secondary-text"
+                          title={
+                            item.modelUsed
+                              ? `${item.modelUsed} · ${t('stockTrend.temperature')}: ${item.temperature ?? t('stockTrend.temperatureUnavailable')}`
+                              : t('stockTrend.noModelTitle')
+                          }
                         >
-                          {formatModelName(item.modelUsed, t)}
+                          {formatModelWithTemperature(item.modelUsed, item.temperature, t)}
                         </td>
                         <td className="px-3 py-3">
                           <button

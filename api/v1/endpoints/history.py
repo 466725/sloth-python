@@ -140,6 +140,7 @@ def get_history_list(
                 volume_ratio=item.get("volume_ratio"),
                 turnover_rate=item.get("turnover_rate"),
                 model_used=item.get("model_used"),
+                temperature=item.get("temperature"),
                 created_at=item.get("created_at"),
                 market_phase_summary=item.get("market_phase_summary"),
             )
@@ -414,6 +415,7 @@ def get_history_detail(
             current_price=current_price,
             change_pct=change_pct,
             model_used=normalize_model_used(result.get("model_used")),
+            temperature=result.get("temperature"),
             market_phase_summary=market_phase_summary,
         )
 

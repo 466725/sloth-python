@@ -234,6 +234,7 @@ function reportToHistoryItem(report: AnalysisReport): HistoryItem | null {
     currentPrice: report.meta.currentPrice,
     changePct: report.meta.changePct,
     modelUsed: report.meta.modelUsed,
+    temperature: report.meta.temperature,
     createdAt: report.meta.createdAt,
   };
 }

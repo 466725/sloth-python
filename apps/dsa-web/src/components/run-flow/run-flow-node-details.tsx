@@ -154,6 +154,14 @@ export const RunFlowNodeDetails: React.FC<RunFlowNodeDetailsProps> = ({
   const addProviderRow = () => {
     if (node.provider) {
       detailRows.push([t('runFlow.nodeDetails.provider'), node.provider]);
+      if (node.kind === 'model') {
+        detailRows.push([
+          t('runFlow.temperature'),
+          typeof node.metadata?.temperature === 'number'
+            ? String(node.metadata.temperature)
+            : t('runFlow.temperatureUnavailable'),
+        ]);
+      }
     }
   };
   const addDurationRow = () => {

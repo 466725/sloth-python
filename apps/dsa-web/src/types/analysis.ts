@@ -78,6 +78,7 @@ export interface ReportMeta {
   currentPrice?: number;
   changePct?: number;
   modelUsed?: string; // Display-only model snapshot from persisted history; not used for runtime model selection
+  temperature?: number | null;
   marketPhaseSummary?: MarketPhaseSummary | null;
 }
 
@@ -409,6 +410,7 @@ export interface HistoryItem {
   volumeRatio?: number;
   turnoverRate?: number;
   modelUsed?: string; // Display-only model snapshot from persisted history; runtime provider/model/base URL still come from analyzer configuration
+  temperature?: number | null;
   marketPhaseSummary?: MarketPhaseSummary | null;
   createdAt: string;
 }

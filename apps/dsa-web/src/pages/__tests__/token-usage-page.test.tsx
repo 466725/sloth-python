@@ -108,6 +108,8 @@ describe('TokenUsagePage', () => {
     expect(screen.getByRole('main')).toHaveClass('max-w-6xl');
     expect(await screen.findByText('400')).toBeInTheDocument();
     expect(screen.getAllByText('openai/gpt-test')).toHaveLength(2);
+    expect(screen.getAllByText('温度：因调用而异；用量记录未保存温度')).toHaveLength(2);
+    expect(screen.getByText('温度：用量记录未保存')).toBeInTheDocument();
     expect(screen.getAllByText('个股分析')).toHaveLength(2);
     expect(screen.getByText(/600519/)).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith('/api/v1/usage/dashboard', {
@@ -124,6 +126,10 @@ describe('TokenUsagePage', () => {
     expect(screen.queryByText('Usage', { exact: true })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Today' })).toBeInTheDocument();
     expect(screen.getAllByText('Stock analysis')).toHaveLength(2);
+    expect(
+      screen.getAllByText('Temperature: varies by call; not recorded in usage logs'),
+    ).toHaveLength(2);
+    expect(screen.getByText('Temperature: not recorded in usage logs')).toBeInTheDocument();
     expect(screen.getByText('Latest 50 LLM token audit records.')).toBeInTheDocument();
     expect(screen.queryByText('Token 用量监控')).not.toBeInTheDocument();
   });

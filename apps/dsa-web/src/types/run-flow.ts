@@ -68,6 +68,7 @@ export interface RunFlowSummary {
   failedAttempts: number;
   fallbackCount: number;
   model?: string | null;
+  temperature?: number | null;
   dataSourceCount: number;
   eventCount: number;
 }

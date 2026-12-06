@@ -508,6 +508,11 @@ are unchanged.
 When `REPORT_SHOW_LLM_MODEL` is enabled, report footers also show the current
 configured LLM temperature. Some models use the provider's default temperature
 instead, and the current value may differ from that used for an older analysis.
+The Web report and history show the temperature recorded for the actual model
+call instead. Older reports and calls using a provider default may not have a
+recorded value; the Web UI marks those cases as unavailable.
+Token usage logs do not record temperature; model totals can include calls
+made at different temperatures.
 
 For inline-image emails, set `MARKDOWN_TO_IMAGE_CHANNELS=email` and install the
 conversion tool required by `MD2IMG_ENGINE`. Conversion failures fall back to the

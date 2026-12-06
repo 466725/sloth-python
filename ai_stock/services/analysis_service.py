@@ -140,7 +140,13 @@ class AnalysisService:
                 return None
 
             # 构建响应
-            return self._build_analysis_response(result, query_id, report_type=rt.value)
+            response = self._build_analysis_response(result, query_id, report_type=rt.value)
+            record = self.repo.get_by_query_id(query_id, code=result.code)
+            if record is not None:
+                meta = response["report"]["meta"]
+                meta["model_used"] = getattr(record, "ai_model", None) or meta["model_used"]
+                meta["temperature"] = getattr(record, "temperature", None)
+            return response
 
         except Exception as e:
             self.last_error = str(e)

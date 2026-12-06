@@ -34,18 +34,24 @@ class AnalysisRepository:
         """
         self.db = db_manager or DatabaseManager.get_instance()
 
-    def get_by_query_id(self, query_id: str) -> Optional[AnalysisHistory]:
+    def get_by_query_id(
+        self, query_id: str, *, code: Optional[str] = None
+    ) -> Optional[AnalysisHistory]:
         """
         根据 query_id 获取分析记录
 
         Args:
             query_id: 查询 ID
+            code: 可选股票代码，用于区分同一查询中的不同股票
 
         Returns:
             AnalysisHistory 对象，不存在返回 None
         """
         try:
-            records = self.db.get_analysis_history(query_id=query_id, limit=1)
+            if code is None:
+                records = self.db.get_analysis_history(query_id=query_id, limit=1)
+            else:
+                records = self.db.get_analysis_history(query_id=query_id, code=code, limit=1)
             return records[0] if records else None
         except Exception as e:
             logger.error(f"查询分析记录失败: {e}")

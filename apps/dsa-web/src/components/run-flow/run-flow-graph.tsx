@@ -875,8 +875,28 @@ export const RunFlowGraph: React.FC<RunFlowGraphProps> = ({
                         {node.label}
                       </span>
                       {node.provider ? (
-                        <span className="mt-0.5 block max-w-full truncate text-xs text-muted-text">
-                          {node.provider}
+                        <span
+                          className="mt-0.5 flex max-w-full min-w-0 text-xs text-muted-text"
+                          title={
+                            node.kind === 'model'
+                              ? `${node.provider} · ${t('runFlow.temperature')}: ${
+                                  typeof node.metadata?.temperature === 'number'
+                                    ? node.metadata.temperature
+                                    : t('runFlow.temperatureUnavailable')
+                                }`
+                              : node.provider
+                          }
+                        >
+                          <span className="min-w-0 truncate">{node.provider}</span>
+                          {node.kind === 'model' && (
+                            <span className="shrink-0">
+                              {' · '}
+                              {t('runFlow.temperature')}:{' '}
+                              {typeof node.metadata?.temperature === 'number'
+                                ? node.metadata.temperature
+                                : '—'}
+                            </span>
+                          )}
                         </span>
                       ) : null}
                     </span>

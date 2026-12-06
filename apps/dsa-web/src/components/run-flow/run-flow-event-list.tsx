@@ -145,6 +145,14 @@ export const RunFlowEventList: React.FC<RunFlowEventListProps> = ({
                 {event.message ? (
                   <p className="mt-1 text-xs leading-5 text-secondary-text">{event.message}</p>
                 ) : null}
+                {event.type === 'llm_run' && event.metadata?.model ? (
+                  <p className="mt-1 text-xs text-secondary-text">
+                    {t('runFlow.temperature')}:{' '}
+                    {typeof event.metadata.temperature === 'number'
+                      ? event.metadata.temperature
+                      : t('runFlow.temperatureUnavailable')}
+                  </p>
+                ) : null}
                 {metadata.length > 0 ? (
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {metadata.map(([key, value]) => (

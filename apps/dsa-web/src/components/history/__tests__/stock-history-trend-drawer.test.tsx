@@ -44,6 +44,30 @@ describe('StockHistoryTrendDrawer', () => {
     window.localStorage.clear();
   });
 
+  it('shows each model with its own temperature, including unavailable values', () => {
+    render(
+      <StockHistoryTrendDrawer
+        report={report}
+        items={[
+          { ...items[0], modelUsed: 'openai/example', temperature: 0 },
+          { ...items[0], id: 2, modelUsed: 'openai/example', temperature: null },
+        ]}
+        total={2}
+        hasMore={false}
+        isLoading={false}
+        isLoadingMore={false}
+        filters={{ range: 'all', model: 'all', sort: 'desc' }}
+        onClose={vi.fn()}
+        onRangeChange={vi.fn()}
+        onLoadMore={vi.fn()}
+        onSelectRecord={vi.fn()}
+        onRetry={vi.fn()}
+      />,
+    );
+    expect(screen.getAllByText('example · 温度: 0').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('example · 温度: 未记录或服务商默认')).toBeInTheDocument();
+  });
+
   it('resets the selected history row when the current report changes', () => {
     const historyItems = [items[0], { ...items[0], id: 2, queryId: 'q-2' }];
     const props = {

@@ -42,6 +42,9 @@ class HistoryItem(BaseModel):
         None,
         description="分析历史记录中的模型快照，仅用于展示历史元数据；不参与模型配置或运行时路由决策",
     )
+    temperature: Optional[float] = Field(
+        None, description="实际发送的 LLM 温度；未记录或使用服务商默认值时为空"
+    )
     market_phase_summary: Optional[MarketPhaseSummary] = Field(
         None,
         description="本次分析市场阶段低敏摘要",
@@ -133,6 +136,9 @@ class ReportMeta(BaseModel):
     model_used: Optional[str] = Field(
         None,
         description="历史报告元数据中的模型快照，仅用于展示，不影响 Provider/Model/Base URL 运行时路由",
+    )
+    temperature: Optional[float] = Field(
+        None, description="实际发送的 LLM 温度；未记录或使用服务商默认值时为空"
     )
     market_phase_summary: Optional[MarketPhaseSummary] = Field(
         None,

@@ -722,6 +722,23 @@ class RunFlowTestCase(unittest.TestCase):
         self.assertIn("history_run", {event.type for event in snapshot.events})
         self.assertIn("notification_run", {event.type for event in snapshot.events})
 
+    def test_history_flow_pairs_temperature_with_the_matching_successful_model(self) -> None:
+        record = _history_record(context_snapshot={"diagnostics": _diagnostics()})
+        record.ai_model = "deepseek-chat"
+        record.temperature = 0.0
+        snapshot = build_history_run_flow_snapshot(record)
+        self.assertEqual(snapshot.summary.temperature, 0.0)
+        node = next(node for node in snapshot.nodes if node.kind == "model")
+        self.assertEqual(node.metadata["temperature"], 0.0)
+        event = next(event for event in snapshot.events if event.type == "llm_run")
+        self.assertEqual(event.metadata["temperature"], 0.0)
+
+        record.ai_model = "different-model"
+        snapshot = build_history_run_flow_snapshot(record)
+        self.assertIsNone(snapshot.summary.temperature)
+        node = next(node for node in snapshot.nodes if node.kind == "model")
+        self.assertNotIn("temperature", node.metadata)
+
     def test_provider_fallback_maps_to_nodes_edges_and_warning_events(self) -> None:
         context_snapshot = {
             "diagnostics": _diagnostics(with_fallback=True),
