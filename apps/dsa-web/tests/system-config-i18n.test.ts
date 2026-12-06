@@ -122,6 +122,18 @@ describe('systemConfigI18n required key coverage', () => {
     expect(getFieldDescriptionZh('DEBUG', 'fallback')).toBe('fallback');
   });
 
+  it('does not expose the strategy auto-weight setting', () => {
+    for (const language of ['zh-CN', 'en']) {
+      expect(
+        getSettingsHelpContent('settings.agent.AGENT_SKILL_AUTOWEIGHT', undefined, language),
+      ).toBeNull();
+    }
+    expect(getFieldTitleZh('AGENT_SKILL_AUTOWEIGHT', 'AGENT_SKILL_AUTOWEIGHT')).toBe(
+      'AGENT_SKILL_AUTOWEIGHT',
+    );
+    expect(getFieldDescriptionZh('AGENT_SKILL_AUTOWEIGHT', 'fallback')).toBe('fallback');
+  });
+
   it('does not expose the agent memory setting', () => {
     for (const language of ['zh-CN', 'en']) {
       expect(

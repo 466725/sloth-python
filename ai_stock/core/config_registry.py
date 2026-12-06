@@ -2107,32 +2107,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         ],
         "warning_codes": [],
     },
-    "AGENT_SKILL_AUTOWEIGHT": {
-        "title": "Auto-Weight Strategies",
-        "description": "Automatically weight strategy-skill opinions by their historical backtest performance.",
-        "category": "agent",
-        "data_type": "boolean",
-        "ui_control": "switch",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "true",
-        "options": [],
-        "validation": {},
-        "display_order": 67,
-        "help_key": "settings.agent.AGENT_SKILL_AUTOWEIGHT",
-        "examples": [
-            "AGENT_SKILL_AUTOWEIGHT=true",
-            "AGENT_SKILL_AUTOWEIGHT=false",
-        ],
-        "docs": [
-            {
-                "label": "完整指南：Agent 配置",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#环境变量完整列表",
-            },
-        ],
-        "warning_codes": [],
-    },
     "AGENT_SKILL_ROUTING": {
         "title": "Strategy Routing",
         "description": "Strategy-skill selection mode. 'auto' detects market regime and picks relevant skills; 'manual' uses AGENT_SKILLS list only.",

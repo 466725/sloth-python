@@ -391,14 +391,6 @@ const settingsHelpZhCN: SettingsHelpMap = {
     impact: ['影响 Deep Research 功能的深度和耗时。'],
     notes: ['Deep Research 在 Agent 模式下可用。'],
   },
-  'settings.agent.AGENT_SKILL_AUTOWEIGHT': {
-    title: '策略自动权重',
-    summary: '根据历史回测表现自动调整策略权重。',
-    usage: '开启后，系统按各策略的历史回测准确率加权综合信号。',
-    valueNotes: ['依赖回测数据；回测记录不足时可能无法有效加权。'],
-    impact: ['影响多策略综合时的信号权重分配。'],
-    notes: ['需要先开启回测功能并积累足够的回测数据。'],
-  },
   'settings.agent.AGENT_SKILL_ROUTING': {
     title: '策略路由模式',
     summary: '控制策略选择方式。',
@@ -452,7 +444,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
     summary: '启用或关闭历史分析回测功能。',
     usage: '开启后，系统会定期将历史分析结果与后续实际走势对比，评估策略准确率。',
     valueNotes: [
-      '回测数据用于策略自动权重（AGENT_SKILL_AUTOWEIGHT）和记忆校准。',
+      '回测数据用于策略自动权重和记忆校准。',
       '关闭回测不影响已有回测记录，但会停止新回测评估。',
     ],
     impact: ['影响策略权重校准、记忆校准和回测报告生成。'],
@@ -1011,15 +1003,6 @@ const settingsHelpEnUS: SettingsHelpMap = {
     impact: ['Affects Deep Research depth and duration.'],
     notes: ['Deep Research is available in Agent mode.'],
   },
-  'settings.agent.AGENT_SKILL_AUTOWEIGHT': {
-    title: 'Auto-Weight Strategies',
-    summary: 'Automatically weights strategy opinions by their historical backtest performance.',
-    usage:
-      'When enabled, strategies with higher historical accuracy receive more weight in signal aggregation.',
-    valueNotes: ['Depends on backtest data; insufficient records may prevent effective weighting.'],
-    impact: ['Affects signal weight distribution when multiple strategies contribute.'],
-    notes: ['Requires the backtest feature to be enabled with sufficient historical data.'],
-  },
   'settings.agent.AGENT_SKILL_ROUTING': {
     title: 'Strategy Routing Mode',
     summary: 'Controls how strategies are selected.',
@@ -1082,7 +1065,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
     usage:
       'When enabled, the system periodically compares past analysis results with subsequent actual price movements to evaluate strategy accuracy.',
     valueNotes: [
-      'Backtest data feeds into strategy auto-weighting (AGENT_SKILL_AUTOWEIGHT) and memory calibration.',
+      'Backtest data feeds into strategy auto-weighting and memory calibration.',
       'Disabling backtest stops new evaluations but preserves existing records.',
     ],
     impact: [

@@ -237,7 +237,6 @@ class AgentMemory:
     def compute_skill_weights(
         self,
         skill_ids: List[str],
-        use_backtest: bool = True,
     ) -> Dict[str, float]:
         """Compute normalized weights for a set of skills.
 
@@ -247,9 +246,6 @@ class AgentMemory:
         Returns:
             Dict mapping skill_id → weight (normalized so mean ≈ 1.0)
         """
-        if not use_backtest:
-            return {sid: 1.0 for sid in skill_ids}
-
         raw_weights: Dict[str, float] = {}
         for sid in skill_ids:
             perf = self.get_skill_performance(sid)
@@ -270,10 +266,9 @@ class AgentMemory:
     def compute_strategy_weights(
         self,
         strategy_ids: List[str],
-        use_backtest: bool = True,
     ) -> Dict[str, float]:
         """Compatibility wrapper for legacy strategy-based callers."""
-        return self.compute_skill_weights(strategy_ids, use_backtest=use_backtest)
+        return self.compute_skill_weights(strategy_ids)
 
     # -----------------------------------------------------------------
     # Internal

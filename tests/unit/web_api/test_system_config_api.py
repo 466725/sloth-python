@@ -704,6 +704,38 @@ class SystemConfigApiTestCase(unittest.TestCase):
             "AGENT_MEMORY_ENABLED=false\nLOG_LEVEL=WARNING\n",
         )
 
+    def test_strategy_autoweight_settings_are_hidden_and_rejected(self) -> None:
+        content = "AGENT_SKILL_AUTOWEIGHT=false\nAGENT_STRATEGY_AUTOWEIGHT=false\nLOG_LEVEL=INFO\n"
+        self._rewrite_env(content.rstrip())
+        keys = {"AGENT_SKILL_AUTOWEIGHT", "AGENT_STRATEGY_AUTOWEIGHT"}
+        schema_keys = {
+            field["key"]
+            for category in self.service.get_schema()["categories"]
+            for field in category["fields"]
+        }
+        self.assertTrue(keys.isdisjoint(schema_keys))
+        for include_schema in (True, False):
+            items = self.service.get_config(include_schema=include_schema)["items"]
+            self.assertTrue(keys.isdisjoint(item["key"] for item in items))
+        version = self.manager.get_config_version()
+        for key in keys:
+            with self.subTest(key=key):
+                items = [{"key": key, "value": "false"}]
+                validation = self.service.validate(items)
+                self.assertFalse(validation["valid"])
+                self.assertEqual(validation["issues"][0]["code"], "removed_system_setting")
+                with self.assertRaises(ConfigValidationError):
+                    self.service.update(version, items, reload_now=False)
+                with self.assertRaises(ConfigValidationError):
+                    self.service.import_env(
+                        config_version=version, content=f"{key}=false", reload_now=False
+                    )
+        self.assertEqual(self.env_path.read_text(encoding="utf-8"), content)
+        self.service.update(version, [{"key": "LOG_LEVEL", "value": "WARNING"}], reload_now=False)
+        self.assertEqual(
+            self.env_path.read_text(encoding="utf-8"), content.replace("INFO", "WARNING")
+        )
+
     def test_removed_debug_setting_is_hidden_and_rejected(self) -> None:
         content = "DEBUG=true\nLOG_LEVEL=INFO\n"
         self._rewrite_env(content.rstrip())

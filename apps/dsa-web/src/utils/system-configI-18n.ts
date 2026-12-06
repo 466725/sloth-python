@@ -116,7 +116,6 @@ const fieldTitleMap: Record<string, string> = {
   AGENT_ORCHESTRATOR_MODE: '编排模式',
   AGENT_ORCHESTRATOR_TIMEOUT_S: 'Agent 超时（秒）',
   AGENT_RISK_OVERRIDE: '风控 Agent 否决',
-  AGENT_SKILL_AUTOWEIGHT: '策略自动加权',
   AGENT_SKILL_ROUTING: '策略路由模式',
   AGENT_DEEP_RESEARCH_BUDGET: 'Deep Research 预算',
   AGENT_DEEP_RESEARCH_TIMEOUT: 'Deep Research 超时（秒）',
@@ -225,7 +224,6 @@ const fieldDescriptionMap: Record<string, string> = {
   AGENT_ORCHESTRATOR_TIMEOUT_S:
     'Agent 执行总超时预算（秒）。single-agent 用作整体 ReAct 循环预算，multi-agent 用作协作编排预算；0 表示不限制。',
   AGENT_RISK_OVERRIDE: '允许风控 Agent 在发现关键风险时否决买入信号。',
-  AGENT_SKILL_AUTOWEIGHT: '根据回测表现自动调整策略权重。',
   AGENT_SKILL_ROUTING: '策略选择方式。auto 按市场状态自动选择，manual 使用 AGENT_SKILLS 列表。',
   AGENT_DEEP_RESEARCH_BUDGET: 'Deep Research 预算上限，用于限制深度调研阶段的资源消耗。',
   AGENT_DEEP_RESEARCH_TIMEOUT: 'Deep Research 超时秒数，超过后自动结束深度调研。',

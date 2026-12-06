@@ -648,31 +648,30 @@ class TestStrategyAggregator(unittest.TestCase):
         # Average of buy(4) + sell(2) = 3.0, which maps to "hold"
         self.assertEqual(result.signal, "hold")
 
-    def test_strategy_weights_use_memory_despite_legacy_disabled_setting(self):
-        from ai_stock.agent.memory import AgentMemory
+    def test_strategy_weights_ignore_legacy_disabled_settings(self):
         from ai_stock.agent.strategies.aggregator import StrategyAggregator
 
         ctx = AgentContext()
         ctx.add_opinion(AgentOpinion(agent_name="strategy_a", signal="strong_buy", confidence=0.8))
         ctx.add_opinion(AgentOpinion(agent_name="strategy_b", signal="sell", confidence=0.8))
+        backtests = MagicMock()
+        backtests.get_skill_summary.side_effect = [
+            {"total_evaluations": 40, "win_rate": 0.95},
+            {"total_evaluations": 40, "win_rate": 0.05},
+        ]
         with (
-            patch.dict(os.environ, {"AGENT_MEMORY_ENABLED": "false"}),
+            patch.dict(
+                os.environ,
+                {"AGENT_SKILL_AUTOWEIGHT": "false", "AGENT_STRATEGY_AUTOWEIGHT": "false"},
+            ),
             patch(
                 "ai_stock.config.get_config",
-                return_value=SimpleNamespace(agent_memory_enabled=False),
+                return_value=SimpleNamespace(agent_skill_autoweight=False),
             ),
-            patch.object(StrategyAggregator, "_use_backtest_autoweight", return_value=True),
-            patch.object(
-                AgentMemory,
-                "get_skill_performance",
-                side_effect=[
-                    {"sufficient_samples": True, "win_rate": 0.95},
-                    {"sufficient_samples": True, "win_rate": 0.05},
-                ],
-            ) as get_performance,
+            patch("ai_stock.services.backtest_service.BacktestService", return_value=backtests),
         ):
             result = StrategyAggregator().aggregate(ctx)
-        self.assertEqual(get_performance.call_count, 2)
+        self.assertEqual(backtests.get_skill_summary.call_count, 2)
         self.assertGreater(result.raw_data["weighted_score"], 4.0)
 
 
@@ -1866,14 +1865,15 @@ class TestAgentMemory(unittest.TestCase):
         self.assertAlmostEqual(cal.calibration_factor, 1.0)
         self.assertAlmostEqual(confidence, 0.75)
 
-    def test_backtest_autoweight_can_still_be_disabled(self):
+    def test_insufficient_backtest_samples_use_neutral_weights(self):
         from ai_stock.agent.memory import AgentMemory
 
         mem = AgentMemory()
-        with patch.object(mem, "get_skill_performance") as get_performance:
-            weights = mem.compute_strategy_weights(["a", "b", "c"], use_backtest=False)
+        backtests = MagicMock()
+        backtests.get_skill_summary.return_value = {"total_evaluations": 29, "win_rate": 0.95}
+        with patch("ai_stock.services.backtest_service.BacktestService", return_value=backtests):
+            weights = mem.compute_strategy_weights(["a", "b", "c"])
         self.assertEqual(weights, {"a": 1.0, "b": 1.0, "c": 1.0})
-        get_performance.assert_not_called()
 
     def test_backtest_failures_are_logged_and_remain_neutral(self):
         from ai_stock.agent.memory import AgentMemory

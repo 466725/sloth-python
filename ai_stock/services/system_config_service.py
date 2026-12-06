@@ -81,7 +81,6 @@ class SystemConfigService:
     }
 
     _DISPLAY_KEY_ALIASES: Dict[str, Tuple[str, ...]] = {
-        "AGENT_SKILL_AUTOWEIGHT": ("AGENT_SKILL_AUTOWEIGHT", "AGENT_STRATEGY_AUTOWEIGHT"),
         "AGENT_SKILL_ROUTING": ("AGENT_SKILL_ROUTING", "AGENT_STRATEGY_ROUTING"),
     }
     _DISPLAY_VALUE_ALIASES: Dict[str, Dict[str, str]] = {
@@ -100,6 +99,8 @@ class SystemConfigService:
         "DEBUG",
         "SAVE_CONTEXT_SNAPSHOT",
         "AGENT_MEMORY_ENABLED",
+        "AGENT_SKILL_AUTOWEIGHT",
+        "AGENT_STRATEGY_AUTOWEIGHT",
         "AIHUBMIX_KEY",
         "SNAPSHOT_SOURCE_PRIORITY",
         "INDUSTRY_PROVIDER",
@@ -808,6 +809,16 @@ class SystemConfigService:
                         "key": key,
                         "code": "removed_system_setting",
                         "message": "Agent memory is always enabled.",
+                        "severity": "error",
+                    }
+                )
+                continue
+            if key in {"AGENT_SKILL_AUTOWEIGHT", "AGENT_STRATEGY_AUTOWEIGHT"}:
+                issues.append(
+                    {
+                        "key": key,
+                        "code": "removed_system_setting",
+                        "message": "Strategy auto-weighting is always enabled.",
                         "severity": "error",
                     }
                 )

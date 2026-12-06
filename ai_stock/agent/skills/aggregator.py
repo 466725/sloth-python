@@ -51,10 +51,7 @@ class SkillAggregator:
 
         skill_ids = [extract_skill_id(op.agent_name) or op.agent_name for op in skill_opinions]
         memory = AgentMemory.from_config()
-        perf_weights = memory.compute_skill_weights(
-            skill_ids,
-            use_backtest=self._use_backtest_autoweight(),
-        )
+        perf_weights = memory.compute_skill_weights(skill_ids)
 
         weights: List[float] = []
         for op in skill_opinions:
@@ -130,9 +127,6 @@ class SkillAggregator:
 
     @staticmethod
     def _backtest_factor(agent_name: str, min_samples: int) -> float:
-        if not SkillAggregator._use_backtest_autoweight():
-            return 1.0
-
         skill_id = extract_skill_id(agent_name) or agent_name
         try:
             from ai_stock.services.backtest_service import BacktestService
@@ -145,19 +139,6 @@ class SkillAggregator:
         except Exception:
             logger.debug("Failed to compute backtest factor for %s", agent_name, exc_info=True)
         return 1.0
-
-    @staticmethod
-    def _use_backtest_autoweight() -> bool:
-        try:
-            from ai_stock.config import get_config
-
-            config = get_config()
-            return getattr(config, "agent_skill_autoweight", True)
-        except Exception:
-            logger.debug(
-                "Failed to get backtest autoweight config, defaulting to True", exc_info=True
-            )
-            return True
 
 
 StrategyAggregator = SkillAggregator
