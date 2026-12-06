@@ -122,6 +122,18 @@ describe('systemConfigI18n required key coverage', () => {
     expect(getFieldDescriptionZh('DEBUG', 'fallback')).toBe('fallback');
   });
 
+  it('does not expose the agent memory setting', () => {
+    for (const language of ['zh-CN', 'en']) {
+      expect(
+        getSettingsHelpContent('settings.agent.AGENT_MEMORY_ENABLED', undefined, language),
+      ).toBeNull();
+    }
+    expect(getFieldTitleZh('AGENT_MEMORY_ENABLED', 'AGENT_MEMORY_ENABLED')).toBe(
+      'AGENT_MEMORY_ENABLED',
+    );
+    expect(getFieldDescriptionZh('AGENT_MEMORY_ENABLED', 'fallback')).toBe('fallback');
+  });
+
   it('does not expose the removed custom strategy directory setting', () => {
     for (const language of ['zh-CN', 'en']) {
       expect(

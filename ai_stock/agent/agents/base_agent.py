@@ -259,7 +259,7 @@ class BaseAgent(ABC):
 
     def _build_memory_context(self, ctx: AgentContext) -> str:
         """Summarise recent analysis history for prompt injection."""
-        if not self.memory.enabled or not ctx.stock_code:
+        if not ctx.stock_code:
             return ""
 
         entries = self.memory.get_stock_history(ctx.stock_code, limit=3)
@@ -290,10 +290,7 @@ class BaseAgent(ABC):
     def _apply_memory_calibration(
         self, ctx: AgentContext, opinion: AgentOpinion, result: StageResult
     ) -> None:
-        """Adjust confidence using historical calibration when enabled."""
-        if not self.memory.enabled:
-            return
-
+        """Adjust confidence using historical calibration."""
         skill_id = extract_skill_id(self.agent_name)
         calibration = self.memory.get_calibration(
             agent_name=self.agent_name,

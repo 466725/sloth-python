@@ -2107,32 +2107,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         ],
         "warning_codes": [],
     },
-    "AGENT_MEMORY_ENABLED": {
-        "title": "Agent Memory",
-        "description": "Enable the memory & calibration system. Tracks prediction accuracy and adjusts agent confidence over time.",
-        "category": "agent",
-        "data_type": "boolean",
-        "ui_control": "switch",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "false",
-        "options": [],
-        "validation": {},
-        "display_order": 66,
-        "help_key": "settings.agent.AGENT_MEMORY_ENABLED",
-        "examples": [
-            "AGENT_MEMORY_ENABLED=true",
-            "AGENT_MEMORY_ENABLED=false",
-        ],
-        "docs": [
-            {
-                "label": "完整指南：Agent 配置",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#环境变量完整列表",
-            },
-        ],
-        "warning_codes": [],
-    },
     "AGENT_SKILL_AUTOWEIGHT": {
         "title": "Auto-Weight Strategies",
         "description": "Automatically weight strategy-skill opinions by their historical backtest performance.",

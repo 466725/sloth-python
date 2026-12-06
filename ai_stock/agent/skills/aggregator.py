@@ -51,13 +51,9 @@ class SkillAggregator:
 
         skill_ids = [extract_skill_id(op.agent_name) or op.agent_name for op in skill_opinions]
         memory = AgentMemory.from_config()
-        perf_weights = (
-            memory.compute_skill_weights(
-                skill_ids,
-                use_backtest=self._use_backtest_autoweight(),
-            )
-            if memory.enabled
-            else {}
+        perf_weights = memory.compute_skill_weights(
+            skill_ids,
+            use_backtest=self._use_backtest_autoweight(),
         )
 
         weights: List[float] = []

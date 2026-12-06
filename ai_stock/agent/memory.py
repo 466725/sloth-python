@@ -14,9 +14,6 @@ Storage uses the existing SQLAlchemy database layer
 (``AnalysisHistory`` + ``BacktestResult`` tables) rather than
 introducing a new store.
 
-.. note::
-   Memory features are gated behind ``AGENT_MEMORY_ENABLED=true``.
-   When disabled, all methods return neutral/default values.
 """
 
 from __future__ import annotations
@@ -73,21 +70,13 @@ class AgentMemory:
         cal = memory.get_calibration("technical", stock_code="600519")
     """
 
-    def __init__(self, enabled: bool = False, min_samples: int = _MIN_CALIBRATION_SAMPLES):
-        self.enabled = enabled
+    def __init__(self, *, min_samples: int = _MIN_CALIBRATION_SAMPLES):
         self.min_samples = min_samples
 
     @classmethod
     def from_config(cls) -> "AgentMemory":
-        """Create an AgentMemory from the current config."""
-        try:
-            from ai_stock.config import get_config
-
-            config = get_config()
-            enabled = getattr(config, "agent_memory_enabled", False)
-            return cls(enabled=enabled)
-        except Exception:
-            return cls(enabled=False)
+        """Create an always-active memory instance."""
+        return cls()
 
     # -----------------------------------------------------------------
     # Analysis history retrieval
@@ -103,9 +92,6 @@ class AgentMemory:
         Returns structured entries that can be injected into agent
         context for learning from past predictions.
         """
-        if not self.enabled:
-            return []
-
         try:
             from ai_stock.storage import get_db
 
@@ -147,7 +133,7 @@ class AgentMemory:
                 )
             return entries
         except Exception as exc:
-            logger.debug("[AgentMemory] get_stock_history failed: %s", exc)
+            logger.warning("[AgentMemory] get_stock_history failed: %s", exc)
             return []
 
     # -----------------------------------------------------------------
@@ -163,13 +149,10 @@ class AgentMemory:
     ) -> CalibrationResult:
         """Compute confidence calibration for an agent or skill.
 
-        When ``AGENT_MEMORY_ENABLED=false`` or insufficient samples,
-        returns a neutral calibration (factor = 1.0).
+        When there are insufficient samples, returns a neutral calibration
+        (factor = 1.0).
         """
         result = CalibrationResult(agent_name=agent_name)
-
-        if not self.enabled:
-            return result
 
         try:
             resolved_skill_id = skill_id or strategy_id
@@ -196,7 +179,7 @@ class AgentMemory:
                 result.calibration_factor = 1.0
 
         except Exception as exc:
-            logger.debug("[AgentMemory] calibration failed for %s: %s", agent_name, exc)
+            logger.warning("[AgentMemory] calibration failed for %s: %s", agent_name, exc)
 
         return result
 
@@ -222,9 +205,6 @@ class AgentMemory:
 
         Used by :class:`SkillAggregator` for weight computation.
         """
-        if not self.enabled:
-            return {"available": False}
-
         try:
             from ai_stock.services.backtest_service import BacktestService
 
@@ -241,6 +221,9 @@ class AgentMemory:
                 }
             return {"available": False}
         except Exception:
+            logger.warning(
+                "[AgentMemory] skill performance lookup failed for %s", skill_id, exc_info=True
+            )
             return {"available": False}
 
     def get_strategy_performance(self, strategy_id: str) -> Dict[str, Any]:
@@ -264,7 +247,7 @@ class AgentMemory:
         Returns:
             Dict mapping skill_id → weight (normalized so mean ≈ 1.0)
         """
-        if not self.enabled or not use_backtest:
+        if not use_backtest:
             return {sid: 1.0 for sid in skill_ids}
 
         raw_weights: Dict[str, float] = {}
@@ -326,5 +309,5 @@ class AgentMemory:
                     "avg_confidence": 0.6,  # approximate from historical data
                 }
         except Exception:
-            pass
+            logger.warning("[AgentMemory] accuracy lookup failed for %s", agent_name, exc_info=True)
         return {"total": 0, "accuracy": 0.5, "direction_accuracy": 0.5, "avg_confidence": 0.5}

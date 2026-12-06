@@ -264,6 +264,10 @@ The eight built-in strategies are defined in YAML files in the
 [`ai_stock/strategies/`](../../ai_stock/strategies/) directory and loaded
 automatically at runtime for chat and analysis.
 
+Multi-agent analysis always uses available analysis history and backtest data
+for memory and confidence calibration. Calibration remains neutral until enough
+backtest samples exist. A legacy `AGENT_MEMORY_ENABLED` value is ignored.
+
 In the user interface and documentation, these capabilities are called
 "strategies". In code, configuration, and API fields, they are called `skill`,
 meaning a reusable strategy capability.

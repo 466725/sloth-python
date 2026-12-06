@@ -585,7 +585,6 @@ class Config:
     agent_deep_research_timeout: int = (
         180  # Max seconds for /research command before returning timeout
     )
-    agent_memory_enabled: bool = False  # Enable memory & calibration system
     agent_skill_autoweight: bool = True  # Auto-weight skills by backtest performance
     agent_skill_routing: str = "auto"  # Skill routing: 'auto' (regime-based) or 'manual'
     agent_context_compression_enabled: bool = (
@@ -1033,7 +1032,6 @@ class Config:
                 field_name="AGENT_DEEP_RESEARCH_TIMEOUT",
                 minimum=30,
             ),
-            agent_memory_enabled=os.getenv("AGENT_MEMORY_ENABLED", "false").lower() == "true",
             agent_skill_autoweight=(
                 os.getenv("AGENT_SKILL_AUTOWEIGHT")
                 or os.getenv("AGENT_STRATEGY_AUTOWEIGHT", "true")

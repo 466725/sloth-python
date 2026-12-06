@@ -99,6 +99,7 @@ class SystemConfigService:
     _REMOVED_CONFIG_KEYS: Set[str] = {
         "DEBUG",
         "SAVE_CONTEXT_SNAPSHOT",
+        "AGENT_MEMORY_ENABLED",
         "AIHUBMIX_KEY",
         "SNAPSHOT_SOURCE_PRIORITY",
         "INDUSTRY_PROVIDER",
@@ -797,6 +798,16 @@ class SystemConfigService:
                         "key": key,
                         "code": "removed_system_setting",
                         "message": "Context snapshot persistence is always enabled.",
+                        "severity": "error",
+                    }
+                )
+                continue
+            if key == "AGENT_MEMORY_ENABLED":
+                issues.append(
+                    {
+                        "key": key,
+                        "code": "removed_system_setting",
+                        "message": "Agent memory is always enabled.",
                         "severity": "error",
                     }
                 )

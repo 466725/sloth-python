@@ -391,14 +391,6 @@ const settingsHelpZhCN: SettingsHelpMap = {
     impact: ['影响 Deep Research 功能的深度和耗时。'],
     notes: ['Deep Research 在 Agent 模式下可用。'],
   },
-  'settings.agent.AGENT_MEMORY_ENABLED': {
-    title: 'Agent 记忆系统',
-    summary: '启用记忆与校准系统，跟踪 Agent 预测准确率并调整置信度。',
-    usage: '开启后，系统会记录每次预测结果，与后续实际走势对比，用于校准未来分析的置信度。',
-    valueNotes: ['记忆数据需要积累一定量后才产生校准效果。'],
-    impact: ['影响 Agent 置信度校准和长期分析质量。'],
-    notes: ['需要配合回测功能使用效果更佳。'],
-  },
   'settings.agent.AGENT_SKILL_AUTOWEIGHT': {
     title: '策略自动权重',
     summary: '根据历史回测表现自动调整策略权重。',
@@ -1018,15 +1010,6 @@ const settingsHelpEnUS: SettingsHelpMap = {
     ],
     impact: ['Affects Deep Research depth and duration.'],
     notes: ['Deep Research is available in Agent mode.'],
-  },
-  'settings.agent.AGENT_MEMORY_ENABLED': {
-    title: 'Agent Memory',
-    summary: 'Enables the memory and calibration system that tracks prediction accuracy over time.',
-    usage:
-      'When enabled, the system records each prediction and compares it with actual outcomes to calibrate future confidence.',
-    valueNotes: ['Calibration takes effect after sufficient prediction data accumulates.'],
-    impact: ['Affects Agent confidence calibration and long-term analysis quality.'],
-    notes: ['Works best when combined with the backtest feature.'],
   },
   'settings.agent.AGENT_SKILL_AUTOWEIGHT': {
     title: 'Auto-Weight Strategies',
