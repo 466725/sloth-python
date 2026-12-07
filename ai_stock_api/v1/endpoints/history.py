@@ -14,8 +14,8 @@ from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Query, Depends, Body
 
-from api.deps import get_database_manager
-from api.v1.schemas.history import (
+from ai_stock_api.deps import get_database_manager
+from ai_stock_api.v1.schemas.history import (
     HistoryListResponse,
     HistoryItem,
     DeleteHistoryRequest,
@@ -32,8 +32,8 @@ from api.v1.schemas.history import (
     StockBarItem,
     StockBarResponse,
 )
-from api.v1.schemas.common import ErrorResponse
-from api.v1.schemas.run_flow import RunFlowSnapshot
+from ai_stock_api.v1.schemas.common import ErrorResponse
+from ai_stock_api.v1.schemas.run_flow import RunFlowSnapshot
 from ai_stock.storage import DatabaseManager
 from ai_stock.report.report_language import (
     get_sentiment_label,

@@ -8,6 +8,6 @@ API 中间件模块初始化
 1. 导出所有中间件
 """
 
-from api.middlewares.error_handler import ErrorHandlerMiddleware
+from ai_stock_api.middlewares.error_handler import ErrorHandlerMiddleware
 
 __all__ = ["ErrorHandlerMiddleware"]

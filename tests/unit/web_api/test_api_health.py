@@ -6,8 +6,9 @@ import unittest
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from uvicorn.importer import import_from_string
 
-from api.app import create_app
+from ai_stock_api.app import app, create_app
 
 
 def _make_client():
@@ -25,6 +26,9 @@ class HealthEndpointTestCase(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls._temp_dir.cleanup()
+
+    def test_uvicorn_entrypoint_resolves_renamed_package(self):
+        self.assertIs(import_from_string("ai_stock_api.app:app"), app)
 
     def test_api_health_returns_200(self):
         resp = self.client.get("/api/health")

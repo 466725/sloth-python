@@ -64,7 +64,7 @@ dsa host="127.0.0.1" port="8000": setup-python setup-web build
 
 # Start only the backend for development (run dev-web in a second terminal).
 dev-api:
-    {{ uv }} run --locked --python 3.14 python -m uvicorn api.app:app --host 127.0.0.1 --port 8000 --reload
+    {{ uv }} run --locked --python 3.14 python -m uvicorn ai_stock_api.app:app --host 127.0.0.1 --port 8000 --reload
 
 # Start Vite on loopback; proxies API requests to dev-api on port 8000.
 dev-web:

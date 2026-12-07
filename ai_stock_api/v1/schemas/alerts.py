@@ -7,8 +7,8 @@ from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
-from api.v1.schemas.history import AnalysisContextPackOverview
-from api.v1.schemas.market_phase import MarketPhaseSummary
+from ai_stock_api.v1.schemas.history import AnalysisContextPackOverview
+from ai_stock_api.v1.schemas.market_phase import MarketPhaseSummary
 
 TargetScopeValue = Literal["single_symbol"]
 AlertTypeValue = Literal["price_change_percent"]

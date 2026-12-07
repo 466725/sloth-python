@@ -29,9 +29,9 @@ from typing import Optional, Union, Dict, Any
 from fastapi import APIRouter, HTTPException, Depends, Query, Body
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from api.deps import get_config_dep
-from api.v1.errors import api_error
-from api.v1.schemas.analysis import (
+from ai_stock_api.deps import get_config_dep
+from ai_stock_api.v1.errors import api_error
+from ai_stock_api.v1.schemas.analysis import (
     AnalyzeRequest,
     AnalysisResultResponse,
     TaskAccepted,
@@ -45,15 +45,15 @@ from api.v1.schemas.analysis import (
     MarketReviewRequest,
     MarketReviewAccepted,
 )
-from api.v1.schemas.common import ErrorResponse
-from api.v1.schemas.history import (
+from ai_stock_api.v1.schemas.common import ErrorResponse
+from ai_stock_api.v1.schemas.history import (
     AnalysisReport,
     ReportMeta,
     ReportSummary,
     ReportStrategy,
     ReportDetails,
 )
-from api.v1.schemas.run_flow import RunFlowSnapshot
+from ai_stock_api.v1.schemas.run_flow import RunFlowSnapshot
 from ai_stock.stock_data.base import canonical_stock_code, normalize_stock_code
 from ai_stock.stock_data.stock_index_loader import resolve_index_stock_code
 from ai_stock.config import Config

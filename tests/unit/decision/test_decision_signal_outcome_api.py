@@ -16,7 +16,7 @@ try:
 except ModuleNotFoundError:
     sys.modules["litellm"] = MagicMock()
 
-from api.app import create_app
+from ai_stock_api.app import create_app
 from ai_stock.config import Config
 from ai_stock.storage import DatabaseManager, StockDaily
 

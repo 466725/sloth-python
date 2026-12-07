@@ -15,8 +15,8 @@ from tests.unit.llm.litellm_stub import ensure_litellm_stub
 
 ensure_litellm_stub()
 
-from api.v1.endpoints.analysis import get_task_run_flow
-from api.v1.endpoints.history import get_history_run_flow
+from ai_stock_api.v1.endpoints.analysis import get_task_run_flow
+from ai_stock_api.v1.endpoints.history import get_history_run_flow
 from ai_stock.services.run_flow import (
     build_history_run_flow_snapshot,
     build_task_run_flow_snapshot,
@@ -1170,9 +1170,9 @@ class RunFlowTestCase(unittest.TestCase):
 
         queue = SimpleNamespace(get_task=lambda task_id: None)
         with (
-            patch("api.v1.endpoints.analysis.get_task_queue", return_value=queue),
+            patch("ai_stock_api.v1.endpoints.analysis.get_task_queue", return_value=queue),
             patch(
-                "api.v1.endpoints.analysis._load_history_run_flow_by_query_id",
+                "ai_stock_api.v1.endpoints.analysis._load_history_run_flow_by_query_id",
                 return_value=None,
             ),
         ):
@@ -1192,9 +1192,9 @@ class RunFlowTestCase(unittest.TestCase):
         queue = SimpleNamespace(get_task=lambda task_id: task)
 
         with (
-            patch("api.v1.endpoints.analysis.get_task_queue", return_value=queue),
+            patch("ai_stock_api.v1.endpoints.analysis.get_task_queue", return_value=queue),
             patch(
-                "api.v1.endpoints.analysis._load_history_run_flow_by_query_id",
+                "ai_stock_api.v1.endpoints.analysis._load_history_run_flow_by_query_id",
                 return_value=None,
             ) as load_history,
         ):
@@ -1220,9 +1220,9 @@ class RunFlowTestCase(unittest.TestCase):
         queue = SimpleNamespace(get_task=lambda task_id: task)
 
         with (
-            patch("api.v1.endpoints.analysis.get_task_queue", return_value=queue),
+            patch("ai_stock_api.v1.endpoints.analysis.get_task_queue", return_value=queue),
             patch(
-                "api.v1.endpoints.analysis._load_history_run_flow_by_query_id",
+                "ai_stock_api.v1.endpoints.analysis._load_history_run_flow_by_query_id",
                 return_value=None,
             ) as load_history,
         ):

@@ -34,7 +34,7 @@ from ai_stock.storage import (
     Base,
     DatabaseManager,
 )
-from api.app import create_app
+from ai_stock_api.app import create_app
 
 
 @pytest.mark.usefixtures("mysql_unittest")

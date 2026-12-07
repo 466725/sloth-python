@@ -14,7 +14,7 @@ Covers:
 import pytest
 from unittest.mock import patch, MagicMock
 from fastapi.testclient import TestClient
-from api.app import create_app
+from ai_stock_api.app import create_app
 from ai_stock.services.task_queue import AnalysisTaskQueue, TaskStatus
 from ai_stock.config import Config
 
@@ -27,7 +27,7 @@ def client():
 
 @pytest.fixture
 def mock_task_queue():
-    with patch("api.v1.endpoints.analysis.get_task_queue") as mock_get:
+    with patch("ai_stock_api.v1.endpoints.analysis.get_task_queue") as mock_get:
         queue = MagicMock(spec=AnalysisTaskQueue)
         mock_get.return_value = queue
         yield queue

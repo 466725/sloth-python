@@ -2,7 +2,7 @@
 
 Every endpoint suite extends :class:`BaseAPITest` so that each test can assert
 both the observable behavior of an endpoint and the contract published in
-``api/api_spec.json``. Keeping the assertions here avoids repeating response
+``ai_stock_api/api_spec.json``. Keeping the assertions here avoids repeating response
 envelope knowledge in each of the twelve API domains.
 """
 
@@ -15,7 +15,7 @@ from jsonschema import Draft202012Validator
 
 JSON_CONTENT_TYPE = "application/json"
 
-# Error envelope produced by api.middlewares.error_handler for HTTPException
+# Error envelope produced by ai_stock_api.middlewares.error_handler for HTTPException
 # payloads that already use the {"error": ..., "message": ...} shape.
 ERROR_KEYS = ("error", "message")
 

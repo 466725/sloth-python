@@ -20,7 +20,7 @@ application documentation that owns them.
   package responsibilities.
 - [LLM provider configuration](ai_stock/llm/llm-providers.md) — provider
   setup and connection troubleshooting.
-- [OpenAPI schema snapshot](api/api_spec.json) — checked-in API schema used
+- [OpenAPI schema snapshot](ai_stock_api/api_spec.json) — checked-in API schema used
   by contract tests; the running service also exposes `/openapi.json`.
 - [DSA Web guide](apps/dsa-web/readme.md) — Web routes, development, and
   product guides for Web-facing features.
@@ -586,7 +586,7 @@ The Web/API service has no built-in authentication. Keep it on a trusted private
 ### API and Web references
 
 - [DSA Web guide and feature workflows](apps/dsa-web/readme.md#web-workflows)
-- [OpenAPI schema snapshot](api/api_spec.json); the running service exposes `/openapi.json` and interactive `/docs`.
+- [OpenAPI schema snapshot](ai_stock_api/api_spec.json); the running service exposes `/openapi.json` and interactive `/docs`.
 - [Email notification guide](apps/dsa-web/readme.md#email-notifications)
 - [Alert Center guide](apps/dsa-web/readme.md#alert-center)
 

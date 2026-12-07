@@ -14,15 +14,15 @@ import re
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from api.deps import get_system_config_service
+from ai_stock_api.deps import get_system_config_service
 
-from api.v1.schemas.stocks import (
+from ai_stock_api.v1.schemas.stocks import (
     KLineData,
     StockHistoryResponse,
     StockQuote,
 )
-from api.v1.schemas.history import WatchlistRequest, WatchlistResponse
-from api.v1.schemas.common import ErrorResponse
+from ai_stock_api.v1.schemas.history import WatchlistRequest, WatchlistResponse
+from ai_stock_api.v1.schemas.common import ErrorResponse
 from ai_stock.services.stock_service import StockService
 from ai_stock.services.system_config_service import SystemConfigService
 from ai_stock.stock_data.base import normalize_stock_code

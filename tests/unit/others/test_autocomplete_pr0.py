@@ -11,7 +11,7 @@ Test backend data contract extensions:
 - Backward compatibility
 """
 
-from api.v1.schemas.analysis import AnalyzeRequest
+from ai_stock_api.v1.schemas.analysis import AnalyzeRequest
 from concurrent.futures import Future
 from ai_stock.services.task_queue import (
     TaskInfo,

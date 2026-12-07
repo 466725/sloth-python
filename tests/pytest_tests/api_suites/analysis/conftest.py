@@ -55,5 +55,5 @@ class StubTaskQueue:
 def stub_task_queue(monkeypatch: pytest.MonkeyPatch) -> Iterator[StubTaskQueue]:
     """Replace the analysis task queue with a recording stub."""
     queue = StubTaskQueue()
-    monkeypatch.setattr("api.v1.endpoints.analysis.get_task_queue", lambda: queue)
+    monkeypatch.setattr("ai_stock_api.v1.endpoints.analysis.get_task_queue", lambda: queue)
     yield queue

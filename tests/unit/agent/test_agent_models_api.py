@@ -7,7 +7,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from api.v1.endpoints import agent
+from ai_stock_api.v1.endpoints import agent
 from ai_stock.config import Config
 from ai_stock.services.agent_model_service import list_agent_model_deployments
 
@@ -194,7 +194,7 @@ class AgentModelsEndpointTestCase(unittest.TestCase):
             ],
         )
 
-        with patch("api.v1.endpoints.agent.get_config", return_value=config):
+        with patch("ai_stock_api.v1.endpoints.agent.get_config", return_value=config):
             payload = asyncio.run(agent.get_agent_models()).model_dump()
 
         self.assertEqual(len(payload["models"]), 1)
@@ -247,7 +247,7 @@ class AgentSkillsEndpointTestCase(unittest.TestCase):
         )
 
         with (
-            patch("api.v1.endpoints.agent.get_config", return_value=config),
+            patch("ai_stock_api.v1.endpoints.agent.get_config", return_value=config),
             patch(
                 "ai_stock.agent.factory.get_skill_manager",
                 return_value=skill_manager,
@@ -276,7 +276,7 @@ class AgentSkillsEndpointTestCase(unittest.TestCase):
         )
 
         with (
-            patch("api.v1.endpoints.agent.get_config", return_value=config),
+            patch("ai_stock_api.v1.endpoints.agent.get_config", return_value=config),
             patch(
                 "ai_stock.agent.factory.get_skill_manager",
                 return_value=skill_manager,
@@ -314,13 +314,13 @@ class AgentSkillsEndpointTestCase(unittest.TestCase):
                 return future
 
         with (
-            patch("api.v1.endpoints.agent.get_config", return_value=config),
+            patch("ai_stock_api.v1.endpoints.agent.get_config", return_value=config),
             patch(
-                "api.v1.endpoints.agent._build_executor",
+                "ai_stock_api.v1.endpoints.agent._build_executor",
                 return_value=executor,
             ) as mock_build_executor,
             patch(
-                "api.v1.endpoints.agent.asyncio.get_running_loop",
+                "ai_stock_api.v1.endpoints.agent.asyncio.get_running_loop",
                 side_effect=lambda: _ImmediateLoop(real_get_running_loop()),
             ),
         ):

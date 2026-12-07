@@ -14,7 +14,7 @@ from tests.unit.llm.litellm_stub import ensure_litellm_stub
 ensure_litellm_stub()
 from ai_stock.core.pipeline import StockAnalysisPipeline
 from ai_stock.report.notification import NotificationService
-from api.app import create_app
+from ai_stock_api.app import create_app
 assert StockAnalysisPipeline
 assert NotificationService
 assert create_app

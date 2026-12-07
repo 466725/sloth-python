@@ -26,8 +26,12 @@ except ModuleNotFoundError:
 
 try:
     from fastapi.testclient import TestClient
-    from api.app import create_app
-    from api.v1.endpoints.history import get_history_detail, get_history_list, get_stock_bar
+    from ai_stock_api.app import create_app
+    from ai_stock_api.v1.endpoints.history import (
+        get_history_detail,
+        get_history_list,
+        get_stock_bar,
+    )
 except ModuleNotFoundError:
     TestClient = None
     create_app = None
@@ -161,7 +165,7 @@ def test_report_history_exposes_recorded_model_temperature(temperature) -> None:
 
 def test_live_analysis_uses_matching_history_temperature() -> None:
     from ai_stock.services.analysis_service import AnalysisService
-    from api.v1.endpoints.analysis import _build_analysis_report
+    from ai_stock_api.v1.endpoints.analysis import _build_analysis_report
 
     service = AnalysisService.__new__(AnalysisService)
     service.repo = MagicMock()
@@ -917,7 +921,7 @@ class AnalysisHistoryTestCase(unittest.TestCase):
             },
         }
 
-        with patch("api.v1.endpoints.history.HistoryService", return_value=service):
+        with patch("ai_stock_api.v1.endpoints.history.HistoryService", return_value=service):
             response = get_history_detail("query_action_conflict", db_manager=self.db)
 
         self.assertEqual(response.summary.operation_advice, "持有观察")
@@ -2257,7 +2261,7 @@ class HistoryItemSchemaNegativeSentimentTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         """Import schema classes once for all tests, skipping gracefully when deps are missing."""
         try:
-            from api.v1.schemas.history import HistoryItem, ReportSummary  # type: ignore
+            from ai_stock_api.v1.schemas.history import HistoryItem, ReportSummary  # type: ignore
         except ModuleNotFoundError:
             cls.HistoryItem = None
             cls.ReportSummary = None

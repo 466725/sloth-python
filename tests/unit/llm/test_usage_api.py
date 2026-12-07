@@ -8,8 +8,8 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from api.app import create_app
-from api.deps import get_database_manager
+from ai_stock_api.app import create_app
+from ai_stock_api.deps import get_database_manager
 
 
 class FakeUsageDbManager:

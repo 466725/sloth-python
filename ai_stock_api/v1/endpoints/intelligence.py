@@ -8,8 +8,8 @@ from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Query
 
-from api.v1.schemas.common import ErrorResponse
-from api.v1.schemas.intelligence import (
+from ai_stock_api.v1.schemas.common import ErrorResponse
+from ai_stock_api.v1.schemas.intelligence import (
     IntelligenceDefaultSourceCreateResponse,
     IntelligenceDefaultSourcesCreateRequest,
     IntelligenceFetchResponse,

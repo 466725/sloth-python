@@ -13,7 +13,7 @@ from typing import Optional, List, Any, Dict, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from api.v1.schemas.market_phase import MarketPhaseSummary
+from ai_stock_api.v1.schemas.market_phase import MarketPhaseSummary
 from ai_stock.schemas.decision_action import DecisionAction
 
 

@@ -14,7 +14,7 @@ from ai_stock.services.alert_service import (
     AlertServiceError,
     UnsupportedAlertTypeError,
 )
-from api.v1.schemas.alerts import (
+from ai_stock_api.v1.schemas.alerts import (
     AlertDeleteResponse,
     AlertNotificationListResponse,
     AlertRuleCreateRequest,
@@ -26,7 +26,7 @@ from api.v1.schemas.alerts import (
     AlertTypeValue,
     TargetScopeValue,
 )
-from api.v1.schemas.common import ErrorResponse
+from ai_stock_api.v1.schemas.common import ErrorResponse
 
 logger = logging.getLogger(__name__)
 

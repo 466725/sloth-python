@@ -8,8 +8,8 @@ from typing import List, Optional
 
 from fastapi import APIRouter, HTTPException, Query
 
-from api.v1.schemas.common import ErrorResponse
-from api.v1.schemas.decision_signals import (
+from ai_stock_api.v1.schemas.common import ErrorResponse
+from ai_stock_api.v1.schemas.decision_signals import (
     DecisionSignalCreateRequest,
     DecisionSignalFeedbackItem,
     DecisionSignalFeedbackRequest,

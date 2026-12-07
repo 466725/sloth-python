@@ -7,9 +7,9 @@ import os
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from api.deps import get_system_config_service
-from api.v1.schemas.common import ErrorResponse
-from api.v1.schemas.system_config import (
+from ai_stock_api.deps import get_system_config_service
+from ai_stock_api.v1.schemas.common import ErrorResponse
+from ai_stock_api.v1.schemas.system_config import (
     ExportSystemConfigResponse,
     ImportSystemConfigRequest,
     SystemConfigConflictResponse,

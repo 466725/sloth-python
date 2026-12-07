@@ -17,8 +17,8 @@ from tests.unit.llm.litellm_stub import ensure_litellm_stub
 
 ensure_litellm_stub()
 
-from api.v1.endpoints import system_config
-from api.v1.schemas.system_config import (
+from ai_stock_api.v1.endpoints import system_config
+from ai_stock_api.v1.schemas.system_config import (
     ImportSystemConfigRequest,
     TestNotificationChannelRequest,
     UpdateSystemConfigRequest,
@@ -111,7 +111,8 @@ class SystemConfigApiTestCase(unittest.TestCase):
         app.include_router(system_config.router)
         client = TestClient(app, raise_server_exceptions=False)
         with patch(
-            "api.v1.endpoints.system_config.write_system_language", side_effect=OSError("disk")
+            "ai_stock_api.v1.endpoints.system_config.write_system_language",
+            side_effect=OSError("disk"),
         ):
             self.assertEqual(client.put("/language", json={"language": "en"}).status_code, 500)
         (Path(self.temp_dir.name) / "system-language").write_text("invalid", encoding="utf-8")

@@ -58,7 +58,7 @@ ENV PATH="/opt/sloth-venv/bin:$PATH"
 
 # 复制应用代码
 COPY *.py ./
-COPY api/ ./api/
+COPY ai_stock_api/ ./ai_stock_api/
 COPY ai_stock/stock_data/ ./data_provider/
 #COPY ai_stock/ ./src/
 COPY ai_stock/ ./ai_stock/

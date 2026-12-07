@@ -2320,7 +2320,7 @@ class TestResearchAgentFilteredRegistry(unittest.TestCase):
 
 class TestAgentResearchEndpoint(unittest.IsolatedAsyncioTestCase):
     async def test_agent_research_returns_timeout_response(self):
-        from api.v1.endpoints.agent import ResearchRequest, agent_research
+        from ai_stock_api.v1.endpoints.agent import ResearchRequest, agent_research
 
         config = SimpleNamespace(
             litellm_model="gemini/test-model",
@@ -2343,8 +2343,10 @@ class TestAgentResearchEndpoint(unittest.IsolatedAsyncioTestCase):
         )
 
         with (
-            patch("api.v1.endpoints.agent.get_config", return_value=config),
-            patch("api.v1.endpoints.agent._run_research_in_background", new=research_result),
+            patch("ai_stock_api.v1.endpoints.agent.get_config", return_value=config),
+            patch(
+                "ai_stock_api.v1.endpoints.agent._run_research_in_background", new=research_result
+            ),
             patch("ai_stock.agent.factory.get_tool_registry", return_value=MagicMock()),
             patch("ai_stock.agent.llm_adapter.LLMToolAdapter", return_value=MagicMock()),
         ):

@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
-from api.v1.schemas.market_phase import MarketPhaseValue
+from ai_stock_api.v1.schemas.market_phase import MarketPhaseValue
 from ai_stock.schemas.decision_action import DecisionAction
 
 

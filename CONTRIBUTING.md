@@ -11,7 +11,7 @@ work.
 ## 1. Core rules
 
 - Respect the existing directory boundaries:
-  - Backend code belongs primarily in `ai_stock/`, `api/`, and their related
+  - Backend code belongs primarily in `ai_stock/`, `ai_stock_api/`, and their related
     tests.
   - Stock-data providers and adapters live under `ai_stock/stock_data/`.
   - Web frontend changes belong in `apps/dsa-web/`.
@@ -124,7 +124,7 @@ work.
   - `ai_stock/storage.py`: persistence and database access.
   - `ai_stock/agent/`: LLM agent execution, tool calling, specialist
     orchestration, trading skills, chat context, and deep research.
-  - `api/`: FastAPI routes and request/response models.
+  - `ai_stock_api/`: FastAPI routes and request/response models.
   - `tests/`: pytest suites.
   - Documentation is kept with its owning package or test area, with
     repository-wide guidance in `CONTRIBUTING.md`.
@@ -142,7 +142,7 @@ work.
   existing stock-data, analysis, market, news, and backtest services to the
   model. `ai_stock/agent/runner.py` manages the model/tool execution loop;
   `ai_stock/agent/llm_adapter.py` provides the shared LiteLLM interface.
-- The DSA chat API is implemented in `api/v1/endpoints/agent.py` and exposed
+- The DSA chat API is implemented in `ai_stock_api/v1/endpoints/agent.py` and exposed
   under `/api/v1/agent/`. The Web client calls it through
   `apps/dsa-web/src/api/agent.ts`; streamed chat uses
   `/api/v1/agent/chat/stream`.
@@ -257,7 +257,7 @@ was validated locally and what remains uncovered.
 ### By change area
 
 - **Python backend**
-  - Scope: `main.py`, `ai_stock/`, `api/`, and `tests/`.
+  - Scope: `main.py`, `ai_stock/`, `ai_stock_api/`, and `tests/`.
   - Minimum syntax check: `python -m py_compile <changed_python_files>`.
   - For API, task orchestration, report generation, notifications,
     data-source fallback, authentication, or scheduling changes, state
@@ -269,7 +269,7 @@ was validated locally and what remains uncovered.
     or authentication changes, identify related components and uncovered
     risks.
 - **API/schema/authentication integration**
-  - Scope: `api/**`, relevant `ai_stock/services/**` or model definitions,
+  - Scope: `ai_stock_api/**`, relevant `ai_stock/services/**` or model definitions,
     and `apps/dsa-web/**`.
   - Run the applicable backend validation and build the affected client.
   - Explicitly describe compatibility impact for changes to login, cookies,

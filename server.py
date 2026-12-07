@@ -23,8 +23,8 @@ import logging
 from ai_stock.config import setup_env, get_config
 from ai_stock.logging_config import setup_logging
 
-# Import the application instance from api.app
-from api.app import app  # noqa: E402
+# Import the application instance from ai_stock_api.app
+from ai_stock_api.app import app  # noqa: E402
 
 # Initialize environment variables and logging
 setup_env()

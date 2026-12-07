@@ -3,7 +3,7 @@
 Shared factory for building fully-configured AgentExecutor instances.
 
 Centralises construction to eliminate boilerplate duplicated across
-api/v1/endpoints/agent.py,
+ai_stock_api/v1/endpoints/agent.py,
 and src/core/pipeline.py.
 
 Performance notes

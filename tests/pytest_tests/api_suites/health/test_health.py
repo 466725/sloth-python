@@ -59,7 +59,7 @@ class TestHealthCheck(BaseAPITest):
             '<!doctype html><div id="root"></div>', encoding="utf-8"
         )
 
-        from api.app import create_app
+        from ai_stock_api.app import create_app
 
         client = TestClient(create_app(static_dir=api_env.static_dir))
         response = client.get("/health")

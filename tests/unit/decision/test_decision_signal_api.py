@@ -19,7 +19,7 @@ try:
 except ModuleNotFoundError:
     sys.modules["litellm"] = MagicMock()
 
-from api.app import create_app
+from ai_stock_api.app import create_app
 from ai_stock.config import Config
 from ai_stock.storage import DatabaseManager, DecisionSignalRecord, utc_naive_now
 
@@ -609,7 +609,7 @@ def test_query_validation_error_envelope(client_and_db) -> None:
 def test_internal_errors_do_not_reflect_exception_details(client_and_db) -> None:
     client, _db = client_and_db
 
-    with patch("api.v1.endpoints.decision_signals.DecisionSignalService") as service_cls:
+    with patch("ai_stock_api.v1.endpoints.decision_signals.DecisionSignalService") as service_cls:
         service_cls.return_value.list_signals.side_effect = RuntimeError(
             "secret-token /private/tmp/internal-path"
         )

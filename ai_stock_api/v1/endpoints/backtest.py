@@ -9,15 +9,15 @@ from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from api.deps import get_database_manager
-from api.v1.schemas.backtest import (
+from ai_stock_api.deps import get_database_manager
+from ai_stock_api.v1.schemas.backtest import (
     BacktestRunRequest,
     BacktestRunResponse,
     BacktestResultItem,
     BacktestResultsResponse,
     PerformanceMetrics,
 )
-from api.v1.schemas.common import ErrorResponse
+from ai_stock_api.v1.schemas.common import ErrorResponse
 from ai_stock.services.backtest_service import BacktestService
 from ai_stock.storage import DatabaseManager
 

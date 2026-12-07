@@ -13,7 +13,7 @@ from datetime import datetime
 
 from fastapi import APIRouter
 
-from api.v1.schemas.common import HealthResponse
+from ai_stock_api.v1.schemas.common import HealthResponse
 
 router = APIRouter()
 

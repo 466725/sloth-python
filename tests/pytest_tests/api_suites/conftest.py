@@ -30,10 +30,10 @@ if "litellm" not in sys.modules:
 from ai_stock.config import Config
 from ai_stock.core import market_review_lock
 from ai_stock.storage import DatabaseManager
-from api.app import create_app
+from ai_stock_api.app import create_app
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-API_SPEC_PATH = REPO_ROOT / "api" / "api_spec.json"
+API_SPEC_PATH = REPO_ROOT / "ai_stock_api" / "api_spec.json"
 REPO_ENV_PATH = REPO_ROOT / ".env"
 
 #: Minimal offline configuration. No provider credentials are supplied so that

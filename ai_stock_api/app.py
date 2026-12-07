@@ -11,7 +11,7 @@ FastAPI 应用工厂模块
 4. 托管前端静态文件（生产模式）
 
 使用方式：
-    from api.app import create_app
+    from ai_stock_api.app import create_app
     app = create_app()
 """
 
@@ -131,9 +131,9 @@ def _warn_if_open_cors() -> None:
     )
 
 
-from api.v1 import api_v1_router
-from api.middlewares.error_handler import add_error_handlers
-from api.v1.schemas.common import HealthResponse
+from ai_stock_api.v1 import api_v1_router
+from ai_stock_api.middlewares.error_handler import add_error_handlers
+from ai_stock_api.v1.schemas.common import HealthResponse
 from ai_stock.stock_data.stock_index_loader import find_existing_stock_index_path
 from ai_stock.services.system_config_service import SystemConfigService
 from ai_stock.services.stock_index_remote_service import (

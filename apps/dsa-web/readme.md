@@ -764,7 +764,7 @@ credentials.
 | Prompt-summary formatting | [`ai_stock/analysis_context_pack_prompt.py`](../../ai_stock/analysis_context_pack_prompt.py) |
 | Public overview and snapshot sanitization | [`ai_stock/analysis_context_pack_overview.py`](../../ai_stock/analysis_context_pack_overview.py) |
 | Pipeline integration | [`ai_stock/core/pipeline.py`](../../ai_stock/core/pipeline.py) |
-| History and analysis API projection | [`api/v1/endpoints/history.py`](../../api/v1/endpoints/history.py), [`api/v1/endpoints/analysis.py`](../../api/v1/endpoints/analysis.py), [`api/v1/schemas/history.py`](../../api/v1/schemas/history.py) |
+| History and analysis API projection | [`ai_stock_api/v1/endpoints/history.py`](../../ai_stock_api/v1/endpoints/history.py), [`ai_stock_api/v1/endpoints/analysis.py`](../../ai_stock_api/v1/endpoints/analysis.py), [`ai_stock_api/v1/schemas/history.py`](../../ai_stock_api/v1/schemas/history.py) |
 | Web report overview | [`apps/dsa-web/src/components/report/AnalysisContextSummary.tsx`](src/components/report/AnalysisContextSummary.tsx) |
 | Backtest date compatibility | [`ai_stock/repositories/backtest_repo.py`](../../ai_stock/repositories/backtest_repo.py) |
 

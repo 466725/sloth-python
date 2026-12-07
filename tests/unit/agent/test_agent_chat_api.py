@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from ai_stock.config import Config
 from ai_stock.llm.analysis_metadata import record_analysis_llm
 from ai_stock.storage import DatabaseManager
-from api.app import create_app
+from ai_stock_api.app import create_app
 
 
 def teardown_function() -> None:
@@ -66,8 +66,8 @@ def test_chat_stream_persists_final_request_metadata(
 
     with (
         context_patch,
-        patch("api.v1.endpoints.agent.get_config", return_value=config),
-        patch("api.v1.endpoints.agent._build_executor", return_value=executor),
+        patch("ai_stock_api.v1.endpoints.agent.get_config", return_value=config),
+        patch("ai_stock_api.v1.endpoints.agent._build_executor", return_value=executor),
     ):
         client = TestClient(create_app(static_dir=tmp_path / "static"))
         response = client.post(
@@ -142,8 +142,8 @@ def test_agent_chat_forwards_stock_context_to_executor(tmp_path: Path) -> None:
     )
     config = SimpleNamespace(is_agent_available=lambda: True)
 
-    with patch("api.v1.endpoints.agent.get_config", return_value=config):
-        with patch("api.v1.endpoints.agent._build_executor", return_value=executor):
+    with patch("ai_stock_api.v1.endpoints.agent.get_config", return_value=config):
+        with patch("ai_stock_api.v1.endpoints.agent._build_executor", return_value=executor):
             client = TestClient(create_app(static_dir=tmp_path / "static"))
             response = client.post(
                 "/api/v1/agent/chat",
@@ -175,8 +175,8 @@ def test_agent_chat_stream_forwards_stock_context_to_executor(tmp_path: Path) ->
     )
     config = SimpleNamespace(is_agent_available=lambda: True)
 
-    with patch("api.v1.endpoints.agent.get_config", return_value=config):
-        with patch("api.v1.endpoints.agent._build_executor", return_value=executor):
+    with patch("ai_stock_api.v1.endpoints.agent.get_config", return_value=config):
+        with patch("ai_stock_api.v1.endpoints.agent._build_executor", return_value=executor):
             client = TestClient(create_app(static_dir=tmp_path / "static"))
             response = client.post(
                 "/api/v1/agent/chat/stream",
@@ -317,10 +317,10 @@ def test_analysis_chat_keeps_latest_five_complete_turns(
     executor = MagicMock()
     executor.chat.side_effect = chat
     with patch(
-        "api.v1.endpoints.agent.get_config",
+        "ai_stock_api.v1.endpoints.agent.get_config",
         return_value=SimpleNamespace(is_agent_available=lambda: True),
     ):
-        with patch("api.v1.endpoints.agent._build_executor", return_value=executor):
+        with patch("ai_stock_api.v1.endpoints.agent._build_executor", return_value=executor):
             for turn in range(7):
                 # A currently selected, unrelated history must not receive this prompt.
                 response = client.post(
@@ -364,7 +364,7 @@ def test_analysis_topic_must_match_selected_stock_and_strategy(
     DatabaseManager(db_url=mysql_db_url)
     client = TestClient(create_app(static_dir=tmp_path / "static"))
     with patch(
-        "api.v1.endpoints.agent.get_config",
+        "ai_stock_api.v1.endpoints.agent.get_config",
         return_value=SimpleNamespace(is_agent_available=lambda: True),
     ):
         response = client.post(

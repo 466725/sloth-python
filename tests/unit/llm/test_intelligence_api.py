@@ -13,7 +13,7 @@ import requests
 import pytest
 from fastapi.testclient import TestClient
 
-from api.app import create_app
+from ai_stock_api.app import create_app
 from ai_stock.config import Config
 from ai_stock.storage import DatabaseManager
 

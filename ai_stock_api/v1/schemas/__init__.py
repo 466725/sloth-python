@@ -8,21 +8,21 @@ API v1 Schemas 模块初始化
 1. 导出所有 Pydantic 模型
 """
 
-from api.v1.schemas.common import (
+from ai_stock_api.v1.schemas.common import (
     RootResponse,
     HealthResponse,
     ErrorResponse,
     SuccessResponse,
 )
-from api.v1.schemas.market_phase import MarketPhaseSummary
-from api.v1.schemas.analysis import (
+from ai_stock_api.v1.schemas.market_phase import MarketPhaseSummary
+from ai_stock_api.v1.schemas.analysis import (
     AnalyzeRequest,
     AnalysisResultResponse,
     TaskAccepted,
     BatchTaskAcceptedResponse,
     TaskStatus,
 )
-from api.v1.schemas.history import (
+from ai_stock_api.v1.schemas.history import (
     HistoryItem,
     HistoryListResponse,
     DeleteHistoryRequest,
@@ -35,19 +35,19 @@ from api.v1.schemas.history import (
     ReportStrategy,
     ReportDetails,
 )
-from api.v1.schemas.stocks import (
+from ai_stock_api.v1.schemas.stocks import (
     StockQuote,
     StockHistoryResponse,
     KLineData,
 )
-from api.v1.schemas.backtest import (
+from ai_stock_api.v1.schemas.backtest import (
     BacktestRunRequest,
     BacktestRunResponse,
     BacktestResultItem,
     BacktestResultsResponse,
     PerformanceMetrics,
 )
-from api.v1.schemas.system_config import (
+from ai_stock_api.v1.schemas.system_config import (
     SystemConfigFieldSchema,
     SystemConfigCategorySchema,
     SystemConfigSchemaResponse,
@@ -64,7 +64,7 @@ from api.v1.schemas.system_config import (
     SystemConfigValidationErrorResponse,
     SystemConfigConflictResponse,
 )
-from api.v1.schemas.alerts import (
+from ai_stock_api.v1.schemas.alerts import (
     AlertDeleteResponse,
     AlertNotificationItem,
     AlertNotificationListResponse,
@@ -76,7 +76,7 @@ from api.v1.schemas.alerts import (
     AlertTriggerItem,
     AlertTriggerListResponse,
 )
-from api.v1.schemas.decision_signals import (
+from ai_stock_api.v1.schemas.decision_signals import (
     DecisionSignalCreateRequest,
     DecisionSignalFeedbackItem,
     DecisionSignalFeedbackRequest,

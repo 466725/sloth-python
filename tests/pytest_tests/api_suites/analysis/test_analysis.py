@@ -224,7 +224,7 @@ class TestTaskStream(BaseAPITest):
         whole responses, so the streaming response is consumed directly instead
         of through the HTTP client.
         """
-        from api.v1.endpoints.analysis import task_stream
+        from ai_stock_api.v1.endpoints.analysis import task_stream
 
         async def read_first_event() -> tuple[str, str]:
             response = await task_stream()

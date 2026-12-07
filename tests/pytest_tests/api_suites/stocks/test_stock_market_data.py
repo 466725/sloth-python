@@ -50,7 +50,7 @@ HISTORY = {
 @pytest.fixture
 def stub_stock_service(monkeypatch: pytest.MonkeyPatch) -> None:
     """Replace the market-data provider with deterministic offline responses."""
-    import api.v1.endpoints.stocks as stocks_endpoint
+    import ai_stock_api.v1.endpoints.stocks as stocks_endpoint
 
     class _StubStockService:
         def get_realtime_quote(self, stock_code: str) -> dict[str, Any] | None:
@@ -94,7 +94,7 @@ class TestStockQuote(BaseAPITest):
         self, api_client: TestClient, api_spec: dict[str, Any], monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """A provider outage surfaces as a documented ``500``."""
-        import api.v1.endpoints.stocks as stocks_endpoint
+        import ai_stock_api.v1.endpoints.stocks as stocks_endpoint
 
         class _FailingStockService:
             def get_realtime_quote(self, stock_code: str) -> dict[str, Any]:
