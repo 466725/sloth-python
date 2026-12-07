@@ -305,71 +305,26 @@ IPython example's F704 exception remains scoped to that file. Use those
 selections when reproducing CI locally. The browser suites described above are
 run separately from those CI jobs.
 
-On same-repository Renovate or Dependabot pull requests in GitHub, and Renovate
-merge requests in GitLab, a dedicated auto-fix job runs ESLint with `--fix` and
-each frontend package's Prettier formatter before the lint jobs. If it creates
-and pushes a commit, that job intentionally fails and the dependent lint jobs
-do not run against the older pipeline commit. Both platforms use their
-built-in CI token, whose push does not start another pipeline; manually start a
-new run on the updated dependency-bot branch to validate the fix. GitHub grants
-`contents: write` only to the same-repository job guarded by bot identity and
-branch prefix. GitLab requires **Settings > CI/CD > Job token permissions >
-Allow Git push requests to the repository**; the job token must also have
-permission to update the Renovate source branch. This setting permits
-same-project job tokens to push, so keep CI jobs trusted and retain branch
-protection. Existing branch protection rules still apply. Push failures or
-protected branches fail the job without silently ignoring the fixes. The Python
-Ruff job remains unchanged because it checks correctness diagnostics that are
-not configured for auto-fix.
+On same-repository Renovate or Dependabot pull requests in GitHub, a dedicated
+auto-fix job runs ESLint with `--fix` and each frontend package's Prettier
+formatter before the lint jobs. If it creates and pushes a commit, that job
+intentionally fails and the dependent lint jobs do not run against the older
+pipeline commit. The built-in GitHub token push does not start another
+workflow; manually start a new run on the updated dependency-bot branch to
+validate the fix. GitHub grants `contents: write` only to the same-repository
+job guarded by bot identity and branch prefix. Existing branch protection rules
+still apply. Push failures or protected branches fail the job without silently
+ignoring the fixes. The Python Ruff job remains unchanged because it checks
+correctness diagnostics that are not configured for auto-fix.
 
 The shared fixer is [`scripts/ci/renovate-auto-fix.sh`](../scripts/ci/renovate-auto-fix.sh).
 To disable this behavior, remove the `renovate-auto-fix` job and its dependency
-from the three frontend lint jobs in each CI configuration.
+from the three frontend lint jobs in [GitHub CI](../.github/workflows/ci.yml).
 
-### GitLab CI
-
-The root [`.gitlab-ci.yml`](../.gitlab-ci.yml) mirrors
-[GitHub CI](../.github/workflows/ci.yml): Python 3.14, `uv sync --locked`
-from `uv.lock`, the same Python/frontend lint and pytest/Robot selections,
-10/25/60-minute timeouts, and always-uploaded test artifacts retained for
-14/21 days. GitLab runs the Python, frontend, Cypress, and Playwright lint jobs
-before the test stage; on Renovate merge requests, the frontend lint jobs wait
-for the auto-fix job. The Python lint job can run in parallel. Test jobs wait
-for all lint jobs to succeed.
-The JavaScript lint jobs use `node:24-bookworm`; the Python lint and test jobs use
-`python:3.14-bookworm`. CI requires a Linux Docker or Kubernetes
-GitLab Runner with outbound access to package, browser, and Allure downloads.
-The container must permit package installation; no privileged Docker mode is
-needed. Set the runner's maximum timeout to at least 60 minutes.
-
-| GitLab event | Jobs |
-| --- | --- |
-| Push to `main` or `master` | Python, frontend, Cypress and Playwright lint; smoke |
-| Merge request targeting `main` or `master` | Python, frontend, Cypress and Playwright lint; smoke |
-| **Build > Pipelines > New pipeline** (`web` source) | Python, frontend, Cypress and Playwright lint; smoke and regression |
-| Pipeline schedule (`schedule` source) | Python, frontend, Cypress and Playwright lint; regression |
-
-Other branch pushes, tags, and pipeline sources do not create pipelines.
-Interruptible jobs are canceled when GitLab supersedes them with a newer commit.
-The npm caches are keyed by each package's lockfile. uv and Playwright caches are
-keyed by `uv.lock`; regression installs
-browser OS dependencies even on cache hits. Java and Allure are installed before
-tests so `after_script` can generate the HTML report after a test failure.
-Report-generation failure emits a warning without overriding the test result.
-Download test artifacts from the job page.
-
-GitLab schedules cannot be declared in YAML. Create a schedule under
-**Build > Pipeline schedules** with cron `0 2 * * *`, timezone **UTC**, and the
-desired `main` or `master` branch to match GitHub's nightly 02:00 UTC run.
-Configure any required external-service credentials as masked/protected GitLab
-CI/CD variables, not in the YAML. As with GitHub CI, some regression suites need
-external services; the pipeline does not provision MySQL or provider accounts.
-
-GitHub's contributor-welcome workflow is platform-specific and is not part of
-this GitLab test pipeline. Neither platform's current CI runs the DSA Web npm
-test suites, publishes images, deploys, or creates version tags. To disable
-GitLab CI, remove the root configuration
-and disable its schedules; this does not affect GitHub Actions.
+GitHub Actions also runs the scheduled regression job and manual workflow
+dispatch. Some regression suites need external services; the workflow does not
+provision MySQL or provider accounts. CI does not run the DSA Web npm test
+suites, publish images, deploy, or create version tags.
 
 Performance test assets live in `tests/performance/`. They are not part of the
 pytest, Robot, Vitest, Playwright, or Cypress commands above; follow the setup

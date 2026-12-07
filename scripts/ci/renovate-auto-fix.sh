@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo_root="${CI_PROJECT_DIR:-${GITHUB_WORKSPACE:-}}"
-if [[ -z "$repo_root" ]]; then
-  echo "CI_PROJECT_DIR or GITHUB_WORKSPACE must be set." >&2
-  exit 1
-fi
+repo_root="${GITHUB_WORKSPACE:?GITHUB_WORKSPACE must be set}"
 
 target_branch="${AUTO_FIX_BRANCH:-}"
 if [[ ! "$target_branch" =~ ^(renovate|dependabot)/ ]]; then
@@ -23,24 +19,10 @@ printf 'changed=false\n' > "$AUTO_FIX_OUTPUT"
 
 cd "$repo_root"
 
-if [[ -n "${AUTO_FIX_GITLAB_TOKEN:-}" ]]; then
-  : "${CI_SERVER_URL:?CI_SERVER_URL must be set when running in GitLab CI}"
-  : "${CI_PROJECT_PATH:?CI_PROJECT_PATH must be set when running in GitLab CI}"
-  gitlab_url="${CI_SERVER_URL%/}"
-  gitlab_protocol="${gitlab_url%%://*}"
-  gitlab_host="${gitlab_url#*://}"
-  git fetch --no-tags \
-    "${gitlab_protocol}://gitlab-ci-token:${AUTO_FIX_GITLAB_TOKEN}@${gitlab_host}/${CI_PROJECT_PATH}.git" \
-    "+refs/heads/${target_branch}:refs/remotes/origin/${target_branch}"
-  git checkout -B "$target_branch" "refs/remotes/origin/$target_branch"
-  git remote set-url origin "${gitlab_url}/${CI_PROJECT_PATH}.git"
-  unset AUTO_FIX_GITLAB_TOKEN CI_JOB_TOKEN CI_REPOSITORY_URL
-else
-  current_branch="$(git branch --show-current)"
-  if [[ "$current_branch" != "$target_branch" ]]; then
-    echo "Expected checked-out branch '$target_branch', found '$current_branch'." >&2
-    exit 1
-  fi
+current_branch="$(git branch --show-current)"
+if [[ "$current_branch" != "$target_branch" ]]; then
+  echo "Expected checked-out branch '$target_branch', found '$current_branch'." >&2
+  exit 1
 fi
 
 lint_failed=0
@@ -54,14 +36,13 @@ run_fixers() {
   cd "$repo_root/$app_dir"
 
   if [[ "$app_dir" == "apps/dsa-web-cypress-tests" ]]; then
-    env -u CI_JOB_TOKEN -u CI_REPOSITORY_URL CYPRESS_INSTALL_BINARY=0 npm ci
+    CYPRESS_INSTALL_BINARY=0 npm ci
   else
-    env -u CI_JOB_TOKEN -u CI_REPOSITORY_URL npm ci
+    npm ci
   fi
 
-  env -u CI_JOB_TOKEN -u CI_REPOSITORY_URL \
-    npm run lint -- --fix --max-warnings 0 || lint_status=$?
-  env -u CI_JOB_TOKEN -u CI_REPOSITORY_URL npm run format || format_status=$?
+  npm run lint -- --fix --max-warnings 0 || lint_status=$?
+  npm run format || format_status=$?
 
   if (( lint_status != 0 )); then
     echo "ESLint reported remaining issues in $app_dir." >&2

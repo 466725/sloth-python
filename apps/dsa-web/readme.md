@@ -219,7 +219,7 @@ Prettier covers JS, TS, and CSS in `src/` and `tests/`, root JS/TS
 configuration, and `index.html`. Generated assets, `public/`, `temps/`,
 lockfiles, Markdown, and Python are outside this scope. The frontend Git
 attributes enforce LF line endings for the formatted file types. CI checks the
-same scope in both GitHub and GitLab.
+same scope in GitHub Actions.
 
 ## Maintaining Tests
 

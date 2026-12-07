@@ -18,7 +18,7 @@ Read the applicable scoped guide before editing.
 | React/Vite client | `apps/dsa-web/` | [Frontend](.github/instructions/frontend.instructions.md) |
 | Tests | `tests/` and other configured test directories | [Testing guide](tests/testing_guide.md) and applicable backend/client instructions |
 | Documentation and collaboration | Root guides, `.github/`, `.claude/skills/` | [Governance](.github/instructions/governance.instructions.md) |
-| CI and deployment | `.github/workflows/`, `.gitlab-ci.yml`, `docker/` | [Governance](.github/instructions/governance.instructions.md) and [CI guide](tests/testing_guide.md#test-results-and-ci) |
+| CI and deployment | `.github/workflows/`, `docker/` | [Governance](.github/instructions/governance.instructions.md) and [CI guide](tests/testing_guide.md#test-results-and-ci) |
 
 ## Change safely
 
