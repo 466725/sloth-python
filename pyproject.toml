@@ -120,7 +120,8 @@ skip = [".venv", "temps", ".pytest_cache", ".idea"]
 known_first_party = ["config", "storage", "analyzer", "notification", "scheduler", "search_service", "market_analyzer", "stock_analyzer", "data_provider"]
 
 [tool.ruff]
-line-length = 100
+line-length = 120
+indent-width = 4
 target-version = "py314"
 exclude = [".venv", "temps", ".pytest_cache", ".idea"]
 
