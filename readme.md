@@ -561,15 +561,15 @@ Open `http://127.0.0.1:8000`; the interactive API reference is at `/docs`. For a
 
 ### Run modes
 
-| Goal                                      | Command                                       |
-| ----------------------------------------- | --------------------------------------------- |
-| Analyze the configured watchlist          | `python main.py`                              |
-| Analyze selected symbols                  | `python main.py --stocks 600519,hk00700,AAPL` |
-| Review market conditions                  | `python main.py --market-review`              |
-| Run scheduled analysis                    | `python main.py --schedule`                   |
-| Start Web/API without an initial analysis | `python main.py --serve-only`                 |
-| Start Web/API and run an analysis         | `python main.py --serve`                      |
-| Run the local Web launcher                | `python webui.py`                             |
+| Goal                                      | Command                                                       |
+| ----------------------------------------- | ------------------------------------------------------------- |
+| Analyze the configured watchlist          | `python main.py`                                              |
+| Analyze selected symbols                  | `python main.py --stocks 600519,hk00700,AAPL`                 |
+| Review market conditions                  | `python main.py --market-review`                              |
+| Run scheduled analysis                    | `python main.py --schedule`                                   |
+| Start Web/API without an initial analysis | `python main.py --serve-only`                                 |
+| Start Web/API and run an analysis         | `python main.py --serve`                                      |
+| Start Web/API on this computer only       | `python main.py --serve-only --host 127.0.0.1 --port 8000`    |
 
 ### Deployment and configuration
 
