@@ -305,6 +305,27 @@ IPython example's F704 exception remains scoped to that file. Use those
 selections when reproducing CI locally. The browser suites described above are
 run separately from those CI jobs.
 
+On same-repository Renovate or Dependabot pull requests in GitHub, and Renovate
+merge requests in GitLab, a dedicated auto-fix job runs ESLint with `--fix` and
+each frontend package's Prettier formatter before the lint jobs. If it creates
+and pushes a commit, that job intentionally fails and the dependent lint jobs
+do not run against the older pipeline commit. Both platforms use their
+built-in CI token, whose push does not start another pipeline; manually start a
+new run on the updated dependency-bot branch to validate the fix. GitHub grants
+`contents: write` only to the same-repository job guarded by bot identity and
+branch prefix. GitLab requires **Settings > CI/CD > Job token permissions >
+Allow Git push requests to the repository**; the job token must also have
+permission to update the Renovate source branch. This setting permits
+same-project job tokens to push, so keep CI jobs trusted and retain branch
+protection. Existing branch protection rules still apply. Push failures or
+protected branches fail the job without silently ignoring the fixes. The Python
+Ruff job remains unchanged because it checks correctness diagnostics that are
+not configured for auto-fix.
+
+The shared fixer is [`scripts/ci/renovate-auto-fix.sh`](../scripts/ci/renovate-auto-fix.sh).
+To disable this behavior, remove the `renovate-auto-fix` job and its dependency
+from the three frontend lint jobs in each CI configuration.
+
 ### GitLab CI
 
 The root [`.gitlab-ci.yml`](../.gitlab-ci.yml) mirrors
@@ -312,7 +333,9 @@ The root [`.gitlab-ci.yml`](../.gitlab-ci.yml) mirrors
 from `uv.lock`, the same Python/frontend lint and pytest/Robot selections,
 10/25/60-minute timeouts, and always-uploaded test artifacts retained for
 14/21 days. GitLab runs the Python, frontend, Cypress, and Playwright lint jobs
-in parallel before the test stage; test jobs wait for all lint jobs to succeed.
+before the test stage; on Renovate merge requests, the frontend lint jobs wait
+for the auto-fix job. The Python lint job can run in parallel. Test jobs wait
+for all lint jobs to succeed.
 The JavaScript lint jobs use `node:24-bookworm`; the Python lint and test jobs use
 `python:3.14-bookworm`. CI requires a Linux Docker or Kubernetes
 GitLab Runner with outbound access to package, browser, and Allure downloads.

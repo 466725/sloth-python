@@ -33,7 +33,55 @@ jobs:
       - name: Run Ruff correctness checks
         run: python -m ruff check . --select E9,F63,F7,F82
 
+  renovate-auto-fix:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      ((github.event.pull_request.user.login == 'renovate[bot]' &&
+        startsWith(github.head_ref, 'renovate/')) ||
+       (github.event.pull_request.user.login == 'dependabot[bot]' &&
+        startsWith(github.head_ref, 'dependabot/')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run frontend auto-fixers
+        id: auto-fix
+        env:
+          AUTO_FIX_BRANCH: ${{ github.head_ref }}
+          AUTO_FIX_COMMIT_MSG: 'chore: auto-fix frontend lint and formatting'
+          AUTO_FIX_GIT_EMAIL: '41898282+github-actions[bot]@users.noreply.github.com'
+          AUTO_FIX_GIT_NAME: 'github-actions[bot]'
+          AUTO_FIX_OUTPUT: ${{ runner.temp }}/renovate-auto-fix-output
+        run: |
+          bash scripts/ci/renovate-auto-fix.sh
+          cat "$AUTO_FIX_OUTPUT" >> "$GITHUB_OUTPUT"
+      - name: Push auto-fix commit
+        if: steps.auto-fix.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_BRANCH: ${{ github.head_ref }}
+        run: |
+          auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth_header" \
+            push origin "HEAD:refs/heads/$TARGET_BRANCH"
+          echo "::error::Auto-fixes were pushed. Start a new CI run on the updated Renovate branch."
+          exit 1
+
   frontend-lint:
+    needs: renovate-auto-fix
+    if: >-
+      always() &&
+      (needs.renovate-auto-fix.result == 'success' ||
+       needs.renovate-auto-fix.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -54,6 +102,11 @@ jobs:
         run: npm run format:check
 
   cypress-lint:
+    needs: renovate-auto-fix
+    if: >-
+      always() &&
+      (needs.renovate-auto-fix.result == 'success' ||
+       needs.renovate-auto-fix.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -78,6 +131,11 @@ jobs:
         run: npm run typecheck
 
   playwright-lint:
+    needs: renovate-auto-fix
+    if: >-
+      always() &&
+      (needs.renovate-auto-fix.result == 'success' ||
+       needs.renovate-auto-fix.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:

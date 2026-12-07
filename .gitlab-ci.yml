@@ -42,10 +42,53 @@ python-lint:
   script:
     - python -m ruff check . --select E9,F63,F7,F82
 
+renovate-auto-fix:
+  stage: lint
+  image: node:24-bookworm
+  timeout: 30 minutes
+  interruptible: false
+  before_script: []
+  cache: []
+  rules:
+    - if: >-
+        $CI_PIPELINE_SOURCE == "merge_request_event" &&
+        $CI_MERGE_REQUEST_SOURCE_PROJECT_ID == $CI_PROJECT_ID &&
+        $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME =~ /^renovate\//
+    - when: never
+  script:
+    - |
+      export AUTO_FIX_BRANCH="$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"
+      export AUTO_FIX_COMMIT_MSG="chore: auto-fix frontend lint and formatting"
+      export AUTO_FIX_GIT_EMAIL="${GITLAB_USER_EMAIL:-gitlab-ci@example.invalid}"
+      export AUTO_FIX_GIT_NAME="${GITLAB_USER_NAME:-GitLab CI}"
+      export AUTO_FIX_OUTPUT="$CI_PROJECT_DIR/.git/renovate-auto-fix-output"
+      job_token="$CI_JOB_TOKEN"
+      unset CI_JOB_TOKEN CI_REPOSITORY_URL
+      env AUTO_FIX_GITLAB_TOKEN="$job_token" bash scripts/ci/renovate-auto-fix.sh
+      unset AUTO_FIX_GITLAB_TOKEN
+      if grep -Fxq 'changed=true' "$AUTO_FIX_OUTPUT"; then
+        gitlab_url="${CI_SERVER_URL%/}"
+        gitlab_protocol="${gitlab_url%%://*}"
+        gitlab_host="${gitlab_url#*://}"
+        if [ "$CI_COMMIT_REF_PROTECTED" = "true" ]; then
+          echo "Protected branch; not pushing lint fixes."
+          exit 1
+        fi
+        git push \
+          "${gitlab_protocol}://gitlab-ci-token:${job_token}@${gitlab_host}/${CI_PROJECT_PATH}.git" \
+          "HEAD:refs/heads/${AUTO_FIX_BRANCH}"
+        echo "Auto-fixes were pushed. Start a new pipeline on the updated Renovate branch."
+        exit 1
+      fi
+      unset job_token
+
 frontend-lint:
   stage: lint
   image: node:24-bookworm
   timeout: 10 minutes
+  needs:
+    - job: renovate-auto-fix
+      optional: true
   before_script: []
   cache:
     key:
@@ -64,6 +107,9 @@ cypress-lint:
   stage: lint
   image: node:24-bookworm
   timeout: 10 minutes
+  needs:
+    - job: renovate-auto-fix
+      optional: true
   before_script: []
   variables:
     CYPRESS_INSTALL_BINARY: "0"
@@ -85,6 +131,9 @@ playwright-lint:
   stage: lint
   image: node:24-bookworm
   timeout: 10 minutes
+  needs:
+    - job: renovate-auto-fix
+      optional: true
   before_script: []
   cache:
     key:
