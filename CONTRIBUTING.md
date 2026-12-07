@@ -112,7 +112,8 @@ work.
 - The main workflow is: fetch data → analyze technicals and search news →
   generate an LLM-assisted analysis/report → optionally send notifications.
 - Key entry points:
-  - `main.py`: analysis task and FastAPI service entry point.
+  - `main.py`: compatibility command-line entry point.
+  - `ai_stock/cli.py`: command parsing and application orchestration.
   - `apps/dsa-web/`: Web frontend.
   - `.github/workflows/`: CI, release, and scheduled workflows.
 - Main code areas:

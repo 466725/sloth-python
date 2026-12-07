@@ -16,7 +16,7 @@ from tests.unit.llm.litellm_stub import ensure_litellm_stub
 ensure_litellm_stub()
 
 _ENV_BEFORE_MAIN_IMPORT = dict(os.environ)
-import main
+from ai_stock import cli as main
 from ai_stock.config import Config
 from ai_stock.system_language import write_system_language
 
@@ -108,6 +108,13 @@ class MainScheduleModeTestCase(unittest.TestCase):
         defaults.update(overrides)
         return _DummyConfig(**defaults)
 
+    def test_default_env_file_is_resolved_from_repository_root(self) -> None:
+        with patch.dict(os.environ):
+            os.environ.pop("ENV_FILE", None)
+            self.assertEqual(
+                main._get_active_env_path(), Path(__file__).resolve().parents[3] / ".env"
+            )
+
     def test_removed_snapshot_cli_flag_is_rejected(self) -> None:
         with patch("sys.argv", ["main.py", "--no-context-snapshot"]):
             with self.assertRaises(SystemExit) as exc:
@@ -140,10 +147,10 @@ class MainScheduleModeTestCase(unittest.TestCase):
         config = self._make_config(run_immediately=True)
 
         with (
-            patch("main.parse_arguments", return_value=args),
-            patch("main.get_config", return_value=config),
-            patch("main.setup_logging"),
-            patch("main.run_full_analysis") as run_full_analysis,
+            patch("ai_stock.cli.parse_arguments", return_value=args),
+            patch("ai_stock.cli.get_config", return_value=config),
+            patch("ai_stock.cli.setup_logging"),
+            patch("ai_stock.cli.run_full_analysis") as run_full_analysis,
         ):
             exit_code = main.main()
 
@@ -172,12 +179,12 @@ class MainScheduleModeTestCase(unittest.TestCase):
             task()
 
         with (
-            patch("main.parse_arguments", return_value=args),
-            patch("main.get_config", return_value=startup_config),
-            patch("main._reload_runtime_config", return_value=runtime_config),
-            patch("main._build_schedule_time_provider", return_value=lambda: "09:30"),
-            patch("main.setup_logging"),
-            patch("main.run_full_analysis") as run_full_analysis,
+            patch("ai_stock.cli.parse_arguments", return_value=args),
+            patch("ai_stock.cli.get_config", return_value=startup_config),
+            patch("ai_stock.cli._reload_runtime_config", return_value=runtime_config),
+            patch("ai_stock.cli._build_schedule_time_provider", return_value=lambda: "09:30"),
+            patch("ai_stock.cli.setup_logging"),
+            patch("ai_stock.cli.run_full_analysis") as run_full_analysis,
             patch("ai_stock.scheduler.run_with_schedule", side_effect=fake_run_with_schedule),
         ):
             exit_code = main.main()
@@ -210,12 +217,12 @@ class MainScheduleModeTestCase(unittest.TestCase):
             scheduled_call["background_tasks"] = background_tasks or []
 
         with (
-            patch("main.parse_arguments", return_value=args),
-            patch("main.get_config", return_value=config),
-            patch("main._reload_runtime_config", return_value=config),
-            patch("main._build_schedule_time_provider", return_value=lambda: "18:00"),
-            patch("main.setup_logging"),
-            patch("main.run_full_analysis") as run_full_analysis,
+            patch("ai_stock.cli.parse_arguments", return_value=args),
+            patch("ai_stock.cli.get_config", return_value=config),
+            patch("ai_stock.cli._reload_runtime_config", return_value=config),
+            patch("ai_stock.cli._build_schedule_time_provider", return_value=lambda: "18:00"),
+            patch("ai_stock.cli.setup_logging"),
+            patch("ai_stock.cli.run_full_analysis") as run_full_analysis,
             patch("ai_stock.services.alert_worker.AlertWorker", return_value=worker) as worker_cls,
             patch("ai_stock.scheduler.run_with_schedule", side_effect=fake_run_with_schedule),
         ):
@@ -233,11 +240,11 @@ class MainScheduleModeTestCase(unittest.TestCase):
         diagnostic_result = SimpleNamespace(ok=True)
 
         with (
-            patch("main.parse_arguments", return_value=args),
-            patch("main.get_config", return_value=config),
-            patch("main.setup_logging"),
-            patch("main.start_api_server") as start_api_server,
-            patch("main.run_full_analysis") as run_full_analysis,
+            patch("ai_stock.cli.parse_arguments", return_value=args),
+            patch("ai_stock.cli.get_config", return_value=config),
+            patch("ai_stock.cli.setup_logging"),
+            patch("ai_stock.cli.start_api_server") as start_api_server,
+            patch("ai_stock.cli.run_full_analysis") as run_full_analysis,
             patch(
                 "ai_stock.services.notification_diagnostics.run_notification_diagnostics",
                 return_value=diagnostic_result,
@@ -284,7 +291,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
                 {"SCHEDULE_TIME"},
             ),
             patch(
-                "main.get_config",
+                "ai_stock.cli.get_config",
                 return_value=runtime_config,
             ) as get_config_mock,
         ):
@@ -330,7 +337,7 @@ class MainScheduleModeTestCase(unittest.TestCase):
                 {"OPENAI_API_KEY", "SCHEDULE_TIME"},
             ),
             patch(
-                "main.dotenv_values",
+                "ai_stock.cli.dotenv_values",
                 side_effect=OSError("boom"),
             ),
         ):
@@ -359,15 +366,15 @@ class MainScheduleModeTestCase(unittest.TestCase):
 
         with (
             patch(
-                "main._reload_env_file_values_preserving_overrides",
+                "ai_stock.cli._reload_env_file_values_preserving_overrides",
                 side_effect=fake_reload_env,
             ),
             patch(
-                "main.Config.reset_instance",
+                "ai_stock.cli.Config.reset_instance",
                 side_effect=fake_reset_instance,
             ),
             patch(
-                "main.get_config",
+                "ai_stock.cli.get_config",
                 side_effect=fake_get_config,
             ),
         ):
@@ -461,10 +468,10 @@ class MainScheduleModeTestCase(unittest.TestCase):
         config = self._make_config(run_immediately=True)
 
         with (
-            patch("main.parse_arguments", return_value=args),
-            patch("main.get_config", return_value=config),
-            patch("main.setup_logging"),
-            patch("main.run_full_analysis") as run_full_analysis,
+            patch("ai_stock.cli.parse_arguments", return_value=args),
+            patch("ai_stock.cli.get_config", return_value=config),
+            patch("ai_stock.cli.setup_logging"),
+            patch("ai_stock.cli.run_full_analysis") as run_full_analysis,
         ):
             exit_code = main.main()
 
@@ -542,9 +549,9 @@ class MainScheduleModeTestCase(unittest.TestCase):
 
         with (
             patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
-            patch("main._compute_trading_day_filter", return_value=([], "cn", False)),
+            patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
             patch("ai_stock.core.pipeline.StockAnalysisPipeline", side_effect=build_pipeline),
-            patch("main._prime_daily_market_context") as prime_context,
+            patch("ai_stock.cli._prime_daily_market_context") as prime_context,
             patch("ai_stock.core.market_review.run_market_review") as run_market_review,
         ):
             main.run_full_analysis(config, args, [])
@@ -577,13 +584,14 @@ class MainScheduleModeTestCase(unittest.TestCase):
 
         with (
             patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
-            patch("main._compute_trading_day_filter", return_value=([], "cn", False)),
+            patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
             patch("ai_stock.core.pipeline.StockAnalysisPipeline", side_effect=build_pipeline),
             patch(
-                "main._prime_daily_market_context", side_effect=[("", ""), ("缓存摘要", "完整复盘")]
+                "ai_stock.cli._prime_daily_market_context",
+                side_effect=[("", ""), ("缓存摘要", "完整复盘")],
             ) as prime_context,
             patch(
-                "main._run_market_review_with_shared_lock",
+                "ai_stock.cli._run_market_review_with_shared_lock",
                 return_value=SimpleNamespace(report="大盘复盘"),
             ) as run_with_lock,
         ):
@@ -623,16 +631,17 @@ class MainScheduleModeTestCase(unittest.TestCase):
 
         with (
             patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
-            patch("main._compute_trading_day_filter", return_value=([], "cn", False)),
+            patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
             patch(
-                "main._resolve_daily_market_context_target_date", side_effect=resolve_target_date
+                "ai_stock.cli._resolve_daily_market_context_target_date",
+                side_effect=resolve_target_date,
             ),
             patch("ai_stock.core.pipeline.StockAnalysisPipeline", side_effect=build_pipeline),
             patch(
-                "main._prime_daily_market_context",
+                "ai_stock.cli._prime_daily_market_context",
                 return_value=("大盘退潮，高风险，建议观望，仓位上限30%。", "完整复盘正文"),
             ) as prime_context,
-            patch("main._run_market_review_with_shared_lock") as run_with_lock,
+            patch("ai_stock.cli._run_market_review_with_shared_lock") as run_with_lock,
             patch("ai_stock.core.market_review.run_market_review") as run_market_review,
         ):
             main.run_full_analysis(config, args, [])
@@ -694,14 +703,16 @@ class MainScheduleModeTestCase(unittest.TestCase):
 
         with (
             patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
-            patch("main._compute_trading_day_filter", return_value=([], "cn,us", False)),
-            patch("main._resolve_daily_market_context_target_date", return_value=target_date),
+            patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn,us", False)),
+            patch(
+                "ai_stock.cli._resolve_daily_market_context_target_date", return_value=target_date
+            ),
             patch("ai_stock.core.pipeline.StockAnalysisPipeline", side_effect=build_pipeline),
             patch(
-                "main._prime_daily_market_context", return_value=("A股缓存摘要", "")
+                "ai_stock.cli._prime_daily_market_context", return_value=("A股缓存摘要", "")
             ) as prime_context,
             patch(
-                "main._run_market_review_with_shared_lock", return_value="多市场复盘"
+                "ai_stock.cli._run_market_review_with_shared_lock", return_value="多市场复盘"
             ) as run_with_lock,
             patch("ai_stock.core.market_review.run_market_review") as run_market_review,
         ):
@@ -852,12 +863,16 @@ class MainScheduleModeTestCase(unittest.TestCase):
 
         with (
             patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
-            patch("main._compute_trading_day_filter", return_value=([], "cn", False)),
-            patch("main._resolve_daily_market_context_target_date", return_value=target_date),
-            patch("ai_stock.core.pipeline.StockAnalysisPipeline", side_effect=build_pipeline),
-            patch("main._prime_daily_market_context", return_value=("", "")) as prime_context,
+            patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
             patch(
-                "main._run_market_review_with_shared_lock", side_effect=run_with_lock
+                "ai_stock.cli._resolve_daily_market_context_target_date", return_value=target_date
+            ),
+            patch("ai_stock.core.pipeline.StockAnalysisPipeline", side_effect=build_pipeline),
+            patch(
+                "ai_stock.cli._prime_daily_market_context", return_value=("", "")
+            ) as prime_context,
+            patch(
+                "ai_stock.cli._run_market_review_with_shared_lock", side_effect=run_with_lock
             ) as run_with_lock_mock,
             patch("ai_stock.core.market_review.run_market_review") as run_market_review,
         ):
@@ -923,14 +938,16 @@ class MainScheduleModeTestCase(unittest.TestCase):
         runtime_context = ("本轮运行时复盘摘要", "## 本轮运行时完整复盘")
         with (
             patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
-            patch("main._compute_trading_day_filter", return_value=([], "cn", False)),
-            patch("main._resolve_daily_market_context_target_date", return_value=target_date),
+            patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
+            patch(
+                "ai_stock.cli._resolve_daily_market_context_target_date", return_value=target_date
+            ),
             patch("ai_stock.core.pipeline.StockAnalysisPipeline", side_effect=build_pipeline),
             patch(
-                "main._prime_daily_market_context",
+                "ai_stock.cli._prime_daily_market_context",
                 side_effect=[("", ""), ("", ""), runtime_context],
             ) as prime_context,
-            patch("main._run_market_review_with_shared_lock") as run_with_lock,
+            patch("ai_stock.cli._run_market_review_with_shared_lock") as run_with_lock,
             patch("ai_stock.core.market_review.run_market_review") as run_market_review,
         ):
             main.run_full_analysis(config, args, [])
@@ -993,14 +1010,16 @@ class MainScheduleModeTestCase(unittest.TestCase):
         runtime_context = ("本轮运行时复盘摘要", "## 本轮运行时完整复盘")
         with (
             patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
-            patch("main._compute_trading_day_filter", return_value=([], "cn", False)),
-            patch("main._resolve_daily_market_context_target_date", return_value=target_date),
+            patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
+            patch(
+                "ai_stock.cli._resolve_daily_market_context_target_date", return_value=target_date
+            ),
             patch("ai_stock.core.pipeline.StockAnalysisPipeline", side_effect=build_pipeline),
             patch(
-                "main._prime_daily_market_context",
+                "ai_stock.cli._prime_daily_market_context",
                 side_effect=[("", ""), ("", ""), runtime_context],
             ) as prime_context,
-            patch("main._run_market_review_with_shared_lock") as run_with_lock,
+            patch("ai_stock.cli._run_market_review_with_shared_lock") as run_with_lock,
             patch("ai_stock.core.market_review.run_market_review") as run_market_review,
         ):
             main.run_full_analysis(config, args, [])
@@ -1057,17 +1076,19 @@ class MainScheduleModeTestCase(unittest.TestCase):
 
         with (
             patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
-            patch("main._compute_trading_day_filter", return_value=([], "cn", False)),
-            patch("main._resolve_daily_market_context_target_date", return_value=target_date),
+            patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
+            patch(
+                "ai_stock.cli._resolve_daily_market_context_target_date", return_value=target_date
+            ),
             patch("ai_stock.core.pipeline.StockAnalysisPipeline", side_effect=build_pipeline),
             patch(
-                "main._prime_daily_market_context",
+                "ai_stock.cli._prime_daily_market_context",
                 return_value=(
                     "大盘退潮，高风险，建议观望。",
                     "## 完整大盘复盘\n市场结构偏弱，建议保守。",
                 ),
             ) as prime_context,
-            patch("main._run_market_review_with_shared_lock") as run_with_lock,
+            patch("ai_stock.cli._run_market_review_with_shared_lock") as run_with_lock,
             patch("ai_stock.core.market_review.run_market_review") as run_market_review,
         ):
             main.run_full_analysis(config, args, [])
@@ -1130,12 +1151,16 @@ class MainScheduleModeTestCase(unittest.TestCase):
 
         with (
             patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
-            patch("main._compute_trading_day_filter", return_value=([], "cn", False)),
-            patch("main._resolve_daily_market_context_target_date", return_value=target_date),
-            patch("ai_stock.core.pipeline.StockAnalysisPipeline", side_effect=build_pipeline),
-            patch("main._prime_daily_market_context", return_value=("", "")) as prime_context,
+            patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
             patch(
-                "main._run_market_review_with_shared_lock", side_effect=run_with_lock
+                "ai_stock.cli._resolve_daily_market_context_target_date", return_value=target_date
+            ),
+            patch("ai_stock.core.pipeline.StockAnalysisPipeline", side_effect=build_pipeline),
+            patch(
+                "ai_stock.cli._prime_daily_market_context", return_value=("", "")
+            ) as prime_context,
+            patch(
+                "ai_stock.cli._run_market_review_with_shared_lock", side_effect=run_with_lock
             ) as run_with_lock_mock,
             patch("time.sleep") as sleep,
             patch("ai_stock.core.market_review.run_market_review") as run_market_review,
@@ -1215,17 +1240,19 @@ class MainScheduleModeTestCase(unittest.TestCase):
 
         with (
             patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
-            patch("main._compute_trading_day_filter", return_value=([], "cn", False)),
-            patch("main._resolve_daily_market_context_target_date", return_value=target_date),
+            patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
+            patch(
+                "ai_stock.cli._resolve_daily_market_context_target_date", return_value=target_date
+            ),
             patch("ai_stock.core.pipeline.StockAnalysisPipeline", side_effect=build_pipeline),
             patch(
-                "main._prime_daily_market_context",
+                "ai_stock.cli._prime_daily_market_context",
                 return_value=(
                     "大盘退潮，高风险，建议观望。",
                     "## 完整大盘复盘\n市场结构偏弱，建议保守。",
                 ),
             ) as prime_context,
-            patch("main._run_market_review_with_shared_lock") as run_with_lock,
+            patch("ai_stock.cli._run_market_review_with_shared_lock") as run_with_lock,
             patch("ai_stock.core.market_review.run_market_review") as run_market_review,
         ):
             main.run_full_analysis(config, args, [])
@@ -1374,11 +1401,13 @@ class MainScheduleModeTestCase(unittest.TestCase):
             patch.object(
                 main, "_compute_trading_day_filter", return_value=(["600519"], "cn", False)
             ),
-            patch("main._resolve_daily_market_context_target_date", return_value=target_date),
-            patch("ai_stock.core.pipeline.StockAnalysisPipeline", return_value=pipeline),
-            patch("main._prime_daily_market_context", return_value=("", "")),
             patch(
-                "main._run_market_review_with_shared_lock", return_value="market report"
+                "ai_stock.cli._resolve_daily_market_context_target_date", return_value=target_date
+            ),
+            patch("ai_stock.core.pipeline.StockAnalysisPipeline", return_value=pipeline),
+            patch("ai_stock.cli._prime_daily_market_context", return_value=("", "")),
+            patch(
+                "ai_stock.cli._run_market_review_with_shared_lock", return_value="market report"
             ) as run_with_lock,
             patch("ai_stock.core.market_review.run_market_review") as run_market_review,
         ):
@@ -1403,10 +1432,10 @@ class MainScheduleModeTestCase(unittest.TestCase):
         runtime_search_service = MagicMock()
 
         with (
-            patch("main.parse_arguments", return_value=args),
-            patch("main.get_config", return_value=config),
-            patch("main.setup_logging"),
-            patch("main._run_market_review_with_shared_lock") as run_with_lock,
+            patch("ai_stock.cli.parse_arguments", return_value=args),
+            patch("ai_stock.cli.get_config", return_value=config),
+            patch("ai_stock.cli.setup_logging"),
+            patch("ai_stock.cli._run_market_review_with_shared_lock") as run_with_lock,
             patch(
                 "ai_stock.core.market_review_runtime.build_market_review_runtime",
                 return_value=(
@@ -1456,8 +1485,8 @@ class MainScheduleModeTestCase(unittest.TestCase):
         root_logger = logging.getLogger()
 
         with (
-            patch("main.parse_arguments", return_value=args),
-            patch("main.get_config", side_effect=RuntimeError("config boom")),
+            patch("ai_stock.cli.parse_arguments", return_value=args),
+            patch("ai_stock.cli.get_config", side_effect=RuntimeError("config boom")),
         ):
             root_logger.addHandler(capture_handler)
             try:
@@ -1477,11 +1506,11 @@ class MainScheduleModeTestCase(unittest.TestCase):
         config = self._make_config()
 
         with (
-            patch("main.parse_arguments", return_value=args),
-            patch("main.get_config", return_value=config),
-            patch("main._setup_bootstrap_logging", side_effect=OSError("read-only fs")),
-            patch("main.setup_logging"),
-            patch("main.run_full_analysis") as run_mock,
+            patch("ai_stock.cli.parse_arguments", return_value=args),
+            patch("ai_stock.cli.get_config", return_value=config),
+            patch("ai_stock.cli._setup_bootstrap_logging", side_effect=OSError("read-only fs")),
+            patch("ai_stock.cli.setup_logging"),
+            patch("ai_stock.cli.run_full_analysis") as run_mock,
         ):
             exit_code = main.main()
 
@@ -1502,13 +1531,13 @@ class MainScheduleModeTestCase(unittest.TestCase):
         root_logger = logging.getLogger()
 
         with (
-            patch("main.parse_arguments", return_value=args),
-            patch("main.get_config", return_value=config),
+            patch("ai_stock.cli.parse_arguments", return_value=args),
+            patch("ai_stock.cli.get_config", return_value=config),
             patch(
-                "main.setup_logging",
+                "ai_stock.cli.setup_logging",
                 side_effect=PermissionError("/app/logs/stock_analysis_20260511.log"),
             ),
-            patch("main.run_full_analysis") as run_mock,
+            patch("ai_stock.cli.run_full_analysis") as run_mock,
         ):
             root_logger.addHandler(capture_handler)
             try:
@@ -1535,9 +1564,9 @@ class MainScheduleModeTestCase(unittest.TestCase):
         config = self._make_config()
 
         with (
-            patch("main.parse_arguments", return_value=args),
-            patch("main.get_config", return_value=config),
-            patch("main.setup_logging"),
+            patch("ai_stock.cli.parse_arguments", return_value=args),
+            patch("ai_stock.cli.get_config", return_value=config),
+            patch("ai_stock.cli.setup_logging"),
             patch.dict("sys.modules", {"ai_stock.core.pipeline": None}),
         ):
             exit_code = main.main()
@@ -1573,7 +1602,9 @@ class MainScheduleModeTestCase(unittest.TestCase):
             main._env_bootstrapped = previous_bootstrapped
 
         with (
-            patch("main._bootstrap_environment", wraps=main._bootstrap_environment) as mock_boot,
+            patch(
+                "ai_stock.cli._bootstrap_environment", wraps=main._bootstrap_environment
+            ) as mock_boot,
             patch(
                 "ai_stock.core.pipeline.StockAnalysisPipeline",
                 create=True,
