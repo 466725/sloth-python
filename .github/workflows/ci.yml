@@ -32,6 +32,73 @@ jobs:
         run: python -m pip install ruff==0.17.6
       - name: Run Ruff correctness checks
         run: python -m ruff check . --select E9,F63,F7,F82
+      - name: Test Python auto-fixer
+        run: python -m unittest discover -s tests/ci -p test_python_auto_fix.py
+
+  python-auto-fix:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      changed: ${{ steps.auto-fix.outputs.changed }}
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          persist-credentials: false
+      - name: Detect changed Python files
+        id: changed-files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [[ "$(git rev-parse HEAD)" != "$EXPECTED_HEAD" ]]; then
+            echo "Pull request head changed since this run started." >&2
+            exit 1
+          fi
+          gh api --paginate --slurp \
+            "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" \
+            > "$RUNNER_TEMP/python-pr-files.json"
+          if ! jq -e '[.[][]] | length < 3000' "$RUNNER_TEMP/python-pr-files.json" > /dev/null; then
+            echo "Pull request file list may be truncated; refusing to auto-fix." >&2
+            exit 1
+          fi
+          jq -rj '.[][] | select(.status != "removed" and (.filename | endswith(".py") or endswith(".pyi"))) | .filename + "\u0000"' \
+            "$RUNNER_TEMP/python-pr-files.json" > "$RUNNER_TEMP/python-auto-fix-files"
+          if [[ -s "$RUNNER_TEMP/python-auto-fix-files" ]]; then
+            echo 'has_files=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.changed-files.outputs.has_files == 'true'
+        with:
+          python-version: '3.14'
+      - name: Install Ruff
+        if: steps.changed-files.outputs.has_files == 'true'
+        run: python -m pip install ruff==0.17.6
+      - name: Run Python auto-fixers
+        id: auto-fix
+        env:
+          AUTO_FIX_BRANCH: ${{ github.head_ref }}
+          AUTO_FIX_FILES: ${{ runner.temp }}/python-auto-fix-files
+          AUTO_FIX_OUTPUT: ${{ runner.temp }}/python-auto-fix-output
+          AUTO_FIX_PATCH: ${{ runner.temp }}/python-auto-fix.patch
+        run: |
+          bash scripts/ci/python-auto-fix.sh
+          cat "$AUTO_FIX_OUTPUT" >> "$GITHUB_OUTPUT"
+      - name: Upload Python auto-fix patch
+        if: steps.auto-fix.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-auto-fix-patch
+          path: ${{ runner.temp }}/python-auto-fix.patch
+          if-no-files-found: error
+          retention-days: 1
 
   frontend-auto-fix:
     if: >-
@@ -62,7 +129,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
+          if [[ "$(git rev-parse HEAD)" != "$EXPECTED_HEAD" ]]; then
+            echo "Pull request head changed since this run started." >&2
+            exit 1
+          fi
           changed_files="$(gh api --paginate --jq '.[].filename' \
             "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files")"
           dsa_web=false
@@ -99,24 +171,38 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  frontend-auto-fix-push:
-    needs: frontend-auto-fix
-    if: needs.frontend-auto-fix.outputs.changed == 'true'
+  auto-fix-push:
+    needs: [frontend-auto-fix, python-auto-fix]
+    if: >-
+      always() &&
+      needs.frontend-auto-fix.result == 'success' &&
+      needs.python-auto-fix.result == 'success' &&
+      (needs.frontend-auto-fix.outputs.changed == 'true' ||
+       needs.python-auto-fix.outputs.changed == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - name: Download auto-fix patch
+      - name: Download frontend auto-fix patch
+        if: needs.frontend-auto-fix.outputs.changed == 'true'
         uses: actions/download-artifact@v4
         with:
           name: frontend-auto-fix-patch
           path: ${{ runner.temp }}/frontend-auto-fix-artifact
-      - name: Validate and commit auto-fixes
+      - name: Download Python auto-fix patch
+        if: needs.python-auto-fix.outputs.changed == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: python-auto-fix-patch
+          path: ${{ runner.temp }}/python-auto-fix-artifact
+      - name: Validate frontend auto-fixes
+        if: needs.frontend-auto-fix.outputs.changed == 'true'
         env:
           AUTO_FIX_PATCH: ${{ runner.temp }}/frontend-auto-fix-artifact/frontend-auto-fix.patch
         run: |
@@ -131,12 +217,54 @@ jobs:
             esac
           done < <(git diff --cached --name-only -z)
           if git diff --cached --quiet; then
-            echo "Auto-fix patch contains no changes." >&2
+            echo "Frontend auto-fix patch contains no changes." >&2
             exit 1
           fi
+      - name: Validate Python auto-fixes
+        if: needs.python-auto-fix.outputs.changed == 'true'
+        env:
+          AUTO_FIX_PATCH: ${{ runner.temp }}/python-auto-fix-artifact/python-auto-fix.patch
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate --slurp \
+            "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" \
+            > "$RUNNER_TEMP/python-pr-files.json"
+          if ! jq -e '[.[][]] | length < 3000' "$RUNNER_TEMP/python-pr-files.json" > /dev/null; then
+            echo "Pull request file list may be truncated; refusing to push." >&2
+            exit 1
+          fi
+          jq -rj '.[][] | select(.status != "removed" and (.filename | endswith(".py") or endswith(".pyi"))) | .filename + "\u0000"' \
+            "$RUNNER_TEMP/python-pr-files.json" > "$RUNNER_TEMP/python-auto-fix-files"
+          mapfile -d '' -t allowed_files < "$RUNNER_TEMP/python-auto-fix-files"
+          previous_tree="$(git write-tree)"
+          git apply --index --binary "$AUTO_FIX_PATCH"
+          if git diff --cached --quiet "$previous_tree"; then
+            echo "Python auto-fix patch contains no changes." >&2
+            exit 1
+          fi
+          if [[ -n "$(git diff --cached --summary "$previous_tree")" ]]; then
+            echo "Python auto-fix patch changes file types or permissions." >&2
+            exit 1
+          fi
+          while IFS= read -r -d '' path; do
+            allowed=false
+            for file in "${allowed_files[@]}"; do
+              if [[ "$path" == "$file" ]]; then
+                allowed=true
+                break
+              fi
+            done
+            if [[ "$allowed" != true ]]; then
+              echo "Refusing to apply auto-fix to unchanged Python file: $path" >&2
+              exit 1
+            fi
+          done < <(git diff --cached --name-only --no-renames -z "$previous_tree")
+      - name: Commit auto-fixes
+        run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'chore: auto-fix frontend lint and formatting'
+          git commit -m 'chore: auto-fix lint and formatting'
       - name: Push auto-fix commit
         env:
           GH_TOKEN: ${{ github.token }}
@@ -149,13 +277,13 @@ jobs:
           exit 1
 
   frontend-lint:
-    needs: [frontend-auto-fix, frontend-auto-fix-push]
+    needs: [frontend-auto-fix, auto-fix-push]
     if: >-
       always() &&
       (needs.frontend-auto-fix.result == 'success' ||
        needs.frontend-auto-fix.result == 'skipped') &&
-      (needs.frontend-auto-fix-push.result == 'success' ||
-       needs.frontend-auto-fix-push.result == 'skipped')
+      (needs.auto-fix-push.result == 'success' ||
+       needs.auto-fix-push.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -176,13 +304,13 @@ jobs:
         run: npm run format:check
 
   cypress-lint:
-    needs: [frontend-auto-fix, frontend-auto-fix-push]
+    needs: [frontend-auto-fix, auto-fix-push]
     if: >-
       always() &&
       (needs.frontend-auto-fix.result == 'success' ||
        needs.frontend-auto-fix.result == 'skipped') &&
-      (needs.frontend-auto-fix-push.result == 'success' ||
-       needs.frontend-auto-fix-push.result == 'skipped')
+      (needs.auto-fix-push.result == 'success' ||
+       needs.auto-fix-push.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -207,13 +335,13 @@ jobs:
         run: npm run typecheck
 
   playwright-lint:
-    needs: [frontend-auto-fix, frontend-auto-fix-push]
+    needs: [frontend-auto-fix, auto-fix-push]
     if: >-
       always() &&
       (needs.frontend-auto-fix.result == 'success' ||
        needs.frontend-auto-fix.result == 'skipped') &&
-      (needs.frontend-auto-fix-push.result == 'success' ||
-       needs.frontend-auto-fix-push.result == 'skipped')
+      (needs.auto-fix-push.result == 'success' ||
+       needs.auto-fix-push.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:

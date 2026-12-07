@@ -311,26 +311,31 @@ and LF line endings. Each package keeps its own ESLint configuration and
 dependencies; JavaScript uses ESLint's recommended rules, while TypeScript
 rules are tailored to the web app or browser test package.
 
-On same-repository pull requests targeting `main` or `master`, a dedicated
-auto-fix job queries the pull request's changed files and runs ESLint with
-`--fix` and Prettier only in frontend packages touched by the PR. It uses npm
-caching across all three package lockfiles. Fork-originated pull requests skip
-auto-fix and still run the lint jobs. If fixes are produced, a separate push job
-validates that the patch only changes frontend package files, then commits and
-pushes it. The fixer runs without repository write permission; only the
-isolated push job receives `contents: write`. If that job pushes a commit, it
-intentionally fails and dependent lint jobs do not run against the older
-pipeline commit. The built-in GitHub token push does not start another
-workflow; manually start a new run on the updated pull request branch to
-validate the fix. GitHub may restrict write access for Dependabot pull
-requests; push failures and protected branches fail the job without silently
-ignoring the fixes. The Python Ruff job remains unchanged because it checks
-correctness diagnostics that are not configured for auto-fix.
+On same-repository pull requests targeting `main` or `master`, auto-fix jobs
+query changed files. The frontend job runs ESLint with `--fix` and Prettier only
+in touched frontend packages, using npm caching. The Python job runs Ruff's
+configured safe fixes and formatter only on changed `.py` and `.pyi` files,
+respecting Ruff exclusions. Deleted files are skipped. To avoid incomplete
+selection, a PR with 3,000 or more changed files fails Python auto-fix rather
+than using the API's potentially truncated list. Fork PRs skip both fixers and
+still run lint checks; the independent Python correctness check remains in place.
 
-The fixer is [`scripts/ci/frontend-auto-fix.sh`](../scripts/ci/frontend-auto-fix.sh).
-To disable this behavior, remove the `frontend-auto-fix` and
-`frontend-auto-fix-push` jobs and their dependencies from the three frontend
-lint jobs in [GitHub CI](../.github/workflows/ci.yml).
+The fixers run without repository write permission. If both succeed and either
+produces fixes, one isolated push job validates the patch paths and commits both
+patches together. A changed PR head or failed fixer prevents the push. The push
+uses `contents: write` and is not forced. After a successful push, the job
+intentionally fails so dependent frontend lint jobs do not validate the older
+commit. The built-in GitHub token push does not start another workflow; manually
+start a new run on the updated pull request branch. GitHub may restrict write
+access for Dependabot PRs; protected branches and push failures fail the job.
+
+The fixers are [`scripts/ci/frontend-auto-fix.sh`](../scripts/ci/frontend-auto-fix.sh)
+and [`scripts/ci/python-auto-fix.sh`](../scripts/ci/python-auto-fix.sh). To roll
+back both, remove their jobs and `auto-fix-push` from
+[GitHub CI](../.github/workflows/ci.yml), and remove the push-job dependencies
+from the three frontend lint jobs. The Python fixer tests can be run with
+`python -m unittest discover -s tests/ci -p test_python_auto_fix.py` when Bash,
+Git, and Ruff are installed.
 
 GitHub Actions also runs the scheduled regression job and manual workflow
 dispatch. Some regression suites need external services; the workflow does not
