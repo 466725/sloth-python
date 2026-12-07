@@ -36,11 +36,7 @@ jobs:
   renovate-auto-fix:
     if: >-
       github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      ((github.event.pull_request.user.login == 'renovate[bot]' &&
-        startsWith(github.head_ref, 'renovate/')) ||
-       (github.event.pull_request.user.login == 'dependabot[bot]' &&
-        startsWith(github.head_ref, 'dependabot/')))
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -60,7 +56,7 @@ jobs:
           AUTO_FIX_COMMIT_MSG: 'chore: auto-fix frontend lint and formatting'
           AUTO_FIX_GIT_EMAIL: '41898282+github-actions[bot]@users.noreply.github.com'
           AUTO_FIX_GIT_NAME: 'github-actions[bot]'
-          AUTO_FIX_OUTPUT: ${{ runner.temp }}/renovate-auto-fix-output
+          AUTO_FIX_OUTPUT: ${{ runner.temp }}/frontend-auto-fix-output
         run: |
           bash scripts/ci/renovate-auto-fix.sh
           cat "$AUTO_FIX_OUTPUT" >> "$GITHUB_OUTPUT"
@@ -73,7 +69,7 @@ jobs:
           auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git -c "http.extraheader=AUTHORIZATION: basic $auth_header" \
             push origin "HEAD:refs/heads/$TARGET_BRANCH"
-          echo "::error::Auto-fixes were pushed. Start a new CI run on the updated Renovate branch."
+          echo "::error::Auto-fixes were pushed. Start a new CI run on the updated pull request branch."
           exit 1
 
   frontend-lint:

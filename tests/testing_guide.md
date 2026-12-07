@@ -305,17 +305,18 @@ IPython example's F704 exception remains scoped to that file. Use those
 selections when reproducing CI locally. The browser suites described above are
 run separately from those CI jobs.
 
-On same-repository Renovate or Dependabot pull requests in GitHub, a dedicated
+On same-repository pull requests targeting `main` or `master`, a dedicated
 auto-fix job runs ESLint with `--fix` and each frontend package's Prettier
-formatter before the lint jobs. If it creates and pushes a commit, that job
-intentionally fails and the dependent lint jobs do not run against the older
-pipeline commit. The built-in GitHub token push does not start another
-workflow; manually start a new run on the updated dependency-bot branch to
-validate the fix. GitHub grants `contents: write` only to the same-repository
-job guarded by bot identity and branch prefix. Existing branch protection rules
-still apply. Push failures or protected branches fail the job without silently
-ignoring the fixes. The Python Ruff job remains unchanged because it checks
-correctness diagnostics that are not configured for auto-fix.
+formatter before the lint jobs. Fork-originated pull requests skip the auto-fix
+job and still run the lint jobs. If the auto-fix job creates and pushes a
+commit, it intentionally fails and the dependent lint jobs do not run against
+the older pipeline commit. The built-in GitHub token push does not start another
+workflow; manually start a new run on the updated pull request branch to
+validate the fix. GitHub grants `contents: write` only to the auto-fix job.
+Existing branch protection rules still apply. Push failures or protected
+branches fail the job without silently ignoring the fixes. The Python Ruff job
+remains unchanged because it checks correctness diagnostics that are not
+configured for auto-fix.
 
 The shared fixer is [`scripts/ci/renovate-auto-fix.sh`](../scripts/ci/renovate-auto-fix.sh).
 To disable this behavior, remove the `renovate-auto-fix` job and its dependency

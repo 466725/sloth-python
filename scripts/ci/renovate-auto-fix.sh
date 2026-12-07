@@ -3,11 +3,7 @@ set -euo pipefail
 
 repo_root="${GITHUB_WORKSPACE:?GITHUB_WORKSPACE must be set}"
 
-target_branch="${AUTO_FIX_BRANCH:-}"
-if [[ ! "$target_branch" =~ ^(renovate|dependabot)/ ]]; then
-  echo "Auto-fix is restricted to Renovate and Dependabot branches." >&2
-  exit 1
-fi
+target_branch="${AUTO_FIX_BRANCH:?AUTO_FIX_BRANCH must be set}"
 
 : "${AUTO_FIX_OUTPUT:?AUTO_FIX_OUTPUT must be set}"
 : "${AUTO_FIX_GIT_NAME:?AUTO_FIX_GIT_NAME must be set}"
