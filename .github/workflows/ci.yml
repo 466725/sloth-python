@@ -33,14 +33,17 @@ jobs:
       - name: Run Ruff correctness checks
         run: python -m ruff check . --select E9,F63,F7,F82
 
-  renovate-auto-fix:
+  frontend-auto-fix:
     if: >-
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      changed: ${{ steps.auto-fix.outputs.changed }}
     permissions:
-      contents: write
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,19 +52,92 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            apps/dsa-web/package-lock.json
+            apps/dsa-web-cypress-tests/package-lock.json
+            apps/dsa-web-playwright-tests/package-lock.json
+      - name: Detect changed frontend packages
+        id: changed-packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          changed_files="$(gh api --paginate --jq '.[].filename' \
+            "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files")"
+          dsa_web=false
+          cypress=false
+          playwright=false
+          while IFS= read -r path; do
+            case "$path" in
+              apps/dsa-web/*) dsa_web=true ;;
+              apps/dsa-web-cypress-tests/*) cypress=true ;;
+              apps/dsa-web-playwright-tests/*) playwright=true ;;
+            esac
+          done <<< "$changed_files"
+          apps=()
+          [[ "$dsa_web" == true ]] && apps+=(apps/dsa-web)
+          [[ "$cypress" == true ]] && apps+=(apps/dsa-web-cypress-tests)
+          [[ "$playwright" == true ]] && apps+=(apps/dsa-web-playwright-tests)
+          printf 'apps=%s\n' "${apps[*]}" >> "$GITHUB_OUTPUT"
       - name: Run frontend auto-fixers
         id: auto-fix
         env:
           AUTO_FIX_BRANCH: ${{ github.head_ref }}
-          AUTO_FIX_COMMIT_MSG: 'chore: auto-fix frontend lint and formatting'
-          AUTO_FIX_GIT_EMAIL: '41898282+github-actions[bot]@users.noreply.github.com'
-          AUTO_FIX_GIT_NAME: 'github-actions[bot]'
+          AUTO_FIX_APPS: ${{ steps.changed-packages.outputs.apps }}
           AUTO_FIX_OUTPUT: ${{ runner.temp }}/frontend-auto-fix-output
+          AUTO_FIX_PATCH: ${{ runner.temp }}/frontend-auto-fix.patch
         run: |
-          bash scripts/ci/renovate-auto-fix.sh
+          bash scripts/ci/frontend-auto-fix.sh
           cat "$AUTO_FIX_OUTPUT" >> "$GITHUB_OUTPUT"
-      - name: Push auto-fix commit
+      - name: Upload auto-fix patch
         if: steps.auto-fix.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-auto-fix-patch
+          path: ${{ runner.temp }}/frontend-auto-fix.patch
+          if-no-files-found: error
+          retention-days: 1
+
+  frontend-auto-fix-push:
+    needs: frontend-auto-fix
+    if: needs.frontend-auto-fix.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          persist-credentials: false
+      - name: Download auto-fix patch
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-auto-fix-patch
+          path: ${{ runner.temp }}/frontend-auto-fix-artifact
+      - name: Validate and commit auto-fixes
+        env:
+          AUTO_FIX_PATCH: ${{ runner.temp }}/frontend-auto-fix-artifact/frontend-auto-fix.patch
+        run: |
+          git apply --index --binary "$AUTO_FIX_PATCH"
+          while IFS= read -r -d '' path; do
+            case "$path" in
+              apps/dsa-web/*|apps/dsa-web-cypress-tests/*|apps/dsa-web-playwright-tests/*) ;;
+              *)
+                echo "Refusing to apply auto-fix outside frontend packages: $path" >&2
+                exit 1
+                ;;
+            esac
+          done < <(git diff --cached --name-only -z)
+          if git diff --cached --quiet; then
+            echo "Auto-fix patch contains no changes." >&2
+            exit 1
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: auto-fix frontend lint and formatting'
+      - name: Push auto-fix commit
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET_BRANCH: ${{ github.head_ref }}
@@ -73,11 +149,13 @@ jobs:
           exit 1
 
   frontend-lint:
-    needs: renovate-auto-fix
+    needs: [frontend-auto-fix, frontend-auto-fix-push]
     if: >-
       always() &&
-      (needs.renovate-auto-fix.result == 'success' ||
-       needs.renovate-auto-fix.result == 'skipped')
+      (needs.frontend-auto-fix.result == 'success' ||
+       needs.frontend-auto-fix.result == 'skipped') &&
+      (needs.frontend-auto-fix-push.result == 'success' ||
+       needs.frontend-auto-fix-push.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -98,11 +176,13 @@ jobs:
         run: npm run format:check
 
   cypress-lint:
-    needs: renovate-auto-fix
+    needs: [frontend-auto-fix, frontend-auto-fix-push]
     if: >-
       always() &&
-      (needs.renovate-auto-fix.result == 'success' ||
-       needs.renovate-auto-fix.result == 'skipped')
+      (needs.frontend-auto-fix.result == 'success' ||
+       needs.frontend-auto-fix.result == 'skipped') &&
+      (needs.frontend-auto-fix-push.result == 'success' ||
+       needs.frontend-auto-fix-push.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -127,11 +207,13 @@ jobs:
         run: npm run typecheck
 
   playwright-lint:
-    needs: renovate-auto-fix
+    needs: [frontend-auto-fix, frontend-auto-fix-push]
     if: >-
       always() &&
-      (needs.renovate-auto-fix.result == 'success' ||
-       needs.renovate-auto-fix.result == 'skipped')
+      (needs.frontend-auto-fix.result == 'success' ||
+       needs.frontend-auto-fix.result == 'skipped') &&
+      (needs.frontend-auto-fix-push.result == 'success' ||
+       needs.frontend-auto-fix-push.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:

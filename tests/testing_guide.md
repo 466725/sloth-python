@@ -306,21 +306,25 @@ selections when reproducing CI locally. The browser suites described above are
 run separately from those CI jobs.
 
 On same-repository pull requests targeting `main` or `master`, a dedicated
-auto-fix job runs ESLint with `--fix` and each frontend package's Prettier
-formatter before the lint jobs. Fork-originated pull requests skip the auto-fix
-job and still run the lint jobs. If the auto-fix job creates and pushes a
-commit, it intentionally fails and the dependent lint jobs do not run against
-the older pipeline commit. The built-in GitHub token push does not start another
+auto-fix job queries the pull request's changed files and runs ESLint with
+`--fix` and Prettier only in frontend packages touched by the PR. It uses npm
+caching across all three package lockfiles. Fork-originated pull requests skip
+auto-fix and still run the lint jobs. If fixes are produced, a separate push job
+validates that the patch only changes frontend package files, then commits and
+pushes it. The fixer runs without repository write permission; only the
+isolated push job receives `contents: write`. If that job pushes a commit, it
+intentionally fails and dependent lint jobs do not run against the older
+pipeline commit. The built-in GitHub token push does not start another
 workflow; manually start a new run on the updated pull request branch to
-validate the fix. GitHub grants `contents: write` only to the auto-fix job.
-Existing branch protection rules still apply. Push failures or protected
-branches fail the job without silently ignoring the fixes. The Python Ruff job
-remains unchanged because it checks correctness diagnostics that are not
-configured for auto-fix.
+validate the fix. GitHub may restrict write access for Dependabot pull
+requests; push failures and protected branches fail the job without silently
+ignoring the fixes. The Python Ruff job remains unchanged because it checks
+correctness diagnostics that are not configured for auto-fix.
 
-The shared fixer is [`scripts/ci/renovate-auto-fix.sh`](../scripts/ci/renovate-auto-fix.sh).
-To disable this behavior, remove the `renovate-auto-fix` job and its dependency
-from the three frontend lint jobs in [GitHub CI](../.github/workflows/ci.yml).
+The fixer is [`scripts/ci/frontend-auto-fix.sh`](../scripts/ci/frontend-auto-fix.sh).
+To disable this behavior, remove the `frontend-auto-fix` and
+`frontend-auto-fix-push` jobs and their dependencies from the three frontend
+lint jobs in [GitHub CI](../.github/workflows/ci.yml).
 
 GitHub Actions also runs the scheduled regression job and manual workflow
 dispatch. Some regression suites need external services; the workflow does not
