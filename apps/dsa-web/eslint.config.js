@@ -8,6 +8,15 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 export default defineConfig([
   globalIgnores(['dist', 'playwright-report', 'test-results']),
   {
+    name: 'dsa-web/javascript',
+    files: ['**/*.{js,mjs,cjs}'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.node },
+    },
+  },
+  {
+    name: 'dsa-web/typescript',
     files: ['**/*.{ts,tsx}'],
     extends: [
       js.configs.recommended,

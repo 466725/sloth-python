@@ -1,5 +1,8 @@
 {
-  "tabWidth": 4,
-  "bracketSpacing": false,
-  "printWidth": 100
+  "singleQuote": true,
+  "semi": true,
+  "tabWidth": 2,
+  "bracketSpacing": true,
+  "printWidth": 100,
+  "endOfLine": "lf"
 }

@@ -305,6 +305,12 @@ IPython example's F704 exception remains scoped to that file. Use those
 selections when reproducing CI locally. The browser suites described above are
 run separately from those CI jobs.
 
+All three frontend packages use the same Prettier style: two-space indentation,
+single quotes, semicolons, spaces inside braces, a 100-character print width,
+and LF line endings. Each package keeps its own ESLint configuration and
+dependencies; JavaScript uses ESLint's recommended rules, while TypeScript
+rules are tailored to the web app or browser test package.
+
 On same-repository pull requests targeting `main` or `master`, a dedicated
 auto-fix job queries the pull request's changed files and runs ESLint with
 `--fix` and Prettier only in frontend packages touched by the PR. It uses npm
