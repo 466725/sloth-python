@@ -112,8 +112,7 @@ work.
 - The main workflow is: fetch data → analyze technicals and search news →
   generate an LLM-assisted analysis/report → optionally send notifications.
 - Key entry points:
-  - `main.py`: analysis task entry point.
-  - `server.py`: FastAPI service entry point.
+  - `main.py`: analysis task and FastAPI service entry point.
   - `apps/dsa-web/`: Web frontend.
   - `.github/workflows/`: CI, release, and scheduled workflows.
 - Main code areas:
@@ -165,7 +164,7 @@ python main.py --market-review
 python main.py --schedule
 python main.py --serve
 python main.py --serve-only
-uvicorn server:app --reload --host 0.0.0.0 --port 8000
+python main.py --serve-only --host 127.0.0.1 --port 8000
 ```
 
 ### Backend validation

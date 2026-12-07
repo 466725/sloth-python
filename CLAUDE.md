@@ -13,7 +13,7 @@ Read the applicable scoped guide before editing.
 
 | Area | Location | Instructions |
 | --- | --- | --- |
-| Backend and API | `ai_stock/`, `ai_stock_api/`, `main.py`, `server.py` | [Backend](.github/instructions/backend.instructions.md) |
+| Backend and API | `ai_stock/`, `ai_stock_api/`, `main.py` | [Backend](.github/instructions/backend.instructions.md) |
 | Data and news providers | `ai_stock/stock_data/`, `ai_stock/stock_news/` | [Backend](.github/instructions/backend.instructions.md) |
 | React/Vite client | `apps/dsa-web/` | [Frontend](.github/instructions/frontend.instructions.md) |
 | Tests | `tests/` and other configured test directories | [Testing guide](tests/testing_guide.md) and applicable backend/client instructions |
