@@ -171,6 +171,90 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  smoke-test:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-python-env
+
+      - name: Run pytest smoke tests (unit + api, excluding ai)
+        run: python -m pytest -m "unit or api" --tb=short
+
+      - name: Run Robot Framework smoke tests
+        run: >
+          python -m robot --outputdir temps/test-results-robot
+          tests/robot_tests/api_suites
+          tests/robot_tests/test_basics.robot
+          tests/robot_tests/test_data_driven.robot
+          tests/robot_tests/test_data_driven_with_csv.robot
+          tests/robot_tests/test_keyword_driven.robot
+
+      - name: Upload smoke artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-results-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            temps/test-results-pytest/
+            temps/test-results-robot/
+          if-no-files-found: warn
+          retention-days: 14
+
+  regression-test:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # Keep headless in pipelines to avoid UI prompts/failures.
+      PW_HEADLESS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-python-env
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+
+      # Still needed on a cache hit: --with-deps installs the OS packages.
+      - name: Install Playwright browsers
+        run: python -m playwright install --with-deps
+
+      - name: Install Allure CLI
+        run: |
+          curl -fsSL "https://github.com/allure-framework/allure2/releases/download/${ALLURE_VERSION}/allure-${ALLURE_VERSION}.tgz" \
+            | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/allure-${ALLURE_VERSION}/bin" >> "$GITHUB_PATH"
+
+      - name: Run pytest regression tests (excluding ai)
+        run: python -m pytest -m "not ai" --tb=short --maxfail=5
+
+      - name: Run Robot Framework regression tests
+        run: python -m robot --outputdir temps/test-results-robot tests/robot_tests/
+
+      - name: Generate Allure report
+        if: always()
+        continue-on-error: true
+        run: allure generate temps/test-results-pytest -o allure-report --clean
+
+      - name: Upload regression artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-results-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            temps/test-results-pytest/
+            temps/artifacts/playwright/
+            allure-report/
+            temps/test-results-robot/log.html
+            temps/test-results-robot/report.html
+            temps/test-results-robot/output.xml
+          if-no-files-found: warn
+          retention-days: 21
+
   auto-fix-push:
     needs: [frontend-auto-fix, python-auto-fix]
     if: >-
@@ -362,87 +446,3 @@ jobs:
         run: npm run format:check
       - name: Check types
         run: npm run typecheck
-
-  smoke-test:
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-python-env
-
-      - name: Run pytest smoke tests (unit + api, excluding ai)
-        run: python -m pytest -m "unit or api" --tb=short
-
-      - name: Run Robot Framework smoke tests
-        run: >
-          python -m robot --outputdir temps/test-results-robot
-          tests/robot_tests/api_suites
-          tests/robot_tests/test_basics.robot
-          tests/robot_tests/test_data_driven.robot
-          tests/robot_tests/test_data_driven_with_csv.robot
-          tests/robot_tests/test_keyword_driven.robot
-
-      - name: Upload smoke artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-results-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            temps/test-results-pytest/
-            temps/test-results-robot/
-          if-no-files-found: warn
-          retention-days: 14
-
-  regression-test:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    env:
-      # Keep headless in pipelines to avoid UI prompts/failures.
-      PW_HEADLESS: 1
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-python-env
-
-      - name: Cache Playwright browsers
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('uv.lock') }}
-
-      # Still needed on a cache hit: --with-deps installs the OS packages.
-      - name: Install Playwright browsers
-        run: python -m playwright install --with-deps
-
-      - name: Install Allure CLI
-        run: |
-          curl -fsSL "https://github.com/allure-framework/allure2/releases/download/${ALLURE_VERSION}/allure-${ALLURE_VERSION}.tgz" \
-            | tar -xz -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/allure-${ALLURE_VERSION}/bin" >> "$GITHUB_PATH"
-
-      - name: Run pytest regression tests (excluding ai)
-        run: python -m pytest -m "not ai" --tb=short --maxfail=5
-
-      - name: Run Robot Framework regression tests
-        run: python -m robot --outputdir temps/test-results-robot tests/robot_tests/
-
-      - name: Generate Allure report
-        if: always()
-        continue-on-error: true
-        run: allure generate temps/test-results-pytest -o allure-report --clean
-
-      - name: Upload regression artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: regression-results-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            temps/test-results-pytest/
-            temps/artifacts/playwright/
-            allure-report/
-            temps/test-results-robot/log.html
-            temps/test-results-robot/report.html
-            temps/test-results-robot/output.xml
-          if-no-files-found: warn
-          retention-days: 21
