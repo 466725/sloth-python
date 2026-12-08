@@ -8,18 +8,12 @@ from threading import RLock
 from typing import Dict, Iterable, Optional
 
 from ai_stock.stock_data.stock_mapping import is_meaningful_stock_name
-from ai_stock.services.stock_index_remote_service import (
-    get_remote_stock_index_cache_path,
-    is_valid_remote_stock_index_file,
-    validate_stock_index_payload,
-)
 
 logger = logging.getLogger(__name__)
 
 _STOCK_INDEX_FILENAME = "stocks.index.json"
 _STOCK_INDEX_CACHE: Dict[str, str] | None = None
 _STOCK_CODE_LOOKUP_CACHE: Dict[str, str] | None = None
-_REMOTE_INDEX_VALIDITY_CACHE: tuple[Path, float, int, bool] | None = None
 _STOCK_INDEX_CACHE_LOCK = RLock()
 
 
@@ -27,13 +21,8 @@ def get_stock_index_candidate_paths() -> tuple[Path, ...]:
     """Return the supported locations for the generated stock index."""
     repo_root = Path(__file__).resolve().parents[2]
     return (
-        get_remote_stock_index_cache_path(),
         repo_root / "apps" / "dsa-web" / "public" / _STOCK_INDEX_FILENAME,
     )
-
-
-def _same_path(left: Path, right: Path) -> bool:
-    return left == right or left.resolve() == right.resolve()
 
 
 def _add_lookup_key(keys: set[str], value: str) -> None:
@@ -163,81 +152,16 @@ def _load_stock_index_file(index_path: Path) -> Dict[str, str]:
     return _build_stock_name_map(_load_stock_index_payload(index_path))
 
 
-def _load_remote_stock_index_file(index_path: Path) -> Dict[str, str]:
-    raw_items = _load_stock_index_payload(index_path)
-    validate_stock_index_payload(raw_items)
-    return _build_stock_name_map(raw_items)
-
-
-def _get_stock_index_signature(index_path: Path) -> tuple[float, int] | None:
-    try:
-        stat_result = index_path.stat()
-    except OSError as exc:
-        logger.debug("[股票名称] 读取股票索引元数据失败 %s: %s", index_path, exc)
-        return None
-    if not index_path.is_file():
-        return None
-    return stat_result.st_mtime, stat_result.st_size
-
-
-def _get_fresh_stock_index_candidates(
-    candidate_paths: Iterable[Path],
-    remote_cache_path: Path,
-) -> tuple[Path, ...]:
-    paths = tuple(candidate_paths)
-    candidates: list[tuple[tuple[float, int], Path]] = []
-
-    for position, candidate_path in enumerate(paths):
-        signature = _get_stock_index_signature(candidate_path)
-        if signature is None:
-            continue
-
-        mtime, _size = signature
-        tie_breaker = 0 if _same_path(candidate_path, remote_cache_path) else len(paths) - position
-        candidates.append(((mtime, tie_breaker), candidate_path))
-
-    return tuple(path for _sort_key, path in sorted(candidates, reverse=True))
-
-
-def _is_remote_stock_index_cache_usable(
-    index_path: Path,
-    remote_cache_path: Path,
-    signature: tuple[float, int],
-) -> bool:
-    global _REMOTE_INDEX_VALIDITY_CACHE
-
-    if not _same_path(index_path, remote_cache_path):
-        return True
-
-    mtime, size = signature
-    cached = _REMOTE_INDEX_VALIDITY_CACHE
-    if cached is not None and cached[:3] == (index_path, mtime, size):
-        return cached[3]
-
-    is_valid = is_valid_remote_stock_index_file(index_path)
-    _REMOTE_INDEX_VALIDITY_CACHE = (index_path, mtime, size, is_valid)
-    return is_valid
-
-
 def find_existing_stock_index_path(
     candidate_paths: Optional[Iterable[Path]] = None,
-    *,
-    remote_cache_path: Optional[Path] = None,
 ) -> Path | None:
-    """Return the newest usable stock index across remote and bundled candidates."""
+    """Return the first available bundled stock index."""
     paths = (
         tuple(candidate_paths) if candidate_paths is not None else get_stock_index_candidate_paths()
     )
-    remote_path = remote_cache_path or get_remote_stock_index_cache_path()
-
-    for candidate_path in _get_fresh_stock_index_candidates(paths, remote_path):
-        signature = _get_stock_index_signature(candidate_path)
-        if signature is None:
-            continue
-        if not _is_remote_stock_index_cache_usable(candidate_path, remote_path, signature):
-            continue
-
-        return candidate_path
+    for candidate_path in paths:
+        if candidate_path.is_file():
+            return candidate_path
 
     return None
 
@@ -253,15 +177,9 @@ def get_stock_name_index_map() -> Dict[str, str]:
         if _STOCK_INDEX_CACHE is not None:
             return _STOCK_INDEX_CACHE
 
-        remote_path = get_remote_stock_index_cache_path()
-        for index_path in _get_fresh_stock_index_candidates(
-            get_stock_index_candidate_paths(), remote_path
-        ):
+        for index_path in get_stock_index_candidate_paths():
             try:
-                if _same_path(index_path, remote_path):
-                    _STOCK_INDEX_CACHE = _load_remote_stock_index_file(index_path)
-                else:
-                    _STOCK_INDEX_CACHE = _load_stock_index_file(index_path)
+                _STOCK_INDEX_CACHE = _load_stock_index_file(index_path)
                 logger.debug(
                     "[股票名称] 已加载前端股票索引映射: %s (%d 条)",
                     index_path,
@@ -316,14 +234,9 @@ def get_stock_code_index_map() -> Dict[str, str]:
             return _STOCK_CODE_LOOKUP_CACHE
 
         merged_lookup: Dict[str, str] = {}
-        remote_path = get_remote_stock_index_cache_path()
-        for index_path in _get_fresh_stock_index_candidates(
-            get_stock_index_candidate_paths(), remote_path
-        ):
+        for index_path in get_stock_index_candidate_paths():
             try:
                 raw_items = _load_stock_index_payload(index_path)
-                if _same_path(index_path, remote_path):
-                    validate_stock_index_payload(raw_items)
                 for key, value in _build_stock_code_lookup(raw_items).items():
                     merged_lookup.setdefault(key, value)
             except (OSError, TypeError, ValueError) as exc:
@@ -338,14 +251,9 @@ def _resolve_index_stock_code_uncached(query: str) -> str | None:
     if not code:
         return None
 
-    remote_path = get_remote_stock_index_cache_path()
-    for index_path in _get_fresh_stock_index_candidates(
-        get_stock_index_candidate_paths(), remote_path
-    ):
+    for index_path in get_stock_index_candidate_paths():
         try:
             raw_items = _load_stock_index_payload(index_path)
-            if _same_path(index_path, remote_path):
-                validate_stock_index_payload(raw_items)
             resolved = _build_stock_code_lookup(raw_items).get(code)
             if resolved:
                 return resolved
@@ -357,11 +265,10 @@ def _resolve_index_stock_code_uncached(query: str) -> str | None:
 
 def clear_stock_index_cache() -> None:
     """Clear the in-process stock index lookup cache."""
-    global _REMOTE_INDEX_VALIDITY_CACHE, _STOCK_INDEX_CACHE, _STOCK_CODE_LOOKUP_CACHE
+    global _STOCK_INDEX_CACHE, _STOCK_CODE_LOOKUP_CACHE
     with _STOCK_INDEX_CACHE_LOCK:
         _STOCK_INDEX_CACHE = None
         _STOCK_CODE_LOOKUP_CACHE = None
-        _REMOTE_INDEX_VALIDITY_CACHE = None
 
 
 def _clear_stock_index_cache_for_tests() -> None:

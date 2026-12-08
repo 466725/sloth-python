@@ -37,14 +37,12 @@ API_SPEC_PATH = REPO_ROOT / "ai_stock_api" / "api_spec.json"
 REPO_ENV_PATH = REPO_ROOT / ".env"
 
 #: Minimal offline configuration. No provider credentials are supplied so that
-#: optional integrations stay disabled unless a test explicitly enables them,
-#: and the remote stock index refresh is switched off to keep runs network-free.
+#: optional integrations stay disabled unless a test explicitly enables them.
 BASE_ENV = {
     "AGENT_MODE": "false",
     "STOCK_LIST": "600519,000858",
     "ENABLE_NOTIFICATION": "false",
     "REPORT_LANGUAGE": "zh",
-    "STOCK_INDEX_REMOTE_UPDATE_ENABLED": "false",
 }
 
 
@@ -122,7 +120,6 @@ def api_env(
     monkeypatch.delenv("DOCKER_DATABASE_URL", raising=False)
     monkeypatch.delenv("DSA_IN_DOCKER", raising=False)
     monkeypatch.setenv("AGENT_MODE", "false")
-    monkeypatch.setenv("STOCK_INDEX_REMOTE_UPDATE_ENABLED", "false")
     monkeypatch.delenv("DSA_DESKTOP_MODE", raising=False)
     monkeypatch.delenv("CORS_ALLOW_ALL", raising=False)
 
@@ -140,12 +137,7 @@ def api_env(
 
 @pytest.fixture
 def api_client(api_env: ApiEnvironment) -> TestClient:
-    """Provide an API client with admin authentication disabled.
-
-    The client is intentionally created without entering its context manager so
-    the application lifespan, which schedules a remote stock-index refresh, does
-    not run during tests.
-    """
+    """Provide an API client with admin authentication disabled."""
     return TestClient(create_app(static_dir=api_env.static_dir))
 
 

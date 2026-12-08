@@ -96,7 +96,6 @@ test-ui: test-playwright test-cypress
 [env("STATE_DIR", ui_state_dir)]
 [env("ENABLE_NOTIFICATION", "false")]
 [env("ENV_FILE", join(ui_state_dir, ".env"))]
-[env("STOCK_INDEX_REMOTE_UPDATE_ENABLED", "false")]
 [env("VIRTUAL_ENV", join(justfile_directory(), ".venv"))]
 [env("WEBUI_AUTO_BUILD", "false")]
 test-playwright *args:

@@ -96,6 +96,7 @@ class SystemConfigService:
         "LLM_USAGE_HMAC_SECRET",
     }
     _REMOVED_CONFIG_KEYS: Set[str] = {
+        "STOCK_INDEX_REMOTE_UPDATE_ENABLED",
         "DEBUG",
         "SAVE_CONTEXT_SNAPSHOT",
         "AGENT_MEMORY_ENABLED",
@@ -847,6 +848,16 @@ class SystemConfigService:
                         "key": key,
                         "code": "removed_search_setting",
                         "message": "SearXNG uses public instances automatically; this setting is no longer supported.",
+                        "severity": "error",
+                    }
+                )
+                continue
+            if key == "STOCK_INDEX_REMOTE_UPDATE_ENABLED":
+                issues.append(
+                    {
+                        "key": key,
+                        "code": "removed_data_source_setting",
+                        "message": "Stock catalog updates are no longer supported.",
                         "severity": "error",
                     }
                 )

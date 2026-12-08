@@ -8,7 +8,6 @@ import {
 
 const requiredLocalizedKeys = [
   'TICKFLOW_API_KEY',
-  'STOCK_INDEX_REMOTE_UPDATE_ENABLED',
   'ENABLE_REALTIME_QUOTE',
   'ENABLE_CHIP_DISTRIBUTION',
   'PYTDX_HOST',

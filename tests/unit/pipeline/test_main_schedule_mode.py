@@ -497,14 +497,9 @@ class MainScheduleModeTestCase(unittest.TestCase):
         )
         pipeline = MagicMock()
         pipeline.run.return_value = []
-        events = []
         pipeline_kwargs = {}
 
-        def refresh_index(config_arg):
-            events.append("refresh")
-
         def build_pipeline(*args, **kwargs):
-            events.append("pipeline")
             pipeline_kwargs.update(kwargs)
             return pipeline
 
@@ -512,9 +507,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
         self.assertIsNotNone(lock_token)
         try:
             with (
-                patch.object(
-                    main, "_refresh_stock_index_cache_for_analysis", side_effect=refresh_index
-                ) as refresh,
                 patch("ai_stock.core.pipeline.StockAnalysisPipeline", side_effect=build_pipeline),
                 patch("ai_stock.core.market_review.run_market_review") as run_market_review,
             ):
@@ -522,8 +514,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
         finally:
             release_market_review_lock(lock_token)
 
-            refresh.assert_called_once_with(config)
-        self.assertEqual(events[:2], ["refresh", "pipeline"])
         self.assertTrue(pipeline_kwargs["daily_market_context_allow_generate"])
         pipeline.run.assert_called_once()
         run_market_review.assert_not_called()
@@ -548,7 +538,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
             return pipeline
 
         with (
-            patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
             patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
             patch("ai_stock.core.pipeline.StockAnalysisPipeline", side_effect=build_pipeline),
             patch("ai_stock.cli._prime_daily_market_context") as prime_context,
@@ -560,7 +549,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
         self.assertEqual(pipeline_kwargs["daily_market_context_enabled"], False)
         prime_context.assert_not_called()
         run_market_review.assert_not_called()
-        refresh.assert_called_once_with(config)
 
     def test_run_full_analysis_defaults_daily_context_on_without_disabling_market_review(
         self,
@@ -583,7 +571,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
             return pipeline
 
         with (
-            patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
             patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
             patch("ai_stock.core.pipeline.StockAnalysisPipeline", side_effect=build_pipeline),
             patch(
@@ -601,7 +588,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
         self.assertTrue(pipeline_kwargs["daily_market_context_allow_generate"])
         self.assertEqual(prime_context.call_count, 2)
         run_with_lock.assert_called_once()
-        refresh.assert_called_once_with(config)
 
     def test_run_full_analysis_primes_daily_market_context_before_stock_analysis(self) -> None:
         args = self._make_args()
@@ -630,7 +616,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
             return target_date
 
         with (
-            patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
             patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
             patch(
                 "ai_stock.cli._resolve_daily_market_context_target_date",
@@ -677,7 +662,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
         self.assertFalse(run_with_lock.call_args.kwargs["merge_notification"])
         self.assertTrue(run_with_lock.call_args.kwargs["send_notification"])
         run_market_review.assert_not_called()
-        refresh.assert_called_once_with(config)
         pipeline.run.assert_called_once()
 
     def test_run_full_analysis_does_not_reuse_single_context_for_multi_market_review(self) -> None:
@@ -702,7 +686,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
             return pipeline
 
         with (
-            patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
             patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn,us", False)),
             patch(
                 "ai_stock.cli._resolve_daily_market_context_target_date", return_value=target_date
@@ -745,7 +728,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
         run_with_lock.assert_called_once()
         self.assertEqual(run_with_lock.call_args.kwargs["override_region"], "cn,us")
         run_market_review.assert_not_called()
-        refresh.assert_called_once_with(config)
         pipeline.run.assert_called_once()
 
     def test_prime_daily_market_context_readonly_mode_still_reuses_cached_context(self) -> None:
@@ -862,7 +844,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
             return SimpleNamespace(report="完整复盘")
 
         with (
-            patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
             patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
             patch(
                 "ai_stock.cli._resolve_daily_market_context_target_date", return_value=target_date
@@ -908,7 +889,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
         )
         run_with_lock_mock.assert_called_once()
         run_market_review.assert_not_called()
-        refresh.assert_called_once_with(config)
         pipeline.run.assert_called_once()
 
     def test_run_full_analysis_reuses_runtime_market_context_after_stock_analysis(self) -> None:
@@ -937,7 +917,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
 
         runtime_context = ("本轮运行时复盘摘要", "## 本轮运行时完整复盘")
         with (
-            patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
             patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
             patch(
                 "ai_stock.cli._resolve_daily_market_context_target_date", return_value=target_date
@@ -984,7 +963,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
                 query_scoped_read,
             ],
         )
-        refresh.assert_called_once_with(config)
         pipeline.run.assert_called_once()
 
     def test_run_full_analysis_saves_reused_runtime_market_context_without_notify(self) -> None:
@@ -1009,7 +987,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
 
         runtime_context = ("本轮运行时复盘摘要", "## 本轮运行时完整复盘")
         with (
-            patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
             patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
             patch(
                 "ai_stock.cli._resolve_daily_market_context_target_date", return_value=target_date
@@ -1034,7 +1011,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
         self.assertTrue(saved_filename.startswith("market_review_"))
         self.assertTrue(saved_filename.endswith(".md"))
         self.assertEqual(prime_context.call_count, 3)
-        refresh.assert_called_once_with(config)
         pipeline.run.assert_called_once()
 
     def test_save_reused_market_review_report_uses_english_title(self) -> None:
@@ -1075,7 +1051,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
             return pipeline
 
         with (
-            patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
             patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
             patch(
                 "ai_stock.cli._resolve_daily_market_context_target_date", return_value=target_date
@@ -1120,7 +1095,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
         run_with_lock.assert_called_once()
         self.assertFalse(run_with_lock.call_args.kwargs["merge_notification"])
         run_market_review.assert_not_called()
-        refresh.assert_called_once_with(config)
         pipeline.run.assert_called_once()
 
     def test_run_full_analysis_waits_for_analysis_delay_before_market_review(self) -> None:
@@ -1150,7 +1124,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
             return SimpleNamespace(report="完整复盘")
 
         with (
-            patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
             patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
             patch(
                 "ai_stock.cli._resolve_daily_market_context_target_date", return_value=target_date
@@ -1177,7 +1150,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
         )
         run_market_review.assert_not_called()
         run_with_lock_mock.assert_called_once()
-        refresh.assert_called_once_with(config)
         prime_context.assert_has_calls(
             [
                 unittest.mock.call(
@@ -1239,7 +1211,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
             return pipeline
 
         with (
-            patch.object(main, "_refresh_stock_index_cache_for_analysis") as refresh,
             patch("ai_stock.cli._compute_trading_day_filter", return_value=([], "cn", False)),
             patch(
                 "ai_stock.cli._resolve_daily_market_context_target_date", return_value=target_date
@@ -1283,7 +1254,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
         )
         run_with_lock.assert_not_called()
         run_market_review.assert_not_called()
-        refresh.assert_called_once_with(config)
         pipeline.run.assert_called_once_with(
             stock_codes=[],
             dry_run=False,
@@ -1397,7 +1367,6 @@ class MainScheduleModeTestCase(unittest.TestCase):
         pipeline.run.return_value = []
 
         with (
-            patch.object(main, "_refresh_stock_index_cache_for_analysis"),
             patch.object(
                 main, "_compute_trading_day_filter", return_value=(["600519"], "cn", False)
             ),

@@ -49,7 +49,6 @@ const fieldTitleMap: Record<string, string> = {
   ANSPIRE_API_KEYS: 'Anspire API Keys',
   SERPAPI_API_KEYS: 'SerpAPI API Keys',
   BRAVE_API_KEYS: 'Brave API Keys',
-  STOCK_INDEX_REMOTE_UPDATE_ENABLED: '股票索引远程更新',
   NEWS_STRATEGY_PROFILE: '新闻策略窗口档位',
   NEWS_MAX_AGE_DAYS: '新闻最大时效（天）',
   REALTIME_SOURCE_PRIORITY: '实时数据源优先级',
@@ -140,8 +139,6 @@ const fieldDescriptionMap: Record<string, string> = {
   ANSPIRE_API_KEYS: 'Anspire Open 密钥，新闻检索支持多个；大模型网关只使用第一个密钥。',
   SERPAPI_API_KEYS: '用于新闻检索的 SerpAPI 密钥，支持逗号分隔多个。',
   BRAVE_API_KEYS: '用于新闻检索的 Brave Search 密钥，支持逗号分隔多个。',
-  STOCK_INDEX_REMOTE_UPDATE_ENABLED:
-    '控制是否从 GitHub main 远程刷新股票自动补全索引；失败会降级到本地缓存或内置索引，不影响主分析流程。',
   NEWS_STRATEGY_PROFILE: '新闻窗口档位：ultra_short=1天，short=3天，medium=7天，long=30天。',
   NEWS_MAX_AGE_DAYS:
     '新闻最大时效上限。实际窗口 = min(策略档位天数, NEWS_MAX_AGE_DAYS)。例如 ultra_short + 7 仍为 1 天。',

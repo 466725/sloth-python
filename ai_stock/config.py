@@ -509,7 +509,6 @@ class Config:
     longbridge_app_secret: Optional[str] = None
     longbridge_access_token: Optional[str] = None
     longbridge_oauth_client_id: Optional[str] = None
-    stock_index_remote_update_enabled: bool = True
 
     # === AI 分析配置 ===
     # LiteLLM unified model config (provider/model format, e.g. gemini/gemini-3.1-pro-preview)
@@ -921,10 +920,6 @@ class Config:
             longbridge_app_secret=os.getenv("LONGBRIDGE_APP_SECRET") or None,
             longbridge_access_token=os.getenv("LONGBRIDGE_ACCESS_TOKEN") or None,
             longbridge_oauth_client_id=os.getenv("LONGBRIDGE_OAUTH_CLIENT_ID") or None,
-            stock_index_remote_update_enabled=parse_env_bool(
-                os.getenv("STOCK_INDEX_REMOTE_UPDATE_ENABLED"),
-                default=True,
-            ),
             litellm_model=llm_environment.litellm_model,
             effective_llm_provider=llm_environment.effective_llm_provider,
             explicit_llm_provider=llm_environment.explicit_llm_provider,

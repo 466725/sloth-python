@@ -32,7 +32,7 @@ application documentation that owns them.
 - [Email notifications](apps/dsa-web/readme.md#email-notifications) — SMTP
   setup, recipient groups, routing, and delivery diagnostics.
 - [Stock autocomplete catalog](apps/dsa-web/readme.md#stock-autocomplete-catalog)
-  — local search, remote refresh, and bundled catalog maintenance.
+  — local search and bundled catalog maintenance.
 - [Analysis Context Pack](apps/dsa-web/readme.md#analysis-context-pack) —
   analysis inputs, data-quality metadata, prompt summaries, and public overview.
 - [Trading strategies](apps/dsa-web/readme.md#trading-strategies) — built-in

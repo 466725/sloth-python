@@ -422,31 +422,6 @@ def _is_multi_market_region(region: str) -> bool:
     return len(parts) > 1
 
 
-def _refresh_stock_index_cache_for_analysis(config: Config) -> None:
-    """Best-effort stock-index refresh for CLI/scheduled analysis paths."""
-    try:
-        from ai_stock.services.stock_index_remote_service import (
-            refresh_remote_stock_index_cache,
-            settings_from_config,
-        )
-
-        result = refresh_remote_stock_index_cache(settings_from_config(config))
-        if result.refreshed:
-            logger.info(
-                "[stock-index] Refreshed the stock index cache before analysis: %s",
-                result.cache_path,
-            )
-        elif result.error:
-            logger.debug(
-                "[stock-index] Pre-analysis refresh did not complete; continuing with the local index: %s",
-                result.error,
-            )
-    except Exception as exc:  # noqa: BLE001 - stock index freshness must not block analysis.
-        logger.warning(
-            "[stock-index] Failed to refresh the stock index before analysis; continuing: %s", exc
-        )
-
-
 def _prime_daily_market_context(
     config: Config,
     pipeline: Any,
@@ -587,8 +562,6 @@ def run_full_analysis(
     from ai_stock.core.pipeline import StockAnalysisPipeline
 
     try:
-        _refresh_stock_index_cache_for_analysis(config)
-
         # Issue #529: Hot-reload STOCK_LIST from .env on each scheduled run
         if stock_codes is None:
             config.refresh_stock_list()
