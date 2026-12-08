@@ -29,7 +29,7 @@
     "allure:open": "allure open ../../temps/dsa-web-ts-cypress/allure-report"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.13",
+    "@babel/core": "^8.1.5",
     "@babel/eslint-parser": "^8.1.5",
     "@babel/plugin-syntax-typescript": "^7.28.6",
     "@eslint/js": "^10.0.1",
