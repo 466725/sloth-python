@@ -38,7 +38,7 @@
     "allure-cypress": "^3.15.0",
     "allure-js-commons": "^3.14.0",
     "cypress": "^16.4.0",
-    "eslint": "^9.39.2",
+    "eslint": "^10.16.0",
     "globals": "^17.13.0",
     "prettier": "3.10.1",
     "start-server-and-test": "^3.0.13",
