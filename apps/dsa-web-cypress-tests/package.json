@@ -12,7 +12,7 @@
   ],
   "license": "MIT",
   "engines": {
-    "node": "^22.0.0 || ^24.0.0 || >=26.0.0",
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0",
     "npm": ">=9"
   },
   "scripts": {
@@ -29,16 +29,16 @@
     "allure:open": "allure open ../../temps/dsa-web-ts-cypress/allure-report"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.13",
+    "@babel/core": "^8.1.5",
     "@babel/eslint-parser": "^8.1.5",
-    "@babel/plugin-syntax-typescript": "^7.28.6",
+    "@babel/plugin-syntax-typescript": "^8.1.5",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
     "allure-commandline": "^2.46.2",
     "allure-cypress": "^3.15.0",
     "allure-js-commons": "^3.14.0",
     "cypress": "^16.4.0",
-    "eslint": "^9.39.2",
+    "eslint": "^10.16.0",
     "globals": "^17.13.0",
     "prettier": "3.10.1",
     "start-server-and-test": "^3.0.13",

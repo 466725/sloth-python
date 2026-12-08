@@ -293,11 +293,11 @@ lint job runs on every CI event using Node.js 24 and `npm ci`, followed by
 Separate Cypress and Playwright lint jobs install their own locked dependencies
 and run `npm run lint -- --max-warnings 0`, `npm run format:check`, and
 `npm run typecheck` in their respective package directories. The Cypress lint
-job skips downloading the Cypress binary. These packages use ESLint 9 with the
+job skips downloading the Cypress binary. The browser test packages use the
 Babel TypeScript parser because the current TypeScript ESLint tooling does not
-support their TypeScript 7 dependency. ESLint 9 is no longer supported; revisit
-this choice when a compatible stable parser supports ESLint 10. TypeScript
-checking covers unresolved names in TypeScript files. A Python lint job also
+support their TypeScript 7 dependency. Cypress uses ESLint 10; Playwright still
+uses the unsupported ESLint 9. TypeScript checking covers unresolved names in
+TypeScript files. A Python lint job also
 runs on every CI event with Ruff 0.17.6 and
 `python -m ruff check . --select E9,F63,F7,F82` from the repository root.
 This focused correctness check is not the full configured Ruff rule set; the

@@ -4,7 +4,7 @@ Frontend UI test automation package for the [`apps/dsa-web`](../dsa-web) applica
 
 ## Tech Stack
 
-- Node.js 22, 24, or 26+
+- Node.js 22.18+, 24.11+, or 26+
 - npm 9+
 - TypeScript 7
 - Cypress 16
@@ -41,7 +41,7 @@ sloth-python/temps/dsa-web-ts-cypress/
 
 ### Prerequisites
 
-- Node.js 24 LTS recommended (supported: Node.js 22, 24, or 26+)
+- Node.js 24 LTS recommended (supported: Node.js 22.18+, 24.11+, or 26+)
 - npm 9+
 - Java Runtime (required to generate/open Allure HTML reports)
 
@@ -68,6 +68,11 @@ Dependabot opens up to five version-update pull requests at a time, requests rev
 from `466725`, and applies the `type/dependencies` and `priority/low` labels. Major
 updates are not excluded, so review breaking changes before merging. Updates are
 not automatically merged.
+
+The Cypress lint and frontend auto-fix jobs require compatible Babel and ESLint
+versions. Upgrade Babel core, the ESLint parser, and the TypeScript syntax plugin
+together; Babel 8's parser supports ESLint 10. To roll back, use Babel 7 for all
+three packages and ESLint 9 with `@eslint/js` 9, then regenerate the lockfile.
 
 After an update, install dependencies from the repository root:
 
