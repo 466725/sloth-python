@@ -164,7 +164,6 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
           collapsed={collapsed}
           wrapperClassName="w-full"
           triggerClassName={itemInteractiveClass}
-          triggerActiveClassName={itemActiveClass}
           iconClassName={itemIconClass}
           labelClassName={itemLabelClass}
         />

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { SidebarNav } from '../sidebar-nav';
@@ -9,16 +9,44 @@ const mockThemeToggle = vi.fn(({ collapsed }: { collapsed?: boolean }) => (
 
 const completionBadgeState = { value: true };
 
-vi.mock('../../../stores/agentChatStore', () => ({
+vi.mock('../../../stores/agent-chat-store', () => ({
   useAgentChatStore: (selector: (state: { completionBadge: boolean }) => unknown) =>
     selector({ completionBadge: completionBadgeState.value }),
 }));
 
-vi.mock('../../theme/ThemeToggle', () => ({
+vi.mock('../../theme/theme-toggle', () => ({
   ThemeToggle: (props: { collapsed?: boolean }) => mockThemeToggle(props),
 }));
 
 describe('SidebarNav', () => {
+  it.each([
+    { variant: 'default' as const },
+    { variant: 'default' as const, collapsed: true },
+    { variant: 'rail' as const },
+  ])('keeps the language action neutral while navigating with %o', (props) => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <SidebarNav {...props} />
+      </MemoryRouter>,
+    );
+
+    const activeBackground = 'bg-[var(--nav-active-bg)]';
+    const languageButton = screen.getByRole('button', { name: '切换系统语言' });
+
+    for (const name of ['首页', '问股', '回测']) {
+      const link = screen.getByRole('link', { name });
+      fireEvent.click(link);
+
+      expect(link).toHaveAttribute('aria-current', 'page');
+      expect(link).toHaveClass(activeBackground);
+      expect(languageButton).not.toHaveClass(activeBackground);
+      expect(languageButton).toHaveClass('text-secondary-text', 'border-transparent');
+      expect(
+        screen.getAllByRole('link').filter((item) => item.hasAttribute('aria-current')),
+      ).toHaveLength(1);
+    }
+  });
+
   it('shows the shared completion badge only when chat completion is pending', () => {
     completionBadgeState.value = true;
 
