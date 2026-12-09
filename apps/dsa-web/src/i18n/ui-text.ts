@@ -477,37 +477,12 @@ const zh = {
     '配置已保存，但无法确认 {provider} 已启用。请检查配置并重新加载。',
   'settings.agentSettings': 'Agent 设置',
   'settings.categoryNavTitle': '配置',
-  'settings.checkDesktopUpdate': '检查更新',
-  'settings.checkingDesktopUpdate': '检查中...',
   'settings.configBackup': '配置备份',
   'settings.configBackupDescription':
     '导出当前已保存的 .env 备份，或从备份文件恢复配置。导入会覆盖备份中出现的键并立即重载。',
   'settings.currentCategoryEmptyDescription':
     '当前分类没有可编辑字段；可切换左侧分类继续查看其它系统配置。',
   'settings.currentCategoryEmptyTitle': '当前分类下暂无配置项',
-  'settings.desktopCheckError': '检查更新失败',
-  'settings.desktopChecking': '正在检查更新',
-  'settings.desktopCurrentNoStatus': '当前尚无更新状态，应用启动后会在后台自动检查。',
-  'settings.desktopDownload': '前往下载',
-  'settings.desktopDownloaded': '更新已下载',
-  'settings.desktopDownloading': '正在下载更新',
-  'settings.desktopInstall': '重启安装',
-  'settings.desktopInstalling': '正在安装更新',
-  'settings.desktopLatest': '最新版本',
-  'settings.desktopManualUnsupported': '当前桌面端不支持自动安装更新，请前往发布页手动更新。',
-  'settings.desktopUpdate': '桌面端更新',
-  'settings.desktopUpdateAvailable': '发现新版本',
-  'settings.desktopUpdateDescription':
-    '启动后会自动检查 GitHub Releases 最新正式版；Windows 安装版会后台下载更新，确认后静默重启安装。',
-  'settings.desktopUpdateDownloadedMessage': '新版本已下载，可重启应用完成安装。',
-  'settings.desktopUpdateDownloadingMessage': '正在后台下载桌面端更新{percent}。',
-  'settings.desktopUpdateErrorMessage': '无法完成更新检查，请稍后重试。',
-  'settings.desktopUpdateInstallingMessage': '正在重启并安装更新。',
-  'settings.desktopUpdateMessage': '当前 {current}，最新 {latest}。{message}',
-  'settings.desktopUpdateReleaseMessage': '可前往 GitHub Releases 下载更新。',
-  'settings.desktopUpdateCheckingMessage': '正在检查 GitHub Releases 中是否有可用新版本。',
-  'settings.desktopUpToDate': '已是最新版本',
-  'settings.desktopUpToDateMessage': '当前桌面端已是最新版本。',
   'settings.diagnosticHintDesktop':
     '请查看并提供桌面端日志 desktop.log，同时补充 release 版本、Windows 版本和触发入口。',
   'settings.diagnosticHintWeb':
@@ -520,8 +495,6 @@ const zh = {
   'settings.envImportedRefreshFailedTitle': '配置已导入但刷新失败',
   'settings.exportEnv': '导出 .env',
   'settings.exportingEnv': '导出中...',
-  'settings.fallbackVersionWarning':
-    '当前 package.json 仍为占位版本 0.0.0，页面已自动回退展示构建标识，避免误判旧资源仍在生效。',
   'settings.fieldAddKey': '添加 Key',
   'settings.fieldDefault': '默认值：{value}',
   'settings.fieldDelete': '删除',
@@ -556,14 +529,6 @@ const zh = {
   'settings.saveConfigWithCount': '保存配置 ({count})',
   'settings.saveRetry': '重试保存',
   'settings.saving': '保存中...',
-  'settings.updateBuildDescription':
-    '重新执行前端构建或 Docker 镜像构建后，此处的构建标识和构建时间会更新，可用来确认当前页面资源是否已切换。',
-  'settings.versionBuildId': '构建标识',
-  'settings.versionBuildTime': '构建时间',
-  'settings.versionDesktop': '桌面端版本',
-  'settings.versionInfo': '版本信息',
-  'settings.versionInfoDescription': '用于确认当前 WebUI 静态资源是否已经切换到最新构建。',
-  'settings.versionWebui': 'WebUI 版本',
   'settings.viewConfigItems': '查看配置项',
   'settings.envExportNote': '导出内容仅包含当前已保存配置，不包含页面上尚未保存的本地草稿。',
   'settings.envDockerNote':
@@ -1066,41 +1031,12 @@ const en: Record<UiTextKey, string> = {
     'Settings were saved, but {provider} activation could not be confirmed. Check the configuration and reload.',
   'settings.agentSettings': 'Agent settings',
   'settings.categoryNavTitle': 'Configurations',
-  'settings.checkDesktopUpdate': 'Check for updates',
-  'settings.checkingDesktopUpdate': 'Checking...',
   'settings.configBackup': 'Configuration backup',
   'settings.configBackupDescription':
     'Export the saved .env backup or restore configuration from a backup file. Importing overwrites keys present in the backup and reloads immediately.',
   'settings.currentCategoryEmptyDescription':
     'This category has no editable fields. Switch categories on the left to view other system settings.',
   'settings.currentCategoryEmptyTitle': 'No fields in this category',
-  'settings.desktopCheckError': 'Update check failed',
-  'settings.desktopChecking': 'Checking for updates',
-  'settings.desktopCurrentNoStatus':
-    'No update status yet. The app checks in the background after startup.',
-  'settings.desktopDownload': 'Open release',
-  'settings.desktopDownloaded': 'Update downloaded',
-  'settings.desktopDownloading': 'Downloading update',
-  'settings.desktopInstall': 'Restart to install',
-  'settings.desktopInstalling': 'Installing update',
-  'settings.desktopLatest': 'latest version',
-  'settings.desktopManualUnsupported':
-    'This desktop runtime does not support automatic update installation. Open the release page to update manually.',
-  'settings.desktopUpdate': 'Desktop update',
-  'settings.desktopUpdateAvailable': 'New version available',
-  'settings.desktopUpdateDescription':
-    'After startup, the app checks GitHub Releases for the latest stable version. The Windows installer build downloads updates in the background and silently restarts to install after confirmation.',
-  'settings.desktopUpdateDownloadedMessage':
-    'The new version has been downloaded. Restart the app to finish installation.',
-  'settings.desktopUpdateDownloadingMessage':
-    'Downloading the desktop update in the background{percent}.',
-  'settings.desktopUpdateErrorMessage': 'Unable to complete the update check. Try again later.',
-  'settings.desktopUpdateInstallingMessage': 'Restarting and installing the update.',
-  'settings.desktopUpdateMessage': 'Current {current}, latest {latest}. {message}',
-  'settings.desktopUpdateReleaseMessage': 'Open GitHub Releases to download the update.',
-  'settings.desktopUpdateCheckingMessage': 'Checking GitHub Releases for available versions.',
-  'settings.desktopUpToDate': 'Up to date',
-  'settings.desktopUpToDateMessage': 'The desktop app is already up to date.',
   'settings.diagnosticHintDesktop':
     'Check and provide the desktop log desktop.log, plus the release version, Windows version, and trigger path.',
   'settings.diagnosticHintWeb':
@@ -1115,8 +1051,6 @@ const en: Record<UiTextKey, string> = {
   'settings.envImportedRefreshFailedTitle': 'Config imported but refresh failed',
   'settings.exportEnv': 'Export .env',
   'settings.exportingEnv': 'Exporting...',
-  'settings.fallbackVersionWarning':
-    'package.json is still the placeholder version 0.0.0. The page falls back to the build ID so old static assets are not misread as current.',
   'settings.fieldAddKey': 'Add key',
   'settings.fieldDefault': 'Default: {value}',
   'settings.fieldDelete': 'Delete',
@@ -1153,15 +1087,6 @@ const en: Record<UiTextKey, string> = {
   'settings.saveConfigWithCount': 'Save configuration ({count})',
   'settings.saveRetry': 'Retry save',
   'settings.saving': 'Saving...',
-  'settings.updateBuildDescription':
-    'After rebuilding the frontend or Docker image, the build ID and build time here update. Use them to confirm the current page assets are active.',
-  'settings.versionBuildId': 'Build ID',
-  'settings.versionBuildTime': 'Build time',
-  'settings.versionDesktop': 'Desktop version',
-  'settings.versionInfo': 'Version info',
-  'settings.versionInfoDescription':
-    'Use this to confirm the current WebUI static assets are on the latest build.',
-  'settings.versionWebui': 'WebUI version',
   'settings.viewConfigItems': 'View fields',
   'settings.envExportNote':
     'Exports include only currently saved configuration, not unsaved local drafts on the page.',
