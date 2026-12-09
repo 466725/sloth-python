@@ -53,7 +53,7 @@ const {
   getWatchlist: vi.fn(),
 }));
 
-vi.mock('../../api/systemConfig', () => ({
+vi.mock('../../api/system-config', () => ({
   systemConfigApi: {
     getWatchlist,
   },
@@ -172,6 +172,17 @@ describe('AlertsPage', () => {
     expect(screen.getByText('No alert rules')).toBeInTheDocument();
     expect(document.title).toBe('Alert Center - DSA');
     expect(container.textContent).not.toMatch(/\p{Script=Han}/u);
+  });
+
+  it('explains the prerequisites for automatic evaluation in both languages', async () => {
+    renderLocalizedPage();
+    expect(
+      await screen.findByText(/Automatic evaluation requires a running scheduled process/),
+    ).toHaveTextContent('AGENT_EVENT_MONITOR_ENABLED=true');
+    fireEvent.click(screen.getByRole('button', { name: 'Chinese' }));
+    expect(screen.getByText(/自动评估需要运行定时任务的进程/)).toHaveTextContent(
+      'AGENT_EVENT_MONITOR_ENABLED=true',
+    );
   });
 
   it('stacks the full-width create and rules panels before trigger history', async () => {

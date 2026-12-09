@@ -1168,15 +1168,10 @@ class DataFetcherManager:
             raise DataFetchError(error_summary)
 
         # 美股（含美股指数）使用专用路由。
-        # Failover chain: Finnhub(P2) -> AlphaVantage(P3) -> Yfinance(P4) -> Longbridge(P5)
-        # When Longbridge preferred: Longbridge -> Finnhub -> AlphaVantage -> Yfinance
+        # Failover chain: Finnhub(P2) -> AlphaVantage(P3) -> Yfinance(P4)
         if is_us:
-            prefer_lb = self._longbridge_preferred(capability="daily_data") and not is_us_index
             if is_us_index:
-                # 指数始终 YFinance 首选（Longbridge 不提供指数K线）
                 source_order = ["YfinanceFetcher", "FinnhubFetcher"]
-            elif prefer_lb:
-                source_order = ["FinnhubFetcher", "AlphaVantageFetcher", "YfinanceFetcher"]
             else:
                 source_order = ["FinnhubFetcher", "AlphaVantageFetcher", "YfinanceFetcher"]
             market_label = "美股指数" if is_us_index else "美股"
@@ -1590,7 +1585,6 @@ class DataFetcherManager:
             return None
 
         if is_us:
-            prefer_lb = self._longbridge_preferred() and not is_us_index
             primary_src = "YfinanceFetcher"
             secondary_src = "YfinanceFetcher"
             market_label = "美股指数" if is_us_index else "美股"

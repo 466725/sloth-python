@@ -362,6 +362,9 @@ export const ALERT_PAGE_TEXT = {
     title: '告警中心',
     description:
       '管理单标的涨跌幅告警，执行一次性测试，并查看后台评估任务记录的触发历史与邮件通知诊断。',
+    monitoringTitle: '后台监控',
+    monitoringDescription:
+      '自动评估需要运行定时任务的进程，并在该进程的配置中设置 AGENT_EVENT_MONITOR_ENABLED=true。更改配置后请重启该进程；测试按钮仅执行一次性评估。',
     createdTitle: '创建成功',
     createdMessage: '已创建告警规则「{name}」',
     close: '关闭',
@@ -388,6 +391,9 @@ export const ALERT_PAGE_TEXT = {
     title: 'Alert Center',
     description:
       'Manage price-change alerts for individual symbols, run one-time tests, and review trigger history and notification diagnostics from background evaluations.',
+    monitoringTitle: 'Background monitoring',
+    monitoringDescription:
+      'Automatic evaluation requires a running scheduled process with AGENT_EVENT_MONITOR_ENABLED=true in its configuration. Restart that process after changing the setting; Test only evaluates a rule once.',
     createdTitle: 'Rule created',
     createdMessage: 'Created alert rule "{name}"',
     close: 'Close',

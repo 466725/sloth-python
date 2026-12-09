@@ -80,6 +80,43 @@ def _make_daily_df() -> pd.DataFrame:
 
 
 class TestFetcherSourceOptimization(unittest.TestCase):
+    @patch("ai_stock.config.get_config")
+    def test_us_realtime_quotes_reach_yfinance(self, mock_get_config):
+        mock_get_config.return_value = SimpleNamespace(enable_realtime_quote=True)
+        yfinance = MagicMock()
+        yfinance.name = "YfinanceFetcher"
+        yfinance.priority = 4
+        manager = DataFetcherManager(fetchers=[yfinance])
+
+        for code in ("AAPL", "SPX"):
+            with self.subTest(code=code):
+                quote = _make_quote(code)
+                yfinance.get_realtime_quote.return_value = quote
+                self.assertIs(manager.get_realtime_quote(code), quote)
+
+    def test_us_daily_data_uses_existing_provider_order(self):
+        DataFetcherManager.reset_daily_source_health()
+        finnhub = MagicMock()
+        finnhub.name = "FinnhubFetcher"
+        finnhub.priority = 2
+        finnhub.get_daily_data.return_value = pd.DataFrame()
+        yfinance = MagicMock()
+        yfinance.name = "YfinanceFetcher"
+        yfinance.priority = 4
+        yfinance.get_daily_data.return_value = _make_daily_df()
+        manager = DataFetcherManager(fetchers=[finnhub, yfinance])
+
+        try:
+            for code in ("AAPL", "SPX"):
+                with self.subTest(code=code):
+                    finnhub.get_daily_data.reset_mock()
+                    result, source = manager.get_daily_data(code)
+                    self.assertFalse(result.empty)
+                    self.assertEqual(source, "YfinanceFetcher")
+                    self.assertEqual(finnhub.get_daily_data.called, code == "AAPL")
+        finally:
+            DataFetcherManager.reset_daily_source_health()
+
     def test_base_fetcher_returns_opt_in_empty_daily_data_without_error(self):
         df = _EmptyRawFetcher().get_daily_data(
             "000001",

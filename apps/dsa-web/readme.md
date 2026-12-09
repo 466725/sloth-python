@@ -365,7 +365,16 @@ The worker runs immediately when schedule mode starts, then polls at the configu
 interval (default: five minutes). It loads enabled rules from the database and
 legacy rules from `AGENT_EVENT_ALERT_RULES_JSON`. Rules created or changed through
 the Web app or API are picked up on a subsequent poll without restarting the
-application.
+application. Enabling the monitor or changing its polling interval requires
+restarting the scheduled process; changing the setting in a separate Web/API
+process does not configure the scheduled process.
+
+For the included Docker Compose setup, add `AGENT_EVENT_MONITOR_ENABLED=true`
+to the root `.env` and recreate the `analyzer` service. The `server` service
+uses `--serve-only` and does not run the alert worker. Recreating the analyzer
+also runs the scheduled analysis immediately if `SCHEDULE_RUN_IMMEDIATELY=true`.
+The rule's **Test** button performs a one-time evaluation only; it does not
+enable background monitoring.
 
 Triggered alerts are sent through the configured email transport; no
 per-alert channel setting is needed. Configure SMTP settings as described in

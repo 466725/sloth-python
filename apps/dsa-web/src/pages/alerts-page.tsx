@@ -292,6 +292,7 @@ const AlertsPage: React.FC = () => {
   return (
     <AppPage className="space-y-5 max-w-6xl">
       <PageHeader title={text.title} description={text.description} />
+      <InlineAlert title={text.monitoringTitle} message={text.monitoringDescription} />
 
       {createError ? (
         <ApiErrorAlert error={createError} onDismiss={() => setCreateError(null)} />
