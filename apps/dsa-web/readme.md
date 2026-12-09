@@ -435,7 +435,7 @@ is not deleted.
 
 Unsupported rules in private environment configuration are not removed from the
 file; invalid entries are skipped at runtime and should be cleaned up manually.
-After deploying, restart the backend and update the Web/Desktop frontend assets.
+After deploying, restart the backend and update the Web frontend assets.
 An already running process does not load the new application code automatically.
 
 If rollback may be needed, back up the database and private configuration before
@@ -533,17 +533,15 @@ ignored and are not removed from `.env`.
 ### Migration and deployment
 
 - Remove old bot, webhook, and push-provider notification variables from local,
-  Docker, Desktop, and GitHub Actions configurations. Existing `.env` files are
+  Docker, and GitHub Actions configurations. Existing `.env` files are
   not automatically rewritten; retired variables are ignored at startup with a
   warning and excluded from both settings values and the schema.
-- Update/import requests containing retired channel settings are rejected with
-  `unsupported_notification_setting`. Clean old backups before importing them.
-  Raw `.env` export remains a backup of the original file, including obsolete
-  assignments that have not yet been removed.
+- Update requests containing retired channel settings are rejected with
+  `unsupported_notification_setting`.
 - Replace old route lists and image-channel lists with `email` or clear them.
   An old route containing only removed channels does not enable email implicitly.
 - Restart/rebuild the backend and Web app after deployment to replace previously
-  served settings/UI assets. Desktop uses the same configuration API.
+  served settings/UI assets.
 
 To roll back this intentional removal, restore the preceding application version
 and its frontend assets. Retain a private configuration backup if needed; do not

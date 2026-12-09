@@ -2,19 +2,10 @@ import type React from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UiLanguageProvider } from '../../contexts/ui-language-context';
-import { resolveWebBuildInfo } from '../../utils/constants';
 import { UI_LANGUAGE_STORAGE_KEY } from '../../utils/ui-language';
 import SettingsPage from '../settings-page';
 
 const {
-  exportEnv,
-  importEnv,
-  updateSystemConfig,
-  desktopCheckForUpdates,
-  desktopGetUpdateState,
-  desktopInstallDownloadedUpdate,
-  desktopOnUpdateStateChange,
-  desktopOpenReleasePage,
   load,
   clearToast,
   setActiveCategory,
@@ -25,16 +16,7 @@ const {
   refreshAfterExternalSave,
   settingsPanelErrorBoundary,
   useSystemConfigMock,
-  webBuildInfoMock,
 } = vi.hoisted(() => ({
-  exportEnv: vi.fn(),
-  importEnv: vi.fn(),
-  updateSystemConfig: vi.fn(),
-  desktopCheckForUpdates: vi.fn(),
-  desktopGetUpdateState: vi.fn(),
-  desktopInstallDownloadedUpdate: vi.fn(),
-  desktopOnUpdateStateChange: vi.fn(),
-  desktopOpenReleasePage: vi.fn(),
   load: vi.fn(),
   clearToast: vi.fn(),
   setActiveCategory: vi.fn(),
@@ -45,37 +27,11 @@ const {
   refreshAfterExternalSave: vi.fn(),
   settingsPanelErrorBoundary: vi.fn(),
   useSystemConfigMock: vi.fn(),
-  webBuildInfoMock: {
-    version: '3.11.0',
-    rawVersion: '3.11.0',
-    buildId: 'build-20260329-021530Z',
-    buildTime: '2026-03-29T02:15:30.000Z',
-    isFallbackVersion: false,
-  },
 }));
-
-const mockedAnchorClick = vi.fn();
 
 vi.mock('../../hooks', () => ({
   useSystemConfig: () => useSystemConfigMock(),
 }));
-
-vi.mock('../../api/systemConfig', () => ({
-  systemConfigApi: {
-    exportEnv: (...args: unknown[]) => exportEnv(...args),
-    importEnv: (...args: unknown[]) => importEnv(...args),
-    update: (...args: unknown[]) => updateSystemConfig(...args),
-  },
-}));
-
-vi.mock('../../utils/constants', async () => {
-  const actual =
-    await vi.importActual<typeof import('../../utils/constants')>('../../utils/constants');
-  return {
-    ...actual,
-    WEB_BUILD_INFO: webBuildInfoMock,
-  };
-});
 
 vi.mock('../../components/settings', () => ({
   SettingsAlert: ({
@@ -195,18 +151,6 @@ vi.mock('../../components/settings', () => ({
     </section>
   ),
 }));
-
-function createDesktopRuntime(overrides: Record<string, unknown> = {}) {
-  return {
-    version: '3.12.0',
-    getUpdateState: desktopGetUpdateState,
-    checkForUpdates: desktopCheckForUpdates,
-    installDownloadedUpdate: desktopInstallDownloadedUpdate,
-    openReleasePage: desktopOpenReleasePage,
-    onUpdateStateChange: desktopOnUpdateStateChange,
-    ...overrides,
-  };
-}
 
 const settingsCategories = [
   { category: 'system', title: 'System', description: '系统设置', displayOrder: 1, fields: [] },
@@ -358,55 +302,9 @@ describe('SettingsPage', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.clearAllMocks();
-    Object.assign(webBuildInfoMock, {
-      version: '3.11.0',
-      rawVersion: '3.11.0',
-      buildId: 'build-20260329-021530Z',
-      buildTime: '2026-03-29T02:15:30.000Z',
-      isFallbackVersion: false,
-    });
     load.mockResolvedValue(true);
     save.mockResolvedValue({ success: true });
-    exportEnv.mockResolvedValue({
-      content: 'STOCK_LIST=600519\n',
-      configVersion: 'v1',
-      updatedAt: '2026-03-21T00:00:00Z',
-    });
-    importEnv.mockResolvedValue({
-      success: true,
-      configVersion: 'v2',
-      appliedCount: 1,
-      skippedMaskedCount: 0,
-      reloadTriggered: true,
-      updatedKeys: ['STOCK_LIST'],
-      warnings: [],
-    });
-    updateSystemConfig.mockResolvedValue({
-      success: true,
-      configVersion: 'v2',
-      updatedKeys: ['STOCK_LIST'],
-      reloadTriggered: true,
-    });
-    desktopGetUpdateState.mockResolvedValue({
-      status: 'idle',
-      currentVersion: '3.12.0',
-      latestVersion: '',
-      message: '',
-    });
-    desktopCheckForUpdates.mockResolvedValue({
-      status: 'up-to-date',
-      currentVersion: '3.12.0',
-      latestVersion: '3.12.0',
-      message: '当前桌面端已是最新版本。',
-    });
-    desktopInstallDownloadedUpdate.mockResolvedValue(true);
-    desktopOpenReleasePage.mockResolvedValue(true);
-    desktopOnUpdateStateChange.mockImplementation(() => () => undefined);
     useSystemConfigMock.mockReturnValue(buildSystemConfigState());
-    delete (window as { dsaDesktop?: unknown }).dsaDesktop;
-    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock');
-    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(mockedAnchorClick);
   });
 
   it('renders category navigation and system settings modules', async () => {
@@ -417,29 +315,11 @@ describe('SettingsPage', () => {
     expect(load).toHaveBeenCalled();
   });
 
-  it('does not render the version info panel in system settings', async () => {
+  it('does not render the removed version info panel', async () => {
     render(<SettingsPage />);
 
     expect(await screen.findByRole('heading', { name: '系统设置' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '版本信息' })).not.toBeInTheDocument();
-    expect(screen.queryByText('3.11.0')).not.toBeInTheDocument();
-    expect(screen.queryByText('build-20260329-021530Z')).not.toBeInTheDocument();
-    expect(screen.queryByText('2026-03-29T02:15:30.000Z')).not.toBeInTheDocument();
-  });
-
-  it('falls back to build identifier when package version is still placeholder', () => {
-    expect(
-      resolveWebBuildInfo({
-        packageVersion: '0.0.0',
-        buildTimestamp: '2026-03-29T02:15:30.000Z',
-      }),
-    ).toEqual({
-      version: 'build-20260329-021530Z',
-      rawVersion: '0.0.0',
-      buildId: 'build-20260329-021530Z',
-      buildTime: '2026-03-29T02:15:30.000Z',
-      isFallbackVersion: true,
-    });
   });
 
   it('resets local drafts from the page header button', () => {
@@ -978,108 +858,12 @@ describe('SettingsPage', () => {
     expect(settingsPanelErrorBoundary).toHaveBeenCalledWith('通知设置');
   });
 
-  it('uses browser and backend logs in settings panel diagnostic hints outside desktop runtime', () => {
+  it('uses browser and backend logs in settings panel diagnostic hints', () => {
     useSystemConfigMock.mockReturnValue(buildSystemConfigState({ activeCategory: 'notification' }));
 
     render(<SettingsPage />);
 
     expect(screen.getAllByText(/浏览器开发者工具控制台与后端日志/)).toHaveLength(1);
-    expect(screen.queryByText('desktop.log')).not.toBeInTheDocument();
-  });
-
-  it('uses desktop log in settings panel diagnostic hints during desktop runtime', () => {
-    useSystemConfigMock.mockReturnValue(buildSystemConfigState({ activeCategory: 'notification' }));
-    (window as { dsaDesktop?: unknown }).dsaDesktop = createDesktopRuntime();
-
-    render(<SettingsPage />);
-
-    expect(screen.getAllByText('desktop.log')).toHaveLength(1);
-    expect(screen.queryByText(/浏览器开发者工具控制台与后端日志/)).not.toBeInTheDocument();
-  });
-
-  it('keeps env backup actions disabled outside desktop runtime', () => {
-    render(<SettingsPage />);
-
-    expect(screen.getByRole('heading', { name: '配置备份' })).toBeInTheDocument();
-    expect(screen.getByText(/Web 端不支持原始/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '导出 .env' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: '导入 .env' })).toBeDisabled();
-    expect(screen.getByText(/Docker 部署中/)).toHaveTextContent('ENV_FILE');
-  });
-
-  it('exports saved env from config backup actions', async () => {
-    (window as { dsaDesktop?: unknown }).dsaDesktop = { version: '3.12.0' };
-
-    render(<SettingsPage />);
-
-    vi.clearAllMocks();
-
-    fireEvent.click(screen.getByRole('button', { name: '导出 .env' }));
-
-    await waitFor(() => expect(exportEnv).toHaveBeenCalledTimes(1));
-    expect(mockedAnchorClick).toHaveBeenCalledTimes(1);
-    expect(load).not.toHaveBeenCalled();
-  });
-
-  it('asks for confirmation before importing when local drafts exist', async () => {
-    (window as { dsaDesktop?: unknown }).dsaDesktop = { version: '3.12.0' };
-    useSystemConfigMock.mockReturnValue(buildSystemConfigState({ hasDirty: true, dirtyCount: 2 }));
-
-    render(<SettingsPage />);
-
-    vi.clearAllMocks();
-
-    fireEvent.click(screen.getByRole('button', { name: '导入 .env' }));
-
-    expect(await screen.findByText('导入会覆盖当前草稿')).toBeInTheDocument();
-    expect(importEnv).not.toHaveBeenCalled();
-  });
-
-  it('reloads config after successful env import', async () => {
-    (window as { dsaDesktop?: unknown }).dsaDesktop = { version: '3.12.0' };
-
-    const { container } = render(<SettingsPage />);
-
-    vi.clearAllMocks();
-
-    const input = container.querySelector('input[type="file"]');
-    expect(input).not.toBeNull();
-
-    fireEvent.change(input as HTMLInputElement, {
-      target: {
-        files: [new File(['STOCK_LIST=300750\n'], 'desktop-backup.env', { type: 'text/plain' })],
-      },
-    });
-
-    await waitFor(() => expect(importEnv).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(load).toHaveBeenCalledTimes(1));
-  });
-
-  it('shows an error when env import succeeds but reload fails', async () => {
-    (window as { dsaDesktop?: unknown }).dsaDesktop = { version: '3.12.0' };
-    load.mockResolvedValue(false);
-
-    const { container } = render(<SettingsPage />);
-
-    vi.clearAllMocks();
-    load.mockResolvedValue(false);
-
-    const input = container.querySelector('input[type="file"]');
-    expect(input).not.toBeNull();
-
-    fireEvent.change(input as HTMLInputElement, {
-      target: {
-        files: [new File(['STOCK_LIST=300750\n'], 'desktop-backup.env', { type: 'text/plain' })],
-      },
-    });
-
-    await waitFor(() => expect(importEnv).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(load).toHaveBeenCalledTimes(1));
-    expect(screen.getByText('配置已导入但刷新失败')).toBeInTheDocument();
-    expect(
-      screen.getByText('备份已导入，但重新加载配置失败，请手动重载页面。'),
-    ).toBeInTheDocument();
-    expect(screen.queryByText('已导入 .env 备份并重新加载配置。')).not.toBeInTheDocument();
   });
 
 });

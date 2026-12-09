@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import io
 import logging
 import json
 import os
@@ -58,14 +57,6 @@ class ConfigConflictError(Exception):
     def __init__(self, current_version: str):
         super().__init__("Configuration version conflict")
         self.current_version = current_version
-
-
-class ConfigImportError(Exception):
-    """Raised when an imported `.env` payload is invalid."""
-
-    def __init__(self, message: str):
-        super().__init__(message)
-        self.message = message
 
 
 class SystemConfigService:
@@ -470,57 +461,6 @@ class SystemConfigService:
             "checks": checks,
         }
 
-    def export_env(self) -> Dict[str, Any]:
-        """Return the raw active `.env` content for backup."""
-        if self._manager.env_path.exists():
-            content = self._manager.env_path.read_text(encoding="utf-8")
-        else:
-            content = ""
-
-        return {
-            "content": content,
-            "config_version": self._manager.get_config_version(),
-            "updated_at": self._manager.get_updated_at(),
-        }
-
-    def export_desktop_env(self) -> Dict[str, Any]:
-        """Return the raw active `.env` content for desktop backup compatibility."""
-        return self.export_env()
-
-    def import_env(
-        self,
-        *,
-        config_version: str,
-        content: str,
-        reload_now: bool = True,
-    ) -> Dict[str, Any]:
-        """Merge imported `.env` assignments into the active config."""
-        current_version = self._manager.get_config_version()
-        if current_version != config_version:
-            raise ConfigConflictError(current_version=current_version)
-
-        updates = self._parse_imported_env_content(content)
-        return self.update(
-            config_version=config_version,
-            items=updates,
-            mask_token="__DSA_IMPORT_LITERAL_MASK__",
-            reload_now=reload_now,
-        )
-
-    def import_desktop_env(
-        self,
-        *,
-        config_version: str,
-        content: str,
-        reload_now: bool = True,
-    ) -> Dict[str, Any]:
-        """Merge imported `.env` assignments for desktop backup compatibility."""
-        return self.import_env(
-            config_version=config_version,
-            content=content,
-            reload_now=reload_now,
-        )
-
     def update(
         self,
         config_version: str,
@@ -732,7 +672,7 @@ class SystemConfigService:
         warning = (
             f"检测到已同步清理失效的运行时模型引用：{cleaned_text}。"
             "如需恢复，请先补回对应渠道模型列表后重新选择；"
-            "也可用桌面端导出备份或手动 .env 还原之前的 LLM_* / "
+            "也可手动 .env 还原之前的 LLM_* / "
             "LITELLM_MODEL / VISION_MODEL / LLM_TEMPERATURE。"
         )
         return [warning]
@@ -748,31 +688,6 @@ class SystemConfigService:
             sensitive_keys=set(),
             mask_token=mask_token,
         )
-
-    @staticmethod
-    def _parse_imported_env_content(content: str) -> List[Dict[str, str]]:
-        """Parse raw `.env` text into update items using current dotenv semantics."""
-        normalized_content = content.replace("\ufeff", "")
-        if not normalized_content.strip():
-            raise ConfigImportError("未识别到有效 .env 配置")
-
-        from dotenv import dotenv_values
-
-        parsed = dotenv_values(stream=io.StringIO(normalized_content))
-        updates: List[Dict[str, str]] = []
-        for key, value in parsed.items():
-            if key is None:
-                continue
-            updates.append(
-                {
-                    "key": str(key).upper(),
-                    "value": "" if value is None else str(value),
-                }
-            )
-        if not updates:
-            raise ConfigImportError("未识别到有效 .env 配置")
-
-        return updates
 
     def _collect_issues(
         self, items: Sequence[Dict[str, str]], mask_token: str

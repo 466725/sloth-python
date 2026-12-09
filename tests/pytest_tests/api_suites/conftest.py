@@ -120,7 +120,6 @@ def api_env(
     monkeypatch.delenv("DOCKER_DATABASE_URL", raising=False)
     monkeypatch.delenv("DSA_IN_DOCKER", raising=False)
     monkeypatch.setenv("AGENT_MODE", "false")
-    monkeypatch.delenv("DSA_DESKTOP_MODE", raising=False)
     monkeypatch.delenv("CORS_ALLOW_ALL", raising=False)
 
     _reset_runtime_state()

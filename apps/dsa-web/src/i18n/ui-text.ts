@@ -477,24 +477,11 @@ const zh = {
     '配置已保存，但无法确认 {provider} 已启用。请检查配置并重新加载。',
   'settings.agentSettings': 'Agent 设置',
   'settings.categoryNavTitle': '配置',
-  'settings.configBackup': '配置备份',
-  'settings.configBackupDescription':
-    '导出当前已保存的 .env 备份，或从备份文件恢复配置。导入会覆盖备份中出现的键并立即重载。',
   'settings.currentCategoryEmptyDescription':
     '当前分类没有可编辑字段；可切换左侧分类继续查看其它系统配置。',
   'settings.currentCategoryEmptyTitle': '当前分类下暂无配置项',
-  'settings.diagnosticHintDesktop':
-    '请查看并提供桌面端日志 desktop.log，同时补充 release 版本、Windows 版本和触发入口。',
   'settings.diagnosticHintWeb':
     '请查看浏览器开发者工具控制台与后端日志，并补充 release 版本、浏览器版本和触发入口。',
-  'settings.webEnvBackupUnavailable': 'Web 端不支持原始 `.env` 导出/导入；请使用桌面端配置备份。',
-  'settings.envExported': '已导出当前已保存的 .env 备份。',
-  'settings.envImported': '已导入 .env 备份并重新加载配置。',
-  'settings.envImportedRefreshFailedMessage': '备份已导入，但重新加载配置失败，请手动重载页面。',
-  'settings.envImportedRefreshFailedRaw': 'Env import succeeded but config refresh failed',
-  'settings.envImportedRefreshFailedTitle': '配置已导入但刷新失败',
-  'settings.exportEnv': '导出 .env',
-  'settings.exportingEnv': '导出中...',
   'settings.fieldAddKey': '添加 Key',
   'settings.fieldDefault': '默认值：{value}',
   'settings.fieldDelete': '删除',
@@ -509,17 +496,11 @@ const zh = {
   'settings.helpTitleFallback': '配置说明',
   'settings.helpTooltip': '查看配置说明',
   'settings.helpValueNotes': '取值说明',
-  'settings.importConfirmContinue': '继续导入',
-  'settings.importConfirmMessage':
-    '当前页面还有未保存修改。继续导入会丢弃这些本地草稿，并立即用备份文件中的键值更新已保存配置。',
-  'settings.importConfirmTitle': '导入会覆盖当前草稿',
-  'settings.importEnv': '导入 .env',
-  'settings.importingEnv': '导入中...',
   'settings.llmAccess': 'AI 模型接入',
   'settings.llmAccessDescription': '统一管理模型、基础地址与 API Key。',
   'settings.notificationSettings': '通知设置',
   'settings.openConfigItems': '查看配置项',
-  'settings.pageDescription': '统一管理模型、数据源、通知与导入能力。',
+  'settings.pageDescription': '统一管理模型、数据源和通知。',
   'settings.pageTitle': '系统设置',
   'settings.pageTitleDocument': '系统设置 - DSA',
   'settings.reload': '重新加载',
@@ -530,9 +511,7 @@ const zh = {
   'settings.saveRetry': '重试保存',
   'settings.saving': '保存中...',
   'settings.viewConfigItems': '查看配置项',
-  'settings.envExportNote': '导出内容仅包含当前已保存配置，不包含页面上尚未保存的本地草稿。',
-  'settings.envDockerNote':
-    'Docker 部署中，`--env-file` / Compose `env_file` 只会在启动时注入环境变量；此处导出/导入的是后端当前活跃的 `.env` 文件。若需要让 WebUI 保存值随容器重建保留，请将 `ENV_FILE` 指向 `/app/data/runtime.env` 等可写数据卷文件，并避免启动环境里继续保留同名旧值。',
+
 } as const;
 
 export type UiTextKey = keyof typeof zh;
@@ -1031,26 +1010,11 @@ const en: Record<UiTextKey, string> = {
     'Settings were saved, but {provider} activation could not be confirmed. Check the configuration and reload.',
   'settings.agentSettings': 'Agent settings',
   'settings.categoryNavTitle': 'Configurations',
-  'settings.configBackup': 'Configuration backup',
-  'settings.configBackupDescription':
-    'Export the saved .env backup or restore configuration from a backup file. Importing overwrites keys present in the backup and reloads immediately.',
   'settings.currentCategoryEmptyDescription':
     'This category has no editable fields. Switch categories on the left to view other system settings.',
   'settings.currentCategoryEmptyTitle': 'No fields in this category',
-  'settings.diagnosticHintDesktop':
-    'Check and provide the desktop log desktop.log, plus the release version, Windows version, and trigger path.',
   'settings.diagnosticHintWeb':
     'Check the browser developer console and backend logs, and provide the release version, browser version, and trigger path.',
-  'settings.webEnvBackupUnavailable':
-    'Raw `.env` export/import is not available in the Web app. Use the desktop app to back up configuration.',
-  'settings.envExported': 'Saved .env backup exported.',
-  'settings.envImported': '.env backup imported and configuration reloaded.',
-  'settings.envImportedRefreshFailedMessage':
-    'The backup was imported, but configuration reload failed. Reload the page manually.',
-  'settings.envImportedRefreshFailedRaw': 'Env import succeeded but config refresh failed',
-  'settings.envImportedRefreshFailedTitle': 'Config imported but refresh failed',
-  'settings.exportEnv': 'Export .env',
-  'settings.exportingEnv': 'Exporting...',
   'settings.fieldAddKey': 'Add key',
   'settings.fieldDefault': 'Default: {value}',
   'settings.fieldDelete': 'Delete',
@@ -1066,18 +1030,11 @@ const en: Record<UiTextKey, string> = {
   'settings.helpTitleFallback': 'Configuration help',
   'settings.helpTooltip': 'View configuration help',
   'settings.helpValueNotes': 'Values',
-  'settings.importConfirmContinue': 'Continue import',
-  'settings.importConfirmMessage':
-    'This page has unsaved local edits. Continuing will discard those drafts and immediately update saved configuration with keys from the backup.',
-  'settings.importConfirmTitle': 'Import overwrites current drafts',
-  'settings.importEnv': 'Import .env',
-  'settings.importingEnv': 'Importing...',
   'settings.llmAccess': 'AI model access',
   'settings.llmAccessDescription': 'Manage models, base URLs, and API keys.',
   'settings.notificationSettings': 'Notification settings',
   'settings.openConfigItems': 'View fields',
-  'settings.pageDescription':
-    'Manage models, data sources, notifications, and import capabilities.',
+  'settings.pageDescription': 'Manage models, data sources, and notifications.',
   'settings.pageTitle': 'System settings',
   'settings.pageTitleDocument': 'System settings - DSA',
   'settings.reload': 'Reload',
@@ -1088,10 +1045,6 @@ const en: Record<UiTextKey, string> = {
   'settings.saveRetry': 'Retry save',
   'settings.saving': 'Saving...',
   'settings.viewConfigItems': 'View fields',
-  'settings.envExportNote':
-    'Exports include only currently saved configuration, not unsaved local drafts on the page.',
-  'settings.envDockerNote':
-    'In Docker deployments, --env-file and Compose env_file inject environment variables only at startup. This export/import area uses the backend active .env file. To keep WebUI-saved values across container rebuilds, point ENV_FILE to a writable data-volume file such as /app/data/runtime.env and avoid keeping same-name old values in the startup environment.',
 };
 
 export const UI_TEXT: Record<UiLanguage, Record<UiTextKey, string>> = {

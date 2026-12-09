@@ -87,8 +87,6 @@ def test_retired_settings_are_rejected_without_persistence(service, key):
     assert result["issues"][0]["code"] == "unsupported_notification_setting"
     with pytest.raises(ConfigValidationError):
         service.update(version, [{"key": key, "value": "new-value"}], reload_now=False)
-    with pytest.raises(ConfigValidationError):
-        service.import_env(config_version=version, content=f"{key}=new-value", reload_now=False)
     assert service._manager.get_config_version() == version
 
 

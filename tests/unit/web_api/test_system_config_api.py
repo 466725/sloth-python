@@ -19,7 +19,6 @@ ensure_litellm_stub()
 
 from ai_stock_api.v1.endpoints import system_config
 from ai_stock_api.v1.schemas.system_config import (
-    ImportSystemConfigRequest,
     TestNotificationChannelRequest,
     UpdateSystemConfigRequest,
 )
@@ -46,11 +45,9 @@ class SystemConfigApiTestCase(unittest.TestCase):
             + "\n",
             encoding="utf-8",
         )
-        self._orig_dsa_desktop_mode = os.environ.get("DSA_DESKTOP_MODE")
         self._orig_state_dir = os.environ.get("STATE_DIR")
         os.environ["ENV_FILE"] = str(self.env_path)
         os.environ["STATE_DIR"] = self.temp_dir.name
-        os.environ["DSA_DESKTOP_MODE"] = "true"
         Config.reset_instance()
 
         self.manager = ConfigManager(env_path=self.env_path)
@@ -59,10 +56,6 @@ class SystemConfigApiTestCase(unittest.TestCase):
     def tearDown(self) -> None:
         Config.reset_instance()
         os.environ.pop("ENV_FILE", None)
-        if self._orig_dsa_desktop_mode is None:
-            os.environ.pop("DSA_DESKTOP_MODE", None)
-        else:
-            os.environ["DSA_DESKTOP_MODE"] = self._orig_dsa_desktop_mode
         if self._orig_state_dir is None:
             os.environ.pop("STATE_DIR", None)
         else:
@@ -210,7 +203,6 @@ class SystemConfigApiTestCase(unittest.TestCase):
         env = {
             "ENV_FILE": str(self.env_path),
             "STATE_DIR": self.temp_dir.name,
-            "DSA_DESKTOP_MODE": "true",
         }
         cases = [
             ("anspire", "openai/doubao", "anspire-key"),
@@ -559,7 +551,7 @@ class SystemConfigApiTestCase(unittest.TestCase):
                 )
                 self.assertEqual(issues[0]["code"], "removed_notification_setting")
 
-    def test_removed_report_summary_setting_cannot_be_saved_or_imported(self) -> None:
+    def test_removed_report_summary_setting_cannot_be_saved(self) -> None:
         version = self.manager.get_config_version()
         original = self.env_path.read_text(encoding="utf-8")
         self.assertFalse(
@@ -568,10 +560,6 @@ class SystemConfigApiTestCase(unittest.TestCase):
         with self.assertRaises(ConfigValidationError):
             self.service.update(
                 version, [{"key": "REPORT_SUMMARY_ONLY", "value": "true"}], reload_now=False
-            )
-        with self.assertRaises(ConfigValidationError):
-            self.service.import_env(
-                config_version=version, content="REPORT_SUMMARY_ONLY=true", reload_now=False
             )
         self.assertEqual(self.env_path.read_text(encoding="utf-8"), original)
 
@@ -597,10 +585,6 @@ class SystemConfigApiTestCase(unittest.TestCase):
                 self.assertFalse(self.service.validate(items)["valid"])
                 with self.assertRaises(ConfigValidationError):
                     self.service.update(version, items, reload_now=False)
-                with self.assertRaises(ConfigValidationError):
-                    self.service.import_env(
-                        config_version=version, content=f"{key}=false", reload_now=False
-                    )
         self.assertEqual(self.env_path.read_text(encoding="utf-8"), content)
 
     def test_removed_report_template_settings_are_hidden_and_rejected(self) -> None:
@@ -623,10 +607,6 @@ class SystemConfigApiTestCase(unittest.TestCase):
                 self.assertFalse(self.service.validate(items)["valid"])
                 with self.assertRaises(ConfigValidationError):
                     self.service.update(version, items, reload_now=False)
-                with self.assertRaises(ConfigValidationError):
-                    self.service.import_env(
-                        config_version=version, content=f"{key}=true", reload_now=False
-                    )
         self.assertEqual(self.env_path.read_text(encoding="utf-8"), content)
 
     def test_removed_proxy_settings_are_hidden_and_rejected_without_rewriting_env(self) -> None:
@@ -655,12 +635,6 @@ class SystemConfigApiTestCase(unittest.TestCase):
                 self.assertFalse(self.service.validate(items)["valid"])
                 with self.assertRaises(ConfigValidationError):
                     self.service.update(version, items, reload_now=False)
-                with self.assertRaises(ConfigValidationError):
-                    self.service.import_env(
-                        config_version=version,
-                        content=f"{key}=http://legacy-proxy.example:8080",
-                        reload_now=False,
-                    )
         self.assertEqual(self.env_path.read_text(encoding="utf-8"), content)
 
     def test_snapshot_setting_is_hidden_and_rejected_without_rewriting_env(self) -> None:
@@ -682,10 +656,6 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual(validation["issues"][0]["code"], "removed_system_setting")
         with self.assertRaises(ConfigValidationError):
             self.service.update(version, items, reload_now=False)
-        with self.assertRaises(ConfigValidationError):
-            self.service.import_env(
-                config_version=version, content="SAVE_CONTEXT_SNAPSHOT=false", reload_now=False
-            )
         self.assertEqual(self.env_path.read_text(encoding="utf-8"), content)
         self.service.update(version, [{"key": "LOG_LEVEL", "value": "WARNING"}], reload_now=False)
         self.assertEqual(
@@ -712,8 +682,6 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual(validation["issues"][0]["code"], "removed_system_setting")
         with self.assertRaises(ConfigValidationError):
             self.service.update(version, items, reload_now=False)
-        with self.assertRaises(ConfigValidationError):
-            self.service.import_env(config_version=version, content=content, reload_now=False)
         self.assertEqual(self.env_path.read_text(encoding="utf-8"), content)
         self.service.update(version, [{"key": "LOG_LEVEL", "value": "WARNING"}], reload_now=False)
         self.assertEqual(
@@ -743,10 +711,6 @@ class SystemConfigApiTestCase(unittest.TestCase):
                 self.assertEqual(validation["issues"][0]["code"], "removed_system_setting")
                 with self.assertRaises(ConfigValidationError):
                     self.service.update(version, items, reload_now=False)
-                with self.assertRaises(ConfigValidationError):
-                    self.service.import_env(
-                        config_version=version, content=f"{key}=false", reload_now=False
-                    )
         self.assertEqual(self.env_path.read_text(encoding="utf-8"), content)
         self.service.update(version, [{"key": "LOG_LEVEL", "value": "WARNING"}], reload_now=False)
         self.assertEqual(
@@ -773,8 +737,6 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertFalse(self.service.validate(items)["valid"])
         with self.assertRaises(ConfigValidationError):
             self.service.update(version, items, reload_now=False)
-        with self.assertRaises(ConfigValidationError):
-            self.service.import_env(config_version=version, content="DEBUG=false", reload_now=False)
         self.assertEqual(self.env_path.read_text(encoding="utf-8"), content)
         self.service.update(version, [{"key": "LOG_LEVEL", "value": "WARNING"}], reload_now=False)
         self.assertEqual(
@@ -801,10 +763,6 @@ class SystemConfigApiTestCase(unittest.TestCase):
                 self.assertFalse(self.service.validate(items)["valid"])
                 with self.assertRaises(ConfigValidationError):
                     self.service.update(version, items, reload_now=False)
-                with self.assertRaises(ConfigValidationError):
-                    self.service.import_env(
-                        config_version=version, content=f"{key}=./my_skills", reload_now=False
-                    )
         self.assertEqual(self.env_path.read_text(encoding="utf-8"), content)
 
     def test_get_setup_status_returns_readiness_payload(self) -> None:
@@ -962,198 +920,6 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertIn("自动重建 daily job", schedule_time_warning)
         self.assertIn("不会启动 scheduler", schedule_time_warning)
         self.assertNotIn("重启当前进程", schedule_time_warning)
-
-    def test_export_system_config_returns_raw_env_content(self) -> None:
-        self.env_path.write_text(
-            "# Web config\nSTOCK_LIST=600519,000001\nGEMINI_API_KEY=secret-key-value\n",
-            encoding="utf-8",
-        )
-        self.manager = ConfigManager(env_path=self.env_path)
-        self.service = SystemConfigService(manager=self.manager)
-        Config.reset_instance()
-
-        payload = system_config.export_system_config(
-            service=self.service,
-        ).model_dump()
-
-        self.assertEqual(
-            payload["content"],
-            "# Web config\nSTOCK_LIST=600519,000001\nGEMINI_API_KEY=secret-key-value\n",
-        )
-        self.assertEqual(payload["config_version"], self.manager.get_config_version())
-
-    def test_import_system_config_merges_updates(self) -> None:
-        current = system_config.get_system_config(
-            include_schema=False, service=self.service
-        ).model_dump()
-
-        payload = system_config.import_system_config(
-            request=ImportSystemConfigRequest(
-                config_version=current["config_version"],
-                content="STOCK_LIST=300750\nCUSTOM_NOTE=config backup\n",
-                reload_now=False,
-            ),
-            service=self.service,
-        ).model_dump()
-
-        self.assertTrue(payload["success"])
-        env_content = self.env_path.read_text(encoding="utf-8")
-        self.assertIn("STOCK_LIST=300750\n", env_content)
-        self.assertIn("CUSTOM_NOTE=config backup\n", env_content)
-        self.assertIn("GEMINI_API_KEY=secret-key-value\n", env_content)
-
-    def test_import_system_config_returns_conflict_when_version_is_stale(self) -> None:
-        with self.assertRaises(HTTPException) as context:
-            system_config.import_system_config(
-                request=ImportSystemConfigRequest(
-                    config_version="stale-version",
-                    content="STOCK_LIST=300750\n",
-                    reload_now=False,
-                ),
-                service=self.service,
-            )
-
-        self.assertEqual(context.exception.status_code, 409)
-        self.assertEqual(context.exception.detail["error"], "config_version_conflict")
-
-    def test_import_system_config_returns_bad_request_for_invalid_content(self) -> None:
-        current = system_config.get_system_config(
-            include_schema=False, service=self.service
-        ).model_dump()
-
-        with self.assertRaises(HTTPException) as context:
-            system_config.import_system_config(
-                request=ImportSystemConfigRequest(
-                    config_version=current["config_version"],
-                    content="# comments only\n\n",
-                    reload_now=False,
-                ),
-                service=self.service,
-            )
-
-        self.assertEqual(context.exception.status_code, 400)
-        self.assertEqual(context.exception.detail["error"], "invalid_import_file")
-
-    def test_import_system_config_returns_bad_request_for_empty_content(self) -> None:
-        current = system_config.get_system_config(
-            include_schema=False, service=self.service
-        ).model_dump()
-
-        with self.assertRaises(HTTPException) as context:
-            system_config.import_system_config(
-                request=ImportSystemConfigRequest(
-                    config_version=current["config_version"],
-                    content="",
-                    reload_now=False,
-                ),
-                service=self.service,
-            )
-
-        self.assertEqual(context.exception.status_code, 400)
-        self.assertEqual(context.exception.detail["error"], "invalid_import_file")
-
-    def test_config_env_endpoints_reject_without_backup_access(self) -> None:
-        with patch.dict(
-            os.environ,
-            {"DSA_DESKTOP_MODE": "false"},
-            clear=False,
-        ):
-            self.env_path.write_text(
-                "\n".join(
-                    [
-                        "STOCK_LIST=600519,000001",
-                        "GEMINI_API_KEY=secret-key-value",
-                        "SCHEDULE_TIME=18:00",
-                        "LOG_LEVEL=INFO",
-                    ]
-                )
-                + "\n",
-                encoding="utf-8",
-            )
-            self.manager = ConfigManager(env_path=self.env_path)
-            self.service = SystemConfigService(manager=self.manager)
-            Config.reset_instance()
-
-            current = system_config.get_system_config(
-                include_schema=False, service=self.service
-            ).model_dump()
-
-            with self.assertRaises(HTTPException) as export_ctx:
-                system_config.export_system_config(
-                    service=self.service,
-                )
-            self.assertEqual(export_ctx.exception.status_code, 403)
-            self.assertEqual(export_ctx.exception.detail["error"], "env_backup_access_denied")
-
-            with self.assertRaises(HTTPException) as import_ctx:
-                system_config.import_system_config(
-                    request=ImportSystemConfigRequest(
-                        config_version=current["config_version"],
-                        content="STOCK_LIST=300750\n",
-                        reload_now=False,
-                    ),
-                    service=self.service,
-                )
-            self.assertEqual(import_ctx.exception.status_code, 403)
-            self.assertEqual(import_ctx.exception.detail["error"], "env_backup_access_denied")
-
-    def test_config_env_endpoints_require_explicit_true_for_desktop_bypass(self) -> None:
-        with patch.dict(
-            os.environ,
-            {"DSA_DESKTOP_MODE": "desktop"},
-            clear=False,
-        ):
-            self.env_path.write_text(
-                "\n".join(
-                    [
-                        "STOCK_LIST=600519,000001",
-                        "GEMINI_API_KEY=secret-key-value",
-                        "SCHEDULE_TIME=18:00",
-                        "LOG_LEVEL=INFO",
-                    ]
-                )
-                + "\n",
-                encoding="utf-8",
-            )
-            self.manager = ConfigManager(env_path=self.env_path)
-            self.service = SystemConfigService(manager=self.manager)
-            Config.reset_instance()
-
-            with self.assertRaises(HTTPException) as export_ctx:
-                system_config.export_system_config(
-                    service=self.service,
-                )
-
-            self.assertEqual(export_ctx.exception.status_code, 403)
-            self.assertEqual(export_ctx.exception.detail["error"], "env_backup_access_denied")
-
-    def test_config_env_endpoints_return_server_error_for_storage_permission_error(self) -> None:
-        current = system_config.get_system_config(
-            include_schema=False, service=self.service
-        ).model_dump()
-
-        with patch.object(self.service, "export_env", side_effect=PermissionError("read denied")):
-            with self.assertRaises(HTTPException) as export_ctx:
-                system_config.export_system_config(
-                    service=self.service,
-                )
-
-        self.assertEqual(export_ctx.exception.status_code, 500)
-        self.assertEqual(export_ctx.exception.detail["error"], "internal_error")
-
-        with patch.object(self.service, "import_env", side_effect=PermissionError("write denied")):
-            with self.assertRaises(HTTPException) as import_ctx:
-                system_config.import_system_config(
-                    request=ImportSystemConfigRequest(
-                        config_version=current["config_version"],
-                        content="STOCK_LIST=300750\n",
-                        reload_now=False,
-                    ),
-                    service=self.service,
-                )
-
-        self.assertEqual(import_ctx.exception.status_code, 500)
-        self.assertEqual(import_ctx.exception.detail["error"], "internal_error")
 
     def test_test_notification_channel_endpoint_returns_service_payload(self) -> None:
         with patch.object(

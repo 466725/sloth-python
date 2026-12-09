@@ -2500,137 +2500,6 @@
         }
       }
     },
-    "/api/v1/system/config/export": {
-      "get": {
-        "tags": [
-          "SystemConfig"
-        ],
-        "summary": "Export env backup",
-        "description": "Return the raw saved .env content for configuration backup.",
-        "operationId": "export_system_config_api_v1_system_config_export_get",
-        "responses": {
-          "200": {
-            "description": "Env exported",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExportSystemConfigResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Desktop mode required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/system/config/import": {
-      "post": {
-        "tags": [
-          "SystemConfig"
-        ],
-        "summary": "Import env backup",
-        "description": "Merge raw .env text into the saved configuration with config version conflict protection.",
-        "operationId": "import_system_config_api_v1_system_config_import_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ImportSystemConfigRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Env imported",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UpdateSystemConfigResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Import failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/ErrorResponse"
-                    },
-                    {
-                      "$ref": "#/components/schemas/SystemConfigValidationErrorResponse"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Desktop mode required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Version conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SystemConfigConflictResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/system/config/validate": {
       "post": {
         "tags": [
@@ -9621,36 +9490,6 @@
           "message": "资源不存在"
         }
       },
-      "ExportSystemConfigResponse": {
-        "properties": {
-          "content": {
-            "type": "string",
-            "title": "Content"
-          },
-          "config_version": {
-            "type": "string",
-            "title": "Config Version"
-          },
-          "updated_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Updated At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "content",
-          "config_version"
-        ],
-        "title": "ExportSystemConfigResponse",
-        "description": "Export payload for raw `.env` backups."
-      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -9980,30 +9819,6 @@
           "page": 1,
           "total": 100
         }
-      },
-      "ImportSystemConfigRequest": {
-        "properties": {
-          "config_version": {
-            "type": "string",
-            "title": "Config Version"
-          },
-          "content": {
-            "type": "string",
-            "title": "Content"
-          },
-          "reload_now": {
-            "type": "boolean",
-            "title": "Reload Now",
-            "default": true
-          }
-        },
-        "type": "object",
-        "required": [
-          "config_version",
-          "content"
-        ],
-        "title": "ImportSystemConfigRequest",
-        "description": "Import request payload for raw `.env` backups."
       },
       "IntelligenceDefaultSourceCreateResponse": {
         "properties": {

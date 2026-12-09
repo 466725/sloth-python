@@ -6,7 +6,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    setupFiles: './src/setupTests.ts',
+    setupFiles: './src/setup-tests.ts',
     exclude: [...configDefaults.exclude, 'e2e/**', 'playwright.config.ts'],
     // Default 5s is too tight under CPU contention from parallel test workers / other dev processes.
     testTimeout: 15000,

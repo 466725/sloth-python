@@ -3,15 +3,12 @@
 from __future__ import annotations
 
 import logging
-import os
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ai_stock_api.deps import get_system_config_service
 from ai_stock_api.v1.schemas.common import ErrorResponse
 from ai_stock_api.v1.schemas.system_config import (
-    ExportSystemConfigResponse,
-    ImportSystemConfigRequest,
     SystemConfigConflictResponse,
     SystemConfigResponse,
     SystemConfigSchemaResponse,
@@ -27,7 +24,6 @@ from ai_stock_api.v1.schemas.system_config import (
 )
 from ai_stock.services.system_config_service import (
     ConfigConflictError,
-    ConfigImportError,
     ConfigValidationError,
     SystemConfigService,
 )
@@ -51,36 +47,6 @@ def update_system_language(request: SystemLanguageSetting) -> SystemLanguageSett
     config = get_config()
     write_system_language(config.state_dir, request.language)
     return SystemLanguageSetting(language=get_config().report_language)
-
-
-class EnvBackupAccessDenied(Exception):
-    """Raised when raw `.env` backup access is not allowed for this request."""
-
-    def __init__(self, *, status_code: int, message: str) -> None:
-        super().__init__(message)
-        self.status_code = status_code
-        self.message = message
-
-
-def _allow_env_backup_access() -> None:
-    """Keep raw .env backup/restore limited to the desktop runtime."""
-    if os.getenv("DSA_DESKTOP_MODE") == "true":
-        return
-
-    raise EnvBackupAccessDenied(
-        status_code=403,
-        message="System config backup is available only in desktop mode",
-    )
-
-
-def _raise_env_backup_access_error(exc: EnvBackupAccessDenied) -> None:
-    raise HTTPException(
-        status_code=exc.status_code,
-        detail={
-            "error": "env_backup_access_denied",
-            "message": exc.message,
-        },
-    )
 
 
 @router.get(
@@ -194,121 +160,6 @@ def update_system_config(
             detail={
                 "error": "internal_error",
                 "message": "Failed to update system configuration",
-            },
-        )
-
-
-@router.get(
-    "/config/export",
-    response_model=ExportSystemConfigResponse,
-    responses={
-        200: {"description": "Env exported"},
-        403: {"description": "Desktop mode required", "model": ErrorResponse},
-        500: {"description": "Internal server error", "model": ErrorResponse},
-    },
-    summary="Export env backup",
-    description="Return the raw saved .env content for configuration backup.",
-)
-def export_system_config(
-    service: SystemConfigService = Depends(get_system_config_service),
-) -> ExportSystemConfigResponse:
-    """Export the active `.env` file for config backup."""
-    try:
-        _allow_env_backup_access()
-    except EnvBackupAccessDenied as exc:
-        logger.warning("System config export blocked: %s", exc)
-        _raise_env_backup_access_error(exc)
-
-    try:
-        payload = service.export_env()
-        return ExportSystemConfigResponse.model_validate(payload)
-    except Exception as exc:
-        logger.error("Failed to export system configuration: %s", exc, exc_info=True)
-        raise HTTPException(
-            status_code=500,
-            detail={
-                "error": "internal_error",
-                "message": "Failed to export system configuration",
-            },
-        )
-
-
-@router.post(
-    "/config/import",
-    response_model=UpdateSystemConfigResponse,
-    responses={
-        200: {"description": "Env imported"},
-        400: {
-            "description": "Import failed",
-            "content": {
-                "application/json": {
-                    "schema": {
-                        "anyOf": [
-                            {"$ref": "#/components/schemas/ErrorResponse"},
-                            {"$ref": "#/components/schemas/SystemConfigValidationErrorResponse"},
-                        ]
-                    }
-                }
-            },
-        },
-        403: {"description": "Desktop mode required", "model": ErrorResponse},
-        409: {"description": "Version conflict", "model": SystemConfigConflictResponse},
-        500: {"description": "Internal server error", "model": ErrorResponse},
-    },
-    summary="Import env backup",
-    description="Merge raw .env text into the saved configuration with config version conflict protection.",
-)
-def import_system_config(
-    request: ImportSystemConfigRequest,
-    service: SystemConfigService = Depends(get_system_config_service),
-) -> UpdateSystemConfigResponse:
-    """Import a `.env` backup into the active config."""
-    try:
-        _allow_env_backup_access()
-    except EnvBackupAccessDenied as exc:
-        logger.warning("System config import blocked: %s", exc)
-        _raise_env_backup_access_error(exc)
-
-    try:
-        payload = service.import_env(
-            config_version=request.config_version,
-            content=request.content,
-            reload_now=request.reload_now,
-        )
-        return UpdateSystemConfigResponse.model_validate(payload)
-    except ConfigImportError as exc:
-        raise HTTPException(
-            status_code=400,
-            detail={
-                "error": "invalid_import_file",
-                "message": exc.message,
-            },
-        )
-    except ConfigValidationError as exc:
-        raise HTTPException(
-            status_code=400,
-            detail={
-                "error": "validation_failed",
-                "message": "System configuration validation failed",
-                "issues": exc.issues,
-            },
-        )
-    except ConfigConflictError as exc:
-        raise HTTPException(
-            status_code=409,
-            detail={
-                "error": "config_version_conflict",
-                "message": "Configuration has changed, please reload and retry",
-                "current_config_version": exc.current_version,
-            },
-        )
-    except Exception as exc:
-        logger.error("Failed to import system configuration: %s", exc, exc_info=True)
-        raise HTTPException(
-            status_code=500,
-            detail={
-                "error": "internal_error",
-                "message": "Failed to import system configuration",
             },
         )
 

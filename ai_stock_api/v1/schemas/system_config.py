@@ -124,14 +124,6 @@ class SetupStatusResponse(BaseModel):
     checks: List[SetupStatusCheck] = Field(default_factory=list)
 
 
-class ExportSystemConfigResponse(BaseModel):
-    """Export payload for raw `.env` backups."""
-
-    content: str
-    config_version: str
-    updated_at: Optional[str] = None
-
-
 class SystemConfigUpdateItem(BaseModel):
     """Single key-value update item."""
 
@@ -164,14 +156,6 @@ class ValidateSystemConfigRequest(BaseModel):
     """Validation request payload."""
 
     items: List[SystemConfigUpdateItem] = Field(..., min_length=1)
-
-
-class ImportSystemConfigRequest(BaseModel):
-    """Import request payload for raw `.env` backups."""
-
-    config_version: str
-    content: str
-    reload_now: bool = True
 
 
 class ConfigValidationIssue(BaseModel):

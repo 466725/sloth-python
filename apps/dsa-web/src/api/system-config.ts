@@ -2,8 +2,6 @@ import apiClient from './index';
 import { createParsedApiError, getParsedApiError, type ParsedApiError } from './error';
 import { toCamelCase } from './utils';
 import type {
-  ExportSystemConfigResponse,
-  ImportSystemConfigRequest,
   SetupStatusResponse,
   SystemConfigConflictResponse,
   SystemConfigResponse,
@@ -80,29 +78,12 @@ function toSnakeValidatePayload(payload: ValidateSystemConfigRequest): Record<st
   };
 }
 
-function toSnakeImportPayload(payload: ImportSystemConfigRequest): Record<string, unknown> {
-  return {
-    config_version: payload.configVersion,
-    content: payload.content,
-    reload_now: payload.reloadNow ?? true,
-  };
-}
-
 export const systemConfigApi = {
   async getConfig(includeSchema = true): Promise<SystemConfigResponse> {
     const response = await apiClient.get<Record<string, unknown>>('/api/v1/system/config', {
       params: { include_schema: includeSchema },
     });
     return toCamelCase<SystemConfigResponse>(response.data);
-  },
-
-  async exportEnv(): Promise<ExportSystemConfigResponse> {
-    const response = await apiClient.get<Record<string, unknown>>('/api/v1/system/config/export');
-    return toCamelCase<ExportSystemConfigResponse>(response.data);
-  },
-
-  async exportDesktopEnv(): Promise<ExportSystemConfigResponse> {
-    return this.exportEnv();
   },
 
   async getSchema(): Promise<SystemConfigSchemaResponse> {
@@ -123,18 +104,6 @@ export const systemConfigApi = {
       toSnakeValidatePayload(payload),
     );
     return toCamelCase<ValidateSystemConfigResponse>(response.data);
-  },
-
-  async importEnv(payload: ImportSystemConfigRequest): Promise<UpdateSystemConfigResponse> {
-    const response = await apiClient.post<Record<string, unknown>>(
-      '/api/v1/system/config/import',
-      toSnakeImportPayload(payload),
-    );
-    return toCamelCase<UpdateSystemConfigResponse>(response.data);
-  },
-
-  async importDesktopEnv(payload: ImportSystemConfigRequest): Promise<UpdateSystemConfigResponse> {
-    return this.importEnv(payload);
   },
 
   async update(payload: UpdateSystemConfigRequest): Promise<UpdateSystemConfigResponse> {

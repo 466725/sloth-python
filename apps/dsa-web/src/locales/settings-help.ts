@@ -219,7 +219,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
     impact: ['影响应用日志、部分 SDK 日志和排障文件的落盘位置。'],
     notes: [
       '修改后通常需要重启进程，已初始化的 logger 不一定会立即切换目录。',
-      'Docker、桌面端和本地源码运行的可写路径不同，保存前需确认权限。',
+      'Docker 和本地源码运行的可写路径不同，保存前需确认权限。',
     ],
   },
   'settings.system.WEBUI_ENABLED': {
@@ -800,7 +800,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
     impact: ['Affects application logs, some SDK logs, and troubleshooting files.'],
     notes: [
       'Restart the process after changing this field; already initialized loggers may not switch immediately.',
-      'Docker, desktop, and source deployments can have different writable paths.',
+      'Docker and source deployments can have different writable paths.',
     ],
   },
   'settings.system.WEBUI_ENABLED': {

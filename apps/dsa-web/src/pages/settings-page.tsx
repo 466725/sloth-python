@@ -1,10 +1,8 @@
 import type React from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSystemConfig } from '../hooks';
 import { useUiLanguage } from '../contexts/ui-language-context';
-import { createParsedApiError, getParsedApiError, type ParsedApiError } from '../api/error';
-import { systemConfigApi } from '../api/system-config';
-import { ApiErrorAlert, Button, ConfirmDialog, EmptyState } from '../components/common';
+import { ApiErrorAlert, Button, EmptyState } from '../components/common';
 import {
   SettingsCategoryNav,
   SettingsAlert,
@@ -16,41 +14,12 @@ import {
 import { getCategoryDescription } from '../utils/system-configI-18n';
 import type { SystemConfigCategory } from '../types/system-config';
 
-type DesktopWindow = Window & {
-  dsaDesktop?: unknown;
-};
-
-function getDesktopRuntimeApi() {
-  if (typeof window === 'undefined') {
-    return undefined;
-  }
-
-  return (window as DesktopWindow).dsaDesktop;
-}
-
-function formatEnvBackupFilename(isDesktopRuntime: boolean) {
-  const now = new Date();
-  const pad = (value: number) => value.toString().padStart(2, '0');
-  const date = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
-  const time = `${pad(now.getHours())}${pad(now.getMinutes())}`;
-  return `${isDesktopRuntime ? 'dsa-desktop-env' : 'dsa-env'}_${date}_${time}.env`;
-}
-
 const SettingsPage: React.FC = () => {
   const { language: uiLanguage, t } = useUiLanguage();
-  const [envBackupActionError, setEnvBackupActionError] = useState<ParsedApiError | null>(null);
-  const [envBackupActionSuccess, setEnvBackupActionSuccess] = useState<string>('');
-  const [isExportingEnv, setIsExportingEnv] = useState(false);
-  const [isImportingEnv, setIsImportingEnv] = useState(false);
-  const [showImportConfirm, setShowImportConfirm] = useState(false);
   const [anspireKeyError, setAnspireKeyError] = useState(false);
   const [anspireSingleKeyError, setAnspireSingleKeyError] = useState(false);
   const [providerKeyError, setProviderKeyError] = useState('');
   const [providerActivationError, setProviderActivationError] = useState('');
-  const envBackupImportRef = useRef<HTMLInputElement | null>(null);
-  const desktopRuntimeApi = getDesktopRuntimeApi();
-  const isDesktopRuntime = Boolean(desktopRuntimeApi);
-
   // Set page title
   useEffect(() => {
     document.title = t('settings.pageTitleDocument');
@@ -175,83 +144,6 @@ const SettingsPage: React.FC = () => {
     const result = await save(updates);
     if (result.activationFailed) setProviderActivationError(group.title);
   };
-  const isEnvBackupAllowed = isDesktopRuntime;
-  const envBackupActionDisabled =
-    isLoading || isSaving || isExportingEnv || isImportingEnv || !isEnvBackupAllowed;
-
-  const downloadEnvBackup = async () => {
-    setEnvBackupActionError(null);
-    setEnvBackupActionSuccess('');
-    setIsExportingEnv(true);
-    try {
-      const payload = await systemConfigApi.exportEnv();
-      const blob = new Blob([payload.content], {
-        type: 'text/plain;charset=utf-8',
-      });
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = formatEnvBackupFilename(isDesktopRuntime);
-      document.body.appendChild(anchor);
-      anchor.click();
-      document.body.removeChild(anchor);
-      URL.revokeObjectURL(url);
-      setEnvBackupActionSuccess(t('settings.envExported'));
-    } catch (error: unknown) {
-      setEnvBackupActionError(getParsedApiError(error));
-    } finally {
-      setIsExportingEnv(false);
-    }
-  };
-
-  const beginEnvBackupImport = () => {
-    setEnvBackupActionError(null);
-    setEnvBackupActionSuccess('');
-    if (hasDirty) {
-      setShowImportConfirm(true);
-      return;
-    }
-    envBackupImportRef.current?.click();
-  };
-
-  const handleEnvBackupImportFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    setShowImportConfirm(false);
-    if (!file) {
-      return;
-    }
-
-    setEnvBackupActionError(null);
-    setEnvBackupActionSuccess('');
-    setIsImportingEnv(true);
-    try {
-      const content = await file.text();
-      await systemConfigApi.importEnv({
-        configVersion,
-        content,
-        reloadNow: true,
-      });
-      const reloaded = await load();
-      if (!reloaded) {
-        setEnvBackupActionError(
-          createParsedApiError({
-            title: t('settings.envImportedRefreshFailedTitle'),
-            message: t('settings.envImportedRefreshFailedMessage'),
-            rawMessage: t('settings.envImportedRefreshFailedRaw'),
-            category: 'http_error',
-          }),
-        );
-        return;
-      }
-      setEnvBackupActionSuccess(t('settings.envImported'));
-    } catch (error: unknown) {
-      setEnvBackupActionError(getParsedApiError(error));
-    } finally {
-      setIsImportingEnv(false);
-    }
-  };
-
   const handleSaveConfig = async () => {
     if (!firstAnspireKey.trim() && otherAnspireKeys.some((key) => key.trim())) {
       setAnspireKeyError(true);
@@ -268,21 +160,7 @@ const SettingsPage: React.FC = () => {
     activeCategory === 'notification' || activeCategory === 'agent';
   const activeConfigPanelErrorTitle =
     activeCategory === 'agent' ? t('settings.agentSettings') : t('settings.notificationSettings');
-  const settingsPanelDiagnosticHint = isDesktopRuntime ? (
-    uiLanguage === 'en' ? (
-      <>
-        Check and provide the desktop log <code>desktop.log</code>, plus the release version,
-        Windows version, and trigger path.
-      </>
-    ) : (
-      <>
-        请查看并提供桌面端日志 <code>desktop.log</code>，同时补充 release 版本、Windows
-        版本和触发入口。
-      </>
-    )
-  ) : (
-    t('settings.diagnosticHintWeb')
-  );
+  const settingsPanelDiagnosticHint = t('settings.diagnosticHintWeb');
   const activeConfigPanel = activeItems.length ? (
     <SettingsSectionCard
       title={t('settings.activePanelTitle')}
@@ -535,69 +413,6 @@ const SettingsPage: React.FC = () => {
           </aside>
 
           <section className="space-y-4">
-            {activeCategory === 'system' ? (
-              <SettingsSectionCard
-                title={t('settings.configBackup')}
-                description={t('settings.configBackupDescription')}
-              >
-                <div className="space-y-4">
-                  {!isEnvBackupAllowed ? (
-                    <p className="text-xs leading-6 text-amber-700 dark:text-amber-300">
-                      {t('settings.webEnvBackupUnavailable')}
-                    </p>
-                  ) : null}
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Button
-                      type="button"
-                      variant="settings-secondary"
-                      onClick={() => void downloadEnvBackup()}
-                      disabled={envBackupActionDisabled}
-                      isLoading={isExportingEnv}
-                      loadingText={t('settings.exportingEnv')}
-                    >
-                      {t('settings.exportEnv')}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="settings-primary"
-                      onClick={beginEnvBackupImport}
-                      disabled={envBackupActionDisabled}
-                      isLoading={isImportingEnv}
-                      loadingText={t('settings.importingEnv')}
-                    >
-                      {t('settings.importEnv')}
-                    </Button>
-                    <input
-                      ref={envBackupImportRef}
-                      type="file"
-                      accept=".env,.txt"
-                      className="hidden"
-                      onChange={(event) => {
-                        void handleEnvBackupImportFile(event);
-                      }}
-                    />
-                  </div>
-                  <p className="text-xs leading-6 text-muted-text">{t('settings.envExportNote')}</p>
-                  <p className="text-xs leading-6 text-muted-text">{t('settings.envDockerNote')}</p>
-                  {envBackupActionError ? (
-                    <ApiErrorAlert
-                      error={envBackupActionError}
-                      actionLabel={
-                        envBackupActionError.status === 409 ? t('settings.reload') : undefined
-                      }
-                      onAction={envBackupActionError.status === 409 ? () => void load() : undefined}
-                    />
-                  ) : null}
-                  {!envBackupActionError && envBackupActionSuccess ? (
-                    <SettingsAlert
-                      title={t('settings.actionSuccess')}
-                      message={envBackupActionSuccess}
-                      variant="success"
-                    />
-                  ) : null}
-                </div>
-              </SettingsSectionCard>
-            ) : null}
             {shouldGuardActiveConfigPanel && activeItems.length ? (
               <SettingsPanelErrorBoundary
                 title={activeConfigPanelErrorTitle}
@@ -627,20 +442,6 @@ const SettingsPage: React.FC = () => {
           )}
         </div>
       ) : null}
-      <ConfirmDialog
-        isOpen={showImportConfirm}
-        title={t('settings.importConfirmTitle')}
-        message={t('settings.importConfirmMessage')}
-        confirmText={t('settings.importConfirmContinue')}
-        cancelText={t('common.cancel')}
-        onConfirm={() => {
-          setShowImportConfirm(false);
-          envBackupImportRef.current?.click();
-        }}
-        onCancel={() => {
-          setShowImportConfirm(false);
-        }}
-      />
     </div>
   );
 };
