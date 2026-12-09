@@ -511,7 +511,6 @@ const zh = {
   'settings.saveRetry': '重试保存',
   'settings.saving': '保存中...',
   'settings.viewConfigItems': '查看配置项',
-
 } as const;
 
 export type UiTextKey = keyof typeof zh;

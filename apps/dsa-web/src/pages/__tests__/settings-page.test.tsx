@@ -865,5 +865,4 @@ describe('SettingsPage', () => {
 
     expect(screen.getAllByText(/浏览器开发者工具控制台与后端日志/)).toHaveLength(1);
   });
-
 });
