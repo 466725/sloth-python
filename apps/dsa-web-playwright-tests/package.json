@@ -26,8 +26,8 @@
     "test:report": "playwright show-report ../../temps/dsa-web-ts-playwright/html-report"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.13",
-    "@babel/eslint-parser": "^7.29.7",
+    "@babel/core": "^8.1.5",
+    "@babel/eslint-parser": "^8.1.5",
     "@babel/plugin-syntax-typescript": "^8.1.5",
     "@eslint/js": "^9.39.2",
     "@playwright/test": "^1.65.1",
