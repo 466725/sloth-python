@@ -11,6 +11,8 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy import and_, delete, desc, func, or_, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from ai_stock.storage import (
     AlertCooldownRecord,
@@ -18,9 +20,12 @@ from ai_stock.storage import (
     AlertRuleRecord,
     AlertTriggerRecord,
     DatabaseManager,
+    DatabaseSchemaMigration,
 )
 
 logger = logging.getLogger(__name__)
+
+RETIRED_RULES_MIGRATION = "2026-12-retire-unsupported-alert-rules"
 
 
 class AlertRepository:
@@ -28,10 +33,49 @@ class AlertRepository:
 
     def __init__(self, db_manager: Optional[DatabaseManager] = None):
         self.db = db_manager or DatabaseManager.get_instance()
-        self.delete_retired_rules()
+        self._ensure_retired_rules_migrated()
+
+    def _ensure_retired_rules_migrated(self) -> None:
+        with self.db.get_session() as session:
+            if session.get(DatabaseSchemaMigration, RETIRED_RULES_MIGRATION) is not None:
+                return
+
+        with self.db.get_session() as session:
+            try:
+                session.execute(
+                    DatabaseSchemaMigration.__table__.insert().values(
+                        version=RETIRED_RULES_MIGRATION,
+                        description="Remove unsupported alert rules and their runtime state",
+                    )
+                )
+            except IntegrityError:
+                session.rollback()
+                with self.db.get_session() as verify_session:
+                    if verify_session.get(DatabaseSchemaMigration, RETIRED_RULES_MIGRATION) is None:
+                        raise
+                return
+            deleted = self._delete_retired_rules(session)
+            session.commit()
+        if deleted:
+            logger.warning(
+                "[AlertRepository] Permanently deleted %d unsupported alert rules",
+                deleted,
+            )
 
     def delete_retired_rules(self) -> int:
         """Remove unsupported rules and stale runtime state."""
+        with self.db.get_session() as session:
+            deleted = self._delete_retired_rules(session)
+            session.commit()
+        if deleted:
+            logger.warning(
+                "[AlertRepository] Permanently deleted %d unsupported alert rules",
+                deleted,
+            )
+        return deleted
+
+    @staticmethod
+    def _delete_retired_rules(session: Session) -> int:
         retired_condition = or_(
             AlertRuleRecord.alert_type != "price_change_percent",
             AlertRuleRecord.target_scope != "single_symbol",
@@ -43,33 +87,25 @@ class AlertRepository:
         retired_type_trigger_ids = select(AlertTriggerRecord.id).where(
             AlertTriggerRecord.rule_id.in_(retired_type_ids)
         )
-        with self.db.get_session() as session:
-            session.execute(
-                delete(AlertNotificationRecord).where(
-                    AlertNotificationRecord.trigger_id.in_(retired_type_trigger_ids)
-                ),
-                execution_options={"synchronize_session": False},
-            )
-            session.execute(
-                delete(AlertCooldownRecord).where(AlertCooldownRecord.rule_id.in_(retired_ids)),
-                execution_options={"synchronize_session": False},
-            )
-            session.execute(
-                delete(AlertTriggerRecord).where(AlertTriggerRecord.rule_id.in_(retired_type_ids)),
-                execution_options={"synchronize_session": False},
-            )
-            result = session.execute(
-                delete(AlertRuleRecord).where(retired_condition),
-                execution_options={"synchronize_session": False},
-            )
-            session.commit()
-            deleted = int(result.rowcount)
-        if deleted:
-            logger.warning(
-                "[AlertRepository] Permanently deleted %d unsupported alert rules",
-                deleted,
-            )
-        return deleted
+        session.execute(
+            delete(AlertNotificationRecord).where(
+                AlertNotificationRecord.trigger_id.in_(retired_type_trigger_ids)
+            ),
+            execution_options={"synchronize_session": False},
+        )
+        session.execute(
+            delete(AlertCooldownRecord).where(AlertCooldownRecord.rule_id.in_(retired_ids)),
+            execution_options={"synchronize_session": False},
+        )
+        session.execute(
+            delete(AlertTriggerRecord).where(AlertTriggerRecord.rule_id.in_(retired_type_ids)),
+            execution_options={"synchronize_session": False},
+        )
+        result = session.execute(
+            delete(AlertRuleRecord).where(retired_condition),
+            execution_options={"synchronize_session": False},
+        )
+        return int(result.rowcount)
 
     def create_rule(self, fields: Dict[str, Any]) -> AlertRuleRecord:
         with self.db.get_session() as session:

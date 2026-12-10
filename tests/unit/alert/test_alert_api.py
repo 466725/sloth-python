@@ -7,6 +7,7 @@ import json
 import os
 import sys
 import tempfile
+import threading
 import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -24,7 +25,7 @@ except ModuleNotFoundError:
     sys.modules["litellm"] = MagicMock()
 
 from ai_stock.config import Config
-from ai_stock.repositories.alert_repo import AlertRepository
+from ai_stock.repositories.alert_repo import RETIRED_RULES_MIGRATION, AlertRepository
 from ai_stock.services.alert_service import AlertService
 from ai_stock.storage import (
     AlertCooldownRecord,
@@ -33,6 +34,7 @@ from ai_stock.storage import (
     AlertTriggerRecord,
     Base,
     DatabaseManager,
+    DatabaseSchemaMigration,
 )
 from ai_stock_api.app import create_app
 
@@ -210,6 +212,9 @@ class AlertApiTestCase(unittest.TestCase):
                 reason="test",
             )
 
+        with self.db.get_session() as session:
+            session.delete(session.get(DatabaseSchemaMigration, RETIRED_RULES_MIGRATION))
+            session.commit()
         with self.assertLogs("ai_stock.repositories.alert_repo", level="WARNING"):
             cleaned_repo = AlertRepository(self.db)
         self.assertEqual(cleaned_repo.delete_retired_rules(), 0)
@@ -229,15 +234,85 @@ class AlertApiTestCase(unittest.TestCase):
             )
 
     def test_retired_rule_cleanup_avoids_mysql_self_referencing_delete(self) -> None:
+        repo = AlertRepository(self.db)
         with patch.object(self.db, "get_session") as get_session:
             session = get_session.return_value.__enter__.return_value
             session.execute.return_value.rowcount = 0
-            AlertRepository(self.db)
+            repo.delete_retired_rules()
         statement = session.execute.call_args_list[-1].args[0]
         sql = str(statement.compile(dialect=mysql.dialect()))
         self.assertNotIn("SELECT", sql)
         self.assertIn("alert_rules.alert_type !=", sql)
         self.assertIn("alert_rules.target_scope !=", sql)
+
+    def test_retired_rule_migration_runs_once_with_concurrent_repositories(self) -> None:
+        repo = AlertRepository(self.db)
+        retired = repo.create_rule(
+            {
+                "name": "Retired",
+                "target": "600519",
+                "alert_type": "price_cross",
+                "parameters": "{}",
+                "enabled": False,
+            }
+        )
+        with self.db.get_session() as session:
+            session.delete(session.get(DatabaseSchemaMigration, RETIRED_RULES_MIGRATION))
+            session.commit()
+
+        barrier = threading.Barrier(8)
+        errors = []
+        original_cleanup = AlertRepository._delete_retired_rules
+
+        def create_repo():
+            try:
+                barrier.wait(timeout=10)
+                AlertRepository(self.db)
+            except Exception as exc:
+                errors.append(exc)
+
+        with patch.object(
+            AlertRepository, "_delete_retired_rules", side_effect=original_cleanup
+        ) as cleanup:
+            threads = [threading.Thread(target=create_repo) for _ in range(8)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join(timeout=20)
+            self.assertFalse(any(thread.is_alive() for thread in threads))
+            self.assertEqual(errors, [])
+            AlertRepository(self.db)
+            self.assertEqual(cleanup.call_count, 1)
+
+        with self.db.get_session() as session:
+            self.assertIsNone(session.get(AlertRuleRecord, retired.id))
+            self.assertIsNotNone(session.get(DatabaseSchemaMigration, RETIRED_RULES_MIGRATION))
+
+    def test_failed_retired_rule_migration_is_retried(self) -> None:
+        with self.db.get_session() as session:
+            marker = session.get(DatabaseSchemaMigration, RETIRED_RULES_MIGRATION)
+            if marker is not None:
+                session.delete(marker)
+                session.commit()
+
+        with patch.object(
+            AlertRepository, "_delete_retired_rules", side_effect=RuntimeError("cleanup failed")
+        ):
+            with self.assertRaisesRegex(RuntimeError, "cleanup failed"):
+                AlertRepository(self.db)
+        with self.db.get_session() as session:
+            self.assertIsNone(session.get(DatabaseSchemaMigration, RETIRED_RULES_MIGRATION))
+        AlertRepository(self.db)
+        with self.db.get_session() as session:
+            self.assertIsNotNone(session.get(DatabaseSchemaMigration, RETIRED_RULES_MIGRATION))
+
+    def test_history_requests_do_not_repeat_retired_rule_cleanup(self) -> None:
+        AlertRepository(self.db)
+        with patch.object(AlertRepository, "_delete_retired_rules") as cleanup:
+            for path in ("/api/v1/alerts/triggers", "/api/v1/alerts/notifications"):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200, response.text)
+            cleanup.assert_not_called()
 
     def test_price_change_threshold_rejects_nonfinite_or_nonpositive_values(self) -> None:
         service = AlertService(self.db)
