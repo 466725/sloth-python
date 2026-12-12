@@ -37,7 +37,7 @@
     "allure-commandline": "^2.46.2",
     "allure-cypress": "^3.15.0",
     "allure-js-commons": "^3.14.0",
-    "cypress": "^16.4.0",
+    "cypress": "^16.5.0",
     "eslint": "^10.16.0",
     "globals": "^17.13.0",
     "prettier": "3.10.1",
