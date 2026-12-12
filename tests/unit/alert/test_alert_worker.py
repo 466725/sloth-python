@@ -3,11 +3,13 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+from threading import Event
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -15,10 +17,12 @@ import pytest
 
 from ai_stock.config import Config
 from ai_stock.report.notification import ChannelAttemptResult, NotificationDispatchResult
+from ai_stock.services.alert_monitor import AlertMonitor
 from ai_stock.services.alert_service import AlertService
 from ai_stock.services.alert_worker import AlertWorker
 from ai_stock.services.decision_signal_service import DecisionSignalService
 from ai_stock.storage import DatabaseManager
+from ai_stock_api.app import app_lifespan, create_app
 
 
 @pytest.mark.usefixtures("mysql_unittest")
@@ -52,6 +56,7 @@ class AlertWorkerTestCase(unittest.TestCase):
     def _config(self, raw_rules: str = "") -> SimpleNamespace:
         return SimpleNamespace(
             agent_event_monitor_enabled=True,
+            agent_event_monitor_interval_minutes=5,
             agent_event_alert_rules_json=raw_rules,
             trading_day_check_enabled=False,
         )
@@ -114,6 +119,46 @@ class AlertWorkerTestCase(unittest.TestCase):
         else:
             notifier.send_with_results.side_effect = list(results)
         return notifier
+
+    def test_web_startup_automatically_evaluates_and_records_email_attempt(self) -> None:
+        self._create_rule(
+            target="AAPL", parameters={"direction": "down", "change_pct": 4}
+        )
+        sent = Event()
+        notifier = self._notifier()
+
+        def send_email(*_args, **_kwargs):
+            sent.set()
+            return self._dispatch_result(channel="email")
+
+        notifier.send_with_results.side_effect = send_email
+        worker = AlertWorker(
+            config_provider=lambda: self._config(),
+            service=self.service,
+            notifier=notifier,
+        )
+        monitor = AlertMonitor(config_provider=lambda: self._config())
+
+        async def exercise():
+            async with app_lifespan(create_app()):
+                self.assertTrue(await asyncio.to_thread(sent.wait, 10))
+
+        with (
+            patch("ai_stock_api.app.AlertMonitor", return_value=monitor),
+            patch("ai_stock.services.alert_monitor.AlertWorker", return_value=worker),
+            patch(
+                "ai_stock.agent.events.EventMonitor._get_realtime_quote",
+                new=AsyncMock(return_value=SimpleNamespace(change_pct=-5.0)),
+            ),
+        ):
+            asyncio.run(exercise())
+
+        trigger = self._triggers(status="triggered")[0]
+        notification = self._notifications()[0]
+        self.assertEqual(notification["trigger_id"], trigger["id"])
+        self.assertEqual(notification["channel"], "email")
+        self.assertTrue(notification["success"])
+        notifier.send_with_results.assert_called_once()
 
     def test_p6_triggered_stock_alert_links_latest_active_decision_signal(self) -> None:
         self._create_rule(target="600519")

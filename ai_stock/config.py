@@ -592,7 +592,7 @@ class Config:
     agent_context_compression_trigger_tokens: int = 12000
     agent_context_protected_turns: int = 4
     agent_event_monitor_enabled: bool = (
-        False  # Enable periodic event-driven alert checks in schedule mode
+        True  # Enable periodic event-driven alert checks in Web and schedule modes
     )
     agent_event_monitor_interval_minutes: int = (
         5  # Polling interval for event monitor background checks
@@ -1036,7 +1036,7 @@ class Config:
             agent_context_compression_profile=llm_environment.agent_context_compression_profile,
             agent_context_compression_trigger_tokens=llm_environment.agent_context_compression_trigger_tokens,
             agent_context_protected_turns=llm_environment.agent_context_protected_turns,
-            agent_event_monitor_enabled=os.getenv("AGENT_EVENT_MONITOR_ENABLED", "false").lower()
+            agent_event_monitor_enabled=os.getenv("AGENT_EVENT_MONITOR_ENABLED", "true").lower()
             == "true",
             agent_event_monitor_interval_minutes=parse_env_int(
                 os.getenv("AGENT_EVENT_MONITOR_INTERVAL_MINUTES"),

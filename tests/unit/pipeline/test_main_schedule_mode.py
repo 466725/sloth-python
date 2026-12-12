@@ -196,15 +196,14 @@ class MainScheduleModeTestCase(unittest.TestCase):
         )
         run_full_analysis.assert_called_once_with(runtime_config, args, None)
 
-    def test_schedule_mode_registers_event_monitor_worker_without_legacy_rules(self) -> None:
+    def test_schedule_mode_manages_alert_monitor_without_legacy_rules(self) -> None:
         args = self._make_args(schedule=True)
         config = self._make_config(
             schedule_enabled=False,
             agent_event_monitor_enabled=True,
             agent_event_alert_rules_json="",
         )
-        worker = MagicMock()
-        worker.run_once.return_value = {"triggered": 0}
+        monitor = MagicMock()
         scheduled_call = {}
 
         def fake_run_with_schedule(
@@ -219,20 +218,23 @@ class MainScheduleModeTestCase(unittest.TestCase):
         with (
             patch("ai_stock.cli.parse_arguments", return_value=args),
             patch("ai_stock.cli.get_config", return_value=config),
-            patch("ai_stock.cli._reload_runtime_config", return_value=config),
+            patch("ai_stock.cli._reload_runtime_config", return_value=config) as reload_config,
             patch("ai_stock.cli._build_schedule_time_provider", return_value=lambda: "18:00"),
             patch("ai_stock.cli.setup_logging"),
             patch("ai_stock.cli.run_full_analysis") as run_full_analysis,
-            patch("ai_stock.services.alert_worker.AlertWorker", return_value=worker) as worker_cls,
+            patch(
+                "ai_stock.services.alert_monitor.AlertMonitor", return_value=monitor
+            ) as monitor_cls,
             patch("ai_stock.scheduler.run_with_schedule", side_effect=fake_run_with_schedule),
         ):
             exit_code = main.main()
 
         self.assertEqual(exit_code, 0)
-        worker_cls.assert_called_once()
+        monitor_cls.assert_called_once_with(config_provider=reload_config)
+        monitor.start.assert_called_once_with()
+        monitor.stop.assert_called_once_with()
         run_full_analysis.assert_not_called()
-        self.assertEqual(len(scheduled_call["background_tasks"]), 1)
-        self.assertEqual(scheduled_call["background_tasks"][0]["name"], "agent_event_monitor")
+        self.assertEqual(scheduled_call["background_tasks"], [])
 
     def test_check_notify_returns_before_other_modes(self) -> None:
         args = self._make_args(check_notify=True, serve=True, schedule=True, market_review=True)

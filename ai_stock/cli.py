@@ -1123,37 +1123,19 @@ def main() -> int:
                 runtime_config = _reload_runtime_config()
                 run_full_analysis(runtime_config, args, scheduled_stock_codes)
 
-            background_tasks = []
-            if getattr(config, "agent_event_monitor_enabled", False):
-                from ai_stock.services.alert_worker import AlertWorker
+            from ai_stock.services.alert_monitor import AlertMonitor
 
-                interval_minutes = max(
-                    1, getattr(config, "agent_event_monitor_interval_minutes", 5)
+            alert_monitor = AlertMonitor(config_provider=_reload_runtime_config)
+            try:
+                alert_monitor.start()
+                run_with_schedule(
+                    task=scheduled_task,
+                    schedule_time=config.schedule_time,
+                    run_immediately=should_run_immediately,
+                    schedule_time_provider=schedule_time_provider,
                 )
-                alert_worker = AlertWorker(config_provider=_reload_runtime_config)
-
-                def event_monitor_task():
-                    stats = alert_worker.run_once()
-                    triggered_count = stats.get("triggered", 0)
-                    if triggered_count:
-                        logger.info("[EventMonitor] Triggered %d alerts this run", triggered_count)
-
-                background_tasks.append(
-                    {
-                        "task": event_monitor_task,
-                        "interval_seconds": interval_minutes * 60,
-                        "run_immediately": True,
-                        "name": "agent_event_monitor",
-                    }
-                )
-
-            run_with_schedule(
-                task=scheduled_task,
-                schedule_time=config.schedule_time,
-                run_immediately=should_run_immediately,
-                background_tasks=background_tasks,
-                schedule_time_provider=schedule_time_provider,
-            )
+            finally:
+                alert_monitor.stop()
             return 0
 
         # Mode 3: Normal one-time run

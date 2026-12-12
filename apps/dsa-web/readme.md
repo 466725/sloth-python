@@ -352,8 +352,11 @@ Example request for `POST /api/v1/alerts/rules`:
 
 ### Background evaluation and notifications
 
-The alert worker runs only in schedule mode. Enable it and choose its polling
-interval with:
+The Web backend automatically starts alert monitoring, including when launched
+with `--serve-only` or directly through the FastAPI app. No separate scheduled
+process or additional command is needed to receive alert emails. Keep the
+backend running, configure SMTP settings, and enable the desired alert rules.
+Monitoring is enabled by default; these settings control it and its polling interval:
 
 ```dotenv
 AGENT_EVENT_MONITOR_ENABLED=true
@@ -361,20 +364,31 @@ AGENT_EVENT_MONITOR_INTERVAL_MINUTES=5
 AGENT_EVENT_ALERT_RULES_JSON=
 ```
 
-The worker runs immediately when schedule mode starts, then polls at the configured
+The worker runs immediately when the backend starts, then polls at the configured
 interval (default: five minutes). It loads enabled rules from the database and
 legacy rules from `AGENT_EVENT_ALERT_RULES_JSON`. Rules created or changed through
-the Web app or API are picked up on a subsequent poll without restarting the
-application. Enabling the monitor or changing its polling interval requires
-restarting the scheduled process; changing the setting in a separate Web/API
-process does not configure the scheduled process.
+the Web app or API are picked up on a subsequent poll without restarting.
+Event Monitor and interval changes saved in Web Settings apply to that backend
+within approximately five seconds, without a restart. Setting
+`AGENT_EVENT_MONITOR_ENABLED=false` explicitly pauses automatic evaluation.
+Manual environment/file changes require a backend restart.
 
-For the included Docker Compose setup, add `AGENT_EVENT_MONITOR_ENABLED=true`
-to the root `.env` and recreate the `analyzer` service. The `server` service
-uses `--serve-only` and does not run the alert worker. Recreating the analyzer
-also runs the scheduled analysis immediately if `SCHEDULE_RUN_IMMEDIATELY=true`.
+Schedule mode still supports monitoring for headless deployments. Web workers,
+scheduled processes, and containers sharing the same MySQL database elect one
+monitor using a database connection lock, preventing duplicate polling and emails.
+Shutdown waits for an in-progress evaluation/send to finish before releasing
+ownership; another running instance can then take over. Each process must use
+the same effective monitoring and email configuration because any instance can
+become the monitor. No database schema migration is required.
+
+For the included Docker Compose setup, rebuild and recreate the `server` service
+to deploy this behavior; an `analyzer` container is not required for alert emails.
+Keep `analyzer` only if you also want daily scheduled analysis. Recreating it
+also runs scheduled analysis immediately if `SCHEDULE_RUN_IMMEDIATELY=true`.
+If retaining an existing analyzer, rebuild and recreate it too so that all
+processes use the coordinated monitor rather than an older standalone worker.
 The rule's **Test** button performs a one-time evaluation only; it does not
-enable background monitoring.
+send email or enable background monitoring.
 
 Triggered alerts are sent through the configured email transport; no
 per-alert channel setting is needed. Configure SMTP settings as described in

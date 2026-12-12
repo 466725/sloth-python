@@ -73,7 +73,7 @@ class TriggerWriteResult:
 
 
 class AlertWorker:
-    """Evaluate alert-center rules for schedule-mode background polling."""
+    """Evaluate alert-center rules for Web and scheduled background polling."""
 
     def __init__(
         self,

@@ -2237,14 +2237,14 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
     },
     "AGENT_EVENT_MONITOR_ENABLED": {
         "title": "Event Monitor",
-        "description": "Enable background Event Monitor polling in schedule mode.",
+        "description": "Enable automatic alert polling in the Web backend or schedule mode.",
         "category": "agent",
         "data_type": "boolean",
         "ui_control": "switch",
         "is_sensitive": False,
         "is_required": False,
         "is_editable": True,
-        "default_value": "false",
+        "default_value": "true",
         "options": [],
         "validation": {},
         "display_order": 69,
@@ -2290,7 +2290,7 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
     "AGENT_EVENT_ALERT_RULES_JSON": {
         "title": "Event Alert Rules",
         "description": (
-            "JSON array of Event Monitor rules loaded by schedule mode. "
+            "JSON array of Event Monitor rules loaded by the Web backend or schedule mode. "
             "Only price_change_percent rules are supported. "
             "Watchlist price change rules are available through the Alert API/Web center."
         ),

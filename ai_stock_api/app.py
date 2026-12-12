@@ -15,6 +15,7 @@ FastAPI 应用工厂模块
     app = create_app()
 """
 
+import asyncio
 import logging
 import mimetypes
 import os
@@ -29,6 +30,8 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+
+from ai_stock.services.alert_monitor import AlertMonitor
 
 logger = logging.getLogger(__name__)
 
@@ -148,9 +151,12 @@ def _bundled_stock_index_path() -> Path:
 async def app_lifespan(app: FastAPI):
     """Initialize and release shared services for the app lifecycle."""
     app.state.system_config_service = SystemConfigService()
+    alert_monitor = AlertMonitor()
     try:
+        alert_monitor.start()
         yield
     finally:
+        await asyncio.to_thread(alert_monitor.stop)
         if hasattr(app.state, "system_config_service"):
             delattr(app.state, "system_config_service")
 

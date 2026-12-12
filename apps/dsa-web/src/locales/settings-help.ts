@@ -405,10 +405,13 @@ const settingsHelpZhCN: SettingsHelpMap = {
   },
   'settings.agent.event_monitor': {
     title: '事件监控',
-    summary: '在定时模式下启用后台事件监控，定期轮询告警规则。',
+    summary: 'Web 服务或定时模式运行时，默认自动在后台轮询告警规则。',
     usage:
       'AGENT_EVENT_MONITOR_ENABLED 开启后台监控；AGENT_EVENT_MONITOR_INTERVAL_MINUTES 设定轮询间隔（分钟）。',
-    valueNotes: ['仅在定时（schedule）模式下生效。', '轮询间隔过短可能增加 API 调用频率。'],
+    valueNotes: [
+      '无需单独启动定时任务；关闭此项可暂停自动监控。',
+      '轮询间隔过短可能增加 API 调用频率。',
+    ],
     impact: ['影响后台告警检测频率和通知推送时机。'],
     notes: ['需要配合告警规则使用。'],
   },
@@ -419,7 +422,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
       'JSON 数组格式，每条规则包含 alert_type、stock_code、direction 和 change_pct。仅支持 price_change_percent，方向为 up 或 down，百分比阈值必须大于 0。',
     valueNotes: [
       '涨跌幅告警规则需通过 Alert API 或 Web 告警中心管理，不在此 JSON 中配置。',
-      '规则在定时模式下由事件监控定期评估。',
+      '规则在 Web 服务或定时模式运行时由事件监控定期评估。',
     ],
     impact: ['影响后台告警检测和通知推送。'],
     notes: ['该字段为 Legacy 配置方式，告警规则请使用告警中心。'],
@@ -1004,11 +1007,11 @@ const settingsHelpEnUS: SettingsHelpMap = {
   },
   'settings.agent.event_monitor': {
     title: 'Event Monitor',
-    summary: 'Enables background event monitoring in schedule mode with periodic rule polling.',
+    summary: 'Automatically polls alert rules while the Web backend or schedule mode is running.',
     usage:
       'AGENT_EVENT_MONITOR_ENABLED turns on monitoring; AGENT_EVENT_MONITOR_INTERVAL_MINUTES sets the polling interval.',
     valueNotes: [
-      'Only effective in schedule mode.',
+      'Enabled by default; no separate scheduled process is needed. Turn off to pause monitoring.',
       'Very short intervals may increase API call frequency.',
     ],
     impact: ['Affects background alert detection frequency and notification timing.'],
@@ -1021,7 +1024,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
       'Each JSON rule has alert_type, stock_code, direction, and change_pct. Only price_change_percent is supported, with up or down direction and a positive percentage threshold.',
     valueNotes: [
       'Price change alert rules are managed through the Alert API or Web alert center, not this JSON.',
-      'Rules are evaluated periodically by the event monitor in schedule mode.',
+      'Rules are evaluated periodically while the Web backend or schedule mode is running.',
     ],
     impact: ['Affects background alert detection and notification delivery.'],
     notes: ['This is a legacy configuration method. Use the alert center to manage rules.'],

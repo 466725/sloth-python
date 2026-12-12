@@ -174,15 +174,13 @@ describe('AlertsPage', () => {
     expect(container.textContent).not.toMatch(/\p{Script=Han}/u);
   });
 
-  it('explains the prerequisites for automatic evaluation in both languages', async () => {
+  it('explains automatic Web monitoring and dry-run behavior in both languages', async () => {
     renderLocalizedPage();
-    expect(
-      await screen.findByText(/Automatic evaluation requires a running scheduled process/),
-    ).toHaveTextContent('AGENT_EVENT_MONITOR_ENABLED=true');
-    fireEvent.click(screen.getByRole('button', { name: 'Chinese' }));
-    expect(screen.getByText(/自动评估需要运行定时任务的进程/)).toHaveTextContent(
-      'AGENT_EVENT_MONITOR_ENABLED=true',
+    expect(await screen.findByText(/While the Web server is running/)).toHaveTextContent(
+      'No separate scheduled process is needed',
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Chinese' }));
+    expect(screen.getByText(/Web 服务运行时默认自动评估/)).toHaveTextContent('不发送邮件');
   });
 
   it('stacks the full-width create and rules panels before trigger history', async () => {
