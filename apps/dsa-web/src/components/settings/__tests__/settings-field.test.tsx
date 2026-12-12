@@ -46,47 +46,89 @@ describe('SettingsField', () => {
     expect(input).toHaveValue(null);
   });
 
-  it('shows localized defaults for select fields without selecting or saving them', () => {
-    const onChange = vi.fn();
-    const item: SystemConfigItem = {
-      key: 'TEST_SELECT',
-      value: '',
-      rawValueExists: false,
-      isMasked: false,
-      schema: {
-        key: 'TEST_SELECT',
-        title: 'Test select',
-        category: 'system',
-        dataType: 'string',
-        uiControl: 'select',
-        isSensitive: false,
-        isRequired: false,
-        isEditable: true,
-        defaultValue: 'short',
-        options: [
-          { value: 'short', label: 'Short' },
-          { value: 'long', label: 'Long' },
-        ],
-        validation: {},
-        displayOrder: 1,
-      },
-    };
-    const previousLanguage = localStorage.getItem(UI_LANGUAGE_STORAGE_KEY);
-    localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'en');
-    try {
-      render(
-        <UiLanguageProvider>
-          <SettingsField item={item} value="" onChange={onChange} />
-        </UiLanguageProvider>,
-      );
-      expect(screen.getByText('Default: Short')).toBeInTheDocument();
-      expect(screen.getByRole('combobox')).toHaveValue('');
-      expect(onChange).not.toHaveBeenCalled();
-    } finally {
-      if (previousLanguage === null) localStorage.removeItem(UI_LANGUAGE_STORAGE_KEY);
-      else localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, previousLanguage);
-    }
-  });
+  it.each([
+    {
+      key: 'MARKET_REVIEW_REGION',
+      defaultValue: 'cn',
+      defaultLabel: 'A-shares',
+      options: ['us', 'cn', 'both'],
+      editedValue: 'us',
+    },
+    {
+      key: 'MARKET_REVIEW_COLOR_SCHEME',
+      defaultValue: 'green_up',
+      defaultLabel: 'Green up / red down',
+      options: [
+        { value: 'red_up', label: 'Red Up / Green Down' },
+        { value: 'green_up', label: 'Green Up / Red Down' },
+      ],
+      editedValue: 'red_up',
+    },
+    {
+      key: 'NOTIFICATION_MIN_SEVERITY',
+      defaultValue: '',
+      defaultLabel: '',
+      options: [
+        { value: '', label: 'Not set' },
+        { value: 'warning', label: 'Warning' },
+      ],
+      editedValue: 'warning',
+    },
+  ])(
+    'selects the meaningful default for $key without saving an override',
+    ({ key, defaultValue, defaultLabel, options, editedValue }) => {
+      const onChange = vi.fn();
+      const item: SystemConfigItem = {
+        key,
+        value: '',
+        rawValueExists: false,
+        isMasked: false,
+        schema: {
+          key,
+          title: 'Test select',
+          category: 'system',
+          dataType: 'string',
+          uiControl: 'select',
+          isSensitive: false,
+          isRequired: false,
+          isEditable: true,
+          defaultValue,
+          options,
+          validation: {},
+          displayOrder: 1,
+        },
+      };
+      const previousLanguage = localStorage.getItem(UI_LANGUAGE_STORAGE_KEY);
+      localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'en');
+      try {
+        const { rerender } = render(
+          <UiLanguageProvider>
+            <SettingsField item={item} value="" onChange={onChange} />
+          </UiLanguageProvider>,
+        );
+        if (defaultLabel) {
+          expect(screen.getByText(`Default: ${defaultLabel}`)).toBeInTheDocument();
+        }
+        const select = screen.getByRole('combobox');
+        expect(select).toHaveValue(defaultValue);
+        expect(screen.getAllByRole('option')).toHaveLength(options.length);
+        expect(screen.queryByRole('option', { name: 'Select' })).not.toBeInTheDocument();
+        expect(onChange).not.toHaveBeenCalled();
+
+        fireEvent.change(select, { target: { value: editedValue } });
+        expect(onChange).toHaveBeenCalledWith(key, editedValue);
+        rerender(
+          <UiLanguageProvider>
+            <SettingsField item={item} value={editedValue} onChange={onChange} />
+          </UiLanguageProvider>,
+        );
+        expect(select).toHaveValue(editedValue);
+      } finally {
+        if (previousLanguage === null) localStorage.removeItem(UI_LANGUAGE_STORAGE_KEY);
+        else localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, previousLanguage);
+      }
+    },
+  );
 
   it('does not expose defaults for sensitive controls', () => {
     const item: SystemConfigItem = {

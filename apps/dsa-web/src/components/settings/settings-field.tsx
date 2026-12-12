@@ -154,11 +154,11 @@ function renderFieldControl(
     return (
       <Select
         id={controlId}
-        value={value}
+        value={value || schema.defaultValue || ''}
         onChange={onChange}
         options={normalizeSelectOptions(item.key, schema.options, language)}
         disabled={disabled || !schema.isEditable}
-        placeholder={t('common.selectPlaceholder')}
+        placeholder=""
       />
     );
   }

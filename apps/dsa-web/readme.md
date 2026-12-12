@@ -55,6 +55,10 @@ feedback. Switching between English and Chinese preserves unsaved edits and
 does not repeat provider requests. Messages returned by the backend or provider
 remain in their original language.
 
+Settings dropdowns show the configured value or the field's default when unset,
+without a "Select" placeholder option. Viewing an inherited default does not
+save an explicit override. Meaningful choices such as "Not set" remain available.
+
 The Alert Center also follows the sidebar language for its page title, trigger
 history, market-phase labels, notification attempts, validation and local
 create/test feedback. Language changes preserve form drafts and loaded records
