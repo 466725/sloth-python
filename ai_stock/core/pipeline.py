@@ -7,7 +7,7 @@ A股自选股智能分析系统 - 核心分析流水线
 职责：
 1. 管理整个分析流程
 2. 协调数据获取、存储、搜索、分析、通知等模块
-3. 实现并发控制和异常处理
+3. 处理单股任务和异常
 4. 提供股票分析的核心功能
 """
 
@@ -15,9 +15,7 @@ import logging
 import threading
 import time
 import uuid
-from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 from typing import List, Dict, Any, Optional, Tuple, Callable
 
 import pandas as pd
@@ -36,7 +34,7 @@ from ai_stock.analyzer import (
     populate_decision_action_fields,
     stabilize_decision_with_structure,
 )
-from ai_stock.report.notification import NotificationService, NotificationChannel
+from ai_stock.report.notification import NotificationService
 from ai_stock.report.report_language import (
     infer_decision_type_from_advice,
     localize_confidence_level,
@@ -160,7 +158,6 @@ class StockAnalysisPipeline:
     def __init__(
         self,
         config: Optional[Config] = None,
-        max_workers: Optional[int] = None,
         query_id: Optional[str] = None,
         trace_id: Optional[str] = None,
         query_source: Optional[str] = None,
@@ -171,14 +168,12 @@ class StockAnalysisPipeline:
         daily_market_context_allow_generate: bool = True,
     ):
         """
-        初始化调度器
+        初始化分析流水线
 
         Args:
             config: 配置对象（可选，默认使用全局配置）
-            max_workers: 最大并发线程数（可选，默认从配置读取）
         """
         self.config = config or get_config()
-        self.max_workers = max_workers or self.config.max_workers
         self.query_id = query_id
         self.trace_id = trace_id or query_id
         self.query_source = self._resolve_query_source(query_source)
@@ -217,7 +212,7 @@ class StockAnalysisPipeline:
             logger.warning("搜索服务初始化失败，将以无搜索模式运行: %s", exc, exc_info=True)
             self.search_service = None
 
-        logger.info(f"调度器初始化完成，最大并发数: {self.max_workers}")
+        logger.info("分析流水线初始化完成")
         logger.info("已启用技术分析引擎（均线/趋势/量价指标）")
         # 打印实时行情/筹码配置状态
         if self.config.enable_realtime_quote:
@@ -450,7 +445,7 @@ class StockAnalysisPipeline:
                         f"{stock_name}({code}) Auto-enabled agent mode due to request skills: {self.analysis_skills}"
                     )
             if not use_agent:
-                # Auto-enable agent mode when specific skills are configured (e.g., scheduled task with strategy)
+                # Auto-enable agent mode when specific skills are configured.
                 configured_skills = getattr(self.config, "agent_skills", [])
                 if configured_skills and configured_skills != ["all"]:
                     use_agent = True
@@ -2595,7 +2590,7 @@ class StockAnalysisPipeline:
         优先级（从高到低）：
         1. 显式传入的 query_source：调用方明确指定时优先使用
         2. 存在 query_id 时推断为 "web"：Web 触发的请求会带上 query_id
-        3. 默认 "system"：定时任务或 CLI 等无上述上下文时
+        3. 默认 "system"：无上述上下文时
 
         Args:
             query_source: 调用方显式指定的来源，如 "api" / "web" / "cli" / "system"
@@ -2625,7 +2620,6 @@ class StockAnalysisPipeline:
     def process_single_stock(
         self,
         code: str,
-        skip_analysis: bool = False,
         single_stock_notify: bool = False,
         report_type: ReportType = ReportType.SIMPLE,
         analysis_query_id: Optional[str] = None,
@@ -2640,14 +2634,13 @@ class StockAnalysisPipeline:
         3. AI 分析
         4. 单股推送（可选，#55）
 
-        此方法会被线程池调用，需要处理好异常
+        此方法由 Web 任务队列调用，需要处理好异常
 
         Args:
             analysis_query_id: 查询链路关联 id
             code: 股票代码
-            skip_analysis: 是否跳过 AI 分析
             single_stock_notify: 是否启用单股推送模式（每分析完一只立即推送）
-            report_type: 报告类型枚举（从配置读取，Issue #119）
+            report_type: 报告类型枚举（由分析请求提供）
             current_time: 本轮运行冻结的参考时间，用于统一断点续传目标交易日判断
 
         Returns:
@@ -2686,10 +2679,6 @@ class StockAnalysisPipeline:
                 self._emit_progress(16, f"{code}：行情数据准备完成")
 
             # Step 2: AI 分析
-            if skip_analysis:
-                logger.info(f"[{code}] 跳过 AI 分析（dry-run 模式）")
-                return None
-
             analyze_kwargs = {"query_id": effective_query_id}
             if current_time is not None:
                 analyze_kwargs["current_time"] = current_time
@@ -2720,174 +2709,6 @@ class StockAnalysisPipeline:
             reset_run_diagnostic_context(diag_token)
             reset_frozen_target_date(token)
 
-    def run(
-        self,
-        stock_codes: Optional[List[str]] = None,
-        dry_run: bool = False,
-        send_notification: bool = True,
-        merge_notification: bool = False,
-        current_time: Optional[datetime] = None,
-    ) -> List[AnalysisResult]:
-        """
-        运行完整的分析流程
-
-        流程：
-        1. 获取待分析的股票列表
-        2. 使用线程池并发处理
-        3. 收集分析结果
-        4. 发送通知
-
-        Args:
-            stock_codes: 股票代码列表（可选，默认使用配置中的自选股）
-            dry_run: 是否仅获取数据不分析
-            send_notification: 是否发送推送通知
-            merge_notification: 是否合并推送（跳过本次推送，由 main 层合并个股+大盘后统一发送，Issue #190）
-            current_time: 本轮运行冻结的参考时间；为空时在 run 内生成
-
-        Returns:
-            分析结果列表
-        """
-        start_time = time.time()
-
-        # 使用配置中的股票列表
-        if stock_codes is None:
-            self.config.refresh_stock_list()
-            stock_codes = self.config.stock_list
-
-        if not stock_codes:
-            logger.error("未配置自选股列表，请在 .env 文件中设置 STOCK_LIST")
-            return []
-
-        logger.info(f"===== 开始分析 {len(stock_codes)} 只股票 =====")
-        logger.info(f"股票列表: {', '.join(stock_codes)}")
-        logger.info(f"并发数: {self.max_workers}, 模式: {'仅获取数据' if dry_run else '完整分析'}")
-
-        # 冻结本轮运行的统一参考时间，避免跨市场收盘边界时同批股票使用不同目标交易日。
-        resume_reference_time = current_time or datetime.now(timezone.utc)
-
-        # === 批量预取实时行情（优化：避免每只股票都触发全量拉取）===
-        # 只有股票数量 >= 5 时才进行预取，少量股票直接逐个查询更高效
-        if len(stock_codes) >= 5:
-            prefetch_count = self.fetcher_manager.prefetch_realtime_quotes(stock_codes)
-            if prefetch_count > 0:
-                logger.info(
-                    f"已启用批量预取架构：一次拉取全市场数据，{len(stock_codes)} 只股票共享缓存"
-                )
-
-        # Issue #455: 预取股票名称，避免并发分析时显示「股票xxxxx」
-        # dry_run 仅做数据拉取，不需要名称预取，避免额外网络开销
-        if not dry_run:
-            self.fetcher_manager.prefetch_stock_names(stock_codes, use_bulk=False)
-
-        # 单股推送模式（#55）：从配置读取
-        single_stock_notify = getattr(self.config, "single_stock_notify", False)
-        # Issue #119: 从配置读取报告类型
-        report_type_str = getattr(self.config, "report_type", "simple").lower()
-        if report_type_str == "brief":
-            report_type = ReportType.BRIEF
-        elif report_type_str == "full":
-            report_type = ReportType.FULL
-        else:
-            report_type = ReportType.SIMPLE
-        # Issue #128: 从配置读取分析间隔
-        analysis_delay = getattr(self.config, "analysis_delay", 0)
-
-        if single_stock_notify:
-            logger.info(
-                "已启用单股推送模式：分析仍并发执行，通知改为在结果收集侧串行发送（报告类型: %s）",
-                report_type_str,
-            )
-
-        results: List[AnalysisResult] = []
-
-        # 使用线程池并发处理
-        # 注意：max_workers 设置较低（默认3）以避免触发反爬
-        with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
-            # 提交任务
-            future_to_code = {
-                executor.submit(
-                    self.process_single_stock,
-                    code,
-                    skip_analysis=dry_run,
-                    single_stock_notify=False,
-                    report_type=report_type,  # Issue #119: 传递报告类型
-                    analysis_query_id=uuid.uuid4().hex,
-                    current_time=resume_reference_time,
-                ): code
-                for code in stock_codes
-            }
-
-            # 收集结果
-            for idx, future in enumerate(as_completed(future_to_code)):
-                code = future_to_code[future]
-                try:
-                    result = future.result()
-                    if result and result.success:
-                        results.append(result)
-                        if single_stock_notify and send_notification and not dry_run:
-                            self._send_single_stock_notification(
-                                result,
-                                report_type=report_type,
-                                fallback_code=code,
-                            )
-                    elif result and not result.success:
-                        logger.warning(
-                            f"[{code}] 分析结果标记为失败，不计入汇总: "
-                            f"{result.error_message or '未知原因'}"
-                        )
-
-                    # Issue #128: 分析间隔 - 在个股分析和大盘分析之间添加延迟
-                    if idx < len(stock_codes) - 1 and analysis_delay > 0:
-                        # 注意：此 sleep 发生在“主线程收集 future 的循环”中，
-                        # 并不会阻止线程池中的任务同时发起网络请求。
-                        # 因此它对降低并发请求峰值的效果有限；真正的峰值主要由 max_workers 决定。
-                        # 该行为目前保留（按需求不改逻辑）。
-                        logger.debug(f"等待 {analysis_delay} 秒后继续下一只股票...")
-                        time.sleep(analysis_delay)
-
-                except Exception as e:
-                    logger.error(f"[{code}] 任务执行失败: {e}")
-
-        # 统计
-        elapsed_time = time.time() - start_time
-
-        # dry-run 模式下，数据获取成功即视为成功
-        if dry_run:
-            # 检查哪些股票的最新可复用交易日数据已存在
-            success_count = sum(
-                1
-                for code in stock_codes
-                if self.db.has_today_data(
-                    code,
-                    self._resolve_resume_target_date(code, current_time=resume_reference_time),
-                )
-            )
-            fail_count = len(stock_codes) - success_count
-        else:
-            success_count = len(results)
-            fail_count = len(stock_codes) - success_count
-
-        logger.info("===== 分析完成 =====")
-        logger.info(f"成功: {success_count}, 失败: {fail_count}, 耗时: {elapsed_time:.2f} 秒")
-
-        # 保存报告到本地文件（无论是否推送通知都保存）
-        if results and not dry_run:
-            self._save_local_report(results, report_type)
-
-        # 发送通知（单股推送模式下跳过汇总推送，避免重复）
-        if results and send_notification and not dry_run:
-            if single_stock_notify:
-                # 单股推送模式：只保存汇总报告，不再重复推送
-                logger.info("单股推送模式：跳过汇总推送，仅保存报告到本地")
-                self._send_notifications(results, report_type, skip_push=True)
-            elif merge_notification:
-                # 合并模式（Issue #190）：仅保存，不推送，由 main 层合并个股+大盘后统一发送
-                logger.info("合并推送模式：跳过本次推送，将在个股+大盘复盘后统一发送")
-                self._send_notifications(results, report_type, skip_push=True)
-            else:
-                self._send_notifications(results, report_type)
-
-        return results
 
     def _send_single_stock_notification(
         self,
@@ -2983,348 +2804,3 @@ class StockAnalysisPipeline:
                     notification_run=notification_run,
                 )
                 logger.error(f"[{stock_code}] 单股推送异常: {e}")
-
-    def _save_local_report(
-        self,
-        results: List[AnalysisResult],
-        report_type: ReportType = ReportType.SIMPLE,
-    ) -> None:
-        """保存分析报告到本地文件（与通知推送解耦）"""
-        try:
-            report = self._generate_aggregate_report(results, report_type)
-            filepath = self.notifier.save_report_to_file(report)
-            logger.info(f"决策仪表盘日报已保存: {filepath}")
-        except Exception as e:
-            logger.error(f"保存本地报告失败: {e}")
-
-    def _send_notifications(
-        self,
-        results: List[AnalysisResult],
-        report_type: ReportType = ReportType.SIMPLE,
-        skip_push: bool = False,
-    ) -> None:
-        """
-        发送分析结果通知
-
-        生成决策仪表盘格式的报告
-
-        Args:
-            results: 分析结果列表
-            skip_push: 是否跳过推送（仅保存到本地，用于单股推送模式）
-        """
-        noise_decision = None
-        noise_finalized = False
-        try:
-            logger.info("生成决策仪表盘日报...")
-            report = self._generate_aggregate_report(results, report_type)
-
-            # 跳过推送（单股推送模式 / 合并模式：报告已由 _save_local_report 保存）
-            if skip_push:
-                notification_run = self._build_notification_run_snapshot(
-                    channel="report",
-                    status="skipped",
-                    success=False,
-                    attempts=0,
-                )
-                record_notification_run(
-                    channel="report",
-                    status="skipped",
-                    success=False,
-                    attempts=0,
-                )
-                self._refresh_saved_diagnostic_snapshot(
-                    results=results,
-                    notification_run=notification_run,
-                )
-                return
-
-            # 推送通知
-            if self.notifier.is_available():
-                channels = self.notifier.get_available_channels()
-                channels = self.notifier.get_channels_for_route("report", channels=channels)
-
-                def _send_channel_safely(
-                    channel_label: str,
-                    send_func: Callable[[], bool],
-                ) -> tuple[bool, Optional[Exception]]:
-                    try:
-                        return bool(send_func()), None
-                    except Exception as e:
-                        logger.exception(
-                            "通知渠道 %s 推送异常，继续尝试其他渠道: %s",
-                            channel_label,
-                            e,
-                        )
-                        return False, e
-
-                def _record_channel_result(
-                    channel_label: str,
-                    success: bool,
-                    error_message: Optional[Exception] = None,
-                    target_results: Optional[List[AnalysisResult]] = None,
-                ) -> None:
-                    notification_run = self._build_notification_run_snapshot(
-                        channel=channel_label,
-                        status="success" if success else "failed",
-                        success=success,
-                        error_message=error_message,
-                    )
-                    record_notification_run(
-                        channel=channel_label,
-                        status="success" if success else "failed",
-                        success=success,
-                        error_message=error_message,
-                    )
-                    self._refresh_saved_diagnostic_snapshot(
-                        results=results if target_results is None else target_results,
-                        notification_run=notification_run,
-                    )
-
-                if channels and hasattr(self.notifier, "evaluate_noise_control"):
-                    report_type_key = (
-                        report_type.value
-                        if isinstance(report_type, ReportType)
-                        else str(report_type)
-                    )
-                    codes_key = ",".join(
-                        sorted(str(getattr(result, "code", "") or "") for result in results)
-                    )
-                    noise_key = f"report:aggregate:{report_type_key}:{codes_key}"
-                    noise_decision = self.notifier.evaluate_noise_control(
-                        report,
-                        route_type="report",
-                        severity="info",
-                        dedup_key=noise_key,
-                        cooldown_key=noise_key,
-                    )
-                    if not noise_decision.should_send:
-                        notification_run = self._build_notification_run_snapshot(
-                            channel="report",
-                            status="skipped",
-                            success=False,
-                            attempts=0,
-                        )
-                        record_notification_run(
-                            channel="report",
-                            status="skipped",
-                            success=False,
-                            attempts=0,
-                        )
-                        self._refresh_saved_diagnostic_snapshot(
-                            results=results,
-                            notification_run=notification_run,
-                        )
-                        logger.info(noise_decision.message)
-                        return
-
-                # Issue #455: Markdown 转图片（与 notification.send 逻辑一致）
-                from ai_stock.md2img import markdown_to_image
-
-                channels_needing_image = {
-                    ch
-                    for ch in channels
-                    if ch == NotificationChannel.EMAIL
-                    and ch.value in self.notifier._markdown_to_image_channels
-                }
-
-                def _get_md2img_hint() -> str:
-                    try:
-                        engine = getattr(get_config(), "md2img_engine", "wkhtmltoimage")
-                    except Exception:
-                        engine = "wkhtmltoimage"
-                    return (
-                        "npm i -g markdown-to-file"
-                        if engine == "markdown-to-file"
-                        else "wkhtmltopdf (apt install wkhtmltopdf / brew install wkhtmltopdf)"
-                    )
-
-                image_bytes = None
-                if channels_needing_image:
-                    image_bytes = markdown_to_image(
-                        report, max_chars=self.notifier._markdown_to_image_max_chars
-                    )
-                    if image_bytes:
-                        logger.info(
-                            "Markdown 已转换为图片，将向 %s 发送图片",
-                            [ch.value for ch in channels_needing_image],
-                        )
-                    else:
-                        logger.warning(
-                            "Markdown 转图片失败，将回退为文本发送。请检查 MARKDOWN_TO_IMAGE_CHANNELS 配置并安装 %s",
-                            _get_md2img_hint(),
-                        )
-
-                email_success = False
-                stock_email_groups = getattr(self.config, "stock_email_groups", []) or []
-                for channel in channels:
-                    if channel == NotificationChannel.EMAIL:
-                        if stock_email_groups:
-                            code_to_emails: Dict[str, Optional[List[str]]] = {}
-                            for r in results:
-                                if r.code not in code_to_emails:
-                                    canonical = normalize_stock_code(r.code)
-                                    emails = []
-                                    for stocks, emails_list in stock_email_groups:
-                                        if canonical in stocks:
-                                            emails.extend(emails_list)
-                                    code_to_emails[r.code] = (
-                                        list(dict.fromkeys(emails)) if emails else None
-                                    )
-                            emails_to_results: Dict[Optional[Tuple], List] = defaultdict(list)
-                            for r in results:
-                                recs = code_to_emails.get(r.code)
-                                key = tuple(recs) if recs else None
-                                emails_to_results[key].append(r)
-                            for key, group_results in emails_to_results.items():
-                                receivers = list(key) if key is not None else None
-
-                                def _send_email_group(
-                                    group_results=group_results,
-                                    receivers=receivers,
-                                ) -> bool:
-                                    grp_report = self._generate_aggregate_report(
-                                        group_results, report_type
-                                    )
-                                    grp_image_bytes = None
-                                    if channel.value in self.notifier._markdown_to_image_channels:
-                                        grp_image_bytes = markdown_to_image(
-                                            grp_report,
-                                            max_chars=self.notifier._markdown_to_image_max_chars,
-                                        )
-                                    use_image = self.notifier._should_use_image_for_channel(
-                                        channel, grp_image_bytes
-                                    )
-                                    if use_image:
-                                        return self.notifier._send_email_with_inline_image(
-                                            grp_image_bytes, receivers=receivers
-                                        )
-                                    return self.notifier.send_to_email(
-                                        grp_report, receivers=receivers
-                                    )
-
-                                email_label = (
-                                    f"{channel.value}:{','.join(receivers)}"
-                                    if receivers
-                                    else f"{channel.value}:default"
-                                )
-                                channel_success, channel_error = _send_channel_safely(
-                                    email_label,
-                                    _send_email_group,
-                                )
-                                email_success = channel_success or email_success
-                                _record_channel_result(
-                                    email_label,
-                                    channel_success,
-                                    channel_error,
-                                    target_results=group_results,
-                                )
-                        else:
-
-                            def _send_email_report() -> bool:
-                                use_image = self.notifier._should_use_image_for_channel(
-                                    channel, image_bytes
-                                )
-                                if use_image:
-                                    return self.notifier._send_email_with_inline_image(image_bytes)
-                                return self.notifier.send_to_email(report)
-
-                            channel_success, channel_error = _send_channel_safely(
-                                channel.value,
-                                _send_email_report,
-                            )
-                            email_success = channel_success or email_success
-                            _record_channel_result(
-                                channel.value,
-                                channel_success,
-                                channel_error,
-                            )
-                has_targeted_channels = bool(channels)
-                success = email_success
-                if (
-                    email_success
-                    and noise_decision is not None
-                    and hasattr(self.notifier, "record_noise_control")
-                ):
-                    self.notifier.record_noise_control(noise_decision)
-                    noise_finalized = True
-                elif noise_decision is not None and hasattr(self.notifier, "release_noise_control"):
-                    self.notifier.release_noise_control(noise_decision)
-                    noise_finalized = True
-                if success:
-                    logger.info("决策仪表盘推送成功")
-                else:
-                    logger.warning("决策仪表盘推送失败")
-                if not has_targeted_channels:
-                    channel_label = ",".join(channel.value for channel in channels) or "report"
-                    notification_run = self._build_notification_run_snapshot(
-                        channel=channel_label,
-                        status="success" if success else "failed",
-                        success=success,
-                    )
-                    record_notification_run(
-                        channel=channel_label,
-                        status="success" if success else "failed",
-                        success=success,
-                    )
-                    self._refresh_saved_diagnostic_snapshot(
-                        results=results,
-                        notification_run=notification_run,
-                    )
-            else:
-                notification_run = self._build_notification_run_snapshot(
-                    channel="report",
-                    status="not_configured",
-                    success=False,
-                    attempts=0,
-                )
-                record_notification_run(
-                    channel="report",
-                    status="not_configured",
-                    success=False,
-                    attempts=0,
-                )
-                self._refresh_saved_diagnostic_snapshot(
-                    results=results,
-                    notification_run=notification_run,
-                )
-                logger.info("通知渠道未配置，跳过推送")
-
-        except Exception as e:
-            notification_run = self._build_notification_run_snapshot(
-                channel="report",
-                status="failed",
-                success=False,
-                error_message=e,
-            )
-            record_notification_run(
-                channel="report",
-                status="failed",
-                success=False,
-                error_message=e,
-            )
-            self._refresh_saved_diagnostic_snapshot(
-                results=results,
-                notification_run=notification_run,
-            )
-            if (
-                noise_decision is not None
-                and not noise_finalized
-                and hasattr(self.notifier, "release_noise_control")
-            ):
-                self.notifier.release_noise_control(noise_decision)
-            import traceback
-
-            logger.error(f"发送通知失败: {e}\n{traceback.format_exc()}")
-
-    def _generate_aggregate_report(
-        self,
-        results: List[AnalysisResult],
-        report_type: ReportType,
-    ) -> str:
-        """Generate aggregate report with backward-compatible notifier fallback."""
-        generator = getattr(self.notifier, "generate_aggregate_report", None)
-        if callable(generator):
-            return generator(results, report_type)
-        if report_type == ReportType.BRIEF and hasattr(self.notifier, "generate_brief_report"):
-            return self.notifier.generate_brief_report(results)
-        return self.notifier.generate_dashboard_report(results)

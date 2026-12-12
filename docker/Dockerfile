@@ -93,5 +93,5 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
 # 文档化 docker-compose exec 命令需显式使用 -u dsa，避免手动进程写入 root-owned 文件。
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 
-# 默认命令（可被覆盖）
-CMD ["python", "main.py", "--schedule"]
+# 默认启动前台 Web/API 服务及自动告警监控。
+CMD ["python", "main.py"]

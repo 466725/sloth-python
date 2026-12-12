@@ -536,12 +536,6 @@ describe('SettingsField', () => {
         expectedLabels: ['超短线（1天）', '短期（3天）', '中期（7天）', '长期（30天）'],
       },
       {
-        key: 'REPORT_TYPE',
-        category: 'notification',
-        options: ['simple', 'full', 'brief'],
-        expectedLabels: ['简洁', '完整', '简报'],
-      },
-      {
         key: 'LOG_LEVEL',
         category: 'system',
         options: ['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'],

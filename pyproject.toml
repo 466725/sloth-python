@@ -56,8 +56,7 @@ requirements = [
   "sqlalchemy>=2.0.58",
   "mysql-connector-python",
 
-  # Scheduling & Time
-  "schedule>=1.2.2",
+  # Trading Calendars & Time
   "exchange-calendars>=4.13.3",
 
   # Retry & Resilience

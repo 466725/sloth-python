@@ -86,7 +86,22 @@ class SystemConfigService:
         "ALPHASIFT_INSTALL_SPEC",
         "LLM_USAGE_HMAC_SECRET",
     }
+    _REMOVED_CLI_CONFIG_KEYS: Set[str] = {
+        "ANALYSIS_DELAY",
+        "MERGE_EMAIL_NOTIFICATION",
+        "RUN_IMMEDIATELY",
+        "SCHEDULE_ENABLED",
+        "SCHEDULE_TIME",
+        "SCHEDULE_RUN_IMMEDIATELY",
+        "WEBUI_ENABLED",
+        "TRADING_DAY_CHECK_ENABLED",
+        "BACKTEST_ENABLED",
+        "PREFETCH_REALTIME_QUOTES",
+        "SINGLE_STOCK_NOTIFY",
+        "REPORT_TYPE",
+    }
     _REMOVED_CONFIG_KEYS: Set[str] = {
+        *_REMOVED_CLI_CONFIG_KEYS,
         "STOCK_INDEX_REMOTE_UPDATE_ENABLED",
         "DEBUG",
         "SAVE_CONTEXT_SNAPSHOT",
@@ -597,41 +612,6 @@ class SystemConfigService:
                     )
                 )
 
-        startup_only_run_keys = submitted_keys & {
-            "RUN_IMMEDIATELY",
-        }
-        if startup_only_run_keys:
-            warnings.append(
-                (
-                    f"{', '.join(sorted(startup_only_run_keys))} 已写入 .env。"
-                    "它属于启动期单次运行配置：当前已运行的 WebUI/API 进程不会因为本次保存立即触发分析；"
-                    "请重启当前进程后，在非 schedule 模式下按新值生效。"
-                )
-            )
-
-        startup_only_schedule_keys = submitted_keys & {
-            "SCHEDULE_ENABLED",
-            "SCHEDULE_RUN_IMMEDIATELY",
-        }
-        if startup_only_schedule_keys:
-            warnings.append(
-                (
-                    f"{', '.join(sorted(startup_only_schedule_keys))} 已写入 .env。"
-                    "这些属于启动期调度模式配置：当前已运行的 WebUI/API 进程不会因为本次保存启动、"
-                    "停止或重建 scheduler；请重启当前进程，并以 schedule 模式重新启动后生效。"
-                )
-            )
-
-        if "SCHEDULE_TIME" in submitted_keys:
-            schedule_time = (current_map.get("SCHEDULE_TIME", "") or "").strip() or "18:00"
-            warnings.append(
-                (
-                    f"SCHEDULE_TIME={schedule_time} 已写入 .env。"
-                    "如果当前进程已经以 schedule 模式运行，scheduler 会在下一轮检查中自动重建 daily job；"
-                    "如果当前进程未以 schedule 模式运行，本次保存不会启动 scheduler。"
-                )
-            )
-
         startup_only_bind_keys = submitted_keys & {
             "WEBUI_HOST",
             "WEBUI_PORT",
@@ -643,6 +623,14 @@ class SystemConfigService:
                     "这些属于启动期监听配置：当前已运行的 WebUI/API 进程不会因为本次保存重新绑定监听地址或端口；"
                     "请重启当前进程、Docker 容器或服务管理器后生效。"
                 )
+            )
+
+        if "WEBUI_PORT" in submitted_keys and (
+            current_map.get("API_PORT") or os.getenv("API_PORT")
+        ):
+            warnings.append(
+                "API_PORT overrides WEBUI_PORT. Update or remove API_PORT in the "
+                "startup environment/.env before restarting to use WEBUI_PORT."
             )
 
         return warnings
@@ -699,6 +687,16 @@ class SystemConfigService:
         for item in items:
             key = item["key"].upper()
             value = item["value"]
+            if key in self._REMOVED_CLI_CONFIG_KEYS:
+                issues.append(
+                    {
+                        "key": key,
+                        "code": "removed_system_setting",
+                        "message": "This setting has been removed; DSA runs as a Web application.",
+                        "severity": "error",
+                    }
+                )
+                continue
             if key == "DEBUG":
                 issues.append(
                     {

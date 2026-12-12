@@ -51,8 +51,10 @@ class TestDockerDatabaseConfig(unittest.TestCase):
                         cwd=docker_dir,
                     )
                     services = json.loads(result.stdout)["services"]
-                    for service_name in ("server", "analyzer"):
+                    self.assertNotIn("analyzer", services)
+                    for service_name in ("server",):
                         service = services[service_name]
+                        self.assertEqual(service["command"], ["python", "main.py"])
                         self.assertEqual(service["environment"]["DSA_IN_DOCKER"], "true")
                         self.assertEqual(
                             service["environment"]["DOCKER_DATABASE_URL"],

@@ -32,9 +32,9 @@ export function resolveBackendCommand(
     }
     const python = path.join(environment, ...pythonParts);
     if (existsSync(python)) {
-      return `"${python}" main.py --webui-only --host 127.0.0.1 --port ${BACKEND_PORT}`;
+      return `"${python}" main.py`;
     }
   }
 
-  return `python main.py --webui-only --host 127.0.0.1 --port ${BACKEND_PORT}`;
+  return 'python main.py';
 }

@@ -27,7 +27,7 @@ work.
   directly needed.
 - When adding configuration, update `.env.example` and the relevant
   documentation.
-- For user-visible changes to capabilities, CLI/API behavior, deployment,
+- For user-visible changes to capabilities, Web/API behavior, deployment,
   notifications, or report structure, update the relevant documentation and
   the project changelog if one is maintained.
 - For report-format, report-rendering, or Web UI changes, include screenshots
@@ -112,8 +112,8 @@ work.
 - The main workflow is: fetch data → analyze technicals and search news →
   generate an LLM-assisted analysis/report → optionally send notifications.
 - Key entry points:
-  - `main.py`: compatibility command-line entry point.
-  - `ai_stock/cli.py`: command parsing and application orchestration.
+  - `main.py`: foreground Web application launcher.
+  - `ai_stock/web_server.py`: shared configuration, logging, assets, and server startup.
   - `apps/dsa-web/`: Web frontend.
   - `.github/workflows/`: CI, release, and scheduled workflows.
 - Main code areas:
@@ -158,15 +158,12 @@ Run commands from the repository root unless a command changes directory.
 
 ```bash
 python main.py
-python main.py --debug
-python main.py --dry-run
-python main.py --stocks 600519,hk00700,AAPL
-python main.py --market-review
-python main.py --schedule
-python main.py --serve
-python main.py --serve-only
-python main.py --serve-only --host 127.0.0.1 --port 8000
 ```
+
+Use the Web application for analysis, market review, backtests, and alerts.
+Startup accepts no application command-line flags. Configure `WEBUI_HOST`,
+`API_PORT`, and `LOG_LEVEL` through the environment or `.env`; automatic alert
+monitoring is part of the Web backend lifecycle.
 
 ### Backend validation
 
@@ -362,7 +359,7 @@ After receiving review feedback:
 
 1. List each original issue raised by the reviewer.
 2. Explain its root cause, not just which lines changed.
-3. Identify all affected paths, such as runtime, API/Web, CLI, diagnostics,
+3. Identify all affected paths, such as runtime, API/Web, startup, diagnostics,
    workflows, documentation, and tests.
 4. Fix the complete contract, not just the currently failing test or
    commented line.

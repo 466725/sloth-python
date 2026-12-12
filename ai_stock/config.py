@@ -592,7 +592,7 @@ class Config:
     agent_context_compression_trigger_tokens: int = 12000
     agent_context_protected_turns: int = 4
     agent_event_monitor_enabled: bool = (
-        True  # Enable periodic event-driven alert checks in Web and schedule modes
+        True  # Enable automatic Web alert monitoring
     )
     agent_event_monitor_interval_minutes: int = (
         5  # Polling interval for event monitor background checks
@@ -618,11 +618,7 @@ class Config:
     notification_timezone: str = ""
     notification_min_severity: str = ""
 
-    # 单股推送模式：每分析完一只股票立即推送，而不是汇总后推送
-    single_stock_notify: bool = True
-
-    # 报告类型：simple(精简) 或 full(完整)
-    report_type: str = "simple"
+    # 报告语言
     report_language: str = "zh"
 
     report_show_llm_model: bool = True
@@ -634,12 +630,6 @@ class Config:
     )
     report_history_compare_n: int = 0  # History comparison count (0 = disabled)
 
-    # 分析间隔时间（秒）- 用于避免API限流
-    analysis_delay: float = 0.0  # 个股分析与大盘分析之间的延迟
-
-    # Merge stock + market report into one notification (Issue #190)
-    merge_email_notification: bool = False
-
     # Markdown 转图片：邮件内嵌图片
     markdown_to_image_channels: List[str] = field(
         default_factory=list
@@ -649,15 +639,11 @@ class Config:
         "wkhtmltoimage"  # wkhtmltoimage | markdown-to-file (Issue #455, better emoji support)
     )
 
-    # 实时行情预取（Issue #455）：设为 false 可禁用，避免 efinance/akshare_em 全市场拉取
-    prefetch_realtime_quotes: bool = True
-
     # === 数据库配置 ===
     database_url: str = field(default="", repr=False)
     state_dir: str = "./ai_stock/stock_data"
 
     # === 回测配置 ===
-    backtest_enabled: bool = True
     backtest_eval_window_days: int = 10
     backtest_min_age_days: int = 14
     backtest_engine_version: str = "v1"
@@ -670,18 +656,12 @@ class Config:
     # === 系统配置 ===
     max_workers: int = 3  # 低并发防封禁
 
-    # === 定时任务配置 ===
-    schedule_enabled: bool = False  # 是否启用定时任务
-    schedule_time: str = "18:00"  # 每日推送时间（HH:MM 格式）
-    schedule_run_immediately: bool = True  # 启动时是否立即执行一次
-    run_immediately: bool = True  # 启动时是否立即执行一次（非定时模式）
+    # === 大盘复盘配置 ===
     market_review_enabled: bool = True  # 是否启用大盘复盘
     daily_market_context_enabled: bool = True  # 是否将大盘环境摘要用于个股分析 Prompt 与保守护栏
     # 大盘复盘市场区域：cn(A股)、us(美股)、both(两市场)
     market_review_region: str = "cn"
     market_review_color_scheme: str = "green_up"
-    # 交易日检查：默认启用，非交易日跳过执行；设为 false 或 --force-run 可强制执行（Issue #373）
-    trading_day_check_enabled: bool = True
 
     # === 实时行情增强数据配置 ===
     # 实时行情开关（关闭后使用历史收盘价进行分析）
@@ -728,7 +708,6 @@ class Config:
     retry_max_delay: float = 30.0
 
     # === WebUI 配置 ===
-    webui_enabled: bool = False
     webui_host: str = "127.0.0.1"
     webui_port: int = 8000
 
@@ -744,15 +723,10 @@ class Config:
     _WEBUI_RUNTIME_ENV_FILE_PRIORITY_KEYS = frozenset(
         {
             "STOCK_LIST",
-            "RUN_IMMEDIATELY",
-            "SCHEDULE_ENABLED",
-            "SCHEDULE_TIME",
-            "SCHEDULE_RUN_IMMEDIATELY",
         }
     )
     _BOOTSTRAP_RUNTIME_ENV_OVERRIDES_CAPTURED = False
     _BOOTSTRAP_RUNTIME_ENV_OVERRIDES = frozenset()
-    _BOOTSTRAP_RUNTIME_ENV_PRESENT_KEYS = frozenset()
 
     def __post_init__(self) -> None:
         _log = logging.getLogger(__name__)
@@ -867,43 +841,6 @@ class Config:
 
         brave_keys_str = os.getenv("BRAVE_API_KEYS", "")
         brave_api_keys = [k.strip() for k in brave_keys_str.split(",") if k.strip()]
-
-        # Preserve historical semantics for startup flags: only an explicit
-        # literal "true" enables immediate execution; empty strings stay False.
-        legacy_run_immediately_env = cls._resolve_env_value(
-            "RUN_IMMEDIATELY",
-            prefer_env_file=True,
-        )
-        legacy_run_immediately = (
-            legacy_run_immediately_env.lower() == "true"
-            if legacy_run_immediately_env is not None
-            else True
-        )
-
-        schedule_run_immediately_env = cls._resolve_env_value(
-            "SCHEDULE_RUN_IMMEDIATELY",
-            prefer_env_file=True,
-        )
-        # Keep backward compatibility for container/process overrides:
-        # when RUN_IMMEDIATELY is explicitly provided by the runtime but the
-        # schedule-specific alias is absent, schedule mode should inherit the
-        # legacy process value instead of being pulled back to the persisted
-        # `.env` copy of SCHEDULE_RUN_IMMEDIATELY.
-        if not cls._had_bootstrap_runtime_env_key(
-            "SCHEDULE_RUN_IMMEDIATELY"
-        ) and cls._has_bootstrap_runtime_env_override("RUN_IMMEDIATELY"):
-            schedule_run_immediately = legacy_run_immediately
-        else:
-            schedule_run_immediately = (
-                schedule_run_immediately_env.lower() == "true"
-                if schedule_run_immediately_env is not None
-                else legacy_run_immediately
-            )
-        schedule_time_value = cls._resolve_env_value(
-            "SCHEDULE_TIME",
-            default="18:00",
-            prefer_env_file=True,
-        )
 
         report_language_raw = cls._resolve_report_language_env_value(preexisting_report_language)
         report_show_llm_model_raw = os.getenv("REPORT_SHOW_LLM_MODEL")
@@ -1068,8 +1005,6 @@ class Config:
             notification_min_severity=(os.getenv("NOTIFICATION_MIN_SEVERITY") or "")
             .strip()
             .lower(),
-            single_stock_notify=os.getenv("SINGLE_STOCK_NOTIFY", "true").lower() == "true",
-            report_type=cls._parse_report_type(os.getenv("REPORT_TYPE", "simple")),
             report_language=cls._parse_report_language(report_language_raw),
             report_show_llm_model=report_show_llm_model,
             report_integrity_enabled=os.getenv("REPORT_INTEGRITY_ENABLED", "true").lower()
@@ -1086,11 +1021,6 @@ class Config:
                 field_name="REPORT_HISTORY_COMPARE_N",
                 minimum=0,
             ),
-            analysis_delay=parse_env_float(
-                os.getenv("ANALYSIS_DELAY"), 0.0, field_name="ANALYSIS_DELAY", minimum=0.0
-            ),
-            merge_email_notification=os.getenv("MERGE_EMAIL_NOTIFICATION", "false").lower()
-            == "true",
             markdown_to_image_channels=image_channels,
             markdown_to_image_max_chars=parse_env_int(
                 os.getenv("MARKDOWN_TO_IMAGE_MAX_CHARS"),
@@ -1099,11 +1029,8 @@ class Config:
                 minimum=1,
             ),
             md2img_engine=cls._parse_md2img_engine(os.getenv("MD2IMG_ENGINE", "wkhtmltoimage")),
-            prefetch_realtime_quotes=os.getenv("PREFETCH_REALTIME_QUOTES", "true").lower()
-            == "true",
             database_url=resolve_database_url(os.environ),
             state_dir=os.getenv("STATE_DIR", "./ai_stock/stock_data"),
-            backtest_enabled=os.getenv("BACKTEST_ENABLED", "true").lower() == "true",
             backtest_eval_window_days=parse_env_int(
                 os.getenv("BACKTEST_EVAL_WINDOW_DAYS"),
                 10,
@@ -1129,15 +1056,6 @@ class Config:
                 os.getenv("MAX_WORKERS"), 3, field_name="MAX_WORKERS", minimum=1
             ),
             config_validate_mode=os.getenv("CONFIG_VALIDATE_MODE", "warn").lower(),
-            schedule_enabled=cls._resolve_env_value(
-                "SCHEDULE_ENABLED",
-                default="false",
-                prefer_env_file=True,
-            ).lower()
-            == "true",
-            schedule_time=(schedule_time_value or "18:00").strip() or "18:00",
-            schedule_run_immediately=schedule_run_immediately,
-            run_immediately=legacy_run_immediately,
             market_review_enabled=os.getenv("MARKET_REVIEW_ENABLED", "true").lower() == "true",
             daily_market_context_enabled=os.getenv("DAILY_MARKET_CONTEXT_ENABLED", "true").lower()
             == "true",
@@ -1147,12 +1065,13 @@ class Config:
             market_review_color_scheme=cls._parse_market_review_color_scheme(
                 os.getenv("MARKET_REVIEW_COLOR_SCHEME", "green_up")
             ),
-            trading_day_check_enabled=os.getenv("TRADING_DAY_CHECK_ENABLED", "true").lower()
-            != "false",
-            webui_enabled=os.getenv("WEBUI_ENABLED", "false").lower() == "true",
             webui_host=os.getenv("WEBUI_HOST", "127.0.0.1"),
             webui_port=parse_env_int(
-                os.getenv("WEBUI_PORT"), 8000, field_name="WEBUI_PORT", minimum=1, maximum=65535
+                os.getenv("API_PORT") or os.getenv("WEBUI_PORT"),
+                8000,
+                field_name="API_PORT",
+                minimum=1,
+                maximum=65535,
             ),
             # 实时行情增强数据配置
             enable_realtime_quote=os.getenv("ENABLE_REALTIME_QUOTE", "true").lower() == "true",
@@ -1439,18 +1358,6 @@ class Config:
                 result.append((g["stocks"], g["emails"]))
         return result
 
-    @classmethod
-    def _parse_report_type(cls, value: str) -> str:
-        """Parse REPORT_TYPE, fallback to simple for invalid values (supports brief)."""
-        v = (value or "simple").strip().lower()
-        if v in ("simple", "full", "brief"):
-            return v
-        import logging
-
-        logging.getLogger(__name__).warning(
-            f"REPORT_TYPE '{value}' invalid, fallback to 'simple' (valid: simple/full/brief)"
-        )
-        return "simple"
 
     @classmethod
     def _get_env_file_value(cls, key: str) -> Optional[str]:
@@ -1520,19 +1427,16 @@ class Config:
             return
 
         explicit_overrides = set()
-        present_keys = set()
         for key in cls._WEBUI_RUNTIME_ENV_FILE_PRIORITY_KEYS:
             env_value = os.environ.get(key)
             if env_value is None:
                 continue
 
-            present_keys.add(key)
             file_value = cls._get_env_file_value(key)
             if file_value is None or env_value != file_value:
                 explicit_overrides.add(key)
 
         cls._BOOTSTRAP_RUNTIME_ENV_OVERRIDES = frozenset(explicit_overrides)
-        cls._BOOTSTRAP_RUNTIME_ENV_PRESENT_KEYS = frozenset(present_keys)
         cls._BOOTSTRAP_RUNTIME_ENV_OVERRIDES_CAPTURED = True
 
     @classmethod
@@ -1540,10 +1444,6 @@ class Config:
         cls._capture_bootstrap_runtime_env_overrides()
         return key in cls._BOOTSTRAP_RUNTIME_ENV_OVERRIDES
 
-    @classmethod
-    def _had_bootstrap_runtime_env_key(cls, key: str) -> bool:
-        cls._capture_bootstrap_runtime_env_overrides()
-        return key in cls._BOOTSTRAP_RUNTIME_ENV_PRESENT_KEYS
 
     @classmethod
     def _resolve_report_language_env_value(
@@ -1664,7 +1564,6 @@ class Config:
         cls._instance = None
         cls._BOOTSTRAP_RUNTIME_ENV_OVERRIDES_CAPTURED = False
         cls._BOOTSTRAP_RUNTIME_ENV_OVERRIDES = frozenset()
-        cls._BOOTSTRAP_RUNTIME_ENV_PRESENT_KEYS = frozenset()
 
     def has_searxng_enabled(self) -> bool:
         """Public SearXNG discovery is always enabled for DSA."""
@@ -1710,8 +1609,8 @@ class Config:
         热读取 STOCK_LIST 环境变量并更新配置中的自选股列表
 
         支持两种配置方式：
-        1. .env 文件（本地开发、定时任务模式） - 修改后下次执行自动生效
-        2. 系统环境变量（GitHub Actions、Docker） - 启动时固定，运行中不变
+        1. .env 文件（本地开发或 Web 设置保存） - 修改后下次读取生效
+        2. 系统环境变量（Docker 等） - 启动时固定，运行中不变
         """
         # 优先从 .env 文件读取最新配置，这样即使在容器环境中修改了 .env 文件，
         # 也能获取到最新的股票列表配置

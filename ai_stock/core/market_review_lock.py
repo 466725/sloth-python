@@ -141,9 +141,9 @@ def try_acquire_market_review_lock(
 ) -> Optional[MarketReviewExecutionLock]:
     """Acquire a process-local and same-host lock for market-review execution.
 
-    The lock combines an in-process guard with a file lock. It prevents API,
-    CLI, and scheduler market-review entrypoints in the same runtime from
-    overlapping, and also dedupes same-host processes that share the data path.
+    The lock combines an in-process guard with a file lock. It prevents Web
+    market-review tasks in the same runtime from overlapping, and also dedupes
+    same-host processes that share the data path.
     It does not provide cross-host/container dedupe for multi-instance deploys.
     """
     global _market_review_running

@@ -53,14 +53,19 @@ _setup-cypress:
 build:
     npm --prefix "{{ web_dir }}" run build
 
-# Rebuild the app images without cache and start both services in the background.
+# Rebuild the Web image without cache and start the server in the background.
 docker-rebuild:
-    docker compose -f "{{ compose_file }}" build --no-cache server analyzer
-    docker compose -f "{{ compose_file }}" up -d server analyzer
+    docker compose -f "{{ compose_file }}" build --no-cache server
+    docker compose -f "{{ compose_file }}" up -d server
 
 # Set up and launch the built DSA Web/API app; Ctrl+C stops it.
+[windows]
 dsa host="127.0.0.1" port="8000": setup-python setup-web build
-    {{ uv }} run --locked --python 3.14 python main.py --serve-only --host "{{ host }}" --port "{{ port }}"
+    $env:WEBUI_HOST = "{{ host }}"; $env:API_PORT = "{{ port }}"; {{ uv }} run --locked --python 3.14 python main.py
+
+[unix]
+dsa host="127.0.0.1" port="8000": setup-python setup-web build
+    WEBUI_HOST="{{ host }}" API_PORT="{{ port }}" {{ uv }} run --locked --python 3.14 python main.py
 
 # Start only the backend for development (run dev-web in a second terminal).
 dev-api:
@@ -69,10 +74,6 @@ dev-api:
 # Start Vite on loopback; proxies API requests to dev-api on port 8000.
 dev-web:
     npm --prefix "{{ web_dir }}" run dev -- --host 127.0.0.1
-
-# Run the DSA CLI (for example: just analyze --stocks 600519 --dry-run).
-analyze *args:
-    {{ uv }} run --locked --python 3.14 python main.py {{ args }}
 
 # Run Python unit/API tests, frontend unit/component tests, and both UI suites.
 test: test-unit test-api test-web test-ui

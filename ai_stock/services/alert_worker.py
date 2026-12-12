@@ -73,7 +73,7 @@ class TriggerWriteResult:
 
 
 class AlertWorker:
-    """Evaluate alert-center rules for Web and scheduled background polling."""
+    """Evaluate alert-center rules for automatic Web background polling."""
 
     def __init__(
         self,
@@ -104,7 +104,7 @@ class AlertWorker:
     def run_once(self) -> Dict[str, int]:
         """Run one alert worker cycle.
 
-        This method is intentionally exception-contained so scheduler background
+        This method is intentionally exception-contained so Web monitoring
         threads keep running even when one config or rule is bad.
         """
         stats = {

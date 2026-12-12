@@ -51,9 +51,8 @@ manually started backend are not required for this test selection.
 | `just dsa` | Setup application dependencies, build the frontend, and serve DSA at `http://127.0.0.1:8000` |
 | `just dsa 127.0.0.1 8080` | Serve DSA on a different port |
 | `just dev-api` / `just dev-web` | Run backend reload and Vite development servers in separate terminals after setup |
-| `just analyze --help` | Show the existing DSA CLI options; arguments are forwarded to `main.py` |
 | `just build` | Build/type-check the frontend into the backend's configured static-assets directory |
-| `just docker-rebuild` | Rebuild server and analyzer images without cache, then start both in the background |
+| `just docker-rebuild` | Rebuild the Web server image without cache, then start it in the background |
 | `just test` | All configured DSA test suites, without reinstalling npm packages |
 | `just test-unit` | All `tests/unit` tests, including unmarked unittest cases |
 | `just test-api` | `tests/pytest_tests/api_suites`: isolated in-process API and contract tests |
@@ -94,7 +93,7 @@ exercise. Keep these ports free. Both runners clean up their own servers.
 `just verify` finishes after testing; it does not leave DSA running.
 
 `just docker-rebuild` requires Docker Compose and a configured `.env`. It may
-recreate the server and analyzer containers, but does not remove MySQL data.
+recreate the Web server container, but does not remove MySQL data.
 It does not start the MySQL service; ensure the configured database is running.
 
 The recipes intentionally exclude Python demo/UI, Robot Framework, AI/network,
@@ -245,7 +244,7 @@ root. To override the backend startup command for the current PowerShell
 session, set `DSA_WEB_SMOKE_BACKEND_CMD` before running Playwright:
 
 ```powershell
-$env:DSA_WEB_SMOKE_BACKEND_CMD = 'python main.py --serve-only --host 127.0.0.1 --port 18000'
+$env:DSA_WEB_SMOKE_BACKEND_CMD = 'python main.py'
 ```
 
 ### Cypress

@@ -105,16 +105,6 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertTrue(config.searxng_public_instances_enabled)
         self.assertTrue(config.has_search_capability_enabled())
 
-    @patch("ai_stock.config.setup_env")
-    def test_single_stock_notify_defaults_to_enabled_and_honors_explicit_values(
-        self, _mock_setup_env
-    ):
-        self.assertTrue(Config().single_stock_notify)
-        for value, expected in ((None, True), ("true", True), ("false", False)):
-            with self.subTest(value=value):
-                env = {} if value is None else {"SINGLE_STOCK_NOTIFY": value}
-                with patch.dict(os.environ, env, clear=True):
-                    self.assertEqual(Config._load_from_env().single_stock_notify, expected)
 
     @patch("ai_stock.config.setup_env")
     def test_removed_openai_vision_model_is_ignored(self, _mock_setup_env):
@@ -182,124 +172,11 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertEqual(config.fundamental_stage_timeout_seconds, 8.0)
         self.assertEqual(config.fundamental_fetch_timeout_seconds, 3.0)
 
-    @patch("ai_stock.config.setup_env")
-    def test_schedule_run_immediately_falls_back_to_legacy_run_immediately(
-        self,
-        _mock_setup_env,
-    ) -> None:
-        env = {
-            "RUN_IMMEDIATELY": "false",
-        }
 
-        with patch.dict(os.environ, env, clear=True):
-            config = Config._load_from_env()
 
-        self.assertFalse(config.schedule_run_immediately)
-        self.assertFalse(config.run_immediately)
 
-    @patch("ai_stock.config.setup_env")
-    def test_schedule_run_immediately_prefers_schedule_specific_setting(
-        self,
-        _mock_setup_env,
-    ) -> None:
-        env = {
-            "RUN_IMMEDIATELY": "false",
-            "SCHEDULE_RUN_IMMEDIATELY": "true",
-        }
 
-        with patch.dict(os.environ, env, clear=True):
-            config = Config._load_from_env()
 
-        self.assertTrue(config.schedule_run_immediately)
-        self.assertFalse(config.run_immediately)
-
-    @patch("ai_stock.config.setup_env")
-    def test_empty_legacy_run_immediately_stays_false_when_schedule_alias_is_unset(
-        self,
-        _mock_setup_env,
-    ) -> None:
-        env = {
-            "RUN_IMMEDIATELY": "",
-        }
-
-        with patch.dict(os.environ, env, clear=True):
-            config = Config._load_from_env()
-
-        self.assertFalse(config.schedule_run_immediately)
-        self.assertFalse(config.run_immediately)
-
-    @patch("ai_stock.config.setup_env")
-    def test_empty_schedule_run_immediately_stays_false_without_falling_back(
-        self,
-        _mock_setup_env,
-    ) -> None:
-        env = {
-            "RUN_IMMEDIATELY": "true",
-            "SCHEDULE_RUN_IMMEDIATELY": "",
-        }
-
-        with patch.dict(os.environ, env, clear=True):
-            config = Config._load_from_env()
-
-        self.assertFalse(config.schedule_run_immediately)
-        self.assertTrue(config.run_immediately)
-
-    def test_schedule_run_immediately_ignores_persisted_alias_when_only_legacy_env_is_explicit(
-        self,
-    ) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            env_path = Path(temp_dir) / ".env"
-            env_path.write_text(
-                "\n".join(
-                    [
-                        "STOCK_LIST=600519",
-                        "RUN_IMMEDIATELY=true",
-                        "SCHEDULE_RUN_IMMEDIATELY=true",
-                    ]
-                )
-                + "\n",
-                encoding="utf-8",
-            )
-
-            with patch.dict(
-                os.environ,
-                {
-                    "ENV_FILE": str(env_path),
-                    "RUN_IMMEDIATELY": "false",
-                },
-                clear=True,
-            ):
-                config = Config._load_from_env()
-
-        self.assertFalse(config.run_immediately)
-        self.assertFalse(config.schedule_run_immediately)
-
-    def test_blank_schedule_time_falls_back_to_default(
-        self,
-    ) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            env_path = Path(temp_dir) / ".env"
-            env_path.write_text(
-                "\n".join(
-                    [
-                        "STOCK_LIST=600519",
-                        "SCHEDULE_TIME=",
-                    ]
-                )
-                + "\n",
-                encoding="utf-8",
-            )
-
-            with patch.dict(
-                os.environ,
-                {
-                    "ENV_FILE": str(env_path),
-                },
-                clear=True,
-            ):
-                config = Config._load_from_env()
-
-        self.assertEqual(config.schedule_time, "18:00")
 
     @patch("ai_stock.config.setup_env")
     def test_news_intel_env_vars_do_not_affect_llm_layer(
@@ -415,60 +292,23 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
             config = Config._load_from_env()
         self.assertFalse(config.daily_market_context_enabled)
 
-    def test_runtime_mutable_keys_reload_from_updated_env_file_after_runtime_refresh(
-        self,
-    ) -> None:
+
+    def test_stock_list_reloads_from_updated_env_file_after_runtime_refresh(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             env_path = Path(temp_dir) / ".env"
-            env_path.write_text(
-                "\n".join(
-                    [
-                        "STOCK_LIST=600519",
-                        "SCHEDULE_ENABLED=false",
-                        "SCHEDULE_TIME=18:00",
-                        "RUN_IMMEDIATELY=true",
-                        "SCHEDULE_RUN_IMMEDIATELY=false",
-                    ]
-                )
-                + "\n",
-                encoding="utf-8",
-            )
-
+            env_path.write_text("STOCK_LIST=600519\n", encoding="utf-8")
             with patch.dict(
                 os.environ,
-                {
-                    "ENV_FILE": str(env_path),
-                    "STOCK_LIST": "600519",
-                    "SCHEDULE_ENABLED": "false",
-                    "SCHEDULE_TIME": "18:00",
-                    "RUN_IMMEDIATELY": "true",
-                    "SCHEDULE_RUN_IMMEDIATELY": "false",
-                },
+                {"ENV_FILE": str(env_path), "STOCK_LIST": "600519"},
                 clear=True,
             ):
-                Config._load_from_env()
-                env_path.write_text(
-                    "\n".join(
-                        [
-                            "STOCK_LIST=300750,TSLA",
-                            "SCHEDULE_ENABLED=true",
-                            "SCHEDULE_TIME=09:30",
-                            "RUN_IMMEDIATELY=false",
-                            "SCHEDULE_RUN_IMMEDIATELY=true",
-                        ]
-                    )
-                    + "\n",
-                    encoding="utf-8",
-                )
+                initial = Config._load_from_env()
+                self.assertEqual(initial.stock_list, ["600519"])
+                env_path.write_text("STOCK_LIST=300750,TSLA\n", encoding="utf-8")
                 Config.reset_instance()
                 setup_env(override=True)
-                config = Config._load_from_env()
-
-        self.assertEqual(config.stock_list, ["300750", "TSLA"])
-        self.assertTrue(config.schedule_enabled)
-        self.assertEqual(config.schedule_time, "09:30")
-        self.assertFalse(config.run_immediately)
-        self.assertTrue(config.schedule_run_immediately)
+                refreshed = Config._load_from_env()
+                self.assertEqual(refreshed.stock_list, ["300750", "TSLA"])
 
     def test_runtime_mutable_keys_prefer_process_env_when_values_differ(
         self,
@@ -484,10 +324,6 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
                 "\n".join(
                     [
                         "STOCK_LIST=300750,TSLA",
-                        "SCHEDULE_ENABLED=true",
-                        "SCHEDULE_TIME=09:30",
-                        "RUN_IMMEDIATELY=false",
-                        "SCHEDULE_RUN_IMMEDIATELY=true",
                     ]
                 )
                 + "\n",
@@ -499,10 +335,6 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
                 {
                     "ENV_FILE": str(env_path),
                     "STOCK_LIST": "600519,000001",
-                    "SCHEDULE_ENABLED": "false",
-                    "SCHEDULE_TIME": "18:00",
-                    "RUN_IMMEDIATELY": "true",
-                    "SCHEDULE_RUN_IMMEDIATELY": "false",
                 },
                 clear=True,
             ):
@@ -510,10 +342,6 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
 
         # Explicit process env overrides win when values differ from .env
         self.assertEqual(config.stock_list, ["600519", "000001"])
-        self.assertFalse(config.schedule_enabled)
-        self.assertEqual(config.schedule_time, "18:00")
-        self.assertTrue(config.run_immediately)
-        self.assertFalse(config.schedule_run_immediately)
 
     def test_runtime_mutable_keys_use_process_env_when_absent_from_file(
         self,
@@ -523,7 +351,7 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         """
         with tempfile.TemporaryDirectory() as temp_dir:
             env_path = Path(temp_dir) / ".env"
-            # .env has no STOCK_LIST or SCHEDULE_* keys at all
+            # .env has no STOCK_LIST key.
             env_path.write_text("LOG_LEVEL=INFO\n", encoding="utf-8")
 
             with patch.dict(

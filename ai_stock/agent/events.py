@@ -4,7 +4,7 @@ EventMonitor — lightweight event-driven alert system.
 
 Monitors a set of stocks for threshold events and triggers
 notifications when conditions are met.  Designed to run as a
-background task (e.g. via ``--schedule`` or a dedicated loop).
+background task managed by the Web application's alert monitor.
 
 Currently supported runtime events:
 - Price change percentage threshold (up / down)

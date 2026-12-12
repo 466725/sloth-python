@@ -1,10 +1,8 @@
-"""Compatibility entry point for the DSA command-line application."""
+"""Start the DSA Web application."""
 
-import multiprocessing
 import sys
 
-from ai_stock.cli import main
+from ai_stock.web_server import main
 
 if __name__ == "__main__":
-    multiprocessing.freeze_support()
     sys.exit(main())

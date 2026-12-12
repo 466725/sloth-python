@@ -71,18 +71,19 @@ this package directory to open it.
 Override the backend startup command with `DSA_WEB_SMOKE_BACKEND_CMD`:
 
 ```bash
-DSA_WEB_SMOKE_BACKEND_CMD="python main.py --webui-only --host 127.0.0.1 --port 18000" npm test
+DSA_WEB_SMOKE_BACKEND_CMD="python main.py" npm test
 ```
 
 In PowerShell:
 
 ```powershell
-$env:DSA_WEB_SMOKE_BACKEND_CMD = 'python main.py --webui-only --host 127.0.0.1 --port 18000'
+$env:DSA_WEB_SMOKE_BACKEND_CMD = 'python main.py'
 npm test
 Remove-Item Env:DSA_WEB_SMOKE_BACKEND_CMD
 ```
 
-Custom commands must serve the backend on `127.0.0.1:18000`.
+Custom commands must serve the backend on `127.0.0.1:18000`. Playwright supplies
+`WEBUI_HOST=127.0.0.1` and `API_PORT=18000` in the backend environment.
 
 ### Run a Single Spec
 
@@ -103,7 +104,8 @@ system clipboard, including when repeating the suite.
 
 `playwright.config.ts` auto-starts two servers:
 
-1. **Backend**: `python main.py --webui-only --host 127.0.0.1 --port 18000` (from repo root).
+1. **Backend**: `python main.py` (from repo root), with `WEBUI_HOST=127.0.0.1`
+   and `API_PORT=18000`; automatic alert monitoring is disabled for isolated tests.
    Python is selected from the activated `VIRTUAL_ENV`, then the repository's `.venv`,
    then `.venv314`, then `python` on PATH. Executable paths are quoted on all platforms.
 2. **Frontend**: `npm run dev -- --host 127.0.0.1 --port 4173 --strictPort` (from `apps/dsa-web`).

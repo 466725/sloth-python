@@ -58,7 +58,6 @@ class AlertWorkerTestCase(unittest.TestCase):
             agent_event_monitor_enabled=True,
             agent_event_monitor_interval_minutes=5,
             agent_event_alert_rules_json=raw_rules,
-            trading_day_check_enabled=False,
         )
 
     def _create_rule(self, **overrides) -> dict:

@@ -124,6 +124,45 @@ class SystemConfigApiTestCase(unittest.TestCase):
         }
         self.assertNotIn("REPORT_LANGUAGE", keys)
 
+    def test_retired_cli_settings_are_hidden_and_rejected(self) -> None:
+        retired = {
+            "ANALYSIS_DELAY": "3",
+            "MERGE_EMAIL_NOTIFICATION": "true",
+            "RUN_IMMEDIATELY": "true",
+            "SCHEDULE_ENABLED": "true",
+            "SCHEDULE_TIME": "09:30",
+            "SCHEDULE_RUN_IMMEDIATELY": "true",
+            "WEBUI_ENABLED": "false",
+            "TRADING_DAY_CHECK_ENABLED": "false",
+            "BACKTEST_ENABLED": "true",
+            "PREFETCH_REALTIME_QUOTES": "true",
+            "SINGLE_STOCK_NOTIFY": "false",
+            "REPORT_TYPE": "brief",
+        }
+        self._rewrite_env(*(f"{key}={value}" for key, value in retired.items()))
+        for include_schema in (True, False):
+            keys = {item["key"] for item in self.service.get_config(include_schema)["items"]}
+            self.assertTrue(set(retired).isdisjoint(keys))
+        schema_keys = {
+            field["key"]
+            for category in self.service.get_schema()["categories"]
+            for field in category["fields"]
+        }
+        self.assertTrue(set(retired).isdisjoint(schema_keys))
+        current = self.service.get_config(include_schema=False)
+        with self.assertRaises(HTTPException) as context:
+            system_config.update_system_config(
+                request=UpdateSystemConfigRequest(
+                    config_version=current["config_version"],
+                    items=[{"key": key, "value": value} for key, value in retired.items()],
+                ),
+                service=self.service,
+            )
+        self.assertEqual(context.exception.status_code, 400)
+        issues = context.exception.detail["issues"]
+        self.assertEqual({issue["key"] for issue in issues}, set(retired))
+        self.assertTrue(all(issue["code"] == "removed_system_setting" for issue in issues))
+
     def test_retired_catalog_setting_is_hidden_and_rejected(self) -> None:
         key = "STOCK_INDEX_REMOTE_UPDATE_ENABLED"
         self._rewrite_env(f"{key}=true")
@@ -140,6 +179,21 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertEqual(result["issues"][0]["code"], "removed_data_source_setting")
 
+    def test_port_update_warns_when_startup_api_port_takes_precedence(self) -> None:
+        self._rewrite_env("API_PORT=18000")
+        current = self.service.get_config(include_schema=False)
+        payload = system_config.update_system_config(
+            request=UpdateSystemConfigRequest(
+                config_version=current["config_version"],
+                reload_now=False,
+                items=[{"key": "WEBUI_PORT", "value": "18001"}],
+            ),
+            service=self.service,
+        ).model_dump()
+        self.assertTrue(payload["success"])
+        self.assertTrue(any("API_PORT overrides WEBUI_PORT" in warning for warning in payload["warnings"]))
+        self.assertEqual(self.manager.read_config_map()["WEBUI_PORT"], "18001")
+
     def test_get_config_keeps_regular_secret_value_unmasked(self) -> None:
         payload = system_config.get_system_config(
             include_schema=True, service=self.service
@@ -148,12 +202,6 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual(item_map["GEMINI_API_KEY"]["value"], "secret-key-value")
         self.assertFalse(item_map["GEMINI_API_KEY"]["is_masked"])
 
-    def test_single_stock_notify_schema_default_matches_runtime(self) -> None:
-        with patch.dict(os.environ, {}, clear=True):
-            payload = self.service.get_config(include_schema=True)
-        item = next(item for item in payload["items"] if item["key"] == "SINGLE_STOCK_NOTIFY")
-        self.assertEqual(item["value"], "true")
-        self.assertEqual(item["schema"]["default_value"], "true")
 
     def test_config_reports_runtime_primary_model_without_persisting_inference(self) -> None:
         self._rewrite_env("")
@@ -864,62 +912,7 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertIn("\n\n# Secrets\n", env_content)
         self.assertIn("LOG_LEVEL=DEBUG\n", env_content)
 
-    def test_put_config_returns_startup_only_schedule_warning(self) -> None:
-        current = system_config.get_system_config(
-            include_schema=False, service=self.service
-        ).model_dump()
-        payload = system_config.update_system_config(
-            request=UpdateSystemConfigRequest(
-                config_version=current["config_version"],
-                reload_now=True,
-                items=[
-                    {"key": "RUN_IMMEDIATELY", "value": "false"},
-                    {"key": "SCHEDULE_RUN_IMMEDIATELY", "value": "true"},
-                ],
-            ),
-            service=self.service,
-        ).model_dump()
 
-        self.assertTrue(payload["success"])
-        run_warning = next(
-            warning for warning in payload["warnings"] if "RUN_IMMEDIATELY 已写入 .env" in warning
-        )
-        schedule_warning = next(
-            warning for warning in payload["warnings"] if "SCHEDULE_RUN_IMMEDIATELY" in warning
-        )
-
-        self.assertIn("非 schedule 模式", run_warning)
-        self.assertNotIn("以 schedule 模式", run_warning)
-        self.assertIn("不会因为本次保存启动、停止或重建 scheduler", schedule_warning)
-        self.assertIn("以 schedule 模式重新启动后生效", schedule_warning)
-        self.assertNotIn("它属于启动期单次运行配置", schedule_warning)
-
-    def test_put_config_returns_schedule_time_runtime_rebind_warning(self) -> None:
-        current = system_config.get_system_config(
-            include_schema=False, service=self.service
-        ).model_dump()
-        payload = system_config.update_system_config(
-            request=UpdateSystemConfigRequest(
-                config_version=current["config_version"],
-                reload_now=True,
-                items=[
-                    {"key": "SCHEDULE_TIME", "value": "09:30"},
-                ],
-            ),
-            service=self.service,
-        ).model_dump()
-
-        self.assertTrue(payload["success"])
-        schedule_time_warning = next(
-            warning
-            for warning in payload["warnings"]
-            if "SCHEDULE_TIME=09:30 已写入 .env" in warning
-        )
-
-        self.assertIn("已经以 schedule 模式运行", schedule_time_warning)
-        self.assertIn("自动重建 daily job", schedule_time_warning)
-        self.assertIn("不会启动 scheduler", schedule_time_warning)
-        self.assertNotIn("重启当前进程", schedule_time_warning)
 
     def test_test_notification_channel_endpoint_returns_service_payload(self) -> None:
         with patch.object(

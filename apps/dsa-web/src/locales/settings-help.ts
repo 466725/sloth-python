@@ -176,8 +176,8 @@ const settingsHelpZhCN: SettingsHelpMap = {
   },
   'settings.notification.report_output': {
     title: '报告输出设置',
-    summary: '控制通知报告的详细程度。',
-    usage: 'REPORT_TYPE 可选 simple/full/brief。',
+    summary: '新报告和通知的语言跟随系统语言。',
+    usage: '在侧边栏切换系统语言；分析请求决定报告格式。',
     valueNotes: ['新报告和通知的语言跟随侧边栏中的系统语言。'],
     impact: ['影响通知正文长度、语言和阅读体验。'],
     notes: ['full 报告可能更长，部分平台可能触发分段发送。'],
@@ -206,7 +206,10 @@ const settingsHelpZhCN: SettingsHelpMap = {
       '设置页保存只会写入 .env，不会让当前 WebUI/API 进程重新绑定端口。',
     ],
     impact: ['影响重启后浏览器访问 WebUI 的 URL 端口。'],
-    notes: ['修改 WEBUI_PORT 后需要重启当前进程、Docker 容器或服务管理器才会生效。'],
+    notes: [
+      '修改 WEBUI_PORT 后需要重启当前进程、Docker 容器或服务管理器才会生效。',
+      '启动环境中设置的 API_PORT 优先于 WEBUI_PORT；需修改或移除该覆盖值。',
+    ],
   },
   'settings.system.LOG_DIR': {
     title: '日志目录',
@@ -222,20 +225,6 @@ const settingsHelpZhCN: SettingsHelpMap = {
       'Docker 和本地源码运行的可写路径不同，保存前需确认权限。',
     ],
   },
-  'settings.system.WEBUI_ENABLED': {
-    title: '默认启动 WebUI',
-    summary: '控制启动期是否默认进入 WebUI/API 服务模式。',
-    usage: '这是兼容旧启动入口的启动期配置；保存后不会让当前页面立即启动或关闭 WebUI。',
-    valueNotes: [
-      'true 表示后续按默认入口启动时倾向进入 WebUI/API 服务模式。',
-      'false 表示保持非 WebUI 默认启动行为；显式 CLI 参数仍可能覆盖该配置。',
-    ],
-    impact: ['影响 main.py 或相关服务入口下一次启动时的默认模式。'],
-    notes: [
-      '保存后需要重启相关进程才会生效。',
-      '不要把该开关理解为当前 Web 设置页的即时启停按钮。',
-    ],
-  },
   'settings.system.WEBUI_AUTO_BUILD': {
     title: '启动前自动构建前端',
     summary: '控制后端启动 WebUI 前是否自动检查并构建前端静态产物。',
@@ -249,43 +238,6 @@ const settingsHelpZhCN: SettingsHelpMap = {
       '保存后不会立即触发构建，需要重启相关后端进程。',
       '在 Docker 或发布包中关闭前，请确认构建产物已经随镜像或安装包提供。',
     ],
-  },
-  'settings.system.schedule': {
-    title: '定时任务',
-    summary: '控制是否启用每日定时分析以及启动时是否立即执行一次。',
-    usage:
-      'SCHEDULE_TIME 使用 HH:MM 24 小时格式；SCHEDULE_ENABLED 和 SCHEDULE_RUN_IMMEDIATELY 控制定时模式启动行为。',
-    valueNotes: [
-      '已运行的 schedule 模式会在下一轮调度检查中读取新的 SCHEDULE_TIME 并重建 daily job。',
-      'SCHEDULE_ENABLED 和 SCHEDULE_RUN_IMMEDIATELY 属于启动期行为，保存后不会启动、停止或重建当前 scheduler。',
-      '定时任务触发时会读取当前保存的 STOCK_LIST。',
-    ],
-    impact: ['影响 schedule 模式下自动分析频率、启动行为和通知推送时间。'],
-    notes: [
-      '注意运行环境时区，容器和服务器时区可能与本地不同。',
-      '若当前进程未以 schedule 模式启动，保存这些字段不会自动创建调度器。',
-    ],
-  },
-  'settings.system.RUN_IMMEDIATELY': {
-    title: '启动后立即运行',
-    summary: '控制非定时模式启动时是否立即执行一次分析。',
-    usage: '需要只启动服务、不立即分析时设为 false。',
-    valueNotes: ['与 SCHEDULE_RUN_IMMEDIATELY 分别控制非定时和定时模式。'],
-    impact: ['影响服务启动后的首次分析行为。'],
-    notes: [
-      '这是非 schedule 模式的启动期单次运行配置，保存后不会让当前 WebUI/API 进程立即触发分析。',
-      'CLI 参数和运行模式也会影响最终行为；修改后需重启非 schedule 进程后生效。',
-    ],
-  },
-  'settings.system.TRADING_DAY_CHECK_ENABLED': {
-    title: '交易日检查',
-    summary: '控制非交易日是否跳过分析。',
-    usage: '默认 true；需要强制运行可设为 false 或使用 --force-run。',
-    valueNotes: ['会结合市场日历判断 A 股和美股是否开市。'],
-    impact: [
-      '影响定时任务、CLI 和 GitHub Actions 手动运行是否在休市日执行；Web/API 大盘复盘按钮会直接提交任务。',
-    ],
-    notes: ['关闭后休市日可能生成缺少实时行情的报告。'],
   },
   // ------------------------------------------------------------------
   // Agent configuration
@@ -319,7 +271,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
     summary: '指定 Agent 使用的策略技能列表。',
     usage: '使用英文逗号分隔策略名；留空使用默认策略（bull_trend）；设为 all 启用全部策略。',
     valueNotes: [
-      '设置具体策略（非 all）时，定时任务会自动使用 Agent pipeline。',
+      '设置具体策略（非 all）时，分析任务会自动使用 Agent pipeline。',
       '可用策略取决于 ai_stock/strategies/ 目录中的定义文件。',
     ],
     impact: ['影响 Agent 分析时使用的策略选择和最终信号综合。'],
@@ -405,13 +357,10 @@ const settingsHelpZhCN: SettingsHelpMap = {
   },
   'settings.agent.event_monitor': {
     title: '事件监控',
-    summary: 'Web 服务或定时模式运行时，默认自动在后台轮询告警规则。',
+    summary: 'Web 服务运行时，默认自动在后台轮询告警规则。',
     usage:
       'AGENT_EVENT_MONITOR_ENABLED 开启后台监控；AGENT_EVENT_MONITOR_INTERVAL_MINUTES 设定轮询间隔（分钟）。',
-    valueNotes: [
-      '无需单独启动定时任务；关闭此项可暂停自动监控。',
-      '轮询间隔过短可能增加 API 调用频率。',
-    ],
+    valueNotes: ['默认开启；关闭此项可暂停自动监控。', '轮询间隔过短可能增加 API 调用频率。'],
     impact: ['影响后台告警检测频率和通知推送时机。'],
     notes: ['需要配合告警规则使用。'],
   },
@@ -422,24 +371,10 @@ const settingsHelpZhCN: SettingsHelpMap = {
       'JSON 数组格式，每条规则包含 alert_type、stock_code、direction 和 change_pct。仅支持 price_change_percent，方向为 up 或 down，百分比阈值必须大于 0。',
     valueNotes: [
       '涨跌幅告警规则需通过 Alert API 或 Web 告警中心管理，不在此 JSON 中配置。',
-      '规则在 Web 服务或定时模式运行时由事件监控定期评估。',
+      '规则在 Web 服务运行时由事件监控定期评估。',
     ],
     impact: ['影响后台告警检测和通知推送。'],
     notes: ['该字段为 Legacy 配置方式，告警规则请使用告警中心。'],
-  },
-  // ------------------------------------------------------------------
-  // Backtest configuration
-  // ------------------------------------------------------------------
-  'settings.backtest.BACKTEST_ENABLED': {
-    title: '回测开关',
-    summary: '启用或关闭历史分析回测功能。',
-    usage: '开启后，系统会定期将历史分析结果与后续实际走势对比，评估策略准确率。',
-    valueNotes: [
-      '回测数据用于策略自动权重和记忆校准。',
-      '关闭回测不影响已有回测记录，但会停止新回测评估。',
-    ],
-    impact: ['影响策略权重校准、记忆校准和回测报告生成。'],
-    notes: ['Agent 策略自动权重功能依赖回测数据。'],
   },
   'settings.backtest.eval_params': {
     title: '回测评估参数',
@@ -489,22 +424,6 @@ const settingsHelpZhCN: SettingsHelpMap = {
     impact: ['影响报告中历史信号对比部分的展示。'],
     notes: ['设为 0 关闭该功能。'],
   },
-  'settings.report.SINGLE_STOCK_NOTIFY': {
-    title: '逐股即时推送',
-    summary: '每完成一只股票分析后立即推送，而不是等全部完成后批量推送。',
-    usage: '开启后，每只股票分析完成后独立发送通知；关闭后汇总发送。',
-    valueNotes: ['开启后通知更及时，但推送频率更高。'],
-    impact: ['影响通知推送时机和频率。'],
-    notes: ['跟踪大量股票时可能产生较多通知消息。'],
-  },
-  'settings.report.MERGE_EMAIL_NOTIFICATION': {
-    title: '合并邮件通知',
-    summary: '将个股分析与大盘复盘合并为一封邮件发送。',
-    usage: '开启后，个股分析和大盘复盘会合并在同一封邮件中发送。',
-    valueNotes: ['仅在同时启用了个股分析和大盘复盘时有效。'],
-    impact: ['影响邮件通知的封数和内容组织。'],
-    notes: ['关闭后个股分析和大盘复盘会分别发送邮件。'],
-  },
   'settings.notification.dedup': {
     title: '通知去重与冷却',
     summary: '控制静态通知的去重时间窗口和冷却时间。',
@@ -553,14 +472,6 @@ const settingsHelpZhCN: SettingsHelpMap = {
     ],
     impact: ['影响分析总耗时和 API 调用频率。'],
     notes: ['并发过高可能导致 API 返回限流错误。'],
-  },
-  'settings.system.ANALYSIS_DELAY': {
-    title: '分析间隔',
-    summary: '控制每只股票分析之间的间隔秒数，用于限速。',
-    usage: '设为 0 无间隔；设为正值时每完成一只股票后等待指定秒数再分析下一只。',
-    valueNotes: ['适合在 API 有严格频率限制时使用。'],
-    impact: ['影响分析总耗时。'],
-    notes: ['总耗时 ≈ 股票数 × 单股耗时 + (股票数-1) × ANALYSIS_DELAY。'],
   },
   'settings.system.market_review': {
     title: '大盘分析',
@@ -756,8 +667,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   },
   'settings.notification.report_output': {
     title: 'Report Output',
-    summary: 'Controls notification detail level.',
-    usage: 'REPORT_TYPE supports simple/full/brief.',
+    summary: 'New reports and notifications follow the system language.',
+    usage: 'Switch system language in the sidebar; analysis requests control report format.',
     valueNotes: ['New reports and notifications follow the system language in the sidebar.'],
     impact: ['Affects notification length, language, and readability.'],
     notes: ['Full reports can be long and may be split by some platforms.'],
@@ -789,7 +700,10 @@ const settingsHelpEnUS: SettingsHelpMap = {
       'Saving from the settings page only writes .env; it does not rebind the running WebUI/API process.',
     ],
     impact: ['Affects the browser URL used to open WebUI after restart.'],
-    notes: ['Restart the process, Docker container, or service manager after changing WEBUI_PORT.'],
+    notes: [
+      'Restart the process, Docker container, or service manager after changing WEBUI_PORT.',
+      'API_PORT in the startup environment takes precedence over WEBUI_PORT; update or remove that override.',
+    ],
   },
   'settings.system.LOG_DIR': {
     title: 'Log Directory',
@@ -804,21 +718,6 @@ const settingsHelpEnUS: SettingsHelpMap = {
     notes: [
       'Restart the process after changing this field; already initialized loggers may not switch immediately.',
       'Docker and source deployments can have different writable paths.',
-    ],
-  },
-  'settings.system.WEBUI_ENABLED': {
-    title: 'Default WebUI Startup',
-    summary: 'Controls whether startup defaults to WebUI/API service mode.',
-    usage:
-      'This is a startup-time compatibility flag. Saving it does not immediately start or stop the current WebUI process.',
-    valueNotes: [
-      'true makes later default entrypoint starts prefer WebUI/API service mode.',
-      'false keeps the non-WebUI default startup behavior; explicit CLI arguments can still override it.',
-    ],
-    impact: ['Affects the default mode on the next main.py or service-entry startup.'],
-    notes: [
-      'Restart the relevant process before the change takes effect.',
-      'Do not treat this switch as an immediate on/off control for the current settings page.',
     ],
   },
   'settings.system.WEBUI_AUTO_BUILD': {
@@ -836,45 +735,6 @@ const settingsHelpEnUS: SettingsHelpMap = {
       'Saving does not trigger a build immediately; restart the backend process.',
       'Before disabling it in Docker or packages, make sure the built assets are already included.',
     ],
-  },
-  'settings.system.schedule': {
-    title: 'Schedule',
-    summary: 'Controls daily scheduled analysis and whether startup runs immediately.',
-    usage:
-      'SCHEDULE_TIME uses HH:MM 24-hour format. SCHEDULE_ENABLED and SCHEDULE_RUN_IMMEDIATELY control schedule-mode startup behavior.',
-    valueNotes: [
-      'An already-running schedule mode reads a new SCHEDULE_TIME on the next scheduler check and rebuilds the daily job.',
-      'SCHEDULE_ENABLED and SCHEDULE_RUN_IMMEDIATELY are startup-time settings; saving them does not start, stop, or rebuild the current scheduler.',
-      'Scheduled runs read the currently saved STOCK_LIST.',
-    ],
-    impact: [
-      'Affects automatic analysis frequency, startup behavior, and notification timing in schedule mode.',
-    ],
-    notes: [
-      'Check the runtime timezone, especially in containers and servers.',
-      'If the current process was not started in schedule mode, saving these fields will not create a scheduler.',
-    ],
-  },
-  'settings.system.RUN_IMMEDIATELY': {
-    title: 'Run Immediately',
-    summary: 'Controls whether non-schedule startup runs one analysis immediately.',
-    usage: 'Set false when you want to start the service without analysis.',
-    valueNotes: ['SCHEDULE_RUN_IMMEDIATELY controls schedule mode separately.'],
-    impact: ['Affects the first analysis after service startup.'],
-    notes: [
-      'This is a startup-time setting for non-schedule mode; saving it will not trigger analysis in the running WebUI/API process.',
-      'CLI arguments and run mode can also affect final behavior. Restart a non-schedule process for changes to take effect.',
-    ],
-  },
-  'settings.system.TRADING_DAY_CHECK_ENABLED': {
-    title: 'Trading Day Check',
-    summary: 'Controls whether analysis is skipped on non-trading days.',
-    usage: 'Default true. Set false or use --force-run to override.',
-    valueNotes: ['Uses market calendars for A-share and US markets.'],
-    impact: [
-      'Affects scheduled jobs, CLI runs, and GitHub Actions manual runs on holidays; the Web/API market-review button submits directly.',
-    ],
-    notes: ['Disabling it can produce reports with missing realtime quotes on closed markets.'],
   },
   // ------------------------------------------------------------------
   // Agent configuration
@@ -911,7 +771,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
     usage:
       'Use comma-separated strategy names. Leave empty for the default (bull_trend). Set to all to enable all strategies.',
     valueNotes: [
-      'Setting specific strategies (not all) makes scheduled tasks automatically use the Agent pipeline.',
+      'Setting specific strategies (not all) makes analysis tasks automatically use the Agent pipeline.',
       'Available strategies depend on the definition files in the ai_stock/strategies/ directory.',
     ],
     impact: ['Affects strategy selection and final signal aggregation in Agent analysis.'],
@@ -1007,11 +867,11 @@ const settingsHelpEnUS: SettingsHelpMap = {
   },
   'settings.agent.event_monitor': {
     title: 'Event Monitor',
-    summary: 'Automatically polls alert rules while the Web backend or schedule mode is running.',
+    summary: 'Automatically polls alert rules while the Web backend is running.',
     usage:
       'AGENT_EVENT_MONITOR_ENABLED turns on monitoring; AGENT_EVENT_MONITOR_INTERVAL_MINUTES sets the polling interval.',
     valueNotes: [
-      'Enabled by default; no separate scheduled process is needed. Turn off to pause monitoring.',
+      'Enabled by default. Turn off to pause monitoring.',
       'Very short intervals may increase API call frequency.',
     ],
     impact: ['Affects background alert detection frequency and notification timing.'],
@@ -1024,27 +884,10 @@ const settingsHelpEnUS: SettingsHelpMap = {
       'Each JSON rule has alert_type, stock_code, direction, and change_pct. Only price_change_percent is supported, with up or down direction and a positive percentage threshold.',
     valueNotes: [
       'Price change alert rules are managed through the Alert API or Web alert center, not this JSON.',
-      'Rules are evaluated periodically while the Web backend or schedule mode is running.',
+      'Rules are evaluated periodically while the Web backend is running.',
     ],
     impact: ['Affects background alert detection and notification delivery.'],
     notes: ['This is a legacy configuration method. Use the alert center to manage rules.'],
-  },
-  // ------------------------------------------------------------------
-  // Backtest configuration
-  // ------------------------------------------------------------------
-  'settings.backtest.BACKTEST_ENABLED': {
-    title: 'Backtest Switch',
-    summary: 'Enables or disables historical analysis backtesting.',
-    usage:
-      'When enabled, the system periodically compares past analysis results with subsequent actual price movements to evaluate strategy accuracy.',
-    valueNotes: [
-      'Backtest data feeds into strategy auto-weighting and memory calibration.',
-      'Disabling backtest stops new evaluations but preserves existing records.',
-    ],
-    impact: [
-      'Affects strategy weight calibration, memory calibration, and backtest report generation.',
-    ],
-    notes: ['The Agent strategy auto-weight feature depends on backtest data.'],
   },
   'settings.backtest.eval_params': {
     title: 'Backtest Evaluation Parameters',
@@ -1100,23 +943,6 @@ const settingsHelpEnUS: SettingsHelpMap = {
     impact: ['Affects the historical signal comparison section in reports.'],
     notes: ['Set to 0 to disable.'],
   },
-  'settings.report.SINGLE_STOCK_NOTIFY': {
-    title: 'Per-Stock Immediate Notify',
-    summary: 'Push immediately after each stock analysis instead of batching all results.',
-    usage:
-      'When enabled, each stock analysis sends a separate notification. When disabled, results are batched.',
-    valueNotes: ['Enabled mode is more timely but increases push frequency.'],
-    impact: ['Affects notification timing and frequency.'],
-    notes: ['Tracking many stocks can produce a large number of notifications when enabled.'],
-  },
-  'settings.report.MERGE_EMAIL_NOTIFICATION': {
-    title: 'Merge Email Notification',
-    summary: 'Merge stock analysis and market review into a single email.',
-    usage: 'When enabled, stock analysis and market review are combined into one email.',
-    valueNotes: ['Only effective when both stock analysis and market review are enabled.'],
-    impact: ['Affects email count and content organization.'],
-    notes: ['When disabled, stock analysis and market review are sent as separate emails.'],
-  },
   'settings.notification.dedup': {
     title: 'Notification Dedup & Cooldown',
     summary: 'Controls the dedup window and cooldown period for static notifications.',
@@ -1170,15 +996,6 @@ const settingsHelpEnUS: SettingsHelpMap = {
     ],
     impact: ['Affects total analysis time and API call frequency.'],
     notes: ['Too many workers can cause API rate-limit errors.'],
-  },
-  'settings.system.ANALYSIS_DELAY': {
-    title: 'Analysis Delay',
-    summary: 'Delay in seconds between stock analyses for rate limiting.',
-    usage:
-      'Set 0 for no delay. A positive value waits the specified seconds after each stock before starting the next.',
-    valueNotes: ['Useful when APIs have strict rate limits.'],
-    impact: ['Affects total analysis time.'],
-    notes: ['Total time ≈ stock count × per-stock time + (count-1) × ANALYSIS_DELAY.'],
   },
   'settings.system.market_review': {
     title: 'Market Review',

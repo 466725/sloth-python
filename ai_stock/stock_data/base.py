@@ -235,7 +235,7 @@ def canonical_stock_code(code: str) -> str:
 
     This is a display/storage layer concern, distinct from normalize_stock_code
     which strips exchange prefixes. Apply at system input boundaries to ensure
-    consistent case across WEB UI, API, and CLI paths (Issue #355).
+    consistent case across Web UI and API paths (Issue #355).
 
     Examples:
         'aapl'    -> 'AAPL'
@@ -1361,118 +1361,6 @@ class DataFetcherManager:
         """返回可用数据源名称列表"""
         return [f.name for f in self._get_fetchers_snapshot()]
 
-    def prefetch_realtime_quotes(self, stock_codes: List[str]) -> int:
-        """
-        批量预取实时行情数据（在分析开始前调用）
-
-        策略：
-        1. 检查优先级中是否包含全量拉取数据源（efinance/akshare_em）
-        2. 如果不包含，跳过预取（新浪/腾讯是单股票查询，无需预取）
-        3. 如果自选股数量 >= 5 且使用全量数据源，则预取填充缓存
-
-        这样做的好处：
-        - 使用新浪/腾讯时：每只股票独立查询，无全量拉取问题
-        - 使用 efinance/东财时：预取一次，后续缓存命中
-
-        Args:
-            stock_codes: 待分析的股票代码列表
-
-        Returns:
-            预取的股票数量（0 表示跳过预取）
-        """
-        # Normalize all codes
-        stock_codes = [normalize_stock_code(c) for c in stock_codes]
-
-        from ai_stock.config import get_config
-
-        config = get_config()
-
-        # Issue #455: PREFETCH_REALTIME_QUOTES=false 可禁用预取，避免全市场拉取
-        if not getattr(config, "prefetch_realtime_quotes", True):
-            logger.debug("[预取] component=realtime_prefetch action=skip reason=disabled")
-            return 0
-
-        # 如果实时行情被禁用，跳过预取
-        if not config.enable_realtime_quote:
-            logger.debug(
-                "[预取] component=realtime_prefetch action=skip reason=realtime_quote_disabled"
-            )
-            return 0
-
-        # 检查优先级中是否包含全量拉取数据源
-        # 注意：新增全量接口时需同步更新此列表
-        # 全量接口特征：一次 API 调用拉取全市场 5000+ 股票数据
-        priority = config.realtime_source_priority.lower()
-        bulk_sources = ["efinance", "akshare_em"]  # 全量接口列表
-
-        # 如果优先级中前两个都不是全量数据源，跳过预取
-        # 因为新浪/腾讯是单股票查询，不需要预取
-        priority_list = [s.strip() for s in priority.split(",")]
-        first_bulk_source_index = None
-        for i, source in enumerate(priority_list):
-            if source in bulk_sources:
-                first_bulk_source_index = i
-                break
-
-        # 如果没有全量数据源，或者全量数据源排在第 3 位之后，跳过预取
-        if first_bulk_source_index is None or first_bulk_source_index >= 2:
-            logger.info(
-                "[预取] component=realtime_prefetch action=skip reason=no_early_bulk_source priority=%s",
-                priority,
-            )
-            return 0
-
-        # 如果股票数量少于 5 个，不进行批量预取（逐个查询更高效）
-        if len(stock_codes) < 5:
-            logger.info(
-                "[预取] component=realtime_prefetch action=skip reason=small_batch "
-                "stock_count=%d threshold=5 bulk_source=%s",
-                len(stock_codes),
-                priority_list[first_bulk_source_index],
-            )
-            return 0
-
-        bulk_source = priority_list[first_bulk_source_index]
-        logger.info(
-            "[预取] component=realtime_prefetch action=start stock_count=%d bulk_source=%s first_code=%s",
-            len(stock_codes),
-            bulk_source,
-            stock_codes[0],
-        )
-
-        # 尝试通过 efinance 或 akshare 预取
-        # 只需要调用一次 get_realtime_quote，缓存机制会自动拉取全市场数据
-        try:
-            # 用第一只股票触发全量拉取
-            first_code = stock_codes[0]
-            quote = self.get_realtime_quote(first_code)
-
-            if quote:
-                logger.info(
-                    "[预取] component=realtime_prefetch action=complete status=success "
-                    "stock_count=%d bulk_source=%s",
-                    len(stock_codes),
-                    bulk_source,
-                )
-                return len(stock_codes)
-            else:
-                logger.warning(
-                    "[预取] component=realtime_prefetch action=complete status=failed "
-                    "stock_count=%d bulk_source=%s fallback=per_stock",
-                    len(stock_codes),
-                    bulk_source,
-                )
-                return 0
-
-        except Exception as e:
-            logger.error(
-                "[预取] component=realtime_prefetch action=complete status=error "
-                "stock_count=%d bulk_source=%s error=%s",
-                len(stock_codes),
-                bulk_source,
-                e,
-            )
-            return 0
 
     @staticmethod
     def _utc_now_iso() -> str:
@@ -2161,98 +2049,7 @@ class DataFetcherManager:
                 continue
         return []
 
-    def prefetch_stock_names(self, stock_codes: List[str], use_bulk: bool = False) -> None:
-        """
-        Pre-fetch stock names into cache before parallel analysis (Issue #455).
 
-        When use_bulk=False, only calls get_stock_name per code (no get_stock_list),
-        avoiding full-market fetch. Sequential execution to avoid rate limits.
-
-        Args:
-            stock_codes: Stock codes to prefetch.
-            use_bulk: If True, may use get_stock_list (full fetch). Default False.
-        """
-        if not stock_codes:
-            return
-        stock_codes = [normalize_stock_code(c) for c in stock_codes]
-        if use_bulk:
-            self.batch_get_stock_names(stock_codes)
-            return
-        for code in stock_codes:
-            # Skip realtime lookup to avoid triggering expensive full-market quote
-            # requests during the prefetch phase.
-            self.get_stock_name(code, allow_realtime=False)
-
-    def batch_get_stock_names(self, stock_codes: List[str]) -> Dict[str, str]:
-        """
-        批量获取股票中文名称
-
-        先尝试从支持批量查询的数据源获取股票列表，
-        然后再逐个查询缺失的股票名称。
-
-        Args:
-            stock_codes: 股票代码列表
-
-        Returns:
-            {股票代码: 股票名称} 字典
-        """
-        result = {}
-        missing_codes = set(stock_codes)
-
-        # 1. 先检查缓存
-        self._ensure_concurrency_guards()
-        with self._stock_name_cache_lock:
-            for code in stock_codes:
-                cached_name = self._stock_name_cache.get(code)
-                if cached_name is not None:
-                    result[code] = cached_name
-                    missing_codes.discard(code)
-
-        if not missing_codes:
-            return result
-
-        # 2. 尝试批量获取股票列表
-        for fetcher in self._get_fetchers_snapshot():
-            if not hasattr(fetcher, "get_stock_list") or not missing_codes:
-                continue
-            if not self._is_fetcher_available(fetcher, capability="stock_list"):
-                continue
-            try:
-                stock_list = self._call_fetcher_method(fetcher, "get_stock_list")
-                if stock_list is not None and not stock_list.empty:
-                    cache_updates: Dict[str, str] = {}
-                    for _, row in stock_list.iterrows():
-                        code = row.get("code")
-                        name = row.get("name")
-                        if code and name:
-                            cache_updates[code] = name
-                            if code in missing_codes:
-                                result[code] = name
-                                missing_codes.discard(code)
-
-                    if cache_updates:
-                        with self._stock_name_cache_lock:
-                            self._stock_name_cache.update(cache_updates)
-
-                    if not missing_codes:
-                        break
-
-                    logger.info(
-                        f"[股票名称] 从 {fetcher.name} 批量获取完成，剩余 {len(missing_codes)} 个待查"
-                    )
-            except Exception as e:
-                logger.debug(f"[股票名称] {fetcher.name} 批量获取失败: {e}")
-                continue
-
-        # 3. 逐个获取剩余的
-        for code in list(missing_codes):
-            name = self.get_stock_name(code)
-            if name:
-                result[code] = name
-                missing_codes.discard(code)
-
-        logger.info(f"[股票名称] 批量获取完成，成功 {len(result)}/{len(stock_codes)}")
-        return result
 
     def get_main_indices(self, region: str = "cn") -> List[Dict[str, Any]]:
         """获取主要指数实时行情（自动切换数据源）"""

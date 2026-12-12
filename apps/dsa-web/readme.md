@@ -25,7 +25,7 @@ Requirements: Node.js 22.22.2+, 24.15+, or 26.x and npm 10 or newer.
 Node.js 24 LTS is recommended. Start the backend in one terminal from the repository root:
 
 ```powershell
-python main.py --serve-only --host 127.0.0.1 --port 8000
+python main.py
 ```
 
 Then start the frontend from `apps/dsa-web`:
@@ -79,8 +79,8 @@ progress. Reports include the conclusion, risks, data-source context, and any
 available quality details; completed reports are available in history. Reports
 are research aids and do not guarantee future results.
 
-Market review is a separate workflow from single-stock analysis. It can be
-started from the Web app or CLI and uses market-wide context where supported.
+Market review is a separate workflow from single-stock analysis. Start it
+from the Web app; it uses market-wide context where supported.
 
 ### Ask Stock chat
 
@@ -200,7 +200,7 @@ The dev server proxies `/api` to a backend (see `vite.config.ts`). Start the bac
 
 ```powershell
 # from the repo root, in a separate terminal
-python main.py --serve-only --host 127.0.0.1 --port 8000
+python main.py
 ```
 
 The proxy defaults to `http://127.0.0.1:8000`. To use a different backend,
@@ -356,9 +356,9 @@ Example request for `POST /api/v1/alerts/rules`:
 
 ### Background evaluation and notifications
 
-The Web backend automatically starts alert monitoring, including when launched
-with `--serve-only` or directly through the FastAPI app. No separate scheduled
-process or additional command is needed to receive alert emails. Keep the
+The Web backend automatically starts alert monitoring when launched with
+`python main.py` or directly through the FastAPI app. No additional command
+is needed to receive alert emails. Keep the
 backend running, configure SMTP settings, and enable the desired alert rules.
 Monitoring is enabled by default; these settings control it and its polling interval:
 
@@ -377,8 +377,7 @@ within approximately five seconds, without a restart. Setting
 `AGENT_EVENT_MONITOR_ENABLED=false` explicitly pauses automatic evaluation.
 Manual environment/file changes require a backend restart.
 
-Schedule mode still supports monitoring for headless deployments. Web workers,
-scheduled processes, and containers sharing the same MySQL database elect one
+Web workers and containers sharing the same MySQL database elect one
 monitor using a database connection lock, preventing duplicate polling and emails.
 Shutdown waits for an in-progress evaluation/send to finish before releasing
 ownership; another running instance can then take over. Each process must use
@@ -386,11 +385,8 @@ the same effective monitoring and email configuration because any instance can
 become the monitor. No database schema migration is required.
 
 For the included Docker Compose setup, rebuild and recreate the `server` service
-to deploy this behavior; an `analyzer` container is not required for alert emails.
-Keep `analyzer` only if you also want daily scheduled analysis. Recreating it
-also runs scheduled analysis immediately if `SCHEDULE_RUN_IMMEDIATELY=true`.
-If retaining an existing analyzer, rebuild and recreate it too so that all
-processes use the coordinated monitor rather than an older standalone worker.
+to deploy this behavior. The former analyzer service has been removed; stop any
+old analyzer container during upgrade so that it does not continue running old code.
 The rule's **Test** button performs a one-time evaluation only; it does not
 send email or enable background monitoring.
 
@@ -501,7 +497,7 @@ controls the displayed sender name.
 For API compatibility, `POST /api/v1/system/config/notification/test-channel`
 remains available and accepts only `email`.
 
-Run `python main.py --check-notify` for read-only configuration diagnostics.
+Use Web Settings → Notifications to configure email and send a test message.
 SMTP delivery failures are reported without exposing credentials or invalidating
 the analysis report. Report history retains delivery diagnostics.
 
@@ -514,24 +510,22 @@ STOCK_GROUP_1=600519,300750
 EMAIL_GROUP_1=team@example.com
 ```
 
-Groups select recipients, not the analysis universe: `STOCK_LIST` still controls
-which stocks are analyzed. Unmatched stocks use the default recipients. Aggregate
-reports are generated separately for each recipient group; a failed group does
-not prevent later groups from receiving their reports.
+Groups select recipients, not the analysis universe: `STOCK_LIST` supplies
+the configured stock list. Each stock report uses its matching group;
+unmatched stocks use the default recipients.
 
 When email notifications are enabled and configured, each completed stock
-analysis sends a separate email by default instead of a combined stock report.
-Existing `SINGLE_STOCK_NOTIFY=false` settings continue to request a combined
-report; this setting is not shown in Web settings. Per-stock notifications
-also prevent merging stock and market-review emails.
+analysis sends a separate email when its API request enables notifications.
+Web analysis, market review, and alerts remain independent notification workflows.
+The retired `SINGLE_STOCK_NOTIFY`, `REPORT_TYPE`, and `MERGE_EMAIL_NOTIFICATION`
+environment settings are ignored; the Web/API analysis request controls report
+format and whether to notify. Batch/combined-report delivery has been removed.
 
-Existing report controls remain supported: `REPORT_TYPE`,
-`REPORT_SHOW_LLM_MODEL`, and
-`MERGE_EMAIL_NOTIFICATION`. Template, integrity, and history-comparison controls
-are unchanged.
+`REPORT_SHOW_LLM_MODEL`, report integrity, and history-comparison controls
+remain supported.
 
-The sidebar language is shared by the UI and new reports, including scheduled
-and CLI reports. It is saved in `STATE_DIR/system-language`; all DSA processes
+The sidebar language is shared by the UI and new reports.
+It is saved in `STATE_DIR/system-language`; all DSA Web processes
 that should share the setting must use the same persistent `STATE_DIR`. Before
 the first sidebar change, the existing `REPORT_LANGUAGE` configuration supplies
 the initial language (default `zh`). Existing reports keep their original language.

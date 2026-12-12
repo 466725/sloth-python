@@ -41,7 +41,7 @@ _CATEGORY_DEFINITIONS: List[Dict[str, Any]] = [
     {
         "category": "system",
         "title": "System",
-        "description": "Runtime and scheduling controls.",
+        "description": "Web runtime, logging, and server controls.",
         "display_order": 50,
     },
     {
@@ -80,13 +80,10 @@ EMAIL_NOTIFICATION_SETTING_KEYS = frozenset(
         "MARKDOWN_TO_IMAGE_MAX_CHARS",
         "MD2IMG_ENGINE",
         "REPORT_SHOW_LLM_MODEL",
-        "SINGLE_STOCK_NOTIFY",
-        "REPORT_TYPE",
         "REPORT_LANGUAGE",
         "REPORT_INTEGRITY_ENABLED",
         "REPORT_INTEGRITY_RETRY",
         "REPORT_HISTORY_COMPARE_N",
-        "MERGE_EMAIL_NOTIFICATION",
         "NOTIFICATION_DEDUP_TTL_SECONDS",
         "NOTIFICATION_COOLDOWN_SECONDS",
         "NOTIFICATION_TIMEZONE",
@@ -935,58 +932,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         ],
         "warning_codes": ["comma_separated_values"],
     },
-    "SINGLE_STOCK_NOTIFY": {
-        "title": "Single Stock Notify",
-        "description": "Push immediately after each single stock analysis instead of batching all results together.",
-        "category": "notification",
-        "data_type": "boolean",
-        "ui_control": "switch",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "true",
-        "options": [],
-        "validation": {},
-        "display_order": 54,
-        "help_key": "settings.report.SINGLE_STOCK_NOTIFY",
-        "examples": [
-            "SINGLE_STOCK_NOTIFY=true",
-            "SINGLE_STOCK_NOTIFY=false",
-        ],
-        "docs": [
-            {
-                "label": "完整指南：环境变量完整列表",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#环境变量完整列表",
-            },
-        ],
-        "warning_codes": [],
-    },
-    "REPORT_TYPE": {
-        "title": "Report Type",
-        "description": "Report format: 'simple' (concise), 'full' (detailed), or 'brief' (3-5 sentences).",
-        "category": "notification",
-        "data_type": "string",
-        "ui_control": "select",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "simple",
-        "options": ["simple", "full", "brief"],
-        "validation": {"enum": ["simple", "full", "brief"]},
-        "display_order": 55,
-        "help_key": "settings.notification.report_output",
-        "examples": [
-            "REPORT_TYPE=simple",
-            "REPORT_TYPE=full",
-        ],
-        "docs": [
-            {
-                "label": "完整指南：环境变量完整列表",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#环境变量完整列表",
-            },
-        ],
-        "warning_codes": [],
-    },
     "REPORT_LANGUAGE": {
         "title": "Report Language",
         "description": "Default output language for reports and notifications. Supported values: zh, en.",
@@ -1085,32 +1030,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "examples": [
             "REPORT_HISTORY_COMPARE_N=0",
             "REPORT_HISTORY_COMPARE_N=5",
-        ],
-        "docs": [
-            {
-                "label": "完整指南：环境变量完整列表",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#环境变量完整列表",
-            },
-        ],
-        "warning_codes": [],
-    },
-    "MERGE_EMAIL_NOTIFICATION": {
-        "title": "Merge Email Notification",
-        "description": "Merge stock analysis and market review into a single email notification.",
-        "category": "notification",
-        "data_type": "boolean",
-        "ui_control": "switch",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "false",
-        "options": [],
-        "validation": {},
-        "display_order": 61,
-        "help_key": "settings.report.MERGE_EMAIL_NOTIFICATION",
-        "examples": [
-            "MERGE_EMAIL_NOTIFICATION=true",
-            "MERGE_EMAIL_NOTIFICATION=false",
         ],
         "docs": [
             {
@@ -1245,33 +1164,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
             "STOCK_LIST=600519,AAPL",
         ],
     },
-    "SCHEDULE_TIME": {
-        "title": "Schedule Time",
-        "description": "Daily schedule time in HH:MM format.",
-        "category": "system",
-        "data_type": "time",
-        "ui_control": "time",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "18:00",
-        "options": [],
-        "validation": {"pattern": r"^([01]\d|2[0-3]):[0-5]\d$"},
-        "display_order": 10,
-        "help_key": "settings.system.schedule",
-        "examples": [
-            "SCHEDULE_TIME=18:00",
-            "SCHEDULE_ENABLED=true",
-            "SCHEDULE_RUN_IMMEDIATELY=false",
-        ],
-        "docs": [
-            {
-                "label": "完整指南：其他配置",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#其他配置",
-            },
-        ],
-        "warning_codes": ["local_timezone"],
-    },
     "LOG_LEVEL": {
         "title": "Log Level",
         "description": "Application log level.",
@@ -1323,36 +1215,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
             },
         ],
         "warning_codes": ["restart_required", "path_must_be_writable"],
-    },
-    "WEBUI_ENABLED": {
-        "title": "Web UI Enabled",
-        "description": "Startup-time compatibility flag for default WebUI/API service mode. Saving this setting does not start or stop the current process.",
-        "category": "system",
-        "data_type": "boolean",
-        "ui_control": "switch",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "false",
-        "options": [],
-        "validation": {},
-        "display_order": 37,
-        "help_key": "settings.system.WEBUI_ENABLED",
-        "examples": [
-            "WEBUI_ENABLED=false",
-            "WEBUI_ENABLED=true",
-        ],
-        "docs": [
-            {
-                "label": "完整指南：WebUI 与 API",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#webui-与-api-服务",
-            },
-            {
-                "label": "云服务器访问 WebUI",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/deploy-webui-cloud.md",
-            },
-        ],
-        "warning_codes": ["restart_required"],
     },
     "WEBUI_AUTO_BUILD": {
         "title": "Web UI Auto Build",
@@ -1443,111 +1305,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
             },
         ],
         "warning_codes": ["port_mapping_required", "restart_required"],
-    },
-    "RUN_IMMEDIATELY": {
-        "title": "Run Immediately",
-        "description": "Whether to run analysis immediately on startup (non-schedule mode).",
-        "category": "system",
-        "data_type": "boolean",
-        "ui_control": "switch",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "true",
-        "options": [],
-        "validation": {},
-        "display_order": 45,
-        "help_key": "settings.system.RUN_IMMEDIATELY",
-        "examples": [
-            "RUN_IMMEDIATELY=true",
-            "RUN_IMMEDIATELY=false",
-        ],
-        "docs": [
-            {
-                "label": "完整指南：其他配置",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#其他配置",
-            },
-        ],
-        "warning_codes": ["restart_required"],
-    },
-    "SCHEDULE_ENABLED": {
-        "title": "Schedule Enabled",
-        "description": "Enable daily scheduled analysis run.",
-        "category": "system",
-        "data_type": "boolean",
-        "ui_control": "switch",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "false",
-        "options": [],
-        "validation": {},
-        "display_order": 8,
-        "help_key": "settings.system.schedule",
-        "examples": [
-            "SCHEDULE_ENABLED=true",
-            "SCHEDULE_TIME=18:00",
-            "SCHEDULE_RUN_IMMEDIATELY=false",
-        ],
-        "docs": [
-            {
-                "label": "完整指南：其他配置",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#其他配置",
-            },
-        ],
-        "warning_codes": ["restart_required"],
-    },
-    "SCHEDULE_RUN_IMMEDIATELY": {
-        "title": "Schedule Run Immediately",
-        "description": "Whether to run one analysis immediately on startup in schedule mode.",
-        "category": "system",
-        "data_type": "boolean",
-        "ui_control": "switch",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "true",
-        "options": [],
-        "validation": {},
-        "display_order": 11,
-        "help_key": "settings.system.schedule",
-        "examples": [
-            "SCHEDULE_RUN_IMMEDIATELY=true",
-            "SCHEDULE_RUN_IMMEDIATELY=false",
-        ],
-        "docs": [
-            {
-                "label": "完整指南：其他配置",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#其他配置",
-            },
-        ],
-        "warning_codes": ["restart_required"],
-    },
-    "TRADING_DAY_CHECK_ENABLED": {
-        "title": "Trading Day Check",
-        "description": "Skip analysis on non-trading days. Set to false or use --force-run to override.",
-        "category": "system",
-        "data_type": "boolean",
-        "ui_control": "switch",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "true",
-        "options": [],
-        "validation": {},
-        "display_order": 12,
-        "help_key": "settings.system.TRADING_DAY_CHECK_ENABLED",
-        "examples": [
-            "TRADING_DAY_CHECK_ENABLED=true",
-            "TRADING_DAY_CHECK_ENABLED=false",
-        ],
-        "docs": [
-            {
-                "label": "完整指南：其他配置",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#其他配置",
-            },
-        ],
-        "warning_codes": ["force_run_override"],
     },
     "MARKET_REVIEW_ENABLED": {
         "title": "Market Review Enabled",
@@ -1678,58 +1435,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
             {
                 "label": "完整指南：环境变量完整列表",
                 "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#环境变量完整列表",
-            },
-        ],
-        "warning_codes": [],
-    },
-    "ANALYSIS_DELAY": {
-        "title": "Analysis Delay",
-        "description": "Delay in seconds between individual stock analyses (for API rate limiting).",
-        "category": "system",
-        "data_type": "number",
-        "ui_control": "number",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "0",
-        "options": [],
-        "validation": {"min": 0, "max": 60},
-        "display_order": 51,
-        "help_key": "settings.system.ANALYSIS_DELAY",
-        "examples": [
-            "ANALYSIS_DELAY=0",
-            "ANALYSIS_DELAY=5",
-        ],
-        "docs": [
-            {
-                "label": "完整指南：环境变量完整列表",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#环境变量完整列表",
-            },
-        ],
-        "warning_codes": [],
-    },
-    "BACKTEST_ENABLED": {
-        "title": "Backtest Enabled",
-        "description": "Whether backtest is enabled.",
-        "category": "backtest",
-        "data_type": "boolean",
-        "ui_control": "switch",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "true",
-        "options": [],
-        "validation": {},
-        "display_order": 10,
-        "help_key": "settings.backtest.BACKTEST_ENABLED",
-        "examples": [
-            "BACKTEST_ENABLED=true",
-            "BACKTEST_ENABLED=false",
-        ],
-        "docs": [
-            {
-                "label": "完整指南：回测配置",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#回测功能",
             },
         ],
         "warning_codes": [],
@@ -1892,7 +1597,7 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
     },
     "AGENT_SKILLS": {
         "title": "Agent Strategies",
-        "description": "Comma-separated list of active agent strategy skills. Leave empty to use the primary default strategy skill declared in metadata (built-in default: bull_trend). When set to specific skills (not 'all'), scheduled tasks will automatically use the Agent pipeline.",
+        "description": "Comma-separated list of active agent strategy skills. Leave empty to use the primary default strategy skill declared in metadata (built-in default: bull_trend). When set to specific skills (not 'all'), analysis tasks will automatically use the Agent pipeline.",
         "category": "agent",
         "data_type": "string",
         "ui_control": "text",
@@ -2237,7 +1942,7 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
     },
     "AGENT_EVENT_MONITOR_ENABLED": {
         "title": "Event Monitor",
-        "description": "Enable automatic alert polling in the Web backend or schedule mode.",
+        "description": "Enable automatic alert polling in the Web backend.",
         "category": "agent",
         "data_type": "boolean",
         "ui_control": "switch",
@@ -2290,7 +1995,7 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
     "AGENT_EVENT_ALERT_RULES_JSON": {
         "title": "Event Alert Rules",
         "description": (
-            "JSON array of Event Monitor rules loaded by the Web backend or schedule mode. "
+            "JSON array of Event Monitor rules loaded by the Web backend. "
             "Only price_change_percent rules are supported. "
             "Watchlist price change rules are available through the Alert API/Web center."
         ),
@@ -2609,14 +2314,12 @@ def _infer_category(key: str) -> str:
     if key.startswith(
         (
             "LOG_",
-            "SCHEDULE_",
             "WEBUI_",
             "HTTP_",
             "HTTPS_",
             "MAX_",
             "MARKET_REVIEW_",
             "TRADING_DAY_",
-            "ANALYSIS_DELAY",
         )
     ):
         return "system"

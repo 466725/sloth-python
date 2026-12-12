@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import path from 'node:path';
-import { BACKEND_PORT, resolveBackendCommand } from '../backend-command';
+import { resolveBackendCommand } from '../backend-command';
 
 const repoRoot = path.resolve('repo with spaces');
 
@@ -24,9 +24,7 @@ test.describe('backend startup command', () => {
         platform,
         existsSync: () => true,
       });
-      expect(command).toBe(
-        `"${python}" main.py --webui-only --host 127.0.0.1 --port ${BACKEND_PORT}`,
-      );
+      expect(command).toBe(`"${python}" main.py`);
     });
 
     for (const name of ['.venv', '.venv314']) {
@@ -37,9 +35,7 @@ test.describe('backend startup command', () => {
           platform,
           existsSync: (candidate) => candidate === python,
         });
-        expect(command).toBe(
-          `"${python}" main.py --webui-only --host 127.0.0.1 --port ${BACKEND_PORT}`,
-        );
+        expect(command).toBe(`"${python}" main.py`);
       });
     }
   }
@@ -50,6 +46,6 @@ test.describe('backend startup command', () => {
         env: {},
         existsSync: () => false,
       }),
-    ).toBe(`python main.py --webui-only --host 127.0.0.1 --port ${BACKEND_PORT}`);
+    ).toBe('python main.py');
   });
 });

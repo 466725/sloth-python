@@ -1,4 +1,4 @@
-"""Lifecycle-managed alert polling shared by Web and scheduled entry points."""
+"""Lifecycle-managed automatic alert polling for the Web application."""
 
 from __future__ import annotations
 

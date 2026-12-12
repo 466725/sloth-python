@@ -23,28 +23,19 @@ const requiredLocalizedKeys = [
   'MARKDOWN_TO_IMAGE_CHANNELS',
   'MARKDOWN_TO_IMAGE_MAX_CHARS',
   'MD2IMG_ENGINE',
-  'SINGLE_STOCK_NOTIFY',
-  'REPORT_TYPE',
   'REPORT_INTEGRITY_ENABLED',
   'REPORT_INTEGRITY_RETRY',
   'REPORT_HISTORY_COMPARE_N',
-  'MERGE_EMAIL_NOTIFICATION',
   'NOTIFICATION_DEDUP_TTL_SECONDS',
   'NOTIFICATION_COOLDOWN_SECONDS',
   'NOTIFICATION_TIMEZONE',
   'NOTIFICATION_MIN_SEVERITY',
-  'SCHEDULE_ENABLED',
-  'SCHEDULE_RUN_IMMEDIATELY',
-  'TRADING_DAY_CHECK_ENABLED',
   'WEBUI_HOST',
   'LOG_DIR',
-  'WEBUI_ENABLED',
   'WEBUI_AUTO_BUILD',
-  'RUN_IMMEDIATELY',
   'MARKET_REVIEW_ENABLED',
   'DAILY_MARKET_CONTEXT_ENABLED',
   'MARKET_REVIEW_REGION',
-  'ANALYSIS_DELAY',
   'AGENT_DEEP_RESEARCH_BUDGET',
   'AGENT_DEEP_RESEARCH_TIMEOUT',
   'AGENT_EVENT_MONITOR_ENABLED',
@@ -53,6 +44,29 @@ const requiredLocalizedKeys = [
 ] as const;
 
 describe('systemConfigI18n required key coverage', () => {
+  it('does not provide help or translations for retired CLI settings', () => {
+    const removed = [
+      ['system', 'ANALYSIS_DELAY'],
+      ['system', 'RUN_IMMEDIATELY'],
+      ['system', 'WEBUI_ENABLED'],
+      ['system', 'TRADING_DAY_CHECK_ENABLED'],
+      ['backtest', 'BACKTEST_ENABLED'],
+      ['report', 'MERGE_EMAIL_NOTIFICATION'],
+      ['report', 'SINGLE_STOCK_NOTIFY'],
+      ['notification', 'REPORT_TYPE'],
+      ['system', 'schedule'],
+    ];
+    for (const [category, key] of removed) {
+      for (const language of ['zh-CN', 'en']) {
+        expect(
+          getSettingsHelpContent(`settings.${category}.${key}`, undefined, language),
+        ).toBeNull();
+      }
+      expect(getFieldTitleZh(key, key)).toBe(key);
+      expect(getFieldDescriptionZh(key, 'fallback')).toBe('fallback');
+    }
+  });
+
   it('does not provide help for removed notification transports', () => {
     for (const language of ['zh-CN', 'en']) {
       expect(
@@ -176,9 +190,6 @@ describe('systemConfigI18n option label localization', () => {
     ['NEWS_STRATEGY_PROFILE', 'short', undefined, '短期（3天）'],
     ['NEWS_STRATEGY_PROFILE', 'medium', undefined, '中期（7天）'],
     ['NEWS_STRATEGY_PROFILE', 'long', undefined, '长期（30天）'],
-    ['REPORT_TYPE', 'simple', undefined, '简洁'],
-    ['REPORT_TYPE', 'full', undefined, '完整'],
-    ['REPORT_TYPE', 'brief', undefined, '简报'],
     ['NOTIFICATION_MIN_SEVERITY', '', 'Not set', '未设置'],
     ['NOTIFICATION_MIN_SEVERITY', 'info', 'info', '信息'],
     ['NOTIFICATION_MIN_SEVERITY', 'warning', 'warning', '警告'],

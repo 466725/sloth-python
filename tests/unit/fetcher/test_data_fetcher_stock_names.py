@@ -1,14 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-Regression tests for stock-name prefetch behavior.
+Regression tests for shared stock-name lookup behavior.
 """
 
 import os
 import sys
-import threading
-import time
 import unittest
-from unittest.mock import MagicMock, call, patch
+from unittest.mock import MagicMock, patch
 from types import SimpleNamespace
 
 import pandas as pd
@@ -40,43 +38,9 @@ class _FallbackNameFetcher:
         return self.return_name
 
 
-class _ThreadUnsafeStockListFetcher:
-    name = "ThreadUnsafeStockListFetcher"
-
-    def __init__(self):
-        self._active = False
-        self.call_count = 0
-
-    def get_stock_list(self):
-        if self._active:
-            raise AssertionError("concurrent get_stock_list access")
-        self._active = True
-        self.call_count += 1
-        try:
-            time.sleep(0.05)
-            return pd.DataFrame(
-                [
-                    {"code": "600519", "name": "贵州茅台"},
-                    {"code": "000001", "name": "平安银行"},
-                ]
-            )
-        finally:
-            self._active = False
 
 
-class TestPrefetchStockNames(unittest.TestCase):
-    def test_prefetch_stock_names_calls_get_stock_name_without_realtime(self):
-        manager = DataFetcherManager.__new__(DataFetcherManager)
-        manager.get_stock_name = MagicMock(return_value="")
-
-        DataFetcherManager.prefetch_stock_names(manager, ["SH600519", "000001"], use_bulk=False)
-
-        manager.get_stock_name.assert_has_calls(
-            [
-                call("600519", allow_realtime=False),
-                call("000001", allow_realtime=False),
-            ]
-        )
+class TestStockNames(unittest.TestCase):
 
     def test_get_stock_name_skips_realtime_when_allow_realtime_false(self):
         manager = DataFetcherManager.__new__(DataFetcherManager)
@@ -179,36 +143,6 @@ class TestPrefetchStockNames(unittest.TestCase):
             "600519", allow_realtime=False
         )
 
-    def test_batch_get_stock_names_serializes_shared_fetcher_access(self):
-        manager = DataFetcherManager.__new__(DataFetcherManager)
-        manager._fetchers = [_ThreadUnsafeStockListFetcher()]
-
-        barrier = threading.Barrier(2)
-        errors = []
-        results = []
-
-        def worker():
-            try:
-                barrier.wait(timeout=1)
-                result = DataFetcherManager.batch_get_stock_names(manager, ["600519", "000001"])
-                results.append(result)
-            except Exception as exc:  # pragma: no cover - thread collection
-                errors.append(exc)
-
-        threads = [threading.Thread(target=worker) for _ in range(2)]
-        for thread in threads:
-            thread.start()
-        for thread in threads:
-            thread.join(timeout=2)
-
-        self.assertEqual(errors, [])
-        self.assertEqual(len(results), 2)
-        for result in results:
-            self.assertEqual(result["600519"], "贵州茅台")
-            self.assertEqual(result["000001"], "平安银行")
-        self.assertGreaterEqual(manager._fetchers[0].call_count, 1)
-        self.assertEqual(manager._stock_name_cache["600519"], "贵州茅台")
-        self.assertEqual(manager._stock_name_cache["000001"], "平安银行")
 
 
 if __name__ == "__main__":

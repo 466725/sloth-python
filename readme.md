@@ -137,7 +137,6 @@ from the repository root:
 
 ```powershell
 uv sync --locked --python 3.14
-uv run --locked python main.py --help
 ```
 
 `uv sync` creates or updates `.venv` from `uv.lock`; `uv run` uses that
@@ -236,21 +235,21 @@ files before deployment changes.
 
 ### Start and manage Docker services
 
-Run these commands from the repository root. `server` hosts the Web/API app,
-`analyzer` runs scheduled analysis, and `mysql` starts the local database.
+Run these commands from the repository root. `server` hosts the Web/API app
+and automatic alert monitoring; `mysql` starts the local database.
 
 ```powershell
 # Rebuild the application images without using the build cache
-docker compose -f docker/docker-compose.yml build --no-cache server analyzer
+docker compose -f docker/docker-compose.yml build --no-cache server
 
-# Start the Web/API and scheduled-analysis services
-docker compose -f docker/docker-compose.yml up -d server analyzer
+# Start the Web/API application
+docker compose -f docker/docker-compose.yml up -d server
 
 # Start every service, including MySQL
 docker compose -f docker/docker-compose.yml up -d
 
 # Follow application logs
-docker compose -f docker/docker-compose.yml logs -f server analyzer
+docker compose -f docker/docker-compose.yml logs -f server
 
 # Start an existing stopped MySQL container
 docker compose -f docker/docker-compose.yml start mysql
@@ -535,7 +534,7 @@ DSA combines market data, technical analysis, news, and language models to produ
 | Analysis          | Reports for A-shares and U.S. equities                                                                        |
 | Data and research | Quotes, historical bars, technical indicators, fundamentals, news, and source-quality context where available |
 | Web workspace     | Watchlists, reports, history, strategy chat, backtesting, alerts, and settings                                |
-| Operations        | CLI, FastAPI/Web service, local scheduler, Docker, and optional email delivery                                |
+| Operations        | FastAPI/Web service, Docker, automatic alert monitoring, and optional email delivery                          |
 
 The application supports A-share and U.S. equities. Provider coverage may vary by market; missing data is not a zero value or a market signal.
 
@@ -554,26 +553,42 @@ From the repository root, install dependencies, copy `.env.example` to `.env`, a
 Start the Web/API service:
 
 ```bash
-python main.py --serve-only
+python main.py
 ```
 
 Open `http://127.0.0.1:8000`; the interactive API reference is at `/docs`. For a Web-only development server and frontend commands, see the [DSA Web guide](apps/dsa-web/readme.md).
 
-### Run modes
+### Web-only workflows
 
-| Goal                                      | Command                                                       |
-| ----------------------------------------- | ------------------------------------------------------------- |
-| Analyze the configured watchlist          | `python main.py`                                              |
-| Analyze selected symbols                  | `python main.py --stocks 600519,hk00700,AAPL`                 |
-| Review market conditions                  | `python main.py --market-review`                              |
-| Run scheduled analysis                    | `python main.py --schedule`                                   |
-| Start Web/API without an initial analysis | `python main.py --serve-only`                                 |
-| Start Web/API and run an analysis         | `python main.py --serve`                                      |
-| Start Web/API on this computer only       | `python main.py --serve-only --host 127.0.0.1 --port 8000`    |
+DSA no longer has a command-line analysis or scheduling interface. `python main.py`
+starts the foreground Web application without initiating a stock-analysis batch.
+Use Home for stock analysis and market review, Ask Stock for strategy chat,
+Backtest for historical evaluations, and Alerts for rules and trigger history.
+Configured alert emails are sent automatically while the Web backend is running.
+
+Set `WEBUI_HOST` and `API_PORT` in `.env` or the process environment to change
+the listening address. Defaults are `127.0.0.1:8000`; legacy `WEBUI_PORT` remains
+a fallback when `API_PORT` is unset. `just dsa 127.0.0.1 8080` also configures
+the address without application command-line flags.
+
+Legacy `ANALYSIS_DELAY`, `MERGE_EMAIL_NOTIFICATION`, `RUN_IMMEDIATELY`,
+`SCHEDULE_ENABLED`, `SCHEDULE_TIME`, `SCHEDULE_RUN_IMMEDIATELY`, `WEBUI_ENABLED`,
+`TRADING_DAY_CHECK_ENABLED`, `BACKTEST_ENABLED`, `PREFETCH_REALTIME_QUOTES`,
+`SINGLE_STOCK_NOTIFY`, and `REPORT_TYPE`
+are ignored and may be removed from `.env`. They are not shown in Web Settings;
+settings updates/imports reject them. Web backtesting remains available.
+Existing private environment files are not rewritten by this change.
 
 ### Deployment and configuration
 
-Docker Compose defines separate server and analyzer services. Start the Web/API service with `docker compose -f docker/docker-compose.yml up -d server`; use the `analyzer` service for scheduled analysis. Persist the database, reports, and writable configuration file if settings must survive container replacement. See [`docker/docker-compose.yml`](docker/docker-compose.yml).
+Docker Compose runs the Web/API application with `docker compose -f docker/docker-compose.yml up -d server`.
+The retired analyzer service is no longer included. When upgrading, stop/remove
+any old analyzer container using the previous deployment's Compose file before
+starting the new server, so old scheduled work does not continue. Persist the
+database, reports, and writable configuration file if settings must survive
+container replacement. Back up private configuration, database, and local state
+before deployment changes; rollback requires restoring the previous code/image
+and compatible frontend assets. See [`docker/docker-compose.yml`](docker/docker-compose.yml).
 
 `STOCK_LIST` in `.env` controls the analysis universe. Search and market-data sources use provider keys and fallbacks configured through environment variables or Web Settings. Email is the supported notification transport; configure it only if report or alert delivery is needed. Detailed feature behavior is in the [LLM provider guide](ai_stock/llm/llm-providers.md) and [DSA Web feature guides](apps/dsa-web/readme.md#web-workflows).
 

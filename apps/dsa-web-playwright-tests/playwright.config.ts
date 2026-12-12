@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BACKEND_URL, resolveBackendCommand } from './backend-command';
+import { BACKEND_PORT, BACKEND_URL, resolveBackendCommand } from './backend-command';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(currentDir, '../..');
@@ -34,7 +34,13 @@ export default defineConfig({
     {
       command: resolveBackendCommand(repoRoot),
       cwd: repoRoot,
-      env: { PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' },
+      env: {
+        PYTHONIOENCODING: 'utf-8',
+        PYTHONUNBUFFERED: '1',
+        WEBUI_HOST: '127.0.0.1',
+        API_PORT: String(BACKEND_PORT),
+        AGENT_EVENT_MONITOR_ENABLED: 'false',
+      },
       url: `${BACKEND_URL}/api/v1/health`,
       reuseExistingServer: !process.env.CI && process.env.DSA_WEB_REUSE_BACKEND === '1',
       timeout: 120_000,

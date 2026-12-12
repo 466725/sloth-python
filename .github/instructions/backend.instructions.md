@@ -16,7 +16,7 @@ These instructions apply to the backend entry point `main.py`, `ai_stock/`,
 
 ## Configuration and compatibility
 
-When changes affect configuration, CLI flags, schedule behavior, API behavior,
+When changes affect configuration, Web startup, alert monitoring, API behavior,
 or report payloads, update `.env.example` as needed and assess Web
 compatibility.
 
