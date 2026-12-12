@@ -244,7 +244,7 @@ root. To override the backend startup command for the current PowerShell
 session, set `DSA_WEB_SMOKE_BACKEND_CMD` before running Playwright:
 
 ```powershell
-$env:DSA_WEB_SMOKE_BACKEND_CMD = 'python main.py'
+$env:DSA_WEB_SMOKE_BACKEND_CMD = 'python -m ai_stock.web_server'
 ```
 
 ### Cypress

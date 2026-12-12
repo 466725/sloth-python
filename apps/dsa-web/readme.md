@@ -25,7 +25,7 @@ Requirements: Node.js 22.22.2+, 24.15+, or 26.x and npm 10 or newer.
 Node.js 24 LTS is recommended. Start the backend in one terminal from the repository root:
 
 ```powershell
-python main.py
+python -m ai_stock.web_server
 ```
 
 Then start the frontend from `apps/dsa-web`:
@@ -200,7 +200,7 @@ The dev server proxies `/api` to a backend (see `vite.config.ts`). Start the bac
 
 ```powershell
 # from the repo root, in a separate terminal
-python main.py
+python -m ai_stock.web_server
 ```
 
 The proxy defaults to `http://127.0.0.1:8000`. To use a different backend,
@@ -357,7 +357,7 @@ Example request for `POST /api/v1/alerts/rules`:
 ### Background evaluation and notifications
 
 The Web backend automatically starts alert monitoring when launched with
-`python main.py` or directly through the FastAPI app. No additional command
+`python -m ai_stock.web_server` or directly through the FastAPI app. No additional command
 is needed to receive alert emails. Keep the
 backend running, configure SMTP settings, and enable the desired alert rules.
 Monitoring is enabled by default; these settings control it and its polling interval:

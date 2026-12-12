@@ -553,14 +553,14 @@ From the repository root, install dependencies, copy `.env.example` to `.env`, a
 Start the Web/API service:
 
 ```bash
-python main.py
+python -m ai_stock.web_server
 ```
 
 Open `http://127.0.0.1:8000`; the interactive API reference is at `/docs`. For a Web-only development server and frontend commands, see the [DSA Web guide](apps/dsa-web/readme.md).
 
 ### Web-only workflows
 
-DSA no longer has a command-line analysis or scheduling interface. `python main.py`
+DSA no longer has a command-line analysis or scheduling interface. `python -m ai_stock.web_server`
 starts the foreground Web application without initiating a stock-analysis batch.
 Use Home for stock analysis and market review, Ask Stock for strategy chat,
 Backtest for historical evaluations, and Alerts for rules and trigger history.

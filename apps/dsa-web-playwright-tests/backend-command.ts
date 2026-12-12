@@ -32,9 +32,9 @@ export function resolveBackendCommand(
     }
     const python = path.join(environment, ...pythonParts);
     if (existsSync(python)) {
-      return `"${python}" main.py`;
+      return `"${python}" -m ai_stock.web_server`;
     }
   }
 
-  return 'python main.py';
+  return 'python -m ai_stock.web_server';
 }

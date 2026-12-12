@@ -94,4 +94,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 
 # 默认启动前台 Web/API 服务及自动告警监控。
-CMD ["python", "main.py"]
+CMD ["python", "-m", "ai_stock.web_server"]

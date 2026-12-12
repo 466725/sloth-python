@@ -61,11 +61,11 @@ docker-rebuild:
 # Set up and launch the built DSA Web/API app; Ctrl+C stops it.
 [windows]
 dsa host="127.0.0.1" port="8000": setup-python setup-web build
-    $env:WEBUI_HOST = "{{ host }}"; $env:API_PORT = "{{ port }}"; {{ uv }} run --locked --python 3.14 python main.py
+    $env:WEBUI_HOST = "{{ host }}"; $env:API_PORT = "{{ port }}"; {{ uv }} run --locked --python 3.14 python -m ai_stock.web_server
 
 [unix]
 dsa host="127.0.0.1" port="8000": setup-python setup-web build
-    WEBUI_HOST="{{ host }}" API_PORT="{{ port }}" {{ uv }} run --locked --python 3.14 python main.py
+    WEBUI_HOST="{{ host }}" API_PORT="{{ port }}" {{ uv }} run --locked --python 3.14 python -m ai_stock.web_server
 
 # Start only the backend for development (run dev-web in a second terminal).
 dev-api:

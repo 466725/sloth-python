@@ -1,5 +1,8 @@
 """Regression tests for Web-only startup and retired CLI configuration."""
 
+import subprocess
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -50,6 +53,19 @@ def test_removed_cli_arguments_fail_without_starting_services(arguments):
         assert web_server.main(arguments) == 2
     get_config.assert_not_called()
     run.assert_not_called()
+
+
+def test_web_server_module_invokes_startup_and_propagates_exit_status():
+    result = subprocess.run(
+        [sys.executable, "-m", "ai_stock.web_server", "--schedule"],
+        cwd=Path(__file__).resolve().parents[3],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert result.returncode == 2
+    assert "Start python -m ai_stock.web_server without arguments" in result.stderr
 
 
 def test_unwritable_logs_and_missing_assets_do_not_block_api_startup(caplog):

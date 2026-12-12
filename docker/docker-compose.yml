@@ -58,7 +58,7 @@ services:
   server:
     <<: *common
     container_name: stock-server
-    command: ["python", "main.py"]
+    command: ["python", "-m", "ai_stock.web_server"]
     # 若使用 network_mode: host，则以下 ports 映射无效，端口由 API_PORT 指定。
     ports:
       - "${API_PORT:-8000}:${API_PORT:-8000}"

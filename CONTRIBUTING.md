@@ -112,8 +112,7 @@ work.
 - The main workflow is: fetch data → analyze technicals and search news →
   generate an LLM-assisted analysis/report → optionally send notifications.
 - Key entry points:
-  - `main.py`: foreground Web application launcher.
-  - `ai_stock/web_server.py`: shared configuration, logging, assets, and server startup.
+  - `ai_stock/web_server.py`: foreground Web launcher with shared configuration, logging, and asset preparation.
   - `apps/dsa-web/`: Web frontend.
   - `.github/workflows/`: CI, release, and scheduled workflows.
 - Main code areas:
@@ -157,7 +156,7 @@ Run commands from the repository root unless a command changes directory.
 ### Run the application
 
 ```bash
-python main.py
+python -m ai_stock.web_server
 ```
 
 Use the Web application for analysis, market review, backtests, and alerts.
@@ -249,7 +248,7 @@ was validated locally and what remains uncovered.
 ### By change area
 
 - **Python backend**
-  - Scope: `main.py`, `ai_stock/`, `ai_stock_api/`, and `tests/`.
+  - Scope: `ai_stock/`, `ai_stock_api/`, and `tests/`.
   - Minimum syntax check: `python -m py_compile <changed_python_files>`.
   - For API, task orchestration, report generation, notifications,
     data-source fallback, authentication, or scheduling changes, state

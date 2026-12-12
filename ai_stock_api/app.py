@@ -267,7 +267,7 @@ def create_app(static_dir: Optional[Path] = None) -> FastAPI:
 <p>Build the frontend first:</p>
 <p><code>cd apps/dsa-web &amp;&amp; npm install &amp;&amp; npm run build</code></p>
 <p>Or start with auto-build:</p>
-<p><code>python main.py</code></p>
+<p><code>python -m ai_stock.web_server</code></p>
 <div class="hint"><p>If you only need the API, visit <a href="/docs">/docs</a> for the interactive API documentation.</p></div>
 <p class="status">API Version 1.0.0 &bull; <a href="/api/health">/api/health</a></p>
 </div></body></html>"""

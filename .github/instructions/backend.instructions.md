@@ -1,10 +1,10 @@
 ---
-applyTo: "main.py,ai_stock/**/*.py,ai_stock_api/**/*.py,tests/**/*.py"
+applyTo: "ai_stock/**/*.py,ai_stock_api/**/*.py,tests/**/*.py"
 ---
 
 # DSA Backend Instructions
 
-These instructions apply to the backend entry point `main.py`, `ai_stock/`,
+These instructions apply to the backend entry point `ai_stock/web_server.py`, `ai_stock/`,
 `ai_stock_api/`, and Python tests selected by the `applyTo` pattern above.
 
 ## Architecture and resilience

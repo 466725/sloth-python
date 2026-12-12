@@ -34,7 +34,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if arguments:
         logger.error(
             "DSA command-line analysis and scheduler modes have been removed. "
-            "Start python main.py without arguments; configure WEBUI_HOST and API_PORT in .env."
+            "Start python -m ai_stock.web_server without arguments; configure WEBUI_HOST and API_PORT in .env."
         )
         return 2
 
@@ -79,3 +79,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except Exception as exc:
         logger.exception("DSA Web startup failed: %s", sanitize_diagnostic_text(str(exc)))
         return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

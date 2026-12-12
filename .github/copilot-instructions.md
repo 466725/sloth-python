@@ -7,7 +7,7 @@ instructions; keep these entry points consistent with
 
 ## Scope
 
-- Backend/API: `ai_stock/`, `ai_stock_api/`, and related Python entry points and tests.
+- Backend/API: `ai_stock/`, `ai_stock_api/`, including the `ai_stock.web_server` startup module and related tests.
   Read [backend instructions](instructions/backend.instructions.md).
 - React/Vite client: `apps/dsa-web/`.
   Read [frontend instructions](instructions/frontend.instructions.md).

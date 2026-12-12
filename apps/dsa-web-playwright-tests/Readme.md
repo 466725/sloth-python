@@ -71,13 +71,13 @@ this package directory to open it.
 Override the backend startup command with `DSA_WEB_SMOKE_BACKEND_CMD`:
 
 ```bash
-DSA_WEB_SMOKE_BACKEND_CMD="python main.py" npm test
+DSA_WEB_SMOKE_BACKEND_CMD="python -m ai_stock.web_server" npm test
 ```
 
 In PowerShell:
 
 ```powershell
-$env:DSA_WEB_SMOKE_BACKEND_CMD = 'python main.py'
+$env:DSA_WEB_SMOKE_BACKEND_CMD = 'python -m ai_stock.web_server'
 npm test
 Remove-Item Env:DSA_WEB_SMOKE_BACKEND_CMD
 ```
@@ -104,7 +104,7 @@ system clipboard, including when repeating the suite.
 
 `playwright.config.ts` auto-starts two servers:
 
-1. **Backend**: `python main.py` (from repo root), with `WEBUI_HOST=127.0.0.1`
+1. **Backend**: `python -m ai_stock.web_server` (from repo root), with `WEBUI_HOST=127.0.0.1`
    and `API_PORT=18000`; automatic alert monitoring is disabled for isolated tests.
    Python is selected from the activated `VIRTUAL_ENV`, then the repository's `.venv`,
    then `.venv314`, then `python` on PATH. Executable paths are quoted on all platforms.

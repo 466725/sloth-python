@@ -24,7 +24,7 @@ test.describe('backend startup command', () => {
         platform,
         existsSync: () => true,
       });
-      expect(command).toBe(`"${python}" main.py`);
+      expect(command).toBe(`"${python}" -m ai_stock.web_server`);
     });
 
     for (const name of ['.venv', '.venv314']) {
@@ -35,7 +35,7 @@ test.describe('backend startup command', () => {
           platform,
           existsSync: (candidate) => candidate === python,
         });
-        expect(command).toBe(`"${python}" main.py`);
+        expect(command).toBe(`"${python}" -m ai_stock.web_server`);
       });
     }
   }
@@ -46,6 +46,6 @@ test.describe('backend startup command', () => {
         env: {},
         existsSync: () => false,
       }),
-    ).toBe('python main.py');
+    ).toBe('python -m ai_stock.web_server');
   });
 });
