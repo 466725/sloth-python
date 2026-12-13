@@ -12,6 +12,7 @@ import {
   SettingsSectionCard,
 } from '../components/settings';
 import { getCategoryDescription } from '../utils/system-configI-18n';
+import { DataSourceSettings } from '../components/settings/data-source-settings';
 import type { SystemConfigCategory, SystemConfigItem } from '../types/system-config';
 import type { UiTextKey } from '../i18n/ui-text';
 
@@ -409,6 +410,13 @@ const SettingsPage: React.FC = () => {
             );
           })}
         </>
+      ) : activeCategory === 'data_source' ? (
+        <DataSourceSettings
+          items={activeItems}
+          issues={issueByKey}
+          disabled={isSaving}
+          onChange={setDraftValue}
+        />
       ) : (
         activeItems.map((item) => {
           if (contextItems.some((contextItem) => contextItem.key === item.key)) {

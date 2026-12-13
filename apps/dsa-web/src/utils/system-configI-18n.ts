@@ -24,7 +24,7 @@ const categoryTitleMap: Record<UiLanguage, Record<SystemConfigCategory, string>>
 
 const categoryDescriptionMap: Record<UiLanguage, Partial<Record<SystemConfigCategory, string>>> = {
   zh: {
-    data_source: '管理行情数据源与优先级策略。',
+    data_source: '查看行情数据源、网页搜索服务和优先级策略。',
     ai_model: '管理模型服务、模型名称与推理参数。',
     notification: '管理邮件发送、报告和通知策略。',
     system: '管理 Web 运行、日志、端口等系统级参数。',
@@ -33,7 +33,7 @@ const categoryDescriptionMap: Record<UiLanguage, Partial<Record<SystemConfigCate
     uncategorized: '其他未归类的配置项。',
   },
   en: {
-    data_source: 'Manage market data sources and priority strategies.',
+    data_source: 'View market data sources, web-search services, and priority settings.',
     ai_model: 'Manage model services, model names, and inference parameters.',
     notification: 'Manage email delivery, reports, and notification policies.',
     system: 'Manage Web runtime, logging, ports, and system parameters.',

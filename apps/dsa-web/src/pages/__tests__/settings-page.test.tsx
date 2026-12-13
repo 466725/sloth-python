@@ -329,6 +329,103 @@ describe('SettingsPage', () => {
     expect(screen.queryByRole('heading', { name: '版本信息' })).not.toBeInTheDocument();
   });
 
+  it('groups all data and search providers while retaining editable settings', () => {
+    localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'en');
+    const state = buildSystemConfigState();
+    const searchKeys = [
+      'ANSPIRE_API_KEYS',
+      'BOCHA_API_KEYS',
+      'TAVILY_API_KEYS',
+      'BRAVE_API_KEYS',
+      'SERPAPI_API_KEYS',
+    ];
+    useSystemConfigMock.mockReturnValue(
+      buildSystemConfigState({
+        activeCategory: 'data_source',
+        itemsByCategory: {
+          ...state.itemsByCategory,
+          data_source: [...searchKeys, 'REALTIME_SOURCE_PRIORITY'].map((key) => ({
+            key,
+            value: '',
+            rawValueExists: false,
+            isMasked: false,
+            schema: {
+              key,
+              title: key,
+              category: 'data_source',
+              dataType: 'string',
+              uiControl: key === 'REALTIME_SOURCE_PRIORITY' ? 'text' : 'password',
+              isSensitive: key !== 'REALTIME_SOURCE_PRIORITY',
+              isRequired: false,
+              isEditable: true,
+              options: [],
+              validation: key === 'REALTIME_SOURCE_PRIORITY' ? {} : { multiValue: true },
+              displayOrder: 1,
+            },
+          })),
+        },
+      }),
+    );
+
+    render(
+      <UiLanguageProvider>
+        <SettingsPage />
+      </UiLanguageProvider>,
+    );
+
+    const stock = screen.getByRole('region', { name: 'Stock-data integrations' });
+    for (const name of [
+      'efinance',
+      'Tencent',
+      'AKShare',
+      'Yahoo Finance',
+      'Finnhub',
+      'Alpha Vantage',
+    ]) {
+      expect(within(stock).getByText(name)).toBeInTheDocument();
+    }
+    expect(within(stock).getByText('FINNHUB_API_KEY')).toBeInTheDocument();
+    expect(within(stock).getByText('ALPHAVANTAGE_API_KEY')).toBeInTheDocument();
+    const search = screen.getByRole('region', { name: 'Web-search services' });
+    for (const name of [
+      'Anspire Search',
+      'Bocha',
+      'Tavily',
+      'Brave Search',
+      'SerpAPI',
+      'SearXNG',
+    ]) {
+      expect(within(search).getByText(name)).toBeInTheDocument();
+    }
+    for (const key of searchKeys) {
+      expect(within(search).getByLabelText(key)).toBeEnabled();
+    }
+    const anspireInput = within(search).getByLabelText('ANSPIRE_API_KEYS');
+    fireEvent.focus(anspireInput);
+    fireEvent.change(anspireInput, {
+      target: { value: 'new-key' },
+    });
+    expect(setDraftValue).toHaveBeenCalledWith('ANSPIRE_API_KEYS', 'new-key');
+    expect(screen.getByLabelText('REALTIME_SOURCE_PRIORITY')).toBeEnabled();
+  });
+
+  it('labels provider details in Chinese without inventing missing search settings', () => {
+    const state = buildSystemConfigState();
+    useSystemConfigMock.mockReturnValue(
+      buildSystemConfigState({
+        activeCategory: 'data_source',
+        itemsByCategory: {
+          ...state.itemsByCategory,
+          data_source: [{ key: 'REALTIME_SOURCE_PRIORITY', value: '' }],
+        },
+      }),
+    );
+    render(<SettingsPage />);
+    expect(screen.getByRole('region', { name: '股票行情数据源' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: '网页搜索服务' })).toBeInTheDocument();
+    expect(screen.getAllByText('当前后端未提供此设置。')).toHaveLength(5);
+  });
+
   it('resets local drafts from the page header button', () => {
     useSystemConfigMock.mockReturnValue(buildSystemConfigState({ hasDirty: true, dirtyCount: 2 }));
 

@@ -88,6 +88,9 @@ from the Web app; it uses market-wide context where supported.
 DSA uses stock-data integrations for prices, trading history, and other market
 figures. Web-search services find news, announcements, and other online
 context; they are not stock-price feeds or the AI model that produces a report.
+The **Settings → Data sources** panel lists both groups and keeps the remaining
+market and news options together. The provider list describes available
+integrations, not live service health.
 
 #### Stock-data integrations
 
@@ -99,6 +102,9 @@ context; they are not stock-price feeds or the AI model that produces a report.
 | Yahoo Finance | US stock and index data | Initialized by default |
 | Finnhub | US stock data | Optional; set `FINNHUB_API_KEY` in the backend environment or `.env` |
 | Alpha Vantage | US stock data | Optional; set `ALPHAVANTAGE_API_KEY` in the backend environment or `.env` |
+
+Finnhub and Alpha Vantage keys are not editable in Web Settings. Restart the
+backend after changing them in its environment or `.env`.
 
 These are six integrations, not necessarily six independent underlying data
 providers. Available fields and freshness vary by source and market. DSA can

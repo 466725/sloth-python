@@ -467,6 +467,24 @@ const zh = {
   'settings.primaryModelAutomatic': '显示当前使用的模型；留空并保存可根据 API Key 自动选择。',
   'settings.activePanelDescription': '使用统一字段卡片维护当前分类的系统配置。',
   'settings.activePanelTitle': '当前分类配置项',
+  'settings.stockSources': '股票行情数据源',
+  'settings.stockSourcesIntro': '提供价格、历史行情和其他市场数据；可用性和时效因来源而异。',
+  'settings.stockSourceEfinance': '中国 A 股行情和报价。',
+  'settings.stockSourceTencent': 'A 股日线历史数据。',
+  'settings.stockSourceAkshare': '来自多个上游的 A 股数据和报价。',
+  'settings.stockSourceYahoo': '美股和指数数据；美股报价可回退至 Stooq。',
+  'settings.stockSourceUs': '美股数据。',
+  'settings.stockSourceDefault': '默认初始化；无需 API Key。',
+  'settings.stockSourceOptional': '可选；后端环境变量：',
+  'settings.stockSourceEnvNote':
+    'Finnhub 和 Alpha Vantage 的密钥需在后端环境或 .env 中配置，不在此页面编辑。修改后请重启后端。默认初始化不代表服务当前可用。',
+  'settings.webSearchSources': '网页搜索服务',
+  'settings.webSearchIntro': '搜索新闻、公告和网页上下文；报告由配置的 AI 模型生成。',
+  'settings.sourceSettingUnavailable': '当前后端未提供此设置。',
+  'settings.searxngInfo': '无需 API Key；自动发现公共实例，其可用性可能变化。',
+  'settings.searchProviderNote':
+    '搜索密钥为可选项，服务可能有配额或费用。不同工作流可能按顺序尝试、轮换或使用缓存；Anspire 密钥也可能用于其 AI 网关。',
+  'settings.dataSourceOptions': '行情和新闻选项',
   'settings.aiModelCurrentGroup': '当前设置',
   'settings.providerEnable': '启用',
   'settings.providerEnabled': '已启用',
@@ -1010,6 +1028,27 @@ const en: Record<UiTextKey, string> = {
   'settings.activePanelDescription':
     'Use unified field cards to maintain this configuration category.',
   'settings.activePanelTitle': 'Current category fields',
+  'settings.stockSources': 'Stock-data integrations',
+  'settings.stockSourcesIntro':
+    'Provide prices, history, and other market data. Coverage and freshness vary by source.',
+  'settings.stockSourceEfinance': 'Chinese A-share data and quotes.',
+  'settings.stockSourceTencent': 'A-share daily price history.',
+  'settings.stockSourceAkshare': 'A-share data and quotes from multiple upstream sources.',
+  'settings.stockSourceYahoo': 'US stocks and indices; US quotes can fall back to Stooq.',
+  'settings.stockSourceUs': 'US stock data.',
+  'settings.stockSourceDefault': 'Initialized by default; no API key required.',
+  'settings.stockSourceOptional': 'Optional; backend environment variable:',
+  'settings.stockSourceEnvNote':
+    'Configure Finnhub and Alpha Vantage in the backend environment or .env, not on this page. Restart the backend after changes. Default initialization does not guarantee availability.',
+  'settings.webSearchSources': 'Web-search services',
+  'settings.webSearchIntro':
+    'Find news, announcements, and web context; your configured AI model generates the report.',
+  'settings.sourceSettingUnavailable': 'This setting is not provided by the current backend.',
+  'settings.searxngInfo':
+    'No API key required; public instances are discovered automatically and availability varies.',
+  'settings.searchProviderNote':
+    'Search keys are optional; quotas or charges may apply. Workflows may try providers in order, rotate, or use cached results. The Anspire key may also be used for its AI gateway.',
+  'settings.dataSourceOptions': 'Market and news options',
   'settings.aiModelCurrentGroup': 'Current',
   'settings.providerEnable': 'Enable',
   'settings.providerEnabled': 'Enabled',
