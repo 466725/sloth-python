@@ -624,8 +624,10 @@ regular email report. `MARKDOWN_TO_IMAGE_MAX_CHARS` limits conversion size.
 Deduplication, cooldown, notification timezone, and minimum severity remain
 available through `NOTIFICATION_DEDUP_TTL_SECONDS`,
 `NOTIFICATION_COOLDOWN_SECONDS`, `NOTIFICATION_TIMEZONE`, and
-`NOTIFICATION_MIN_SEVERITY`. Existing `NOTIFICATION_QUIET_HOURS` values are
-ignored and are not removed from `.env`.
+`NOTIFICATION_MIN_SEVERITY`. The static-notification timezone defaults to
+`Asia/Shanghai` when unset or blank; set another IANA timezone to override it.
+This setting does not change alert scheduling. Existing
+`NOTIFICATION_QUIET_HOURS` values are ignored and are not removed from `.env`.
 
 ### Migration and deployment
 

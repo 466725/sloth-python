@@ -79,6 +79,27 @@ def test_registry_and_schema_contain_no_retired_channels():
             assert field["validation"]["allowed_values"] == ["email"]
 
 
+@pytest.mark.parametrize(
+    ("configured", "expected_hour", "expected_zone"),
+    [
+        ("", 8, "Asia/Shanghai"),
+        ("America/New_York", 19, "America/New_York"),
+    ],
+)
+def test_notification_timezone_resolves_default_and_override(
+    configured, expected_hour, expected_zone
+):
+    decision = evaluate_notification_noise(
+        Config(notification_timezone=configured),
+        content="report",
+        route_type="report",
+        now=datetime(2026, 1, 1, tzinfo=timezone.utc),
+    )
+    assert decision.should_send
+    assert decision.evaluated_at.hour == expected_hour
+    assert str(decision.evaluated_at.tzinfo) == expected_zone
+
+
 @pytest.mark.parametrize("key", RETIRED_KEYS)
 def test_retired_settings_are_rejected_without_persistence(service, key):
     version = service._manager.get_config_version()

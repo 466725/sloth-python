@@ -161,7 +161,7 @@ const fieldDescriptionMap: Record<string, string> = {
   REPORT_HISTORY_COMPARE_N: '通知中引用历史报告做对比时的回看期数。',
   NOTIFICATION_DEDUP_TTL_SECONDS: '通知去重时间窗口（秒），窗口内相同内容可抑制重复发送。',
   NOTIFICATION_COOLDOWN_SECONDS: '通知冷却时间（秒），避免短时间内频繁打扰。',
-  NOTIFICATION_TIMEZONE: '通知时间计算使用的时区。',
+  NOTIFICATION_TIMEZONE: '静态通知降噪时间计算使用的时区；留空时默认为 Asia/Shanghai。',
   NOTIFICATION_MIN_SEVERITY: '通知最低级别阈值，低于该级别的消息将被忽略。',
   REPORT_SHOW_LLM_MODEL:
     '在报告页脚显示分析模型及当前配置的 LLM 温度；部分模型使用服务商默认温度。关闭后隐藏两项信息，不影响 LLM 设置。',

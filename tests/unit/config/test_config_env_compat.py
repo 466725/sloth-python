@@ -15,6 +15,18 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         Config.reset_instance()
 
     @patch("ai_stock.config.setup_env")
+    def test_notification_timezone_default_and_override(self, _mock_setup_env):
+        cases = [
+            ({}, "Asia/Shanghai"),
+            ({"NOTIFICATION_TIMEZONE": ""}, "Asia/Shanghai"),
+            ({"NOTIFICATION_TIMEZONE": "  "}, "Asia/Shanghai"),
+            ({"NOTIFICATION_TIMEZONE": " America/New_York "}, "America/New_York"),
+        ]
+        for env, expected in cases:
+            with self.subTest(env=env), patch.dict(os.environ, env, clear=True):
+                self.assertEqual(Config._load_from_env().notification_timezone, expected)
+
+    @patch("ai_stock.config.setup_env")
     def test_removed_json_alert_rules_warn_and_are_not_loaded(self, _mock_setup_env):
         with (
             patch.dict(os.environ, {"AGENT_EVENT_ALERT_RULES_JSON": "[{}]"}, clear=True),

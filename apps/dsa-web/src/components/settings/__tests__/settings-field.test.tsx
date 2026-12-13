@@ -7,6 +7,40 @@ import type { SystemConfigItem } from '../../../types/system-config';
 import { SettingsField } from '../settings-field';
 
 describe('SettingsField', () => {
+  it('displays the returned notification timezone and allows edits', () => {
+    const onChange = vi.fn();
+    const item: SystemConfigItem = {
+      key: 'NOTIFICATION_TIMEZONE',
+      value: 'Asia/Shanghai',
+      rawValueExists: false,
+      isMasked: false,
+      schema: {
+        key: 'NOTIFICATION_TIMEZONE',
+        title: 'Notification Timezone',
+        category: 'notification',
+        dataType: 'string',
+        uiControl: 'text',
+        isSensitive: false,
+        isRequired: false,
+        isEditable: true,
+        defaultValue: 'Asia/Shanghai',
+        options: [],
+        validation: {},
+        displayOrder: 1,
+      },
+    };
+    const { rerender } = render(
+      <SettingsField item={item} value={item.value} onChange={onChange} />,
+    );
+    const input = screen.getByRole('textbox');
+    expect(input).toHaveValue('Asia/Shanghai');
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: 'America/New_York' } });
+    expect(onChange).toHaveBeenCalledWith('NOTIFICATION_TIMEZONE', 'America/New_York');
+    rerender(<SettingsField item={item} value="" onChange={onChange} />);
+    expect(input).toHaveValue('');
+  });
+
   it('shows the bias default without changing the saved or edited value', () => {
     const onChange = vi.fn();
     const item: SystemConfigItem = {

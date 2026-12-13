@@ -15,7 +15,7 @@ from ai_stock.config import (
     AGENT_MAX_STEPS_DEFAULT,
 )
 from ai_stock.report.notification_contracts import is_retired_notification_key
-from ai_stock.report.notification_noise import NOTIFICATION_SEVERITIES
+from ai_stock.report.notification_noise import DEFAULT_NOTIFICATION_TIMEZONE, NOTIFICATION_SEVERITIES
 
 SCHEMA_VERSION = "2026-10-05"
 
@@ -1037,14 +1037,14 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
     },
     "NOTIFICATION_TIMEZONE": {
         "title": "Notification Timezone",
-        "description": "IANA timezone for notification time calculations, e.g. Asia/Shanghai. Empty uses the local system timezone.",
+        "description": "IANA timezone for static notification time calculations. Empty uses Asia/Shanghai.",
         "category": "notification",
         "data_type": "string",
         "ui_control": "text",
         "is_sensitive": False,
         "is_required": False,
         "is_editable": True,
-        "default_value": "",
+        "default_value": DEFAULT_NOTIFICATION_TIMEZONE,
         "options": [],
         "validation": {"timezone": True},
         "display_order": 68,

@@ -156,6 +156,29 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertTrue(enabled["raw_value_exists"])
         self.assertEqual(enabled["value"], "true")
 
+    def test_notification_timezone_default_and_override_in_settings(self) -> None:
+        for saved, expected in (
+            (None, "Asia/Shanghai"),
+            ("", "Asia/Shanghai"),
+            ("America/New_York", "America/New_York"),
+        ):
+            with self.subTest(saved=saved), patch.dict(os.environ, {"NOTIFICATION_TIMEZONE": ""}):
+                lines = [] if saved is None else [f"NOTIFICATION_TIMEZONE={saved}"]
+                self._rewrite_env(*lines)
+                item = next(
+                    item
+                    for item in self.service.get_config(include_schema=True)["items"]
+                    if item["key"] == "NOTIFICATION_TIMEZONE"
+                )
+                self.assertEqual(item["value"], expected)
+                self.assertEqual(item["schema"]["default_value"], "Asia/Shanghai")
+                self.assertEqual(item["raw_value_exists"], saved is not None)
+        self.assertFalse(
+            self.service.validate(
+                [{"key": "NOTIFICATION_TIMEZONE", "value": "Mars/Olympus"}]
+            )["valid"]
+        )
+
     def test_context_profile_defaults_are_exposed_by_config_api(self) -> None:
         app = FastAPI()
         app.include_router(system_config.router)

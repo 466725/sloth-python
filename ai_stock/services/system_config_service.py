@@ -242,7 +242,7 @@ class SystemConfigService:
         raw_value: str, field_schema: Dict[str, Any], raw_value_exists: bool
     ) -> str:
         if (
-            field_schema.get("key") == "AGENT_CONTEXT_COMPRESSION_ENABLED"
+            field_schema.get("key") in {"AGENT_CONTEXT_COMPRESSION_ENABLED", "NOTIFICATION_TIMEZONE"}
             and not raw_value.strip()
         ):
             return field_schema["default_value"]

@@ -25,6 +25,7 @@ except Exception:  # pragma: no cover
 logger = logging.getLogger(__name__)
 
 NOTIFICATION_SEVERITIES: Tuple[str, ...] = ("info", "warning", "error", "critical")
+DEFAULT_NOTIFICATION_TIMEZONE = "Asia/Shanghai"
 NOTIFICATION_SEVERITY_RANK = {
     severity: index for index, severity in enumerate(NOTIFICATION_SEVERITIES)
 }
@@ -231,7 +232,10 @@ def _evaluate_notification_noise(
     resolved_severity = normalize_notification_severity(route, severity)
     dedup_ttl = max(0, int(getattr(config, "notification_dedup_ttl_seconds", 0) or 0))
     cooldown = max(0, int(getattr(config, "notification_cooldown_seconds", 0) or 0))
-    timezone_name = getattr(config, "notification_timezone", "") or ""
+    timezone_name = (
+        str(getattr(config, "notification_timezone", "") or "").strip()
+        or DEFAULT_NOTIFICATION_TIMEZONE
+    )
     min_severity_raw = str(getattr(config, "notification_min_severity", "") or "").strip().lower()
 
     effective_now = _resolve_now(timezone_name, now)

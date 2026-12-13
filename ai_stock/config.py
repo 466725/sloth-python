@@ -32,6 +32,7 @@ from ai_stock.report.notification_routing import (
 )
 from ai_stock.report.notification_contracts import is_retired_notification_key
 from ai_stock.report.notification_noise import (
+    DEFAULT_NOTIFICATION_TIMEZONE,
     NOTIFICATION_SEVERITIES,
     is_supported_notification_severity,
     validate_notification_timezone,
@@ -610,7 +611,7 @@ class Config:
     # 通知降噪机制（Issue #1200 P4）：默认全部关闭，仅对静态通知渠道生效
     notification_dedup_ttl_seconds: int = 0
     notification_cooldown_seconds: int = 0
-    notification_timezone: str = ""
+    notification_timezone: str = DEFAULT_NOTIFICATION_TIMEZONE
     notification_min_severity: str = ""
 
     # 报告语言
@@ -1002,7 +1003,8 @@ class Config:
                 field_name="NOTIFICATION_COOLDOWN_SECONDS",
                 minimum=0,
             ),
-            notification_timezone=(os.getenv("NOTIFICATION_TIMEZONE") or "").strip(),
+            notification_timezone=(os.getenv("NOTIFICATION_TIMEZONE") or "").strip()
+            or DEFAULT_NOTIFICATION_TIMEZONE,
             notification_min_severity=(os.getenv("NOTIFICATION_MIN_SEVERITY") or "")
             .strip()
             .lower(),

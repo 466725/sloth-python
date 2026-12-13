@@ -436,10 +436,10 @@ const settingsHelpZhCN: SettingsHelpMap = {
   },
   'settings.notification.timezone': {
     title: '通知时区',
-    summary: '设置通知时间计算使用的时区。',
+    summary: '设置静态通知降噪时间计算使用的时区。',
     usage: 'NOTIFICATION_TIMEZONE 使用 IANA 时区名称，例如 Asia/Shanghai。',
-    valueNotes: ['留空时使用系统本地时区。'],
-    impact: ['影响通知时间计算的时区。'],
+    valueNotes: ['留空时默认使用 Asia/Shanghai。'],
+    impact: ['影响静态通知降噪时间计算；不改变告警调度时区。'],
   },
   'settings.notification.MIN_SEVERITY': {
     title: '最低通知等级',
@@ -956,10 +956,10 @@ const settingsHelpEnUS: SettingsHelpMap = {
   },
   'settings.notification.timezone': {
     title: 'Notification Timezone',
-    summary: 'Sets the timezone used for notification time calculations.',
+    summary: 'Sets the timezone used for static notification noise-control calculations.',
     usage: 'NOTIFICATION_TIMEZONE uses an IANA timezone name, such as Asia/Shanghai.',
-    valueNotes: ['Leave empty to use the local system timezone.'],
-    impact: ['Affects the timezone used for notification time calculations.'],
+    valueNotes: ['Leave empty to use Asia/Shanghai by default.'],
+    impact: ['Affects static notification noise-control calculations, not alert scheduling.'],
   },
   'settings.notification.MIN_SEVERITY': {
     title: 'Minimum Notification Severity',
