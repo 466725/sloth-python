@@ -245,7 +245,8 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.agent.AGENT_MODE': {
     title: 'Agent 分析与问股',
     summary: '默认使用 Agent 分析并允许问股。关闭后，指定策略仍可能启用 Agent 分析。',
-    usage: '开启后，个股分析默认使用可调用工具的 Agent；实际使用单 Agent 还是多 Agent 取决于 Agent 架构。',
+    usage:
+      '开启后，个股分析默认使用可调用工具的 Agent；实际使用单 Agent 还是多 Agent 取决于 Agent 架构。',
     valueNotes: [
       '关闭后，在首页指定策略或在 Agent 激活策略中配置具体策略（仅填写 all 除外）仍会使用 Agent 分析。',
       '未指定或配置具体策略时，关闭此项会使用普通分析流程。',
@@ -758,7 +759,8 @@ const settingsHelpEnUS: SettingsHelpMap = {
   // ------------------------------------------------------------------
   'settings.agent.AGENT_MODE': {
     title: 'Agent analysis and Ask',
-    summary: 'Enable Agent analysis by default and allow Ask. Strategies can also activate Agent analysis when this is off.',
+    summary:
+      'Enable Agent analysis by default and allow Ask. Strategies can also activate Agent analysis when this is off.',
     usage:
       'When on, stock analyses use an Agent by default. Agent Architecture determines whether a single Agent or multiple Agents are used.',
     valueNotes: [

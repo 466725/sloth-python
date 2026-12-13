@@ -65,51 +65,70 @@ describe('Ask history settings', () => {
   });
 
   it.each([
-    ['en', 'Agent analysis and Ask', 'Strategies can also activate Agent analysis', 'If never explicitly set', 'save it on first'],
-    ['zh', 'Agent 分析与问股', '指定策略仍可能启用 Agent 分析', '如果从未明确设置', '请先开启并保存'],
-  ])('explains Agent mode and Ask availability in %s without changing the setting', (language, title, strategyText, askText, workaroundText) => {
-    localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, language);
-    const field = item('AGENT_MODE', 'false', 'switch');
-    if (!field.schema) throw new Error('Missing test schema');
-    field.rawValueExists = false;
-    field.schema = {
-      ...field.schema,
-      title: 'Agent analysis and Ask',
-      defaultValue: 'false',
-      helpKey: 'settings.agent.AGENT_MODE',
-    };
-    const save = vi.fn();
-    useSystemConfigMock.mockReturnValue({
-      categories: [],
-      itemsByCategory: { agent: [field] },
-      issueByKey: {},
-      activeCategory: 'agent',
-      hasDirty: false,
-      dirtyCount: 0,
-      isLoading: false,
-      isSaving: false,
-      load: vi.fn(),
-      clearToast: vi.fn(),
-      resetDraft: vi.fn(),
-      save,
-      setDraftValue,
-      getChangedItems: () => [],
-      configVersion: '1',
-    });
-    render(<UiLanguageProvider><SettingsPage /></UiLanguageProvider>);
+    [
+      'en',
+      'Agent analysis and Ask',
+      'Strategies can also activate Agent analysis',
+      'If never explicitly set',
+      'save it on first',
+    ],
+    [
+      'zh',
+      'Agent 分析与问股',
+      '指定策略仍可能启用 Agent 分析',
+      '如果从未明确设置',
+      '请先开启并保存',
+    ],
+  ])(
+    'explains Agent mode and Ask availability in %s without changing the setting',
+    (language, title, strategyText, askText, workaroundText) => {
+      localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, language);
+      const field = item('AGENT_MODE', 'false', 'switch');
+      if (!field.schema) throw new Error('Missing test schema');
+      field.rawValueExists = false;
+      field.schema = {
+        ...field.schema,
+        title: 'Agent analysis and Ask',
+        defaultValue: 'false',
+        helpKey: 'settings.agent.AGENT_MODE',
+      };
+      const save = vi.fn();
+      useSystemConfigMock.mockReturnValue({
+        categories: [],
+        itemsByCategory: { agent: [field] },
+        issueByKey: {},
+        activeCategory: 'agent',
+        hasDirty: false,
+        dirtyCount: 0,
+        isLoading: false,
+        isSaving: false,
+        load: vi.fn(),
+        clearToast: vi.fn(),
+        resetDraft: vi.fn(),
+        save,
+        setDraftValue,
+        getChangedItems: () => [],
+        configVersion: '1',
+      });
+      render(
+        <UiLanguageProvider>
+          <SettingsPage />
+        </UiLanguageProvider>,
+      );
 
-    expect(screen.getByText(new RegExp(strategyText))).toBeVisible();
-    expect(screen.getByText(new RegExp(askText))).toBeVisible();
-    const toggle = screen.getByRole('checkbox', { name: new RegExp(title) });
-    expect(toggle).not.toBeChecked();
-    expect(setDraftValue).not.toHaveBeenCalled();
-    expect(save).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(title) }));
-    expect(screen.getByText(new RegExp(workaroundText))).toBeVisible();
-    fireEvent.click(toggle);
-    expect(setDraftValue).toHaveBeenCalledWith('AGENT_MODE', 'true');
-    expect(save).not.toHaveBeenCalled();
-  });
+      expect(screen.getByText(new RegExp(strategyText))).toBeVisible();
+      expect(screen.getByText(new RegExp(askText))).toBeVisible();
+      const toggle = screen.getByRole('checkbox', { name: new RegExp(title) });
+      expect(toggle).not.toBeChecked();
+      expect(setDraftValue).not.toHaveBeenCalled();
+      expect(save).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(title) }));
+      expect(screen.getByText(new RegExp(workaroundText))).toBeVisible();
+      fireEvent.click(toggle);
+      expect(setDraftValue).toHaveBeenCalledWith('AGENT_MODE', 'true');
+      expect(save).not.toHaveBeenCalled();
+    },
+  );
 
   describe('specialist strategy selection', () => {
     afterEach(() => {

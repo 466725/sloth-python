@@ -134,8 +134,12 @@ const SettingsPage: React.FC = () => {
     (item) => item.key === 'AGENT_CONTEXT_COMPRESSION_PROFILE',
   );
   const selectedContextProfile = (
-    contextProfile?.value || contextProfile?.schema?.defaultValue || ''
-  ).trim().toLowerCase();
+    contextProfile?.value ||
+    contextProfile?.schema?.defaultValue ||
+    ''
+  )
+    .trim()
+    .toLowerCase();
 
   const renderContextField = (item: SystemConfigItem) => (
     <SettingsField

@@ -476,8 +476,7 @@ const zh = {
   'settings.providerActivationFailed':
     '配置已保存，但无法确认 {provider} 已启用。请检查配置并重新加载。',
   'settings.agentSettings': 'Agent 设置',
-  'settings.agentModeHint':
-    '问股：明确关闭会阻止使用；如果从未明确设置，配置主模型后仍可能可用。',
+  'settings.agentModeHint': '问股：明确关闭会阻止使用；如果从未明确设置，配置主模型后仍可能可用。',
   'settings.strategyRoutingReady':
     '按当前所选设置，策略专家可使用此选项；分析中指定的策略优先。保存更改后生效。',
   'settings.strategyRoutingUnavailable':
