@@ -11,7 +11,6 @@ from ai_stock_api.v1.schemas.common import RootResponse
 from ai_stock_api.v1.schemas.history import HistoryItem
 from ai_stock_api.v1.schemas.stocks import StockQuote
 
-
 DECISION_SIGNAL_PATHS = (
     "/api/v1/decision-signals",
     "/api/v1/decision-signals/outcomes/run",
@@ -141,30 +140,20 @@ def test_decision_signal_static_api_spec_matches_runtime_paths() -> None:
         for operation in static_spec["paths"][path].values():
             assert "401" not in operation["responses"]
             assert "security" not in operation
-    assert static_spec["components"].get("securitySchemes", {}) == runtime_spec["components"].get(
-        "securitySchemes", {}
-    )
+    assert static_spec["components"].get("securitySchemes", {}) == runtime_spec["components"].get("securitySchemes", {})
     assert static_spec["components"].get("securitySchemes", {}) == {}
     for schema_name in DECISION_SIGNAL_SCHEMAS:
-        assert (
-            static_spec["components"]["schemas"][schema_name]
-            == runtime_spec["components"]["schemas"][schema_name]
-        )
+        assert static_spec["components"]["schemas"][schema_name] == runtime_spec["components"]["schemas"][schema_name]
 
     for path in P6_SIGNAL_LINKED_PATHS:
         assert static_spec["paths"][path] == runtime_spec["paths"][path]
     for schema_name in P6_SIGNAL_LINKED_SCHEMAS:
-        assert (
-            static_spec["components"]["schemas"][schema_name]
-            == runtime_spec["components"]["schemas"][schema_name]
-        )
+        assert static_spec["components"]["schemas"][schema_name] == runtime_spec["components"]["schemas"][schema_name]
     schema_refs = _collect_component_schema_refs(static_spec)
     missing_schema_refs = sorted(schema_refs - set(static_spec["components"]["schemas"]))
     assert missing_schema_refs == []
 
-    status_schema = static_spec["components"]["schemas"]["DecisionSignalStatusUpdateRequest"][
-        "properties"
-    ]["status"]
+    status_schema = static_spec["components"]["schemas"]["DecisionSignalStatusUpdateRequest"]["properties"]["status"]
     assert status_schema["enum"] == ["active", "expired", "invalidated", "closed", "archived"]
 
 
