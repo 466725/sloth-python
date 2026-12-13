@@ -7,6 +7,7 @@ React and TypeScript frontend for Daily Stock Analysis (DSA). The app runs with 
 - [Quick start](#quick-start)
 - [Application pages](#application-pages)
 - [Workflows and shared features](#workflows-and-shared-features)
+  - [Data sources and web search](#data-sources-and-web-search)
 - [Development](#development)
   - [Tech stack](#tech-stack)
   - [Scripts and local servers](#scripts-and-local-servers)
@@ -81,6 +82,48 @@ are research aids and do not guarantee future results.
 
 Market review is a separate workflow from single-stock analysis. Start it
 from the Web app; it uses market-wide context where supported.
+
+### Data sources and web search
+
+DSA uses stock-data integrations for prices, trading history, and other market
+figures. Web-search services find news, announcements, and other online
+context; they are not stock-price feeds or the AI model that produces a report.
+
+#### Stock-data integrations
+
+| Integration | Main use | Configuration |
+| --- | --- | --- |
+| efinance | Chinese A-share data and quotes | Initialized by default |
+| Tencent | A-share daily price history | Initialized by default |
+| AKShare | A-share data and quotes from multiple sources | Initialized by default |
+| Yahoo Finance | US stock and index data | Initialized by default |
+| Finnhub | US stock data | Optional; set `FINNHUB_API_KEY` in the backend environment or `.env` |
+| Alpha Vantage | US stock data | Optional; set `ALPHAVANTAGE_API_KEY` in the backend environment or `.env` |
+
+These are six integrations, not necessarily six independent underlying data
+providers. Available fields and freshness vary by source and market. DSA can
+fall back between sources; Yahoo Finance also uses Stooq as a US-quote fallback.
+A-share quote priority is configurable in Settings. For US daily history,
+configured Finnhub and Alpha Vantage are tried before Yahoo Finance; US index
+history has a separate route.
+
+#### Web-search services
+
+| Service | Configuration |
+| --- | --- |
+| Anspire Search | `ANSPIRE_API_KEYS` |
+| Bocha | `BOCHA_API_KEYS` |
+| Tavily | `TAVILY_API_KEYS` |
+| Brave Search | `BRAVE_API_KEYS` |
+| SerpAPI | `SERPAPI_API_KEYS` |
+| SearXNG | No API key; DSA automatically discovers public instances |
+
+The five API-key services can be configured under **Settings → Data sources**.
+Keys are optional, and configured services may have usage limits or charges.
+Search behavior varies by workflow: stock-news searches try providers in order
+and may use cached results, while comprehensive intelligence searches rotate
+among available providers. A configured key therefore does not mean every
+search uses that service. Public SearXNG instance availability can vary.
 
 ### Ask Stock chat
 
