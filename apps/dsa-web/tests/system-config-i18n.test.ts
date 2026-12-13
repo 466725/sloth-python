@@ -213,8 +213,8 @@ describe('systemConfigI18n option label localization', () => {
     ['AGENT_ORCHESTRATOR_MODE', 'standard', 'Standard', '标准'],
     ['AGENT_ORCHESTRATOR_MODE', 'full', 'Full', '完整'],
     ['AGENT_ORCHESTRATOR_MODE', 'specialist', 'Specialist', '专家'],
-    ['AGENT_SKILL_ROUTING', 'auto', 'Auto (Regime-based)', '自动（按市场状态）'],
-    ['AGENT_SKILL_ROUTING', 'manual', 'Manual (Use AGENT_SKILLS)', '手动（使用 AGENT_SKILLS）'],
+    ['AGENT_SKILL_ROUTING', 'auto', 'Automatic (market conditions)', '自动（根据市场状况）'],
+    ['AGENT_SKILL_ROUTING', 'manual', 'Use configured strategies', '使用已配置的策略'],
   ] as const;
 
   it('localizes all select options currently exposed by system config schema', () => {

@@ -1787,8 +1787,8 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "warning_codes": [],
     },
     "AGENT_SKILL_ROUTING": {
-        "title": "Strategy Routing",
-        "description": "Strategy-skill selection mode. 'auto' detects market regime and picks relevant skills; 'manual' uses AGENT_SKILLS list only.",
+        "title": "Choose specialist strategies",
+        "description": "Choose how strategy specialists are selected in Multi Agent / Specialist mode when no strategy is requested.",
         "category": "agent",
         "data_type": "string",
         "ui_control": "select",
@@ -1797,8 +1797,8 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "is_editable": True,
         "default_value": "auto",
         "options": [
-            {"label": "Auto (Regime-based)", "value": "auto"},
-            {"label": "Manual (Use AGENT_SKILLS)", "value": "manual"},
+            {"label": "Automatic (market conditions)", "value": "auto"},
+            {"label": "Use configured strategies", "value": "manual"},
         ],
         "validation": {},
         "display_order": 68,
@@ -1809,8 +1809,8 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         ],
         "docs": [
             {
-                "label": "完整指南：Agent 配置",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#环境变量完整列表",
+                "label": "Strategy selection guide",
+                "href": "https://github.com/466725/sloth-python/blob/main/apps/dsa-web/readme.md#choosing-specialist-strategies",
             },
         ],
         "warning_codes": [],

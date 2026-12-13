@@ -476,6 +476,10 @@ const zh = {
   'settings.providerActivationFailed':
     '配置已保存，但无法确认 {provider} 已启用。请检查配置并重新加载。',
   'settings.agentSettings': 'Agent 设置',
+  'settings.strategyRoutingReady':
+    '按当前所选设置，策略专家可使用此选项；分析中指定的策略优先。保存更改后生效。',
+  'settings.strategyRoutingUnavailable':
+    '按当前所选设置，此选项不会生效。请将 Agent 架构设为多 Agent，并将编排模式设为专家。保存更改后生效。',
   'settings.chatHistorySwitch': '自动摘要较早的问股对话',
   'settings.chatHistoryAdvanced': '高级选项',
   'settings.chatHistoryAdvancedIssues': '请检查高级选项中的提示。',
@@ -1014,6 +1018,10 @@ const en: Record<UiTextKey, string> = {
   'settings.providerActivationFailed':
     'Settings were saved, but {provider} activation could not be confirmed. Check the configuration and reload.',
   'settings.agentSettings': 'Agent settings',
+  'settings.strategyRoutingReady':
+    'With the settings shown, specialists can use this choice; a strategy selected for an analysis takes priority. Save changes to apply.',
+  'settings.strategyRoutingUnavailable':
+    'With the settings shown, this choice will not apply. Set Agent Architecture to Multi Agent and Orchestrator Mode to Specialist. Save changes to apply.',
   'settings.chatHistorySwitch': 'Summarize older Ask history',
   'settings.chatHistoryAdvanced': 'Advanced options',
   'settings.chatHistoryAdvancedIssues': 'Check the messages in advanced options.',

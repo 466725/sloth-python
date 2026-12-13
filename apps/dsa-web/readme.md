@@ -288,6 +288,17 @@ In the user interface and documentation, these capabilities are called
 "strategies". In code, configuration, and API fields, they are called `skill`,
 meaning a reusable strategy capability.
 
+### Choosing specialist strategies
+
+The strategy selection setting applies only when Agent Architecture is
+**Multi Agent** and Orchestrator Mode is **Specialist**. If an analysis requests
+a strategy explicitly, that choice takes priority; Ask always sends its selected
+strategy. Otherwise, automatic mode matches strategies to the technical agent's
+market assessment, while configured mode uses valid IDs from Agent Strategies
+(`AGENT_SKILLS`). At most three specialists are selected. If no market condition
+matches, or the configured list contains no valid IDs, default strategies are used.
+The setting does not affect strategy routing in other Agent modes.
+
 ### Core Trading Principles
 
 | Number | Principle |

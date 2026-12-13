@@ -15,6 +15,29 @@ async function openApp(page: Page) {
 test.describe('web smoke', () => {
   test.use({ locale: 'zh-CN' });
 
+  test('strategy selection explains when it applies', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('dsa.uiLanguage', 'en'));
+    await page.route('**/api/v1/system/language', (route) =>
+      route.fulfill({ json: { language: 'en' } }),
+    );
+    await page.goto('/settings');
+    await page.getByText('Agent', { exact: true }).click();
+
+    const routing = page.getByRole('combobox', { name: 'Choose specialist strategies' });
+    await expect(routing).toHaveValue('auto');
+    await expect(page.getByText(/this choice will not apply/i)).toBeVisible();
+    await page.getByRole('combobox', { name: 'Agent Architecture' }).selectOption('multi');
+    await page.getByRole('combobox', { name: 'Orchestrator Mode' }).selectOption('specialist');
+    await expect(page.getByText(/specialists can use this choice/i)).toBeVisible();
+    await expect(routing).toHaveValue('auto');
+
+    await page
+      .getByRole('button', { name: 'View Choose specialist strategies configuration help' })
+      .click();
+    await expect(page.getByText(/Ask sends its currently selected strategy/)).toBeVisible();
+    await expect(page.getByText(/DSA uses default strategies/)).toBeVisible();
+  });
+
   test('home page shows analysis entry and history panel', async ({ page }) => {
     await openApp(page);
 

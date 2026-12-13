@@ -332,13 +332,15 @@ const settingsHelpZhCN: SettingsHelpMap = {
     notes: ['Deep Research 在 Agent 模式下可用。'],
   },
   'settings.agent.AGENT_SKILL_ROUTING': {
-    title: '策略路由模式',
-    summary: '控制策略选择方式。',
-    usage:
-      'auto 模式根据市场环境自动检测并选择相关策略；manual 模式仅使用 AGENT_SKILLS 中手动指定的策略。',
-    valueNotes: ['auto 模式会根据市场状态（牛市/熊市/震荡等）动态调整策略选择。'],
-    impact: ['影响 Agent 分析时的策略覆盖面。'],
-    notes: ['manual 模式下需要确保 AGENT_SKILLS 已正确配置。'],
+    title: '选择策略专家',
+    summary: '在多 Agent 的专家模式中，未指定策略时选择策略专家的方式。',
+    usage: '自动模式根据技术分析判断的市场状况选择；配置模式使用 Agent 激活策略中的有效策略。',
+    valueNotes: [
+      '最多选择三个策略专家。无法匹配市场状况或配置中没有有效策略时，使用默认策略。',
+      '在首页或问股中指定的策略优先于此设置；问股会发送当前选中的策略。',
+    ],
+    impact: ['影响专家模式分析中参与评估的策略，不直接决定交易。'],
+    notes: ['仅在 Agent 架构为多 Agent 且编排模式为专家时生效。'],
   },
   'settings.agent.context_compression': {
     title: '问股上下文压缩',
@@ -849,15 +851,19 @@ const settingsHelpEnUS: SettingsHelpMap = {
     notes: ['Deep Research is available in Agent mode.'],
   },
   'settings.agent.AGENT_SKILL_ROUTING': {
-    title: 'Strategy Routing Mode',
-    summary: 'Controls how strategies are selected.',
+    title: 'Choose specialist strategies',
+    summary:
+      'Choose strategy specialists in Multi Agent / Specialist mode when no strategy is requested.',
     usage:
-      'auto mode detects market regime and picks relevant strategies; manual mode uses only the strategies listed in AGENT_SKILLS.',
+      'Automatic uses the technical analysis to match market conditions; configured strategies uses valid IDs from Agent Strategies.',
     valueNotes: [
-      'auto mode dynamically adjusts strategy selection based on market conditions (bull/bear/range).',
+      'Up to three specialists are chosen. If no condition matches or no configured IDs are valid, DSA uses default strategies.',
+      'A strategy selected on Home or Ask takes priority. Ask sends its currently selected strategy.',
     ],
-    impact: ['Affects the strategy coverage during Agent analysis.'],
-    notes: ['In manual mode, make sure AGENT_SKILLS is correctly configured.'],
+    impact: ['Affects which specialists contribute to the analysis; it does not place trades.'],
+    notes: [
+      'Only applies when Agent Architecture is Multi Agent and Orchestrator Mode is Specialist.',
+    ],
   },
   'settings.agent.context_compression': {
     title: 'Ask-Stock Context Compression',

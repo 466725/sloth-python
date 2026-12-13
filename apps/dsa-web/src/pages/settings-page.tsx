@@ -92,6 +92,31 @@ const SettingsPage: React.FC = () => {
   }, [clearToast, toast]);
 
   const activeItems = itemsByCategory[activeCategory] || [];
+  const agentArchitecture = activeItems.find((item) => item.key === 'AGENT_ARCH');
+  const orchestratorMode = activeItems.find((item) => item.key === 'AGENT_ORCHESTRATOR_MODE');
+  const architectureValue = (
+    agentArchitecture?.value ||
+    agentArchitecture?.schema?.defaultValue ||
+    ''
+  )
+    .trim()
+    .toLowerCase();
+  const orchestratorValue = (
+    orchestratorMode?.value ||
+    orchestratorMode?.schema?.defaultValue ||
+    ''
+  )
+    .trim()
+    .toLowerCase();
+  const strategyRoutingHint =
+    architectureValue && orchestratorValue
+      ? t(
+          architectureValue === 'multi' &&
+            ['specialist', 'strategy', 'skill'].includes(orchestratorValue)
+            ? 'settings.strategyRoutingReady'
+            : 'settings.strategyRoutingUnavailable',
+        )
+      : undefined;
   const contextItems =
     activeCategory === 'agent' ? activeItems.filter((item) => item.key in contextSettings) : [];
   const contextSwitch = contextItems.find(
@@ -427,6 +452,7 @@ const SettingsPage: React.FC = () => {
               disabled={isSaving}
               onChange={setDraftValue}
               issues={issueByKey[item.key] || []}
+              hint={item.key === 'AGENT_SKILL_ROUTING' ? strategyRoutingHint : undefined}
             />
           );
         })

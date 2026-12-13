@@ -70,6 +70,7 @@ interface SettingsFieldProps {
   effectivePrimaryModel?: string;
   primaryModelDirty?: boolean;
   inheritedDefault?: string;
+  hint?: string;
 }
 
 function renderFieldControl(
@@ -290,6 +291,7 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
   effectivePrimaryModel = '',
   primaryModelDirty = false,
   inheritedDefault,
+  hint,
 }) => {
   const { language, t } = useUiLanguage();
   const schema = item.schema;
@@ -392,6 +394,11 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
       {showDefault ? (
         <p className="mt-2 text-xs text-muted-text">
           {t('settings.fieldDefault', { value: defaultLabel ?? '' })}
+        </p>
+      ) : null}
+      {hint ? (
+        <p role="status" className="mt-2 text-xs leading-5 text-muted-text">
+          {hint}
         </p>
       ) : null}
 

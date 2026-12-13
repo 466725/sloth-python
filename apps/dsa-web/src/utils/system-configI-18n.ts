@@ -105,7 +105,7 @@ const fieldTitleMap: Record<string, string> = {
   AGENT_ORCHESTRATOR_MODE: '编排模式',
   AGENT_ORCHESTRATOR_TIMEOUT_S: 'Agent 超时（秒）',
   AGENT_RISK_OVERRIDE: '风控 Agent 否决',
-  AGENT_SKILL_ROUTING: '策略路由模式',
+  AGENT_SKILL_ROUTING: '选择策略专家',
   AGENT_DEEP_RESEARCH_BUDGET: 'Deep Research 预算',
   AGENT_DEEP_RESEARCH_TIMEOUT: 'Deep Research 超时（秒）',
   AGENT_EVENT_MONITOR_INTERVAL_MINUTES: '事件监控间隔（分钟）',
@@ -197,7 +197,7 @@ const fieldDescriptionMap: Record<string, string> = {
   AGENT_ORCHESTRATOR_TIMEOUT_S:
     'Agent 执行总超时预算（秒）。single-agent 用作整体 ReAct 循环预算，multi-agent 用作协作编排预算；0 表示不限制。',
   AGENT_RISK_OVERRIDE: '允许风控 Agent 在发现关键风险时否决买入信号。',
-  AGENT_SKILL_ROUTING: '策略选择方式。auto 按市场状态自动选择，manual 使用 AGENT_SKILLS 列表。',
+  AGENT_SKILL_ROUTING: '在多 Agent 的专家模式中，未指定策略时选择策略专家的方式。',
   AGENT_DEEP_RESEARCH_BUDGET: 'Deep Research 预算上限，用于限制深度调研阶段的资源消耗。',
   AGENT_DEEP_RESEARCH_TIMEOUT: 'Deep Research 超时秒数，超过后自动结束深度调研。',
   AGENT_EVENT_MONITOR_INTERVAL_MINUTES: '事件监控轮询间隔（分钟）。',
@@ -261,10 +261,10 @@ const fieldOptionLabelMap: Record<string, Record<string, string>> = {
     specialist: '专家',
   },
   AGENT_SKILL_ROUTING: {
-    auto: '自动（按市场状态）',
-    manual: '手动（使用 AGENT_SKILLS）',
-    'auto (regime-based)': '自动（按市场状态）',
-    'manual (use agent_skills)': '手动（使用 AGENT_SKILLS）',
+    auto: '自动（根据市场状况）',
+    manual: '使用已配置的策略',
+    'auto (regime-based)': '自动（根据市场状况）',
+    'manual (use agent_skills)': '使用已配置的策略',
   },
   AGENT_CONTEXT_COMPRESSION_PROFILE: {
     cost: '节省 token',
@@ -319,10 +319,10 @@ const fieldOptionLabelMapEn: Record<string, Record<string, string>> = {
     specialist: 'Specialist',
   },
   AGENT_SKILL_ROUTING: {
-    auto: 'Auto (regime-based)',
-    manual: 'Manual (use AGENT_SKILLS)',
-    'auto (regime-based)': 'Auto (regime-based)',
-    'manual (use agent_skills)': 'Manual (use AGENT_SKILLS)',
+    auto: 'Automatic (market conditions)',
+    manual: 'Use configured strategies',
+    'auto (regime-based)': 'Automatic (market conditions)',
+    'manual (use agent_skills)': 'Use configured strategies',
   },
   AGENT_CONTEXT_COMPRESSION_PROFILE: {
     cost: 'Save tokens',

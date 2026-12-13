@@ -64,6 +64,121 @@ describe('Ask history settings', () => {
     vi.clearAllMocks();
   });
 
+  describe('specialist strategy selection', () => {
+    afterEach(() => {
+      localStorage.removeItem(UI_LANGUAGE_STORAGE_KEY);
+      vi.clearAllMocks();
+    });
+
+    it.each([
+      [
+        'en',
+        'Choose specialist strategies',
+        'this choice will not apply',
+        'specialists can use this choice',
+      ],
+      ['zh', '选择策略专家', '此选项不会生效', '策略专家可使用此选项'],
+    ])(
+      'explains and updates applicability in %s without changing the saved choice',
+      (language, title, unavailable, ready) => {
+        localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, language);
+        const makeSelect = (
+          key: string,
+          value: string,
+          options: Array<{ label: string; value: string }>,
+          defaultValue: string,
+        ): SystemConfigItem => {
+          const field = item(key, value, 'select');
+          if (!field.schema) throw new Error('Missing test schema');
+          return {
+            ...field,
+            schema: {
+              ...field.schema,
+              title: key === 'AGENT_SKILL_ROUTING' ? 'Choose specialist strategies' : key,
+              defaultValue,
+              options,
+              helpKey: key === 'AGENT_SKILL_ROUTING' ? 'settings.agent.AGENT_SKILL_ROUTING' : null,
+            },
+          };
+        };
+        let items = [
+          makeSelect(
+            'AGENT_ARCH',
+            'single',
+            [
+              { label: 'Single Agent', value: 'single' },
+              { label: 'Multi Agent', value: 'multi' },
+            ],
+            'single',
+          ),
+          makeSelect(
+            'AGENT_ORCHESTRATOR_MODE',
+            'standard',
+            [
+              { label: 'Standard', value: 'standard' },
+              { label: 'Specialist', value: 'specialist' },
+            ],
+            'standard',
+          ),
+          makeSelect(
+            'AGENT_SKILL_ROUTING',
+            'auto',
+            [
+              { label: 'Automatic (market conditions)', value: 'auto' },
+              { label: 'Use configured strategies', value: 'manual' },
+            ],
+            'auto',
+          ),
+        ];
+        const state = {
+          categories: [],
+          itemsByCategory: { agent: items },
+          issueByKey: {},
+          activeCategory: 'agent',
+          hasDirty: false,
+          dirtyCount: 0,
+          isLoading: false,
+          isSaving: false,
+          load: vi.fn(),
+          clearToast: vi.fn(),
+          resetDraft: vi.fn(),
+          save: vi.fn(),
+          setDraftValue,
+          getChangedItems: () => [],
+          configVersion: '1',
+        };
+        useSystemConfigMock.mockReturnValue(state);
+        const { rerender } = render(
+          <UiLanguageProvider>
+            <SettingsPage />
+          </UiLanguageProvider>,
+        );
+        const update = (key: string, value: string) => {
+          items = items.map((entry) => (entry.key === key ? { ...entry, value } : entry));
+          useSystemConfigMock.mockReturnValue({ ...state, itemsByCategory: { agent: items } });
+          rerender(
+            <UiLanguageProvider>
+              <SettingsPage />
+            </UiLanguageProvider>,
+          );
+        };
+        const routing = screen.getByRole('combobox', { name: title });
+        expect(routing).toHaveValue('auto');
+        expect(screen.getByText(new RegExp(unavailable))).toBeVisible();
+        expect(setDraftValue).not.toHaveBeenCalled();
+
+        update('AGENT_ARCH', 'multi');
+        expect(screen.getByText(new RegExp(unavailable))).toBeVisible();
+        update('AGENT_ORCHESTRATOR_MODE', 'specialist');
+        expect(screen.getByText(new RegExp(ready))).toBeVisible();
+        fireEvent.change(routing, { target: { value: 'manual' } });
+        expect(setDraftValue).toHaveBeenCalledWith('AGENT_SKILL_ROUTING', 'manual');
+        update('AGENT_ORCHESTRATOR_MODE', 'full');
+        expect(screen.getByText(new RegExp(unavailable))).toBeVisible();
+      },
+    );
+  });
+
   it.each([
     [
       'en',
