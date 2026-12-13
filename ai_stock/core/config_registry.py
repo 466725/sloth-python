@@ -1817,14 +1817,14 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
     },
     "AGENT_CONTEXT_COMPRESSION_ENABLED": {
         "title": "Agent Context Compression",
-        "description": "Enable rolling compression of visible Agent chat history. Default is off to preserve existing behavior.",
+        "description": "Enable rolling compression of visible Ask chat history. Enabled by default.",
         "category": "agent",
         "data_type": "boolean",
         "ui_control": "switch",
         "is_sensitive": False,
         "is_required": False,
         "is_editable": True,
-        "default_value": "false",
+        "default_value": "true",
         "options": [],
         "validation": {},
         "display_order": 72,
@@ -1912,7 +1912,7 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
     },
     "AGENT_CONTEXT_PROTECTED_TURNS": {
         "title": "Context Protected Turns",
-        "description": "Recent user turns preserved verbatim during visible chat history compression. Leave empty to follow the selected compression profile preset.",
+        "description": "Number of recent user turns and their replies kept in full when older Ask history is summarized. Leave empty to use the selected profile's default (5 for balanced).",
         "category": "agent",
         "data_type": "integer",
         "ui_control": "number",
@@ -1923,10 +1923,10 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "options": [],
         "validation": {"min": 1, "max": 20},
         "display_order": 75,
-        "help_key": "settings.agent.context_compression",
+        "help_key": "settings.agent.context_protected_turns",
         "examples": [
             "AGENT_CONTEXT_PROTECTED_TURNS=",
-            "AGENT_CONTEXT_PROTECTED_TURNS=4",
+            "AGENT_CONTEXT_PROTECTED_TURNS=5",
         ],
         "docs": [
             {

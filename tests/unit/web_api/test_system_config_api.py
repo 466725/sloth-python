@@ -124,6 +124,33 @@ class SystemConfigApiTestCase(unittest.TestCase):
         }
         self.assertNotIn("REPORT_LANGUAGE", keys)
 
+    def test_context_compression_defaults_in_settings(self) -> None:
+        with patch.dict(
+            os.environ,
+            {
+                "AGENT_CONTEXT_COMPRESSION_ENABLED": "",
+                "AGENT_CONTEXT_COMPRESSION_PROFILE": "",
+                "AGENT_CONTEXT_PROTECTED_TURNS": "",
+            },
+        ):
+            items = {
+                item["key"]: item for item in self.service.get_config(include_schema=True)["items"]
+            }
+        enabled = items["AGENT_CONTEXT_COMPRESSION_ENABLED"]
+        protected = items["AGENT_CONTEXT_PROTECTED_TURNS"]
+        self.assertEqual(enabled["value"], "true")
+        self.assertEqual(enabled["schema"]["default_value"], "true")
+        self.assertEqual(protected["schema"]["help_key"], "settings.agent.context_protected_turns")
+
+        self._rewrite_env("AGENT_CONTEXT_COMPRESSION_ENABLED=")
+        enabled = next(
+            item
+            for item in self.service.get_config(include_schema=True)["items"]
+            if item["key"] == "AGENT_CONTEXT_COMPRESSION_ENABLED"
+        )
+        self.assertTrue(enabled["raw_value_exists"])
+        self.assertEqual(enabled["value"], "true")
+
     def test_retired_cli_settings_are_hidden_and_rejected(self) -> None:
         retired = {
             "ANALYSIS_DELAY": "3",

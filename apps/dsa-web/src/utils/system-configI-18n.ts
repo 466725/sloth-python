@@ -206,13 +206,13 @@ const fieldDescriptionMap: Record<string, string> = {
   AGENT_EVENT_MONITOR_INTERVAL_MINUTES: '事件监控轮询间隔（分钟）。',
   AGENT_EVENT_ALERT_RULES_JSON: '事件告警规则 JSON 配置；用于定义触发条件与阈值。',
   AGENT_CONTEXT_COMPRESSION_ENABLED:
-    '开启后，问股会在长会话中压缩可见历史上下文，减少重复 token 消耗；默认关闭。',
+    '开启后，问股会在长会话中压缩可见历史上下文，减少重复 token 消耗；默认开启。',
   AGENT_CONTEXT_COMPRESSION_PROFILE:
     '选择问股长会话上下文压缩策略。cost 偏省 token，balanced 均衡推荐、兼顾保真与成本，long_context_raw_first 优先保留更多原文。',
   AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS:
     '估算历史 token 超过该值时触发摘要；留空则跟随当前上下文压缩策略 profile 默认值。',
   AGENT_CONTEXT_PROTECTED_TURNS:
-    '压缩时最近 N 个用户轮次及其后的回复保持原文；留空则跟随当前上下文压缩策略 profile 默认值。',
+    '压缩时最近 N 个用户轮次及其后的回复保持原文；留空则跟随当前上下文压缩策略 profile 默认值（balanced 为 5）。',
   BACKTEST_EVAL_WINDOW_DAYS: '回测评估窗口长度，单位为交易日。',
   BACKTEST_MIN_AGE_DAYS: '仅回测早于该天数的分析记录。',
   BACKTEST_ENGINE_VERSION: '回测引擎版本标识，用于区分结果版本。',

@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../.
 from ai_stock.agent.chat_context import (  # noqa: E402
     SUMMARY_USER_PREFIX,
     VisibleMessage,
+    _build_visible_history_state,
     _split_protected_tail,
     build_agent_chat_context_bundle,
     build_visible_chat_history,
@@ -597,6 +598,34 @@ def test_protected_tail_counts_recent_user_turns_and_keeps_following_messages() 
     tail = _split_protected_tail(messages, protected_turns=2)
 
     assert [msg.id for msg in tail] == [4, 5, 6]
+
+
+def test_default_compression_preserves_five_recent_turns() -> None:
+    messages = [
+        VisibleMessage(index * 2 + offset, role, f"{role}-{index}")
+        for index in range(1, 7)
+        for offset, role in enumerate(("user", "assistant"))
+    ]
+    db = MagicMock()
+    db.get_conversation_summary.return_value = None
+    response = SimpleNamespace(usage={})
+    with (
+        patch("ai_stock.agent.chat_context.get_db", return_value=db),
+        patch("ai_stock.agent.chat_context._load_visible_messages", return_value=messages),
+        patch("ai_stock.agent.chat_context.estimate_messages_tokens", return_value=999999),
+        patch("ai_stock.agent.chat_context.estimate_text_tokens", return_value=10),
+        patch(
+            "ai_stock.agent.chat_context._generate_summary",
+            return_value=("older summary", response),
+        ) as generate_summary,
+    ):
+        state = _build_visible_history_state("session", MagicMock(), Config())
+
+    assert generate_summary.call_args.kwargs["to_summarize"] == messages[:2]
+    assert [message["content"] for message in state.messages[1:]] == [
+        message.content for message in messages[2:]
+    ]
+    assert state.messages[0]["content"].endswith("older summary")
 
 
 def test_summary_failure_falls_back_to_recent_20_without_old_summary(db: DatabaseManager) -> None:

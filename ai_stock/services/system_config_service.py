@@ -235,6 +235,11 @@ class SystemConfigService:
     def _resolve_display_value(
         raw_value: str, field_schema: Dict[str, Any], raw_value_exists: bool
     ) -> str:
+        if (
+            field_schema.get("key") == "AGENT_CONTEXT_COMPRESSION_ENABLED"
+            and not raw_value.strip()
+        ):
+            return field_schema["default_value"]
         if raw_value_exists:
             return raw_value
 

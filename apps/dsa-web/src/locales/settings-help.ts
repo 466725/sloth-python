@@ -342,7 +342,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
   },
   'settings.agent.context_compression': {
     title: '问股上下文压缩',
-    summary: '控制问股可见对话历史的滚动摘要压缩，默认关闭以保持既有行为。',
+    summary: '控制问股可见对话历史的滚动摘要压缩，默认开启。',
     usage:
       'AGENT_CONTEXT_COMPRESSION_ENABLED 开启后，仅压缩同一 session_id 下用户可见的 user/assistant 文本历史；profile 控制默认触发阈值和保留轮次。',
     valueNotes: [
@@ -354,6 +354,14 @@ const settingsHelpZhCN: SettingsHelpMap = {
       '该功能不处理 provider trace、thinking blocks、tool calls 或 tool results，也不改变同轮工具调用透传。',
       '该配置只影响问股可见历史压缩，不改变 LLM provider、模型、Base URL、保存清理或运行时优先级语义。',
     ],
+  },
+  'settings.agent.context_protected_turns': {
+    title: '原文保护轮次',
+    summary:
+      '压缩较早的问股历史时，最近的用户轮次及其后的回复保持原文的数量。留空时使用所选策略的默认值（balanced 为 5）。',
+    usage: '仅在上下文压缩开启且需要摘要时生效。显式填写可覆盖所选策略的默认值。',
+    valueNotes: ['可设置 1 到 20 轮；保留更多原文可能增加 token 消耗。'],
+    notes: ['问股话题的五条回复保留上限独立于此设置，较早的轮次仍可能被删除。'],
   },
   'settings.agent.event_monitor': {
     title: '事件监控',
@@ -850,7 +858,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.agent.context_compression': {
     title: 'Ask-Stock Context Compression',
     summary:
-      'Controls rolling summary compression for visible ask-stock chat history. It is off by default to preserve existing behavior.',
+      'Controls rolling summary compression for visible ask-stock chat history. It is enabled by default.',
     usage:
       'When AGENT_CONTEXT_COMPRESSION_ENABLED is on, only visible user/assistant text history under the same session_id is compressed; the profile controls the default trigger threshold and protected turns.',
     valueNotes: [
@@ -858,11 +866,22 @@ const settingsHelpEnUS: SettingsHelpMap = {
       'AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS and AGENT_CONTEXT_PROTECTED_TURNS follow the current profile preset when blank, and override the preset when explicitly set.',
     ],
     impact: [
-      'Reduces token usage in long ask-stock conversations, while older details may participate in later answers as summaries.',
+      'May reduce tokens in long ask-stock conversations, while older details may participate in later answers as summaries.',
     ],
     notes: [
       'This feature does not process provider traces, thinking blocks, tool calls, or tool results, and does not change same-turn tool passthrough.',
       'It only affects visible ask-stock history compression; it does not change LLM provider, model, Base URL, save cleanup, or runtime priority semantics.',
+    ],
+  },
+  'settings.agent.context_protected_turns': {
+    title: 'Context Protected Turns',
+    summary:
+      "Number of recent user turns and their replies kept in full when older Ask history is summarized. Leave blank to use the selected profile's default (5 for balanced).",
+    usage:
+      "Applies only when context compression is enabled and summarization is needed. Set a value to override the selected profile's default.",
+    valueNotes: ['Choose 1 to 20 turns. Keeping more turns in full may increase token usage.'],
+    notes: [
+      "Ask's separate five-response retention limit still applies, so older turns may be deleted.",
     ],
   },
   'settings.agent.event_monitor': {

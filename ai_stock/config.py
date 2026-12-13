@@ -141,7 +141,7 @@ AGENT_CONTEXT_COMPRESSION_PROFILES: Dict[str, AgentContextCompressionPreset] = {
     ),
     "balanced": AgentContextCompressionPreset(
         trigger_tokens=12000,
-        protected_turns=4,
+        protected_turns=5,
         summary_target_tokens=1500,
         history_budget_tokens=8000,
     ),
@@ -586,11 +586,11 @@ class Config:
     )
     agent_skill_routing: str = "auto"  # Skill routing: 'auto' (regime-based) or 'manual'
     agent_context_compression_enabled: bool = (
-        False  # Compress visible chat history before Agent calls
+        True  # Compress visible chat history before Agent calls
     )
     agent_context_compression_profile: str = AGENT_CONTEXT_COMPRESSION_DEFAULT_PROFILE
     agent_context_compression_trigger_tokens: int = 12000
-    agent_context_protected_turns: int = 4
+    agent_context_protected_turns: int = 5
     agent_event_monitor_enabled: bool = (
         True  # Enable automatic Web alert monitoring
     )
@@ -968,7 +968,7 @@ class Config:
             ).lower(),
             agent_context_compression_enabled=parse_env_bool(
                 os.getenv("AGENT_CONTEXT_COMPRESSION_ENABLED"),
-                default=False,
+                default=True,
             ),
             agent_context_compression_profile=llm_environment.agent_context_compression_profile,
             agent_context_compression_trigger_tokens=llm_environment.agent_context_compression_trigger_tokens,

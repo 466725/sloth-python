@@ -125,10 +125,15 @@ Saving a sixth response permanently removes the oldest complete turn and its
 provider traces, and invalidates any summary of deleted messages. This limit is
 enforced in the database, not just hidden in the UI. Deleting a conversation also
 removes its topic mapping, so the next Send starts fresh.
+Ask context compression is enabled by default. When its token threshold is
+exceeded, it can summarize older visible history while preserving recent user
+turns and their replies in full. The default balanced profile protects five
+turns; a blank protected-turn setting follows the selected profile. The separate
+five-response retention limit still applies and can delete older turns.
+Set `AGENT_CONTEXT_COMPRESSION_ENABLED=false` to disable compression.
 The backend creates `analysis_conversation_topics` automatically on startup.
-Deploy the updated backend and frontend together; no environment changes are
-required. Other API callers that omit `analysis_topic` retain their existing
-session behavior.
+Deploy the updated backend and frontend together. API callers that omit
+`analysis_topic` do not use topic-based retention.
 
 The sidebar language switch applies to Ask controls, built-in strategy labels
 and descriptions, quick questions, conversation dates, local feedback and

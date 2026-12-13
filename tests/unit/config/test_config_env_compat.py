@@ -15,6 +15,21 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         Config.reset_instance()
 
     @patch("ai_stock.config.setup_env")
+    def test_context_compression_defaults_and_overrides(self, _mock_setup_env):
+        cases = [
+            ({}, True, "balanced", 5),
+            ({"AGENT_CONTEXT_COMPRESSION_ENABLED": "false"}, False, "balanced", 5),
+            ({"AGENT_CONTEXT_COMPRESSION_PROFILE": "cost"}, True, "cost", 2),
+            ({"AGENT_CONTEXT_PROTECTED_TURNS": "3"}, True, "balanced", 3),
+        ]
+        for env, enabled, profile, protected_turns in cases:
+            with self.subTest(env=env), patch.dict(os.environ, env, clear=True):
+                config = Config._load_from_env()
+                self.assertEqual(config.agent_context_compression_enabled, enabled)
+                self.assertEqual(config.agent_context_compression_profile, profile)
+                self.assertEqual(config.agent_context_protected_turns, protected_turns)
+
+    @patch("ai_stock.config.setup_env")
     def test_removed_agent_skill_directory_variables_are_ignored(self, _mock_setup_env):
         with patch.dict(
             os.environ,

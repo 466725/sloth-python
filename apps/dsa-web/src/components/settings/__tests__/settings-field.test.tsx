@@ -628,6 +628,52 @@ describe('SettingsField', () => {
     expect(screen.getByRole('option', { name: '长上下文原文优先' })).toBeInTheDocument();
   });
 
+  it.each([
+    ['en', 'Context Protected Turns', 'View Context Protected Turns configuration help', 'Number of recent user turns', '5 for balanced'],
+    ['zh', '原文保护轮次', '查看 原文保护轮次 配置说明', '压缩较早的问股历史时', 'balanced 为 5'],
+  ])('shows protected-turn help in %s', (language, title, helpLabel, summary, defaultText) => {
+    const previousLanguage = localStorage.getItem(UI_LANGUAGE_STORAGE_KEY);
+    localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, language);
+    try {
+      render(
+        <UiLanguageProvider>
+          <SettingsField
+            item={{
+              key: 'AGENT_CONTEXT_PROTECTED_TURNS',
+              value: '',
+              rawValueExists: false,
+              isMasked: false,
+              schema: {
+                key: 'AGENT_CONTEXT_PROTECTED_TURNS',
+                title: 'Context Protected Turns',
+                category: 'agent',
+                dataType: 'integer',
+                uiControl: 'number',
+                isSensitive: false,
+                isRequired: false,
+                isEditable: true,
+                options: [],
+                validation: { min: 1, max: 20 },
+                displayOrder: 75,
+                helpKey: 'settings.agent.context_protected_turns',
+              },
+            }}
+            value=""
+            onChange={vi.fn()}
+          />
+        </UiLanguageProvider>,
+      );
+      expect(screen.getByLabelText(title)).toBeInTheDocument();
+      expect(screen.getByText(new RegExp(defaultText))).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: helpLabel }));
+      expect(screen.getByRole('dialog')).toHaveTextContent(summary);
+      expect(screen.getByRole('dialog')).toHaveTextContent(defaultText);
+    } finally {
+      if (previousLanguage === null) localStorage.removeItem(UI_LANGUAGE_STORAGE_KEY);
+      else localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, previousLanguage);
+    }
+  });
+
   it('renders blank-value preset guidance for context compression numeric fields', () => {
     const onChange = vi.fn();
 
