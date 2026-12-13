@@ -506,7 +506,9 @@ describe('SettingsPage', () => {
     expect(screen.getByTestId('settings-field-AGENT_CONTEXT_COMPRESSION_ENABLED')).toBeVisible();
     const advanced = screen.getByRole('button', { name: /高级选项/ });
     expect(advanced).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.getByTestId('settings-field-AGENT_CONTEXT_COMPRESSION_PROFILE')).not.toBeVisible();
+    expect(
+      screen.getByTestId('settings-field-AGENT_CONTEXT_COMPRESSION_PROFILE'),
+    ).not.toBeVisible();
     expect(setDraftValue).not.toHaveBeenCalled();
 
     fireEvent.click(advanced);
@@ -546,13 +548,20 @@ describe('SettingsPage', () => {
         },
         issueByKey: {
           AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS: [
-            { key: 'AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS', severity: 'error', message: 'Invalid' },
+            {
+              key: 'AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS',
+              severity: 'error',
+              message: 'Invalid',
+            },
           ],
         },
       }),
     );
     render(<SettingsPage />);
-    expect(screen.getByRole('button', { name: /高级选项/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /高级选项/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
     expect(screen.getByText('请检查高级选项中的提示。')).toBeVisible();
     expect(screen.getByLabelText('AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS')).toBeVisible();
   });

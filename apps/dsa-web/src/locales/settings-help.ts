@@ -373,8 +373,12 @@ const settingsHelpZhCN: SettingsHelpMap = {
   },
   'settings.agent.context_compression_trigger': {
     title: '何时开始摘要',
-    summary: '估算的可见历史 token 数超过此值时，系统会考虑摘要较早消息。留空使用所选方式的默认值（均衡为 12,000）。',
-    valueNotes: ['可设置 1,000 到 200,000；较低的值会更早考虑摘要。', '所有消息都受保护时不会摘要。'],
+    summary:
+      '估算的可见历史 token 数超过此值时，系统会考虑摘要较早消息。留空使用所选方式的默认值（均衡为 12,000）。',
+    valueNotes: [
+      '可设置 1,000 到 200,000；较低的值会更早考虑摘要。',
+      '所有消息都受保护时不会摘要。',
+    ],
   },
   'settings.agent.event_monitor': {
     title: '事件监控',

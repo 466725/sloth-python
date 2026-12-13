@@ -676,7 +676,13 @@ describe('SettingsField', () => {
   });
 
   it.each([
-    ['en', 'Context Protected Turns', 'View Context Protected Turns configuration help', 'Number of recent user turns', '5 for balanced'],
+    [
+      'en',
+      'Context Protected Turns',
+      'View Context Protected Turns configuration help',
+      'Number of recent user turns',
+      '5 for balanced',
+    ],
     ['zh', '原文保护轮次', '查看 原文保护轮次 配置说明', '压缩较早的问股历史时', 'balanced 为 5'],
   ])('shows protected-turn help in %s', (language, title, helpLabel, summary, defaultText) => {
     const previousLanguage = localStorage.getItem(UI_LANGUAGE_STORAGE_KEY);
