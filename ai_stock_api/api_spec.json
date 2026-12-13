@@ -13313,6 +13313,13 @@
             "type": "object",
             "title": "Validation"
           },
+          "profile_defaults": {
+            "items": {
+              "$ref": "#/components/schemas/SystemConfigProfileDefault"
+            },
+            "type": "array",
+            "title": "Profile Defaults"
+          },
           "display_order": {
             "type": "integer",
             "title": "Display Order"
@@ -13425,6 +13432,25 @@
         ],
         "title": "SystemConfigOption",
         "description": "Select option metadata for frontend rendering."
+      },
+      "SystemConfigProfileDefault": {
+        "properties": {
+          "profile": {
+            "type": "string",
+            "title": "Profile"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile",
+          "value"
+        ],
+        "title": "SystemConfigProfileDefault",
+        "description": "Profile-specific default for a configuration field."
       },
       "SystemConfigResponse": {
         "properties": {
