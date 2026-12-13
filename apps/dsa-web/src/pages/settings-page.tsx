@@ -94,7 +94,9 @@ const SettingsPage: React.FC = () => {
   const activeItems = itemsByCategory[activeCategory] || [];
   const contextItems =
     activeCategory === 'agent' ? activeItems.filter((item) => item.key in contextSettings) : [];
-  const contextSwitch = contextItems.find((item) => item.key === 'AGENT_CONTEXT_COMPRESSION_ENABLED');
+  const contextSwitch = contextItems.find(
+    (item) => item.key === 'AGENT_CONTEXT_COMPRESSION_ENABLED',
+  );
   const contextAdvanced = contextItems.filter(
     (item) => item.key !== 'AGENT_CONTEXT_COMPRESSION_ENABLED',
   );
