@@ -2938,18 +2938,6 @@ wheels = [
 ]
 
 [[package]]
-name = "pytdx"
-version = "1.72"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "click" },
-    { name = "cryptography" },
-    { name = "pandas" },
-    { name = "six" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/26/64/588bd37a7f531f8e059ad5357126b2cfbc3e99ae82551aee3589196031d0/pytdx-1.72.tar.gz", hash = "sha256:91ccac0919cc28a9f8c4aee19d770fab06d38da9503148dfe78bdc200706afad", size = 80432, upload-time = "2019-08-26T06:36:20.166Z" }
-
-[[package]]
 name = "pytest"
 version = "9.2.0"
 source = { registry = "https://pypi.org/simple" }
@@ -3639,7 +3627,6 @@ requirements = [
     { name = "pyecharts" },
     { name = "pynacl" },
     { name = "pypinyin" },
-    { name = "pytdx" },
     { name = "pytest" },
     { name = "pytest-html" },
     { name = "pytest-playwright" },
@@ -3702,7 +3689,6 @@ requirements = [
     { name = "pygame", marker = "python_full_version < '3.14'" },
     { name = "pynacl", specifier = ">=1.6.2" },
     { name = "pypinyin", specifier = ">=0.55.0" },
-    { name = "pytdx", specifier = ">=1.72" },
     { name = "pytest" },
     { name = "pytest-html" },
     { name = "pytest-playwright", specifier = ">=0.10.0,<1.0.0" },

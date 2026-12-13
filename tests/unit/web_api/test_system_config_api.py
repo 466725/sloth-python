@@ -241,6 +241,41 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual(result["issues"][0]["code"], "removed_data_source_setting")
         self.assertIn(f"{key}=unused-test-key", self.env_path.read_text(encoding="utf-8"))
 
+    def test_retired_pytdx_settings_are_hidden_and_rejected(self) -> None:
+        retired = {
+            "PYTDX_HOST": "example.invalid",
+            "PYTDX_PORT": "7709",
+            "PYTDX_SERVERS": "example.invalid:7709",
+        }
+        self._rewrite_env(*(f"{key}={value}" for key, value in retired.items()), "LOG_LEVEL=INFO")
+        with patch.dict(os.environ, retired):
+            for include_schema in (True, False):
+                keys = {item["key"] for item in self.service.get_config(include_schema)["items"]}
+                self.assertTrue(set(retired).isdisjoint(keys))
+            schema_keys = {
+                field["key"]
+                for category in self.service.get_schema()["categories"]
+                for field in category["fields"]
+            }
+            self.assertTrue(set(retired).isdisjoint(schema_keys))
+            result = self.service.validate(
+                [{"key": key, "value": value} for key, value in retired.items()]
+            )
+            self.assertFalse(result["valid"])
+            self.assertEqual({issue["key"] for issue in result["issues"]}, set(retired))
+            self.assertTrue(
+                all(issue["code"] == "removed_data_source_setting" for issue in result["issues"])
+            )
+            current = self.service.get_config(include_schema=False)
+            self.service.update(
+                config_version=current["config_version"],
+                items=[{"key": "LOG_LEVEL", "value": "WARNING"}],
+                reload_now=False,
+            )
+        contents = self.env_path.read_text(encoding="utf-8")
+        for key, value in retired.items():
+            self.assertIn(f"{key}={value}", contents)
+
     def test_retired_catalog_setting_is_hidden_and_rejected(self) -> None:
         key = "STOCK_INDEX_REMOTE_UPDATE_ENABLED"
         self._rewrite_env(f"{key}=true")

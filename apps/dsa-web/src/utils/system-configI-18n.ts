@@ -55,9 +55,6 @@ const fieldTitleMap: Record<string, string> = {
   ENABLE_REALTIME_QUOTE: '启用实时行情',
   ENABLE_REALTIME_TECHNICAL_INDICATORS: '盘中实时技术面',
   ENABLE_CHIP_DISTRIBUTION: '启用筹码分布分析',
-  PYTDX_HOST: 'Pytdx 主机地址',
-  PYTDX_PORT: 'Pytdx 端口',
-  PYTDX_SERVERS: 'Pytdx 服务器列表',
   BIAS_THRESHOLD: 'BIAS 阈值',
   LITELLM_MODEL: '主模型',
   LLM_TEMPERATURE: '采样温度',
@@ -133,9 +130,6 @@ const fieldDescriptionMap: Record<string, string> = {
   ENABLE_REALTIME_TECHNICAL_INDICATORS:
     '盘中分析时用实时价计算 MA5/MA10/MA20 与多头排列（Issue #234）；关闭则用昨日收盘。',
   ENABLE_CHIP_DISTRIBUTION: '控制是否启用筹码分布分析；关闭后可减少外部请求和失败噪音。',
-  PYTDX_HOST: 'Pytdx 单节点主机地址，留空时按默认节点池选择。',
-  PYTDX_PORT: 'Pytdx 单节点端口，需与主机配置配套。',
-  PYTDX_SERVERS: 'Pytdx 自定义节点列表，支持 host:port 逗号分隔。',
   BIAS_THRESHOLD: 'BIAS 偏离阈值，超过后用于增强超买超卖提示。',
   LITELLM_MODEL:
     '主模型，格式 provider/model（如 gemini/gemini-2.5-flash）。留空时根据 API Key 自动推断。',

@@ -44,7 +44,6 @@ requirements = [
   # Data & Information Sources
   "akshare>=1.18.88",
   "efinance>=0.5.9",
-  "pytdx>=1.72",
   "baostock>=0.9.4",
   "yfinance>=1.8.0",
   "longbridge>=5.4.0",

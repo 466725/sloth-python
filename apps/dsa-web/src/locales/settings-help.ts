@@ -138,15 +138,6 @@ const settingsHelpZhCN: SettingsHelpMap = {
     impact: ['影响技术分析中追高风险、均线偏离和操作建议的提示强度。'],
     notes: ['阈值过低会增加风险提示噪声，过高可能弱化追高提醒。'],
   },
-  'settings.data_source.pytdx': {
-    title: 'Pytdx 通达信服务器',
-    summary: '配置通达信行情服务器地址，覆盖内置默认服务器。',
-    usage:
-      '可分别填写 PYTDX_HOST/PYTDX_PORT，也可使用 PYTDX_SERVERS 填写多个 ip:port；PYTDX_SERVERS 优先级更高。',
-    valueNotes: ['多个服务器使用英文逗号分隔，系统会按既有数据源逻辑尝试连接。'],
-    impact: ['影响使用 Pytdx 数据源时的行情连接目标和可用性。'],
-    notes: ['服务器不可达时应依赖数据源 fallback，不建议只配置单个不稳定地址。'],
-  },
   'settings.data_source.news_window': {
     title: '新闻时间窗口',
     summary: '控制纳入分析上下文的新闻时效范围。',
@@ -633,19 +624,6 @@ const settingsHelpEnUS: SettingsHelpMap = {
       'Affects technical-analysis warnings about chasing, MA deviation, and trading advice.',
     ],
     notes: ['Too low can add noisy warnings; too high can weaken chase-risk alerts.'],
-  },
-  'settings.data_source.pytdx': {
-    title: 'Pytdx Servers',
-    summary: 'Configures Tongdaxin quote servers and overrides built-in defaults.',
-    usage:
-      'Use PYTDX_HOST/PYTDX_PORT for a single server, or PYTDX_SERVERS for multiple ip:port entries. PYTDX_SERVERS takes priority.',
-    valueNotes: [
-      'Separate multiple servers with English commas; runtime data-source logic tries them as configured.',
-    ],
-    impact: ['Affects quote connectivity and availability when the Pytdx data source is used.'],
-    notes: [
-      'If a server is unreachable, rely on data-source fallback and avoid a single unstable endpoint.',
-    ],
   },
   'settings.data_source.news_window': {
     title: 'News Window',

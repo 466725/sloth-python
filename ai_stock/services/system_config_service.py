@@ -109,6 +109,9 @@ class SystemConfigService:
         "AGENT_EVENT_ALERT_RULES_JSON",
         "AGENT_EVENT_MONITOR_ENABLED",
         "TICKFLOW_API_KEY",
+        "PYTDX_HOST",
+        "PYTDX_PORT",
+        "PYTDX_SERVERS",
         "AGENT_SKILL_AUTOWEIGHT",
         "AGENT_STRATEGY_AUTOWEIGHT",
         "AIHUBMIX_KEY",
@@ -789,6 +792,16 @@ class SystemConfigService:
                         "key": key,
                         "code": "removed_data_source_setting",
                         "message": "TickFlow is no longer supported.",
+                        "severity": "error",
+                    }
+                )
+                continue
+            if key in {"PYTDX_HOST", "PYTDX_PORT", "PYTDX_SERVERS"}:
+                issues.append(
+                    {
+                        "key": key,
+                        "code": "removed_data_source_setting",
+                        "message": "Pytdx is no longer supported.",
                         "severity": "error",
                     }
                 )

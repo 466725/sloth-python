@@ -9,9 +9,6 @@ import {
 const requiredLocalizedKeys = [
   'ENABLE_REALTIME_QUOTE',
   'ENABLE_CHIP_DISTRIBUTION',
-  'PYTDX_HOST',
-  'PYTDX_PORT',
-  'PYTDX_SERVERS',
   'BIAS_THRESHOLD',
   'LLM_USAGE_HMAC_SECRET',
   'LLM_USAGE_HMAC_KEY_VERSION',
@@ -41,6 +38,16 @@ const requiredLocalizedKeys = [
 ] as const;
 
 describe('systemConfigI18n required key coverage', () => {
+  it('does not provide help or translations for removed Pytdx settings', () => {
+    for (const language of ['zh-CN', 'en']) {
+      expect(getSettingsHelpContent('settings.data_source.pytdx', undefined, language)).toBeNull();
+    }
+    for (const key of ['PYTDX_HOST', 'PYTDX_PORT', 'PYTDX_SERVERS']) {
+      expect(getFieldTitleZh(key, key)).toBe(key);
+      expect(getFieldDescriptionZh(key, 'fallback')).toBe('fallback');
+    }
+  });
+
   it('does not provide help or translations for retired CLI settings', () => {
     const removed = [
       ['system', 'ANALYSIS_DELAY'],
