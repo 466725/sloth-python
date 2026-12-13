@@ -20,7 +20,6 @@ Usage::
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import math
 import time
@@ -256,87 +255,6 @@ class EventMonitor:
             logger.debug("[EventMonitor] _check_price_change error: %s", exc)
         return None
 
-    # -----------------------------------------------------------------
-    # Persistence helpers
-    # -----------------------------------------------------------------
-
-    def to_dict_list(self) -> List[Dict[str, Any]]:
-        """Serialize all rules for persistence."""
-        results = []
-        for rule in self.rules:
-            entry: Dict[str, Any] = {
-                "stock_code": rule.stock_code,
-                "alert_type": rule.alert_type.value,
-                "description": rule.description,
-                "status": rule.status.value,
-                "created_at": rule.created_at,
-                "ttl_hours": rule.ttl_hours,
-            }
-            if isinstance(rule, PriceChangeAlert):
-                entry["direction"] = rule.direction
-                entry["change_pct"] = rule.change_pct
-            results.append(entry)
-        return results
-
-    @classmethod
-    def from_dict_list(cls, data: List[Dict[str, Any]]) -> "EventMonitor":
-        """Restore an EventMonitor from serialized data."""
-        monitor = cls()
-        for index, entry in enumerate(data, start=1):
-            try:
-                validate_event_alert_rule(entry)
-
-                alert_type = entry.get("alert_type", "custom")
-                stock_code = entry.get("stock_code", "")
-                if alert_type == AlertType.PRICE_CHANGE_PERCENT.value:
-                    rule = PriceChangeAlert(
-                        stock_code=stock_code,
-                        direction=entry.get("direction", "up").lower(),
-                        change_pct=float(entry["change_pct"]),
-                    )
-                else:
-                    raise ValueError(f"unsupported alert_type: {alert_type}")
-                rule.status = AlertStatus(entry.get("status", "active"))
-                raw_created = entry.get("created_at")
-                try:
-                    rule.created_at = float(raw_created) if raw_created is not None else time.time()
-                except TypeError, ValueError:
-                    rule.created_at = time.time()
-                rule.ttl_hours = float(entry.get("ttl_hours", 24.0))
-                monitor.add_alert(rule)
-            except Exception as exc:
-                logger.warning("[EventMonitor] Skip invalid rule #%d: %s", index, exc)
-        return monitor
-
-
-def parse_event_alert_rules(raw_rules: Any) -> List[Dict[str, Any]]:
-    """Parse event alert rules from config JSON or already-loaded objects."""
-    if raw_rules is None:
-        return []
-
-    parsed = raw_rules
-    if isinstance(raw_rules, str):
-        cleaned = raw_rules.strip()
-        if not cleaned:
-            return []
-        parsed = json.loads(cleaned)
-
-    if isinstance(parsed, dict):
-        parsed = parsed.get("rules", [])
-
-    if not isinstance(parsed, list):
-        raise ValueError("Event alert rules must be a JSON array")
-
-    invalid_indices = [idx for idx, entry in enumerate(parsed) if not isinstance(entry, dict)]
-    if invalid_indices:
-        raise ValueError(
-            "Event alert rules list must contain only objects; "
-            f"invalid entries at positions: {invalid_indices}"
-        )
-
-    return parsed
-
-
 def validate_event_alert_rule(rule: Dict[str, Any]) -> None:
     """Validate one serialized EventMonitor rule."""
     if not isinstance(rule, dict):
@@ -378,52 +296,3 @@ def validate_event_alert_rule(rule: Dict[str, Any]) -> None:
             raise ValueError(f"invalid change_pct: {rule.get('change_pct')}") from exc
         if not math.isfinite(change_pct) or change_pct <= 0:
             raise ValueError("change_pct must be finite and > 0")
-
-
-def build_event_monitor_from_config(config=None, notifier=None) -> Optional[EventMonitor]:
-    """Build an EventMonitor from runtime config and attach notification callbacks."""
-    if config is None:
-        from ai_stock.config import get_config
-
-        config = get_config()
-
-    if not getattr(config, "agent_event_monitor_enabled", False):
-        return None
-
-    raw_rules = getattr(config, "agent_event_alert_rules_json", "")
-    try:
-        rules = parse_event_alert_rules(raw_rules)
-    except Exception as exc:
-        logger.warning("[EventMonitor] Failed to parse configured alert rules: %s", exc)
-        return None
-
-    if not rules:
-        logger.info("[EventMonitor] Enabled but no alert rules configured")
-        return None
-
-    monitor = EventMonitor.from_dict_list(rules)
-    if not monitor.rules:
-        return None
-
-    from ai_stock.report.notification import NotificationBuilder, NotificationService
-
-    notification_service = notifier or NotificationService()
-
-    def _notify(triggered: TriggeredAlert) -> None:
-        title = f"Event Alert | {triggered.rule.stock_code}"
-        content = triggered.message or triggered.rule.description or "Alert triggered"
-        alert_text = NotificationBuilder.build_simple_alert(
-            title=title, content=content, alert_type="warning"
-        )
-        sent = notification_service.send(alert_text, route_type="alert")
-        if not sent:
-            logger.info("[EventMonitor] No notification channel available for alert: %s", title)
-
-    monitor.on_trigger(_notify)
-    logger.info("[EventMonitor] Loaded %d configured alert rule(s)", len(monitor.rules))
-    return monitor
-
-
-def run_event_monitor_once(monitor: EventMonitor) -> List[TriggeredAlert]:
-    """Run one synchronous monitor cycle."""
-    return asyncio.run(monitor.check_all())

@@ -1551,55 +1551,8 @@ class TestBaseAgentMessageAssembly(unittest.TestCase):
         self.assertIs(run_loop.call_args.kwargs["stock_scope"], ctx.meta["stock_scope"])
 
 
-# ============================================================
-# EventMonitor serialization
-# ============================================================
-
-
 class TestEventMonitor(unittest.TestCase):
-    """Test EventMonitor serialize/deserialize round-trip."""
-
-    def test_price_change_round_trip_preserves_parameters_and_status(self):
-        from ai_stock.agent.events import AlertStatus, EventMonitor, PriceChangeAlert
-
-        monitor = EventMonitor()
-        monitor.add_alert(PriceChangeAlert(stock_code="600519", direction="up", change_pct=3))
-        monitor.add_alert(PriceChangeAlert(stock_code="300750", direction="down", change_pct=3.5))
-        monitor.rules[1].status = AlertStatus.TRIGGERED
-        data = monitor.to_dict_list()
-        for entry in data:
-            self.assertEqual(entry["alert_type"], "price_change_percent")
-            self.assertEqual(
-                set(entry),
-                {
-                    "stock_code",
-                    "alert_type",
-                    "description",
-                    "status",
-                    "created_at",
-                    "ttl_hours",
-                    "direction",
-                    "change_pct",
-                },
-            )
-        restored = EventMonitor.from_dict_list(data)
-        self.assertEqual(len(restored.rules), 2)
-        self.assertEqual(restored.rules[0].direction, "up")
-        self.assertEqual(restored.rules[1].change_pct, 3.5)
-        self.assertEqual(restored.rules[1].status, AlertStatus.TRIGGERED)
-
-    def test_retired_rules_are_skipped_with_warnings(self):
-        from ai_stock.agent.events import EventMonitor
-
-        with self.assertLogs("ai_stock.agent.events", level="WARNING"):
-            monitor = EventMonitor.from_dict_list(
-                [
-                    {"stock_code": "600519", "alert_type": "price_cross", "price": 1800},
-                    {"stock_code": "300750", "alert_type": "price_change_percent", "change_pct": 3},
-                ]
-            )
-        self.assertEqual(len(monitor.rules), 1)
-        self.assertEqual(monitor.rules[0].stock_code, "300750")
+    """Test EventMonitor rule expiration."""
 
     def test_remove_expired(self):
         import time
@@ -1615,22 +1568,6 @@ class TestEventMonitor(unittest.TestCase):
         removed = monitor.remove_expired()
         self.assertEqual(removed, 1)
         self.assertEqual(len(monitor.rules), 0)
-
-    def test_from_dict_list_skips_price_change_without_change_pct(self):
-        from ai_stock.agent.events import EventMonitor
-
-        data = [
-            {
-                "stock_code": "300750",
-                "alert_type": "price_change_percent",
-                "direction": "up",
-            }
-        ]
-
-        monitor = EventMonitor.from_dict_list(data)
-
-        self.assertEqual(monitor.rules, [])
-
 
 class TestEventMonitorAsync(unittest.IsolatedAsyncioTestCase):
     """Test async EventMonitor checks offload blocking fetches."""
@@ -1714,109 +1651,6 @@ class TestEventMonitorAsync(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(len(triggered), 1)
         async_cb.assert_awaited_once()
-
-
-class TestEventMonitorConfigIntegration(unittest.TestCase):
-    """Test config-driven EventMonitor construction."""
-
-    def test_build_event_monitor_from_config(self):
-        from ai_stock.agent.events import build_event_monitor_from_config
-
-        config = SimpleNamespace(
-            agent_event_monitor_enabled=True,
-            agent_event_alert_rules_json='[{"stock_code":"600519","alert_type":"price_change_percent","direction":"up","change_pct":1800}]',
-        )
-
-        with patch("ai_stock.report.notification.NotificationService", return_value=MagicMock()):
-            monitor = build_event_monitor_from_config(config=config)
-
-        self.assertIsNotNone(monitor)
-        self.assertEqual(len(monitor.rules), 1)
-        self.assertEqual(monitor.rules[0].stock_code, "600519")
-
-    def test_configured_event_monitor_notification_uses_alert_route(self):
-        from ai_stock.agent.events import TriggeredAlert, build_event_monitor_from_config
-
-        config = SimpleNamespace(
-            agent_event_monitor_enabled=True,
-            agent_event_alert_rules_json='[{"stock_code":"600519","alert_type":"price_change_percent","direction":"up","change_pct":1800}]',
-        )
-        notifier = MagicMock()
-        notifier.send.return_value = True
-
-        monitor = build_event_monitor_from_config(config=config, notifier=notifier)
-
-        self.assertIsNotNone(monitor)
-        monitor._callbacks[0](TriggeredAlert(rule=monitor.rules[0], message="hit"))
-        notifier.send.assert_called_once()
-        self.assertIn("hit", notifier.send.call_args.args[0])
-        self.assertEqual(notifier.send.call_args.kwargs["route_type"], "alert")
-
-    def test_build_event_monitor_from_config_accepts_price_change_percent(self):
-        from ai_stock.agent.events import PriceChangeAlert, build_event_monitor_from_config
-
-        config = SimpleNamespace(
-            agent_event_monitor_enabled=True,
-            agent_event_alert_rules_json=(
-                '[{"stock_code":"300750","alert_type":"price_change_percent",'
-                '"direction":"down","change_pct":3.5}]'
-            ),
-        )
-
-        with patch("ai_stock.report.notification.NotificationService", return_value=MagicMock()):
-            monitor = build_event_monitor_from_config(config=config)
-
-        self.assertIsNotNone(monitor)
-        self.assertEqual(len(monitor.rules), 1)
-        self.assertIsInstance(monitor.rules[0], PriceChangeAlert)
-        self.assertEqual(monitor.rules[0].change_pct, 3.5)
-
-    def test_build_event_monitor_returns_none_on_invalid_json(self):
-        from ai_stock.agent.events import build_event_monitor_from_config
-
-        config = SimpleNamespace(
-            agent_event_monitor_enabled=True,
-            agent_event_alert_rules_json="[invalid",
-        )
-
-        monitor = build_event_monitor_from_config(config=config)
-        self.assertIsNone(monitor)
-
-    def test_build_event_monitor_skips_invalid_rule_entries(self):
-        from ai_stock.agent.events import build_event_monitor_from_config
-
-        config = SimpleNamespace(
-            agent_event_monitor_enabled=True,
-            agent_event_alert_rules_json=(
-                '[{"stock_code":"600519","alert_type":"price_change_percent","direction":"up","change_pct":1800},'
-                '{"stock_code":"000858","alert_type":"price_change_percent","status":"bad","direction":"up","change_pct":120}]'
-            ),
-        )
-
-        with patch("ai_stock.report.notification.NotificationService", return_value=MagicMock()):
-            monitor = build_event_monitor_from_config(config=config)
-
-        self.assertIsNotNone(monitor)
-        self.assertEqual(len(monitor.rules), 1)
-        self.assertEqual(monitor.rules[0].stock_code, "600519")
-
-    def test_build_event_monitor_skips_unsupported_rule_types(self):
-        from ai_stock.agent.events import build_event_monitor_from_config
-
-        config = SimpleNamespace(
-            agent_event_monitor_enabled=True,
-            agent_event_alert_rules_json=(
-                '[{"stock_code":"600519","alert_type":"sentiment_shift"},'
-                '{"stock_code":"000858","alert_type":"price_change_percent","direction":"up","change_pct":120}]'
-            ),
-        )
-
-        with patch("ai_stock.report.notification.NotificationService", return_value=MagicMock()):
-            monitor = build_event_monitor_from_config(config=config)
-
-        self.assertIsNotNone(monitor)
-        self.assertEqual(len(monitor.rules), 1)
-        self.assertEqual(monitor.rules[0].stock_code, "000858")
 
 
 # ============================================================

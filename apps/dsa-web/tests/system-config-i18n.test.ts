@@ -40,7 +40,6 @@ const requiredLocalizedKeys = [
   'AGENT_DEEP_RESEARCH_TIMEOUT',
   'AGENT_EVENT_MONITOR_ENABLED',
   'AGENT_EVENT_MONITOR_INTERVAL_MINUTES',
-  'AGENT_EVENT_ALERT_RULES_JSON',
 ] as const;
 
 describe('systemConfigI18n required key coverage', () => {
@@ -55,6 +54,7 @@ describe('systemConfigI18n required key coverage', () => {
       ['report', 'SINGLE_STOCK_NOTIFY'],
       ['notification', 'REPORT_TYPE'],
       ['system', 'schedule'],
+      ['agent', 'EVENT_ALERT_RULES_JSON'],
     ];
     for (const [category, key] of removed) {
       for (const language of ['zh-CN', 'en']) {
@@ -62,8 +62,9 @@ describe('systemConfigI18n required key coverage', () => {
           getSettingsHelpContent(`settings.${category}.${key}`, undefined, language),
         ).toBeNull();
       }
-      expect(getFieldTitleZh(key, key)).toBe(key);
-      expect(getFieldDescriptionZh(key, 'fallback')).toBe('fallback');
+      const fieldKey = key === 'EVENT_ALERT_RULES_JSON' ? `AGENT_${key}` : key;
+      expect(getFieldTitleZh(fieldKey, fieldKey)).toBe(fieldKey);
+      expect(getFieldDescriptionZh(fieldKey, 'fallback')).toBe('fallback');
     }
   });
 

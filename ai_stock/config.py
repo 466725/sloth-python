@@ -597,7 +597,6 @@ class Config:
     agent_event_monitor_interval_minutes: int = (
         5  # Polling interval for event monitor background checks
     )
-    agent_event_alert_rules_json: str = ""  # JSON array of serialized EventMonitor rules
 
     # === 邮件通知配置 ===
     # 邮件配置（只需邮箱和授权码，SMTP 自动识别）
@@ -800,6 +799,11 @@ class Config:
 
         # 确保环境变量已加载
         setup_env()
+        if os.getenv("AGENT_EVENT_ALERT_RULES_JSON", "").strip():
+            logger.warning(
+                "AGENT_EVENT_ALERT_RULES_JSON is no longer supported; recreate its rules "
+                "in the Web alert center"
+            )
         retired_keys = sorted(
             key for key, value in os.environ.items() if value and is_retired_notification_key(key)
         )
@@ -981,7 +985,6 @@ class Config:
                 field_name="AGENT_EVENT_MONITOR_INTERVAL_MINUTES",
                 minimum=1,
             ),
-            agent_event_alert_rules_json=os.getenv("AGENT_EVENT_ALERT_RULES_JSON", ""),
             email_sender=os.getenv("EMAIL_SENDER"),
             email_sender_name=os.getenv("EMAIL_SENDER_NAME", "sloth-python股票分析助手"),
             email_password=os.getenv("EMAIL_PASSWORD"),

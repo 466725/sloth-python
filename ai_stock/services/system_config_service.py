@@ -106,6 +106,7 @@ class SystemConfigService:
         "DEBUG",
         "SAVE_CONTEXT_SNAPSHOT",
         "AGENT_MEMORY_ENABLED",
+        "AGENT_EVENT_ALERT_RULES_JSON",
         "AGENT_SKILL_AUTOWEIGHT",
         "AGENT_STRATEGY_AUTOWEIGHT",
         "AIHUBMIX_KEY",
@@ -800,6 +801,16 @@ class SystemConfigService:
                     }
                 )
                 continue
+            if key == "AGENT_EVENT_ALERT_RULES_JSON":
+                issues.append(
+                    {
+                        "key": key,
+                        "code": "removed_agent_setting",
+                        "message": "JSON alert rules are no longer supported. Use the alert center.",
+                        "severity": "error",
+                    }
+                )
+                continue
             if is_retired_notification_key(key):
                 issues.append(
                     {
@@ -944,7 +955,7 @@ class SystemConfigService:
 
         elif data_type == "json":
             try:
-                parsed = json.loads(value)
+                json.loads(value)
             except json.JSONDecodeError:
                 issues.append(
                     {
@@ -956,29 +967,6 @@ class SystemConfigService:
                         "actual": value[:120],
                     }
                 )
-            else:
-                if key == "AGENT_EVENT_ALERT_RULES_JSON":
-                    try:
-                        from ai_stock.agent.events import (
-                            parse_event_alert_rules,
-                            validate_event_alert_rule,
-                        )
-
-                        rule_index = 0
-                        for rule_index, rule in enumerate(parse_event_alert_rules(parsed), start=1):
-                            validate_event_alert_rule(rule)
-                    except ValueError as exc:
-                        issues.append(
-                            {
-                                "key": key,
-                                "code": "invalid_event_rule",
-                                "message": f"Rule validation failed: {exc}",
-                                "severity": "error",
-                                "expected": "supported EventMonitor rule fields and enum values",
-                                "actual": f"rule #{rule_index or 1}",
-                            }
-                        )
-
         elif validation.get("pattern"):
             pattern = validation["pattern"]
             if not re.match(pattern, value.strip()):

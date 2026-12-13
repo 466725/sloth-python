@@ -239,6 +239,28 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertEqual(result["issues"][0]["code"], "removed_data_source_setting")
 
+    def test_removed_json_alert_setting_is_hidden_and_rejected(self) -> None:
+        key = "AGENT_EVENT_ALERT_RULES_JSON"
+        self._rewrite_env(f"{key}=[{{}}]", "LOG_LEVEL=INFO")
+        for include_schema in (True, False):
+            keys = {item["key"] for item in self.service.get_config(include_schema)["items"]}
+            self.assertNotIn(key, keys)
+        schema_keys = {
+            field["key"]
+            for category in self.service.get_schema()["categories"]
+            for field in category["fields"]
+        }
+        self.assertNotIn(key, schema_keys)
+        result = self.service.validate([{"key": key, "value": "[]"}])
+        self.assertFalse(result["valid"])
+        self.assertEqual(result["issues"][0]["code"], "removed_agent_setting")
+        self.service.update(
+            config_version=self.service.get_config()["config_version"],
+            items=[{"key": "LOG_LEVEL", "value": "DEBUG"}],
+            reload_now=False,
+        )
+        self.assertEqual(self.manager.read_config_map()[key], "[{}]")
+
     def test_port_update_warns_when_startup_api_port_takes_precedence(self) -> None:
         self._rewrite_env("API_PORT=18000")
         current = self.service.get_config(include_schema=False)

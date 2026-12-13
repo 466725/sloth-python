@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Background worker for persisted and legacy alert rules."""
+"""Background worker for persisted alert-center rules."""
 
 from __future__ import annotations
 
@@ -12,12 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Tuple
 
-from ai_stock.agent.events import (
-    EventMonitor,
-    PriceChangeAlert,
-    parse_event_alert_rules,
-    validate_event_alert_rule,
-)
+from ai_stock.agent.events import EventMonitor
 from ai_stock.analysis_context_pack_overview import (
     ANALYSIS_CONTEXT_PACK_OVERVIEW_KEY,
     extract_analysis_context_pack_overview,
@@ -52,7 +47,6 @@ WRITABLE_TRIGGER_STATUSES = frozenset({"triggered", "skipped", "degraded", "fail
 class RuntimeAlertRule:
     key: str
     rule: Any
-    source: str
     severity: Optional[str] = None
     cooldown_policy: Optional[Dict[str, Any]] = None
     effective_target: Optional[str] = None
@@ -131,7 +125,7 @@ class AlertWorker:
             return stats
 
         self._prune_fingerprints()
-        runtime_rules = self._load_runtime_rules(config)
+        runtime_rules = self._load_runtime_rules()
         stats["loaded"] = len(runtime_rules)
         if not runtime_rules:
             logger.info("[AlertWorker] No active alert rules loaded")
@@ -174,38 +168,28 @@ class AlertWorker:
 
             if record_status == "triggered":
                 stats["triggered"] += 1
-                if runtime_rule.source == "db":
-                    cooldown_decision = self._check_db_cooldown(runtime_rule, trigger_id)
-                    if cooldown_decision.suppressed:
-                        stats["cooldown_suppressed"] += 1
-                        stats["notification_attempts"] += 1
-                        continue
-                    dispatch = self._send_notification_safely(runtime_rule, result)
-                    stats["notification_attempts"] += self._record_notification_attempts_safely(
-                        trigger_id, dispatch
-                    )
-                    if self._dispatch_has_real_channel_success(dispatch):
-                        self._upsert_db_cooldown_safely(runtime_rule, result)
-                        if cooldown_decision.fallback_key:
-                            self._mark_notified(
-                                cooldown_decision.fallback_key,
-                                ttl_seconds=cooldown_decision.fallback_ttl_seconds,
-                            )
-                        stats["notified"] += 1
-                elif self._should_notify(runtime_rule.key):
-                    dispatch = self._send_notification_safely(runtime_rule, result)
-                    stats["notification_attempts"] += self._record_notification_attempts_safely(
-                        trigger_id, dispatch
-                    )
-                    if bool(dispatch.success):
-                        self._mark_notified(runtime_rule.key)
-                        stats["notified"] += 1
+                cooldown_decision = self._check_db_cooldown(runtime_rule, trigger_id)
+                if cooldown_decision.suppressed:
+                    stats["cooldown_suppressed"] += 1
+                    stats["notification_attempts"] += 1
+                    continue
+                dispatch = self._send_notification_safely(runtime_rule, result)
+                stats["notification_attempts"] += self._record_notification_attempts_safely(
+                    trigger_id, dispatch
+                )
+                if self._dispatch_has_real_channel_success(dispatch):
+                    self._upsert_db_cooldown_safely(runtime_rule, result)
+                    if cooldown_decision.fallback_key:
+                        self._mark_notified(
+                            cooldown_decision.fallback_key,
+                            ttl_seconds=cooldown_decision.fallback_ttl_seconds,
+                        )
+                    stats["notified"] += 1
 
         return stats
 
-    def _load_runtime_rules(self, config: Any) -> List[RuntimeAlertRule]:
+    def _load_runtime_rules(self) -> List[RuntimeAlertRule]:
         runtime_rules: List[RuntimeAlertRule] = []
-        seen_keys = set()
 
         for row in self.service.repo.list_enabled_rules(limit=ALERT_WORKER_RULE_LIMIT):
             try:
@@ -223,14 +207,12 @@ class AlertWorker:
                     RuntimeAlertRule(
                         key=payload.key,
                         rule=payload.rule,
-                        source="db",
                         severity=row.severity,
                         cooldown_policy=cooldown_policy,
                         effective_target=payload.effective_target,
                         display_target=payload.display_target,
                     )
                 )
-                seen_keys.add(payload.key)
             except Exception as exc:
                 logger.warning(
                     "[AlertWorker] Skip invalid persisted alert rule %s: %s",
@@ -238,52 +220,7 @@ class AlertWorker:
                     exc,
                 )
 
-        for key, rule in self._load_legacy_rules(config):
-            if key in seen_keys:
-                logger.info("[AlertWorker] Skip duplicate legacy alert rule: %s", key)
-                continue
-            runtime_rules.append(RuntimeAlertRule(key=key, rule=rule, source="legacy_env"))
-            seen_keys.add(key)
-
         return runtime_rules
-
-    def _load_legacy_rules(self, config: Any) -> List[Tuple[str, Any]]:
-        raw_rules = getattr(config, "agent_event_alert_rules_json", "")
-        try:
-            parsed_rules = parse_event_alert_rules(raw_rules)
-        except Exception as exc:
-            logger.warning("[AlertWorker] Failed to parse legacy alert rules: %s", exc)
-            return []
-
-        legacy_rules: List[Tuple[str, Any]] = []
-        for index, entry in enumerate(parsed_rules, start=1):
-            try:
-                validate_event_alert_rule(entry)
-                stock_code = str(entry.get("stock_code") or "").strip()
-                alert_type = str(entry.get("alert_type") or "").strip().lower()
-                parameters = self.service._normalize_parameters(alert_type, entry)
-                key = self._semantic_key("single_symbol", stock_code, alert_type, parameters)
-                metadata = {"source": "legacy_env", "legacy_rule_index": index}
-                if alert_type == "price_change_percent":
-                    rule = PriceChangeAlert(
-                        stock_code=stock_code,
-                        direction=str(parameters["direction"]),
-                        change_pct=float(parameters["change_pct"]),
-                        metadata=metadata,
-                    )
-                else:
-                    raise ValueError(f"unsupported alert_type: {alert_type}")
-                legacy_rules.append((key, rule))
-            except Exception as exc:
-                logger.warning("[AlertWorker] Skip invalid legacy alert rule #%d: %s", index, exc)
-        return legacy_rules
-
-    @staticmethod
-    def _semantic_key(
-        target_scope: str, target: str, alert_type: str, parameters: Dict[str, Any]
-    ) -> str:
-        canonical_params = json.dumps(parameters or {}, ensure_ascii=False, sort_keys=True)
-        return f"{target_scope}:{target}:{alert_type}:{canonical_params}"
 
     def _record_trigger(
         self, runtime_rule: RuntimeAlertRule, result: Dict[str, Any], status: str
@@ -304,7 +241,7 @@ class AlertWorker:
             "status": status,
             "diagnostics": self._diagnostics_for_status(status, result, runtime_rule),
         }
-        if self._should_deduplicate_trigger(runtime_rule, fields):
+        if self._should_deduplicate_trigger(fields):
             row, created = self.service.repo.create_trigger_if_absent(fields)
         else:
             row = self.service.repo.create_trigger(fields)
@@ -329,10 +266,9 @@ class AlertWorker:
             return TriggerWriteResult()
 
     @staticmethod
-    def _should_deduplicate_trigger(runtime_rule: RuntimeAlertRule, fields: Dict[str, Any]) -> bool:
+    def _should_deduplicate_trigger(fields: Dict[str, Any]) -> bool:
         return (
-            runtime_rule.source == "db"
-            and fields.get("status") == "triggered"
+            fields.get("status") == "triggered"
             and fields.get("rule_id") is not None
             and fields.get("data_timestamp") is not None
         )

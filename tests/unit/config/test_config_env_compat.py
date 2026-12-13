@@ -15,6 +15,16 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         Config.reset_instance()
 
     @patch("ai_stock.config.setup_env")
+    def test_removed_json_alert_rules_warn_and_are_not_loaded(self, _mock_setup_env):
+        with (
+            patch.dict(os.environ, {"AGENT_EVENT_ALERT_RULES_JSON": "[{}]"}, clear=True),
+            self.assertLogs("ai_stock.config", level="WARNING") as logs,
+        ):
+            config = Config._load_from_env()
+        self.assertFalse(hasattr(config, "agent_event_alert_rules_json"))
+        self.assertTrue(any("no longer supported" in message for message in logs.output))
+
+    @patch("ai_stock.config.setup_env")
     def test_context_compression_defaults_and_overrides(self, _mock_setup_env):
         cases = [
             ({}, True, "balanced", 5),

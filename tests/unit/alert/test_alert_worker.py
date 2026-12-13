@@ -25,6 +25,50 @@ from ai_stock.storage import DatabaseManager
 from ai_stock_api.app import app_lifespan, create_app
 
 
+def test_worker_ignores_removed_json_rules_and_notifies_for_database_rule() -> None:
+    service = MagicMock()
+    row = SimpleNamespace(cooldown_policy=None, severity="warning")
+    rule = SimpleNamespace(stock_code="AAPL", description="Price change")
+    service.repo.list_enabled_rules.return_value = [row]
+    service.build_runtime_payload.return_value = SimpleNamespace(
+        key="db-rule", rule=rule, effective_target="AAPL", display_target="AAPL"
+    )
+    service._load_json.return_value = None
+    service._runtime_rule_id.return_value = 1
+    service._sanitize_text.side_effect = lambda value: value
+    service._evaluate_rule = AsyncMock(
+        return_value={"rule_id": 1, "record_status": "triggered", "reason": "Price change"}
+    )
+    service.repo.create_trigger.return_value = SimpleNamespace(id=10)
+    service.repo.get_active_cooldown.return_value = None
+    notifier = MagicMock()
+    notifier.send_with_results.return_value = NotificationDispatchResult(
+        dispatched=True,
+        success=True,
+        status="sent",
+        channel_results=[ChannelAttemptResult(channel="email", success=True)],
+    )
+    config = SimpleNamespace(
+        agent_event_monitor_enabled=True,
+        agent_event_alert_rules_json='[{"stock_code":"MSFT","alert_type":"price_change_percent","change_pct":3}]',
+    )
+    worker = AlertWorker(config_provider=lambda: config, service=service, notifier=notifier)
+    with (
+        patch.object(worker, "_attach_decision_signal_summary_safely"),
+        patch.object(worker, "_build_analysis_visibility", return_value={}),
+    ):
+        stats = worker.run_once()
+
+    assert stats["loaded"] == 1
+    assert stats["triggered"] == 1
+    assert stats["notification_attempts"] == 1
+    assert stats["notified"] == 1
+    service._evaluate_rule.assert_awaited_once()
+    notifier.send_with_results.assert_called_once()
+    assert notifier.send_with_results.call_args.kwargs["route_type"] == "alert"
+    assert service.repo.record_notification_attempt.call_args.args[0]["channel"] == "email"
+
+
 @pytest.mark.usefixtures("mysql_unittest")
 class AlertWorkerTestCase(unittest.TestCase):
     def setUp(self) -> None:
@@ -53,11 +97,10 @@ class AlertWorkerTestCase(unittest.TestCase):
         os.environ.pop("ENV_FILE", None)
         self.temp_dir.cleanup()
 
-    def _config(self, raw_rules: str = "") -> SimpleNamespace:
+    def _config(self) -> SimpleNamespace:
         return SimpleNamespace(
             agent_event_monitor_enabled=True,
             agent_event_monitor_interval_minutes=5,
-            agent_event_alert_rules_json=raw_rules,
         )
 
     def _create_rule(self, **overrides) -> dict:
@@ -404,93 +447,6 @@ class AlertWorkerTestCase(unittest.TestCase):
             with self.subTest(case["name"]):
                 with self.assertRaisesRegex(ValueError, "requires triggered status"):
                     self.service.repo.create_trigger_if_absent(case["fields"])
-
-    def test_legacy_rules_coexist_with_db_rules_and_db_rule_wins_duplicate_key(self) -> None:
-        self._create_rule(target="600519")
-        legacy_rules = (
-            '[{"stock_code":"600519","alert_type":"price_change_percent","direction":"up","change_pct":1800},'
-            '{"stock_code":"300750","alert_type":"price_change_percent","direction":"down","change_pct":3.5}]'
-        )
-
-        async def _quote(_monitor, stock_code):
-            if stock_code == "300750":
-                return {"pct_chg": "-3.75%"}
-            return SimpleNamespace(change_pct=1810.0)
-
-        worker = AlertWorker(
-            config_provider=lambda: self._config(legacy_rules),
-            service=self.service,
-            notifier=self._notifier(),
-        )
-        with patch("ai_stock.agent.events.EventMonitor._get_realtime_quote", new=_quote):
-            stats = worker.run_once()
-
-        self.assertEqual(stats["loaded"], 2)
-        self.assertEqual(stats["triggered"], 2)
-        targets = {item["target"] for item in self._triggers()}
-        self.assertEqual(targets, {"600519", "300750"})
-
-    def test_legacy_rules_keep_existing_duplicate_trigger_history(self) -> None:
-        legacy_rules = '[{"stock_code":"600519","alert_type":"price_change_percent","direction":"up","change_pct":1800}]'
-        notifier = self._notifier()
-
-        async def _quote(_monitor, _stock_code):
-            return SimpleNamespace(change_pct=1810.0)
-
-        worker = AlertWorker(
-            config_provider=lambda: self._config(legacy_rules),
-            service=self.service,
-            notifier=notifier,
-        )
-        with patch("ai_stock.agent.events.EventMonitor._get_realtime_quote", new=_quote):
-            first = worker.run_once()
-            second = worker.run_once()
-
-        self.assertEqual(first["triggered"], 1)
-        self.assertEqual(first["recorded"], 1)
-        self.assertEqual(second["triggered"], 1)
-        self.assertEqual(second["recorded"], 1)
-        triggers = self._triggers(status="triggered")
-        self.assertEqual(len(triggers), 2)
-        self.assertTrue(all(item["rule_id"] is None for item in triggers))
-        self.assertTrue(all(item["data_timestamp"] is None for item in triggers))
-        notifier.send_with_results.assert_called_once()
-
-    def test_legacy_json_parse_failure_does_not_crash_or_block_persisted_rules(self) -> None:
-        before = self.env_path.read_text(encoding="utf-8")
-        self._create_rule(target="600519")
-        notifier = self._notifier()
-        worker = AlertWorker(
-            config_provider=lambda: self._config("[invalid"),
-            service=self.service,
-            notifier=notifier,
-        )
-
-        with patch(
-            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
-            new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
-        ):
-            stats = worker.run_once()
-
-        self.assertEqual(stats["loaded"], 1)
-        self.assertEqual(stats["triggered"], 1)
-        self.assertEqual(len(self._triggers()), 1)
-        self.assertEqual(self.env_path.read_text(encoding="utf-8"), before)
-
-    def test_all_invalid_legacy_rules_do_not_crash(self) -> None:
-        invalid_rules = (
-            '[{"stock_code":"600519","alert_type":"price_change_percent","direction":"sideways","change_pct":1800},'
-            '{"stock_code":"300750","alert_type":"price_change_percent","direction":"down","change_pct":0}]'
-        )
-        worker = AlertWorker(
-            config_provider=lambda: self._config(invalid_rules), service=self.service
-        )
-
-        stats = worker.run_once()
-
-        self.assertEqual(stats["loaded"], 0)
-        self.assertEqual(stats["evaluated"], 0)
-        self.assertEqual(self._triggers(), [])
 
     def test_empty_sources_are_a_noop(self) -> None:
         worker = AlertWorker(config_provider=lambda: self._config(), service=self.service)
@@ -890,31 +846,6 @@ class AlertWorkerTestCase(unittest.TestCase):
         self.assertEqual(notifier.send_with_results.call_count, 2)
         self.assertEqual(len(self._triggers(status="triggered")), 2)
         self.assertEqual(self._notifications(channel="__cooldown__"), [])
-
-    def test_legacy_rule_still_uses_fingerprint_suppression(self) -> None:
-        raw_rules = '[{"stock_code":"600519","alert_type":"price_change_percent","direction":"up","change_pct":1800}]'
-        notifier = self._notifier()
-        now = {"value": 1000.0}
-
-        worker = AlertWorker(
-            config_provider=lambda: self._config(raw_rules),
-            service=self.service,
-            notifier=notifier,
-            now_provider=lambda: now["value"],
-            fingerprint_ttl_seconds=60,
-        )
-        with patch(
-            "ai_stock.agent.events.EventMonitor._get_realtime_quote",
-            new=AsyncMock(return_value=SimpleNamespace(change_pct=1810.0)),
-        ):
-            worker.run_once()
-            now["value"] += 10
-            worker.run_once()
-            now["value"] += 61
-            worker.run_once()
-
-        self.assertEqual(notifier.send_with_results.call_count, 2)
-        self.assertEqual(len(self._triggers(status="triggered")), 3)
 
     def test_failed_db_notification_attempts_do_not_start_cooldown_window(self) -> None:
         self._create_rule(target="600519")

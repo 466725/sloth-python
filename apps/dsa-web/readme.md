@@ -374,12 +374,11 @@ Monitoring is enabled by default; these settings control it and its polling inte
 ```dotenv
 AGENT_EVENT_MONITOR_ENABLED=true
 AGENT_EVENT_MONITOR_INTERVAL_MINUTES=5
-AGENT_EVENT_ALERT_RULES_JSON=
 ```
 
 The worker runs immediately when the backend starts, then polls at the configured
-interval (default: five minutes). It loads enabled rules from the database and
-legacy rules from `AGENT_EVENT_ALERT_RULES_JSON`. Rules created or changed through
+interval (default: five minutes). It loads enabled rules from the database.
+Rules created or changed through
 the Web app or API are picked up on a subsequent poll without restarting.
 Event Monitor and interval changes saved in Web Settings apply to that backend
 within approximately five seconds, without a restart. Setting
@@ -409,22 +408,11 @@ Database rules use a 24-hour cooldown by default. Set
 cooldown. A new database cooldown starts only after a real notification channel
 succeeds. Failed delivery, no available channel, or gateway suppression does not
 start a new cooldown. Cooldown-suppressed alerts are still recorded as notification
-attempts. Legacy JSON rules use a 24-hour in-process duplicate-suppression
-fingerprint; this state is not persisted across application restarts.
+attempts.
 
-### Legacy JSON rules
-
-`AGENT_EVENT_ALERT_RULES_JSON` accepts a JSON array of single-symbol percentage
-change rules:
-
-```dotenv
-AGENT_EVENT_ALERT_RULES_JSON=[{"stock_code":"600519","alert_type":"price_change_percent","direction":"up","change_pct":3}]
-```
-
-The runtime skips invalid legacy entries and logs a warning while continuing with
-valid rules. If a database rule and a legacy rule have the same target, type, and
-parameters, the database rule takes precedence. Existing environment files are
-not rewritten automatically.
+The retired `AGENT_EVENT_ALERT_RULES_JSON` setting is no longer evaluated.
+Recreate any rules that existed only in that setting in the Web alert center.
+Existing environment files and alert history are not rewritten.
 
 ### API and stored records
 

@@ -2000,35 +2000,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         ],
         "warning_codes": [],
     },
-    "AGENT_EVENT_ALERT_RULES_JSON": {
-        "title": "Event Alert Rules",
-        "description": (
-            "JSON array of Event Monitor rules loaded by the Web backend. "
-            "Only price_change_percent rules are supported. "
-            "Watchlist price change rules are available through the Alert API/Web center."
-        ),
-        "category": "agent",
-        "data_type": "json",
-        "ui_control": "textarea",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "",
-        "options": [],
-        "validation": {},
-        "display_order": 71,
-        "help_key": "settings.agent.EVENT_ALERT_RULES_JSON",
-        "examples": [
-            'AGENT_EVENT_ALERT_RULES_JSON=[{"alert_type":"price_change_percent","stock_code":"600519","direction":"up","change_pct":3}]',
-        ],
-        "docs": [
-            {
-                "label": "告警中心文档",
-                "href": "https://github.com/466725/sloth-python/blob/main/apps/dsa-web/readme.md#alert-center",
-            },
-        ],
-        "warning_codes": ["legacy_json_only_basic_rules"],
-    },
 }
 
 _DOC_FULL_GUIDE_ENV = [

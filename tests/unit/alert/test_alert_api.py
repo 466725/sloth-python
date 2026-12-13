@@ -52,7 +52,6 @@ class AlertApiTestCase(unittest.TestCase):
                 [
                     "STOCK_LIST=600519",
                     "GEMINI_API_KEY=test",
-                    'AGENT_EVENT_ALERT_RULES_JSON=[{"stock_code":"000001","alert_type":"price_change_percent","direction":"up","change_pct":10}]',
                     f"DATABASE_URL={self.mysql_db_url}",
                 ]
             )
@@ -715,13 +714,6 @@ class AlertApiTestCase(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json()["status"], "not_triggered")
         self.assertFalse(resp.json()["triggered"])
-
-    def test_legacy_json_config_is_not_rewritten(self) -> None:
-        before = self.env_path.read_text(encoding="utf-8")
-        self._create_rule()
-        after = self.env_path.read_text(encoding="utf-8")
-        self.assertEqual(before, after)
-        self.assertIn("AGENT_EVENT_ALERT_RULES_JSON", after)
 
     def test_trigger_and_notification_queries_are_paginated_and_sanitized(self) -> None:
         rule = self._create_rule()

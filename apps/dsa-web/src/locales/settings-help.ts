@@ -389,18 +389,6 @@ const settingsHelpZhCN: SettingsHelpMap = {
     impact: ['影响后台告警检测频率和通知推送时机。'],
     notes: ['需要配合告警规则使用。'],
   },
-  'settings.agent.EVENT_ALERT_RULES_JSON': {
-    title: '事件告警规则（Legacy JSON）',
-    summary: '通过 JSON 数组配置涨跌幅告警规则。',
-    usage:
-      'JSON 数组格式，每条规则包含 alert_type、stock_code、direction 和 change_pct。仅支持 price_change_percent，方向为 up 或 down，百分比阈值必须大于 0。',
-    valueNotes: [
-      '涨跌幅告警规则需通过 Alert API 或 Web 告警中心管理，不在此 JSON 中配置。',
-      '规则在 Web 服务运行时由事件监控定期评估。',
-    ],
-    impact: ['影响后台告警检测和通知推送。'],
-    notes: ['该字段为 Legacy 配置方式，告警规则请使用告警中心。'],
-  },
   'settings.backtest.eval_params': {
     title: '回测评估参数',
     summary: '控制回测评估窗口、最小记录年龄和中性回报带的参数组。',
@@ -930,18 +918,6 @@ const settingsHelpEnUS: SettingsHelpMap = {
     ],
     impact: ['Affects background alert detection frequency and notification timing.'],
     notes: ['Must be used with alert rules.'],
-  },
-  'settings.agent.EVENT_ALERT_RULES_JSON': {
-    title: 'Event Alert Rules (Legacy JSON)',
-    summary: 'Configures price change alert rules via a JSON array.',
-    usage:
-      'Each JSON rule has alert_type, stock_code, direction, and change_pct. Only price_change_percent is supported, with up or down direction and a positive percentage threshold.',
-    valueNotes: [
-      'Price change alert rules are managed through the Alert API or Web alert center, not this JSON.',
-      'Rules are evaluated periodically while the Web backend is running.',
-    ],
-    impact: ['Affects background alert detection and notification delivery.'],
-    notes: ['This is a legacy configuration method. Use the alert center to manage rules.'],
   },
   'settings.backtest.eval_params': {
     title: 'Backtest Evaluation Parameters',

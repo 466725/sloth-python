@@ -110,7 +110,6 @@ const fieldTitleMap: Record<string, string> = {
   AGENT_DEEP_RESEARCH_TIMEOUT: 'Deep Research 超时（秒）',
   AGENT_EVENT_MONITOR_ENABLED: '启用事件监控',
   AGENT_EVENT_MONITOR_INTERVAL_MINUTES: '事件监控间隔（分钟）',
-  AGENT_EVENT_ALERT_RULES_JSON: '事件告警规则（JSON）',
   AGENT_CONTEXT_COMPRESSION_ENABLED: '上下文压缩',
   AGENT_CONTEXT_COMPRESSION_PROFILE: '上下文压缩策略',
   AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS: '压缩触发阈值（tokens）',
@@ -204,7 +203,6 @@ const fieldDescriptionMap: Record<string, string> = {
   AGENT_DEEP_RESEARCH_TIMEOUT: 'Deep Research 超时秒数，超过后自动结束深度调研。',
   AGENT_EVENT_MONITOR_ENABLED: '启用 Agent 事件监控与告警能力。',
   AGENT_EVENT_MONITOR_INTERVAL_MINUTES: '事件监控轮询间隔（分钟）。',
-  AGENT_EVENT_ALERT_RULES_JSON: '事件告警规则 JSON 配置；用于定义触发条件与阈值。',
   AGENT_CONTEXT_COMPRESSION_ENABLED:
     '对话较长时自动摘要较早的问股消息；最近的消息保持原文。默认开启。',
   AGENT_CONTEXT_COMPRESSION_PROFILE:
