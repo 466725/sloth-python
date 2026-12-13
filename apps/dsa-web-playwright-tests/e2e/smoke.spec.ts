@@ -24,8 +24,12 @@ test.describe('web smoke', () => {
 
     await expect(page.getByRole('checkbox', { name: /Agent analysis and Ask/ })).toBeVisible();
     await expect(page.getByText(/Strategies can also activate Agent analysis/)).toBeVisible();
-    await expect(page.getByText(/If never explicitly set, Ask may still be available/)).toBeVisible();
-    await page.getByRole('button', { name: 'View Agent analysis and Ask configuration help' }).click();
+    await expect(
+      page.getByText(/If never explicitly set, Ask may still be available/),
+    ).toBeVisible();
+    await page
+      .getByRole('button', { name: 'View Agent analysis and Ask configuration help' })
+      .click();
     await expect(page.getByText(/configuring specific Agent Strategies/)).toBeVisible();
     await expect(page.getByText(/Explicitly setting this off blocks Ask/)).toBeVisible();
   });
