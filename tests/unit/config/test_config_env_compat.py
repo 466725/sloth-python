@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Tests for backward-compatible config env aliases and TickFlow loading."""
+"""Tests for backward-compatible config env aliases."""
 
 import os
 import tempfile
@@ -163,31 +163,18 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
                 )
 
     @patch("ai_stock.config.setup_env")
-    def test_load_from_env_reads_tickflow_api_key(self, _mock_setup_env):
+    def test_removed_tickflow_key_is_ignored(self, _mock_setup_env):
         with patch.dict(
             os.environ,
             {
                 "STOCK_LIST": "600519",
-                "TICKFLOW_API_KEY": "tf-secret",
+                "TICKFLOW_API_KEY": "unused-test-key",
             },
             clear=True,
         ):
             config = Config._load_from_env()
 
-        self.assertEqual(config.tickflow_api_key, "tf-secret")
-
-    @patch("ai_stock.config.setup_env")
-    def test_load_from_env_keeps_default_behavior_without_tickflow_api_key(self, _mock_setup_env):
-        with patch.dict(
-            os.environ,
-            {
-                "STOCK_LIST": "600519",
-            },
-            clear=True,
-        ):
-            config = Config._load_from_env()
-
-        self.assertIsNone(config.tickflow_api_key)
+        self.assertFalse(hasattr(config, "tickflow_api_key"))
         self.assertEqual(
             config.realtime_source_priority,
             "tencent,akshare_sina,efinance,akshare_em",

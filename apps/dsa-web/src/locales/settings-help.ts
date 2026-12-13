@@ -95,14 +95,6 @@ const settingsHelpZhCN: SettingsHelpMap = {
     impact: ['影响 OpenAI-compatible legacy 配置路径下的模型请求。'],
     notes: ['确保地址与 API Key 的服务商一致。'],
   },
-  'settings.data_source.TICKFLOW_API_KEY': {
-    title: 'TickFlow API Key',
-    summary: '用于增强大盘复盘中的指数、市场统计等数据。',
-    usage: '在 TickFlow 获取 API Key 后填入；未配置时系统会继续使用其他可用数据源和降级路径。',
-    valueNotes: ['该 Key 是可选增强项，不是运行主分析流程的必填项。'],
-    impact: ['影响大盘复盘和市场统计增强数据的覆盖度。'],
-    notes: ['不要在 issue、日志或截图中暴露真实 Key。'],
-  },
   'settings.data_source.REALTIME_SOURCE_PRIORITY': {
     title: '实时行情源优先级',
     summary: '配置多个实时行情源的尝试顺序。',
@@ -592,15 +584,6 @@ const settingsHelpEnUS: SettingsHelpMap = {
     ],
     impact: ['Affects legacy OpenAI-compatible model calls.'],
     notes: ['The endpoint must match the API key provider.'],
-  },
-  'settings.data_source.TICKFLOW_API_KEY': {
-    title: 'TickFlow API Key',
-    summary: 'Enhances market review with index and market-statistics data.',
-    usage:
-      'Paste a TickFlow API key here. When empty, the system continues with other data sources and fallback paths.',
-    valueNotes: ['This key is an optional enhancement, not required for the main analysis flow.'],
-    impact: ['Affects market-review and market-statistics coverage.'],
-    notes: ['Do not expose real keys in issues, logs, or screenshots.'],
   },
   'settings.data_source.REALTIME_SOURCE_PRIORITY': {
     title: 'Realtime Source Priority',

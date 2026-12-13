@@ -502,7 +502,6 @@ class Config:
     stock_list: List[str] = field(default_factory=list)
 
     # === 数据源 API Token ===
-    tickflow_api_key: Optional[str] = None
     finnhub_api_key: Optional[str] = None
     alphavantage_api_key: Optional[str] = None
     longbridge_app_key: Optional[str] = None
@@ -856,7 +855,6 @@ class Config:
 
         return cls(
             stock_list=stock_list,
-            tickflow_api_key=os.getenv("TICKFLOW_API_KEY"),
             finnhub_api_key=os.getenv("FINNHUB_API_KEY") or None,
             alphavantage_api_key=os.getenv("ALPHAVANTAGE_API_KEY") or None,
             longbridge_app_key=os.getenv("LONGBRIDGE_APP_KEY") or None,

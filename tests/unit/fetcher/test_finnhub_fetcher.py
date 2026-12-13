@@ -228,7 +228,6 @@ class TestFinnhubFetcherRegistration(unittest.TestCase):
             longbridge_app_key=None,
             longbridge_app_secret=None,
             longbridge_access_token=None,
-            tickflow_api_key=None,
         )
         from ai_stock.stock_data.base import DataFetcherManager
 
@@ -244,7 +243,6 @@ class TestFinnhubFetcherRegistration(unittest.TestCase):
             longbridge_app_key=None,
             longbridge_app_secret=None,
             longbridge_access_token=None,
-            tickflow_api_key=None,
         )
         from ai_stock.stock_data.base import DataFetcherManager
 
@@ -265,7 +263,6 @@ class TestUSDailyRoutingFallback(unittest.TestCase):
             longbridge_app_key=None,
             longbridge_app_secret=None,
             longbridge_access_token=None,
-            tickflow_api_key=None,
         )
         from ai_stock.stock_data.base import DataFetcherManager
 

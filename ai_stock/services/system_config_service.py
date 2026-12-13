@@ -108,6 +108,7 @@ class SystemConfigService:
         "AGENT_MEMORY_ENABLED",
         "AGENT_EVENT_ALERT_RULES_JSON",
         "AGENT_EVENT_MONITOR_ENABLED",
+        "TICKFLOW_API_KEY",
         "AGENT_SKILL_AUTOWEIGHT",
         "AGENT_STRATEGY_AUTOWEIGHT",
         "AIHUBMIX_KEY",
@@ -778,6 +779,16 @@ class SystemConfigService:
                         "key": key,
                         "code": "removed_data_source_setting",
                         "message": "Stock catalog updates are no longer supported.",
+                        "severity": "error",
+                    }
+                )
+                continue
+            if key == "TICKFLOW_API_KEY":
+                issues.append(
+                    {
+                        "key": key,
+                        "code": "removed_data_source_setting",
+                        "message": "TickFlow is no longer supported.",
                         "severity": "error",
                     }
                 )

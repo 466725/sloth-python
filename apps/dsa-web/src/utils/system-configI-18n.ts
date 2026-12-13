@@ -52,7 +52,6 @@ const fieldTitleMap: Record<string, string> = {
   NEWS_STRATEGY_PROFILE: '新闻策略窗口档位',
   NEWS_MAX_AGE_DAYS: '新闻最大时效（天）',
   REALTIME_SOURCE_PRIORITY: '实时数据源优先级',
-  TICKFLOW_API_KEY: 'TickFlow API Key',
   ENABLE_REALTIME_QUOTE: '启用实时行情',
   ENABLE_REALTIME_TECHNICAL_INDICATORS: '盘中实时技术面',
   ENABLE_CHIP_DISTRIBUTION: '启用筹码分布分析',
@@ -130,7 +129,6 @@ const fieldDescriptionMap: Record<string, string> = {
   NEWS_MAX_AGE_DAYS:
     '新闻最大时效上限。实际窗口 = min(策略档位天数, NEWS_MAX_AGE_DAYS)。例如 ultra_short + 7 仍为 1 天。',
   REALTIME_SOURCE_PRIORITY: '按逗号分隔填写数据源调用优先级。',
-  TICKFLOW_API_KEY: '用于接入 TickFlow 数据服务的 API 密钥。',
   ENABLE_REALTIME_QUOTE: '控制是否启用实时行情数据获取。',
   ENABLE_REALTIME_TECHNICAL_INDICATORS:
     '盘中分析时用实时价计算 MA5/MA10/MA20 与多头排列（Issue #234）；关闭则用昨日收盘。',

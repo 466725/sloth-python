@@ -7,7 +7,6 @@ import {
 } from '../src/utils/system-configI-18n';
 
 const requiredLocalizedKeys = [
-  'TICKFLOW_API_KEY',
   'ENABLE_REALTIME_QUOTE',
   'ENABLE_CHIP_DISTRIBUTION',
   'PYTDX_HOST',
@@ -54,6 +53,7 @@ describe('systemConfigI18n required key coverage', () => {
       ['notification', 'REPORT_TYPE'],
       ['system', 'schedule'],
       ['agent', 'EVENT_ALERT_RULES_JSON'],
+      ['data_source', 'TICKFLOW_API_KEY'],
     ];
     for (const [category, key] of removed) {
       for (const language of ['zh-CN', 'en']) {

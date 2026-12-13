@@ -15,6 +15,16 @@ async function openApp(page: Page) {
 test.describe('web smoke', () => {
   test.use({ locale: 'zh-CN' });
 
+  test('retired market data setting is absent', async ({ page }) => {
+    await page.route('**/api/v1/system/language', (route) =>
+      route.fulfill({ json: { language: 'en' } }),
+    );
+    await page.goto('/settings');
+    await page.getByText('Data sources', { exact: true }).click();
+    await expect(page.getByText('Realtime Source Priority', { exact: true })).toBeVisible();
+    await expect(page.getByText('TickFlow API Key', { exact: true })).toHaveCount(0);
+  });
+
   test('Agent setting explains strategy and Ask behavior', async ({ page }) => {
     await page.route('**/api/v1/system/language', (route) =>
       route.fulfill({ json: { language: 'en' } }),

@@ -80,6 +80,27 @@ def _make_daily_df() -> pd.DataFrame:
 
 
 class TestFetcherSourceOptimization(unittest.TestCase):
+    def test_market_data_uses_existing_providers_in_priority_order(self):
+        primary = MagicMock(name="primary")
+        primary.name = "Primary"
+        primary.priority = 1
+        primary.get_main_indices.side_effect = RuntimeError("unavailable")
+        primary.get_market_stats.return_value = {}
+        backup = MagicMock(name="backup")
+        backup.name = "Backup"
+        backup.priority = 2
+        backup.get_main_indices.return_value = [{"code": "index"}]
+        backup.get_market_stats.return_value = {"up_count": 1}
+        manager = DataFetcherManager(fetchers=[backup, primary])
+
+        for region in ("cn", "us"):
+            with self.subTest(region=region):
+                self.assertEqual(manager.get_main_indices(region), [{"code": "index"}])
+                backup.get_main_indices.assert_called_with(region=region)
+        self.assertEqual(manager.get_market_stats(purpose="market_review:cn"), {"up_count": 1})
+        primary.get_market_stats.assert_called_once_with()
+        backup.get_market_stats.assert_called_once_with()
+
     @patch("ai_stock.config.get_config")
     def test_us_realtime_quotes_reach_yfinance(self, mock_get_config):
         mock_get_config.return_value = SimpleNamespace(enable_realtime_quote=True)

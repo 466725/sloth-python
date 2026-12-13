@@ -3659,7 +3659,6 @@ requirements = [
     { name = "sqlalchemy" },
     { name = "tavily-python" },
     { name = "tenacity" },
-    { name = "tickflow" },
     { name = "tiktoken" },
     { name = "uvicorn", extra = ["standard"] },
     { name = "voyageai" },
@@ -3723,7 +3722,6 @@ requirements = [
     { name = "sqlalchemy", specifier = ">=2.0.58" },
     { name = "tavily-python", specifier = ">=0.8.5" },
     { name = "tenacity", specifier = ">=9.2.1" },
-    { name = "tickflow", specifier = ">=0.1.26" },
     { name = "tiktoken", specifier = ">=0.14.0,<0.15.0" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.55.0" },
     { name = "voyageai" },
@@ -3882,20 +3880,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/00/dc/6c58154c1c65f758ea979e7139cb76993a9cfc662d14e9be3c4a667cfb77/threadpoolctl-3.7.0.tar.gz", hash = "sha256:61348cfb77d53b9242e0017029244b559b810c142ced65b4e21eeca1843959a7", size = 31961, upload-time = "2026-09-15T15:46:20.263Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/43/3f/f88a53f60a472b46f4023f56d204dd7de33d34c5d2acbfa0d70a674e639e/threadpoolctl-3.7.0-py3-none-any.whl", hash = "sha256:cd8b60b5641b45c67bbf73c64c843235fc2d8a480c87389f52f5dbee893b86be", size = 26362, upload-time = "2026-09-15T15:46:19.168Z" },
-]
-
-[[package]]
-name = "tickflow"
-version = "0.1.26"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "httpx" },
-    { name = "typing-extensions" },
-    { name = "zstandard" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/f0/bb/c35fad492608c5a197459c9f3b1ec67b5f61a64fe6c44f298aba36d63c61/tickflow-0.1.26.tar.gz", hash = "sha256:81e5c96330d53fd86cc339c95ce8c67b9b2574ff3c980ae925eb70b66cd40ca0", size = 37426, upload-time = "2026-11-06T12:52:52.504Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/9a/27/4846c018390b0ca3318684608026510a5bb660d4fe74ade170184bcf74c6/tickflow-0.1.26-py3-none-any.whl", hash = "sha256:56b9ecaa0a249ca5f508f36973c56a44b8ee330c4200694ec538b6b437d584c2", size = 43547, upload-time = "2026-11-06T12:52:50.76Z" },
 ]
 
 [[package]]

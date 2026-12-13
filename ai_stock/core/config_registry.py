@@ -316,20 +316,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         ],
         "warning_codes": ["secret_value"],
     },
-    "TICKFLOW_API_KEY": {
-        "title": "TickFlow API Key",
-        "description": "API key for TickFlow market review enhancement (A-share indices, plus market stats when universe queries are enabled).",
-        "category": "data_source",
-        "data_type": "string",
-        "ui_control": "password",
-        "is_sensitive": True,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": None,
-        "options": [],
-        "validation": {},
-        "display_order": 15,
-    },
     "REALTIME_SOURCE_PRIORITY": {
         "title": "Realtime Source Priority",
         "description": "Comma-separated priority for realtime quote providers.",
@@ -2064,14 +2050,6 @@ _FIELD_HELP_METADATA: Dict[str, Dict[str, Any]] = {
         "docs": _DOC_LLM_CONFIG,
         "warning_codes": ["legacy_provider_setting"],
     },
-    "TICKFLOW_API_KEY": {
-        "help_key": "settings.data_source.TICKFLOW_API_KEY",
-        "examples": [
-            "TICKFLOW_API_KEY=your_tickflow_key",
-        ],
-        "docs": _DOC_FULL_GUIDE_DATA_SOURCE,
-        "warning_codes": ["secret_value"],
-    },
     "SERPAPI_API_KEYS": {
         "help_key": "settings.data_source.search_api_keys",
         "examples": [
@@ -2246,7 +2224,6 @@ def _infer_category(key: str) -> str:
         key.endswith("_PRIORITY")
         or key.startswith(
             (
-                "TICKFLOW",
                 "AKSHARE",
                 "EFINANCE",
                 "PYTDX",

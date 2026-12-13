@@ -223,6 +223,24 @@ class SystemConfigApiTestCase(unittest.TestCase):
         self.assertEqual({issue["key"] for issue in issues}, set(retired))
         self.assertTrue(all(issue["code"] == "removed_system_setting" for issue in issues))
 
+    def test_retired_tickflow_key_is_hidden_and_rejected(self) -> None:
+        key = "TICKFLOW_API_KEY"
+        self._rewrite_env(f"{key}=unused-test-key", "LOG_LEVEL=INFO")
+        with patch.dict(os.environ, {key: "runtime-test-key"}):
+            for include_schema in (True, False):
+                keys = {item["key"] for item in self.service.get_config(include_schema)["items"]}
+                self.assertNotIn(key, keys)
+            schema_keys = {
+                field["key"]
+                for category in self.service.get_schema()["categories"]
+                for field in category["fields"]
+            }
+            self.assertNotIn(key, schema_keys)
+            result = self.service.validate([{"key": key, "value": "new-test-key"}])
+        self.assertFalse(result["valid"])
+        self.assertEqual(result["issues"][0]["code"], "removed_data_source_setting")
+        self.assertIn(f"{key}=unused-test-key", self.env_path.read_text(encoding="utf-8"))
+
     def test_retired_catalog_setting_is_hidden_and_rejected(self) -> None:
         key = "STOCK_INDEX_REMOTE_UPDATE_ENABLED"
         self._rewrite_env(f"{key}=true")
