@@ -132,6 +132,8 @@ turns; a blank protected-turn setting follows the selected profile. The separate
 five-response retention limit still applies and can delete older turns.
 In Settings → Agent, use **Summarize older Ask history** to turn this on or off;
 its style, token threshold, and protected turns are under **Advanced options**.
+The inputs show the selected style's defaults until you enter an override;
+clearing an override restores the style default without saving a fixed value.
 Set `AGENT_CONTEXT_COMPRESSION_ENABLED=false` to disable compression.
 The backend creates `analysis_conversation_topics` automatically on startup.
 Deploy the updated backend and frontend together. API callers that omit

@@ -30,6 +30,7 @@ export interface SystemConfigFieldSchema {
   defaultValue?: string | null;
   options: Array<string | SystemConfigOption>;
   validation: Record<string, unknown>;
+  profileDefaults?: Array<{ profile: string; value: string }>;
   displayOrder: number;
   helpKey?: string | null;
   examples?: string[];

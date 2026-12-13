@@ -30,6 +30,13 @@ class SystemConfigDocLink(BaseModel):
     href: str
 
 
+class SystemConfigProfileDefault(BaseModel):
+    """Profile-specific default for a configuration field."""
+
+    profile: str
+    value: str
+
+
 class SystemConfigFieldSchema(BaseModel):
     """Metadata schema for a single config field."""
 
@@ -47,6 +54,7 @@ class SystemConfigFieldSchema(BaseModel):
     default_value: Optional[str] = None
     options: List[str | SystemConfigOption] = Field(default_factory=list)
     validation: Dict[str, Any] = Field(default_factory=dict)
+    profile_defaults: List[SystemConfigProfileDefault] = Field(default_factory=list)
     display_order: int
     help_key: Optional[str] = Field(
         None, description="Stable localization key for detailed help content"

@@ -105,6 +105,12 @@ const SettingsPage: React.FC = () => {
     (issueByKey[item.key] || []).some((issue) => issue.severity === 'error'),
   );
   const contextAdvancedVisible = contextAdvancedOpen || contextHasErrors;
+  const contextProfile = contextItems.find(
+    (item) => item.key === 'AGENT_CONTEXT_COMPRESSION_PROFILE',
+  );
+  const selectedContextProfile = (
+    contextProfile?.value || contextProfile?.schema?.defaultValue || ''
+  ).trim().toLowerCase();
 
   const renderContextField = (item: SystemConfigItem) => (
     <SettingsField
@@ -120,6 +126,14 @@ const SettingsPage: React.FC = () => {
       disabled={isSaving}
       onChange={setDraftValue}
       issues={issueByKey[item.key] || []}
+      inheritedDefault={
+        (
+          item.schema?.profileDefaults?.find((entry) => entry.profile === selectedContextProfile) ??
+          item.schema?.profileDefaults?.find(
+            (entry) => entry.profile === contextProfile?.schema?.defaultValue,
+          )
+        )?.value
+      }
       compact
       showDescription
     />

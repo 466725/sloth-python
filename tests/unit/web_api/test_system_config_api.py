@@ -22,7 +22,12 @@ from ai_stock_api.v1.schemas.system_config import (
     TestNotificationChannelRequest,
     UpdateSystemConfigRequest,
 )
-from ai_stock.config import ANSPIRE_LLM_BASE_URL_DEFAULT, Config, get_api_keys_for_model
+from ai_stock.config import (
+    AGENT_CONTEXT_COMPRESSION_PROFILES,
+    ANSPIRE_LLM_BASE_URL_DEFAULT,
+    Config,
+    get_api_keys_for_model,
+)
 from ai_stock.core.config_manager import ConfigManager
 from ai_stock.services.system_config_service import ConfigValidationError, SystemConfigService
 
@@ -150,6 +155,34 @@ class SystemConfigApiTestCase(unittest.TestCase):
         )
         self.assertTrue(enabled["raw_value_exists"])
         self.assertEqual(enabled["value"], "true")
+
+    def test_context_profile_defaults_are_exposed_by_config_api(self) -> None:
+        app = FastAPI()
+        app.include_router(system_config.router)
+        app.dependency_overrides[system_config.get_system_config_service] = lambda: self.service
+        response = TestClient(app).get("/config?include_schema=true")
+        self.assertEqual(response.status_code, 200)
+        items = {item["key"]: item for item in response.json()["items"]}
+        for key, attribute in (
+            ("AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS", "trigger_tokens"),
+            ("AGENT_CONTEXT_PROTECTED_TURNS", "protected_turns"),
+        ):
+            defaults = items[key]["schema"]["profile_defaults"]
+            self.assertEqual(
+                defaults,
+                [
+                    {"profile": profile, "value": str(getattr(preset, attribute))}
+                    for profile, preset in AGENT_CONTEXT_COMPRESSION_PROFILES.items()
+                ],
+            )
+        self.assertEqual(
+            items["AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS"]["schema"]["profile_defaults"][1],
+            {"profile": "balanced", "value": "12000"},
+        )
+        self.assertEqual(
+            items["AGENT_CONTEXT_PROTECTED_TURNS"]["schema"]["profile_defaults"][1],
+            {"profile": "balanced", "value": "5"},
+        )
 
     def test_retired_cli_settings_are_hidden_and_rejected(self) -> None:
         retired = {

@@ -69,6 +69,7 @@ interface SettingsFieldProps {
   titleOverride?: string;
   effectivePrimaryModel?: string;
   primaryModelDirty?: boolean;
+  inheritedDefault?: string;
 }
 
 function renderFieldControl(
@@ -86,6 +87,7 @@ function renderFieldControl(
   isEditingPrimary: boolean,
   setEditingPrimary: (editing: boolean) => void,
   primaryModelDirty: boolean,
+  onInheritedBlur: () => void,
 ) {
   const schema = item.schema;
   const commonClass =
@@ -269,6 +271,7 @@ function renderFieldControl(
       placeholder={defaultPlaceholder}
       disabled={disabled || !schema?.isEditable}
       onChange={(event) => onChange(event.target.value)}
+      onBlur={onInheritedBlur}
     />
   );
 }
@@ -286,6 +289,7 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
   titleOverride,
   effectivePrimaryModel = '',
   primaryModelDirty = false,
+  inheritedDefault,
 }) => {
   const { language, t } = useUiLanguage();
   const schema = item.schema;
@@ -303,8 +307,9 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
   const hasError = issues.some((issue) => issue.severity === 'error');
   const [isPasswordEditable, setIsPasswordEditable] = useState(false);
   const [isEditingPrimary, setEditingPrimary] = useState(false);
+  const [isEditingInherited, setEditingInherited] = useState(false);
   const controlId = `setting-${item.key}`;
-  const defaultValue = schema?.defaultValue;
+  const defaultValue = inheritedDefault ?? schema?.defaultValue;
   const showDefault =
     Boolean(defaultValue) && !schema?.isSensitive && schema?.uiControl !== 'password';
   const defaultLabel =
@@ -316,7 +321,11 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
         ? defaultValue?.toLowerCase() === 'true'
           ? t('common.enabled')
           : t('common.disabled')
-        : defaultValue;
+        : inheritedDefault !== undefined
+          ? new Intl.NumberFormat(language === 'zh' ? 'zh-CN' : 'en-US').format(
+              Number(inheritedDefault),
+            )
+          : defaultValue;
 
   return (
     <div
@@ -360,9 +369,12 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
       <div>
         {renderFieldControl(
           item,
-          value,
+          value || (isEditingInherited ? '' : inheritedDefault) || '',
           disabled,
-          (nextValue) => onChange(item.key, nextValue),
+          (nextValue) => {
+            if (inheritedDefault !== undefined) setEditingInherited(true);
+            onChange(item.key, nextValue);
+          },
           isPasswordEditable,
           () => setIsPasswordEditable(true),
           controlId,
@@ -373,6 +385,7 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
           isEditingPrimary,
           setEditingPrimary,
           primaryModelDirty,
+          () => setEditingInherited(false),
         )}
       </div>
 

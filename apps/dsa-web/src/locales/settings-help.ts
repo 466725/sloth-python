@@ -358,14 +358,14 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.agent.context_protected_turns': {
     title: '原文保护轮次',
     summary:
-      '压缩较早的问股历史时，最近的用户轮次及其后的回复保持原文的数量。留空时使用所选策略的默认值（balanced 为 5）。',
+      '压缩较早的问股历史时，最近的用户轮次及其后的回复保持原文的数量。未自定义时使用所选策略默认值（balanced 为 5）；清除自定义值可恢复默认。',
     usage: '仅在上下文压缩开启且需要摘要时生效。显式填写可覆盖所选策略的默认值。',
     valueNotes: ['可设置 1 到 20 轮；保留更多原文可能增加 token 消耗。'],
     notes: ['问股话题的五条回复保留上限独立于此设置，较早的轮次仍可能被删除。'],
   },
   'settings.agent.context_compression_profile': {
     title: '摘要方式',
-    summary: '选择何时摘要以及保留多少原文。留空的高级数值使用所选方式的默认值。',
+    summary: '选择何时摘要以及保留多少原文。下方显示所选方式的默认值，除非已设置自定义值。',
     valueNotes: [
       '节省 token：较早摘要，保留 2 轮；均衡：保留 5 轮；保留更多原文：较晚摘要，保留 6 轮。',
       '手动填写摘要阈值或保留轮次会覆盖对应的默认值。',
@@ -374,7 +374,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.agent.context_compression_trigger': {
     title: '何时开始摘要',
     summary:
-      '估算的可见历史 token 数超过此值时，系统会考虑摘要较早消息。留空使用所选方式的默认值（均衡为 12,000）。',
+      '估算的可见历史 token 数超过此值时，系统会考虑摘要较早消息。未自定义时使用所选方式默认值（均衡为 12,000）；清除自定义值可恢复默认。',
     valueNotes: [
       '可设置 1,000 到 200,000；较低的值会更早考虑摘要。',
       '所有消息都受保护时不会摘要。',
@@ -893,7 +893,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.agent.context_protected_turns': {
     title: 'Context Protected Turns',
     summary:
-      "Number of recent user turns and their replies kept in full when older Ask history is summarized. Leave blank to use the selected profile's default (5 for balanced).",
+      "Number of recent user turns and their replies kept in full when older Ask history is summarized. Uses the selected style's default (5 for balanced) unless customized; clear a custom value to restore it.",
     usage:
       "Applies only when context compression is enabled and summarization is needed. Set a value to override the selected profile's default.",
     valueNotes: ['Choose 1 to 20 turns. Keeping more turns in full may increase token usage.'],
@@ -904,7 +904,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.agent.context_compression_profile': {
     title: 'Summary style',
     summary:
-      'Choose when to summarize and how much recent history to keep in full. Blank advanced values use this style’s defaults.',
+      'Choose when to summarize and how much recent history to keep in full. The values below show this style’s defaults unless customized.',
     valueNotes: [
       'Save tokens summarizes sooner and protects 2 turns; Balanced protects 5; Keep more detail summarizes later and protects 6.',
       'A manually entered threshold or protected-turn count overrides that default.',
@@ -913,7 +913,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.agent.context_compression_trigger': {
     title: 'When to summarize',
     summary:
-      'When estimated visible-history tokens exceed this number, DSA considers summarizing older messages. Leave blank for the selected style’s default (12,000 for Balanced).',
+      'When estimated visible-history tokens exceed this number, DSA considers summarizing older messages. Uses the selected style’s default (12,000 for Balanced) unless customized; clear a custom value to restore it.',
     valueNotes: [
       'Choose 1,000 to 200,000. A lower value considers summarization sooner.',
       'No summary is created if all messages are protected.',

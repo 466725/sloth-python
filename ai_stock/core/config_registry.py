@@ -1892,6 +1892,10 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "default_value": "",
         "options": [],
         "validation": {"min": 1000, "max": 200000},
+        "profile_defaults": [
+            {"profile": profile, "value": str(preset.trigger_tokens)}
+            for profile, preset in AGENT_CONTEXT_COMPRESSION_PROFILES.items()
+        ],
         "display_order": 74,
         "help_key": "settings.agent.context_compression",
         "examples": [
@@ -1922,6 +1926,10 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "default_value": "",
         "options": [],
         "validation": {"min": 1, "max": 20},
+        "profile_defaults": [
+            {"profile": profile, "value": str(preset.protected_turns)}
+            for profile, preset in AGENT_CONTEXT_COMPRESSION_PROFILES.items()
+        ],
         "display_order": 75,
         "help_key": "settings.agent.context_protected_turns",
         "examples": [
