@@ -1544,8 +1544,11 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "warning_codes": [],
     },
     "AGENT_MODE": {
-        "title": "Agent Mode",
-        "description": "Enable ReAct Agent for stock analysis.",
+        "title": "Agent analysis and Ask",
+        "description": (
+            "Enable Agent analysis by default and allow Ask. "
+            "Strategies can also activate Agent analysis when this is off."
+        ),
         "category": "agent",
         "data_type": "boolean",
         "ui_control": "switch",
@@ -1563,8 +1566,8 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         ],
         "docs": [
             {
-                "label": "完整指南：Agent 配置",
-                "href": "https://github.com/466725/sloth-python/blob/main/docs/full-guide.md#环境变量完整列表",
+                "label": "Agent analysis guide",
+                "href": "https://github.com/466725/sloth-python/blob/main/apps/dsa-web/readme.md#agent-analysis-and-ask",
             },
         ],
         "warning_codes": [],

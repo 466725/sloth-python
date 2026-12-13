@@ -15,6 +15,21 @@ async function openApp(page: Page) {
 test.describe('web smoke', () => {
   test.use({ locale: 'zh-CN' });
 
+  test('Agent setting explains strategy and Ask behavior', async ({ page }) => {
+    await page.route('**/api/v1/system/language', (route) =>
+      route.fulfill({ json: { language: 'en' } }),
+    );
+    await page.goto('/settings');
+    await page.getByText('Agent', { exact: true }).click();
+
+    await expect(page.getByRole('checkbox', { name: /Agent analysis and Ask/ })).toBeVisible();
+    await expect(page.getByText(/Strategies can also activate Agent analysis/)).toBeVisible();
+    await expect(page.getByText(/If never explicitly set, Ask may still be available/)).toBeVisible();
+    await page.getByRole('button', { name: 'View Agent analysis and Ask configuration help' }).click();
+    await expect(page.getByText(/configuring specific Agent Strategies/)).toBeVisible();
+    await expect(page.getByText(/Explicitly setting this off blocks Ask/)).toBeVisible();
+  });
+
   test('strategy selection explains when it applies', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('dsa.uiLanguage', 'en'));
     await page.route('**/api/v1/system/language', (route) =>

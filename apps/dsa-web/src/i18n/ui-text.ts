@@ -476,6 +476,8 @@ const zh = {
   'settings.providerActivationFailed':
     '配置已保存，但无法确认 {provider} 已启用。请检查配置并重新加载。',
   'settings.agentSettings': 'Agent 设置',
+  'settings.agentModeHint':
+    '问股：明确关闭会阻止使用；如果从未明确设置，配置主模型后仍可能可用。',
   'settings.strategyRoutingReady':
     '按当前所选设置，策略专家可使用此选项；分析中指定的策略优先。保存更改后生效。',
   'settings.strategyRoutingUnavailable':
@@ -1018,6 +1020,8 @@ const en: Record<UiTextKey, string> = {
   'settings.providerActivationFailed':
     'Settings were saved, but {provider} activation could not be confirmed. Check the configuration and reload.',
   'settings.agentSettings': 'Agent settings',
+  'settings.agentModeHint':
+    'Ask: explicitly setting this off blocks access. If never explicitly set, Ask may still be available with a configured primary model.',
   'settings.strategyRoutingReady':
     'With the settings shown, specialists can use this choice; a strategy selected for an analysis takes priority. Save changes to apply.',
   'settings.strategyRoutingUnavailable':

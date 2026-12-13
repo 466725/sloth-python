@@ -452,7 +452,13 @@ const SettingsPage: React.FC = () => {
               disabled={isSaving}
               onChange={setDraftValue}
               issues={issueByKey[item.key] || []}
-              hint={item.key === 'AGENT_SKILL_ROUTING' ? strategyRoutingHint : undefined}
+              hint={
+                item.key === 'AGENT_MODE'
+                  ? t('settings.agentModeHint')
+                  : item.key === 'AGENT_SKILL_ROUTING'
+                    ? strategyRoutingHint
+                    : undefined
+              }
             />
           );
         })

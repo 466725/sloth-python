@@ -288,6 +288,25 @@ In the user interface and documentation, these capabilities are called
 "strategies". In code, configuration, and API fields, they are called `skill`,
 meaning a reusable strategy capability.
 
+### Agent analysis and Ask
+
+Enabling Agent analysis makes stock analyses use the Agent pipeline by default
+and allows Ask. A working model is still required. Agent Architecture selects
+the single-Agent or multi-Agent implementation.
+
+When Agent analysis is off, a strategy selected for an analysis or specific
+IDs configured in Agent Strategies (`AGENT_SKILLS`) still cause that analysis
+to use the Agent pipeline. An empty list or a list containing only `all` does
+not activate it by itself. Without those selections, stock analysis uses the
+regular flow.
+
+Ask has a separate availability check: explicitly setting `AGENT_MODE=false`
+blocks Ask, while leaving it unset can allow Ask when a primary model is
+configured. A switch shown as off does not by itself distinguish an unset value
+from an explicitly saved `false`. If it already appears off and Save is
+unavailable, save it on first, then turn it off and save again to explicitly
+block Ask. Ask is temporarily allowed after saving it on.
+
 ### Choosing specialist strategies
 
 The strategy selection setting applies only when Agent Architecture is

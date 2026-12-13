@@ -98,7 +98,7 @@ const fieldTitleMap: Record<string, string> = {
   LOG_LEVEL: '日志级别',
   WEBUI_AUTO_BUILD: '启动前自动构建前端',
   WEBUI_PORT: 'WebUI 端口',
-  AGENT_MODE: '启用 Agent 策略问股',
+  AGENT_MODE: 'Agent 分析与问股',
   AGENT_MAX_STEPS: 'Agent 最大步数',
   AGENT_SKILLS: 'Agent 激活策略',
   AGENT_ARCH: 'Agent 架构模式',
@@ -186,7 +186,7 @@ const fieldDescriptionMap: Record<string, string> = {
   WEBUI_AUTO_BUILD:
     '后端启动 WebUI 前是否自动检查并构建前端静态产物；关闭前需确认产物已预构建，保存后需重启生效。',
   WEBUI_PORT: 'Web 页面服务监听端口。',
-  AGENT_MODE: '是否启用 ReAct Agent 策略问股。对外文案仍叫“策略”，内部配置字段统一使用 skill。',
+  AGENT_MODE: '默认使用 Agent 分析并允许问股。关闭后，指定策略仍可能启用 Agent 分析。',
   AGENT_MAX_STEPS:
     'Agent 最大推理步数上限。保持默认 10 时，各子 Agent 按自身预设步数运行；调高到高于默认值时，所有子 Agent 统一采用该值；调低到低于某子 Agent 默认值时，该 Agent 会被封顶。',
   AGENT_SKILLS:

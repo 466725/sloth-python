@@ -243,16 +243,19 @@ const settingsHelpZhCN: SettingsHelpMap = {
   // Agent configuration
   // ------------------------------------------------------------------
   'settings.agent.AGENT_MODE': {
-    title: 'Agent 模式',
-    summary: '启用 ReAct Agent 进行股票分析，替代普通分析流程。',
-    usage:
-      '开启后，系统使用多步推理 Agent 替代单轮 LLM 分析，可调用工具、检索新闻和执行复杂推理链路。',
+    title: 'Agent 分析与问股',
+    summary: '默认使用 Agent 分析并允许问股。关闭后，指定策略仍可能启用 Agent 分析。',
+    usage: '开启后，个股分析默认使用可调用工具的 Agent；实际使用单 Agent 还是多 Agent 取决于 Agent 架构。',
     valueNotes: [
-      '关闭时使用普通单轮 LLM 分析模式。',
-      'Agent 模式可配合 AGENT_ARCH 选择 single（经典 ReAct）或 multi（编排器 pipeline）。',
+      '关闭后，在首页指定策略或在 Agent 激活策略中配置具体策略（仅填写 all 除外）仍会使用 Agent 分析。',
+      '未指定或配置具体策略时，关闭此项会使用普通分析流程。',
+      '明确将此项设为关闭会阻止问股；如果从未明确设置，配置主模型后问股仍可能可用。',
     ],
-    impact: ['影响个股分析流程、报告生成质量和 LLM 调用次数。'],
-    notes: ['Agent 模式会消耗更多 token 和时间，适合需要深度推理的场景。'],
+    impact: ['影响个股分析流程和问股的可用性。'],
+    notes: [
+      'Agent 可能调用工具并消耗更多时间和 token；使用时仍需可用的模型配置。',
+      '如果开关已显示关闭且无法保存，请先开启并保存，再关闭并保存，以明确阻止问股。保存开启后问股会暂时可用。',
+    ],
   },
   'settings.agent.AGENT_MAX_STEPS': {
     title: 'Agent 最大推理步数',
@@ -754,17 +757,19 @@ const settingsHelpEnUS: SettingsHelpMap = {
   // Agent configuration
   // ------------------------------------------------------------------
   'settings.agent.AGENT_MODE': {
-    title: 'Agent Mode',
-    summary: 'Enables the ReAct Agent for stock analysis, replacing the single-turn LLM flow.',
+    title: 'Agent analysis and Ask',
+    summary: 'Enable Agent analysis by default and allow Ask. Strategies can also activate Agent analysis when this is off.',
     usage:
-      'When enabled, the system uses a multi-step reasoning Agent that can call tools, search news, and execute complex reasoning chains.',
+      'When on, stock analyses use an Agent by default. Agent Architecture determines whether a single Agent or multiple Agents are used.',
     valueNotes: [
-      'When disabled, the regular single-turn LLM analysis is used.',
-      'Agent mode can be combined with AGENT_ARCH to choose single (classic ReAct) or multi (orchestrator pipeline).',
+      'When off, selecting a strategy on Home or configuring specific Agent Strategies (other than only all) still activates Agent analysis.',
+      'When off and no specific strategy is selected or configured, stock analysis uses the regular flow.',
+      'Explicitly setting this off blocks Ask. If it has never been explicitly set, Ask may still be available when a primary model is configured.',
     ],
-    impact: ['Affects stock analysis flow, report quality, and LLM call count.'],
+    impact: ['Affects the stock analysis flow and Ask availability.'],
     notes: [
-      'Agent mode consumes more tokens and time; best for scenarios requiring deep reasoning.',
+      'An Agent can use tools and may take more time and tokens. A working model is still needed.',
+      'If the switch already appears off and Save is unavailable, save it on first, then turn it off and save again to explicitly block Ask. Ask is temporarily allowed after saving it on.',
     ],
   },
   'settings.agent.AGENT_MAX_STEPS': {
