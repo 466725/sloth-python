@@ -74,8 +74,6 @@ class AlertMonitor:
         last_run: float | None = None
         while not self._stop_event.is_set():
             config = self.config_provider()
-            if not config.agent_event_monitor_enabled:
-                return
             owned = connection.execute(
                 text("SELECT IS_USED_LOCK(:name) = CONNECTION_ID()"), {"name": lock_name}
             ).scalar_one()
@@ -94,16 +92,14 @@ class AlertMonitor:
         worker: AlertWorker | None = None
         while not self._stop_event.is_set():
             try:
-                config = self.config_provider()
-                if config.agent_event_monitor_enabled:
-                    if worker is None:
-                        worker = AlertWorker(config_provider=self.config_provider)
-                    with self._leadership(worker) as (connection, lock_name):
-                        if connection is not None:
-                            logger.info("[AlertMonitor] Automatic alert monitoring active")
-                            self._poll(worker, connection, lock_name)
-                        else:
-                            logger.debug("[AlertMonitor] Another process is monitoring alerts")
+                if worker is None:
+                    worker = AlertWorker(config_provider=self.config_provider)
+                with self._leadership(worker) as (connection, lock_name):
+                    if connection is not None:
+                        logger.info("[AlertMonitor] Automatic alert monitoring active")
+                        self._poll(worker, connection, lock_name)
+                    else:
+                        logger.debug("[AlertMonitor] Another process is monitoring alerts")
             except Exception as exc:
                 logger.warning(
                     "[AlertMonitor] Polling failed; retrying: %s",

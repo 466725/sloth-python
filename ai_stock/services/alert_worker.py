@@ -115,13 +115,9 @@ class AlertWorker:
         }
 
         try:
-            config = self.config_provider()
+            self.config_provider()
         except Exception as exc:
             logger.warning("[AlertWorker] Failed to load runtime config: %s", exc)
-            return stats
-
-        if not getattr(config, "agent_event_monitor_enabled", False):
-            logger.debug("[AlertWorker] Event monitor disabled; skipping")
             return stats
 
         self._prune_fingerprints()

@@ -591,9 +591,6 @@ class Config:
     agent_context_compression_profile: str = AGENT_CONTEXT_COMPRESSION_DEFAULT_PROFILE
     agent_context_compression_trigger_tokens: int = 12000
     agent_context_protected_turns: int = 5
-    agent_event_monitor_enabled: bool = (
-        True  # Enable automatic Web alert monitoring
-    )
     agent_event_monitor_interval_minutes: int = (
         5  # Polling interval for event monitor background checks
     )
@@ -804,6 +801,11 @@ class Config:
                 "AGENT_EVENT_ALERT_RULES_JSON is no longer supported; recreate its rules "
                 "in the Web alert center"
             )
+        old_monitor_setting = os.getenv("AGENT_EVENT_MONITOR_ENABLED", "").strip().lower()
+        if old_monitor_setting and old_monitor_setting != "true":
+            logger.warning(
+                "AGENT_EVENT_MONITOR_ENABLED is ignored; Web alert monitoring is always enabled"
+            )
         retired_keys = sorted(
             key for key, value in os.environ.items() if value and is_retired_notification_key(key)
         )
@@ -977,8 +979,6 @@ class Config:
             agent_context_compression_profile=llm_environment.agent_context_compression_profile,
             agent_context_compression_trigger_tokens=llm_environment.agent_context_compression_trigger_tokens,
             agent_context_protected_turns=llm_environment.agent_context_protected_turns,
-            agent_event_monitor_enabled=os.getenv("AGENT_EVENT_MONITOR_ENABLED", "true").lower()
-            == "true",
             agent_event_monitor_interval_minutes=parse_env_int(
                 os.getenv("AGENT_EVENT_MONITOR_INTERVAL_MINUTES"),
                 5,

@@ -107,6 +107,7 @@ class SystemConfigService:
         "SAVE_CONTEXT_SNAPSHOT",
         "AGENT_MEMORY_ENABLED",
         "AGENT_EVENT_ALERT_RULES_JSON",
+        "AGENT_EVENT_MONITOR_ENABLED",
         "AGENT_SKILL_AUTOWEIGHT",
         "AGENT_STRATEGY_AUTOWEIGHT",
         "AIHUBMIX_KEY",
@@ -807,6 +808,16 @@ class SystemConfigService:
                         "key": key,
                         "code": "removed_agent_setting",
                         "message": "JSON alert rules are no longer supported. Use the alert center.",
+                        "severity": "error",
+                    }
+                )
+                continue
+            if key == "AGENT_EVENT_MONITOR_ENABLED":
+                issues.append(
+                    {
+                        "key": key,
+                        "code": "removed_agent_setting",
+                        "message": "Web alert monitoring is always enabled.",
                         "severity": "error",
                     }
                 )

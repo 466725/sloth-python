@@ -1948,32 +1948,6 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         ],
         "warning_codes": [],
     },
-    "AGENT_EVENT_MONITOR_ENABLED": {
-        "title": "Event Monitor",
-        "description": "Enable automatic alert polling in the Web backend.",
-        "category": "agent",
-        "data_type": "boolean",
-        "ui_control": "switch",
-        "is_sensitive": False,
-        "is_required": False,
-        "is_editable": True,
-        "default_value": "true",
-        "options": [],
-        "validation": {},
-        "display_order": 69,
-        "help_key": "settings.agent.event_monitor",
-        "examples": [
-            "AGENT_EVENT_MONITOR_ENABLED=true",
-            "AGENT_EVENT_MONITOR_INTERVAL_MINUTES=5",
-        ],
-        "docs": [
-            {
-                "label": "告警中心文档",
-                "href": "https://github.com/466725/sloth-python/blob/main/apps/dsa-web/readme.md#alert-center",
-            },
-        ],
-        "warning_codes": [],
-    },
     "AGENT_EVENT_MONITOR_INTERVAL_MINUTES": {
         "title": "Event Monitor Interval",
         "description": "Polling interval, in minutes, for background Event Monitor checks.",

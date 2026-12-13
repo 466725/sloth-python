@@ -55,6 +55,14 @@ npx playwright install chromium
 
 ## Running Tests
 
+Prefer `just test-playwright` from the repository root. It uses a disposable
+database and disables email credentials while alert monitoring runs.
+
+Direct Playwright commands require an explicitly isolated test backend and
+`DSA_WEB_ACKNOWLEDGE_ALERT_MONITORING=1`: the backend always monitors enabled
+rules and may send email when credentials are configured. Never point tests at
+a production or personal database.
+
 | Script | Purpose |
 | --- | --- |
 | `npm test` | Run all Playwright tests headlessly and generate an HTML report |
@@ -105,7 +113,7 @@ system clipboard, including when repeating the suite.
 `playwright.config.ts` auto-starts two servers:
 
 1. **Backend**: `python -m ai_stock.web_server` (from repo root), with `WEBUI_HOST=127.0.0.1`
-   and `API_PORT=18000`; automatic alert monitoring is disabled for isolated tests.
+   and `API_PORT=18000`; automatic alert monitoring is always active.
    Python is selected from the activated `VIRTUAL_ENV`, then the repository's `.venv`,
    then `.venv314`, then `python` on PATH. Executable paths are quoted on all platforms.
 2. **Frontend**: `npm run dev -- --host 127.0.0.1 --port 4173 --strictPort` (from `apps/dsa-web`).

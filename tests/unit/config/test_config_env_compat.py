@@ -25,6 +25,16 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
         self.assertTrue(any("no longer supported" in message for message in logs.output))
 
     @patch("ai_stock.config.setup_env")
+    def test_retired_monitor_disable_setting_is_ignored(self, _mock_setup_env):
+        with (
+            patch.dict(os.environ, {"AGENT_EVENT_MONITOR_ENABLED": "false"}, clear=True),
+            self.assertLogs("ai_stock.config", level="WARNING") as logs,
+        ):
+            config = Config._load_from_env()
+        self.assertFalse(hasattr(config, "agent_event_monitor_enabled"))
+        self.assertTrue(any("always enabled" in message for message in logs.output))
+
+    @patch("ai_stock.config.setup_env")
     def test_context_compression_defaults_and_overrides(self, _mock_setup_env):
         cases = [
             ({}, True, "balanced", 5),

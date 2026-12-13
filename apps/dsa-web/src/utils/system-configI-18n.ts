@@ -108,7 +108,6 @@ const fieldTitleMap: Record<string, string> = {
   AGENT_SKILL_ROUTING: '策略路由模式',
   AGENT_DEEP_RESEARCH_BUDGET: 'Deep Research 预算',
   AGENT_DEEP_RESEARCH_TIMEOUT: 'Deep Research 超时（秒）',
-  AGENT_EVENT_MONITOR_ENABLED: '启用事件监控',
   AGENT_EVENT_MONITOR_INTERVAL_MINUTES: '事件监控间隔（分钟）',
   AGENT_CONTEXT_COMPRESSION_ENABLED: '上下文压缩',
   AGENT_CONTEXT_COMPRESSION_PROFILE: '上下文压缩策略',
@@ -201,7 +200,6 @@ const fieldDescriptionMap: Record<string, string> = {
   AGENT_SKILL_ROUTING: '策略选择方式。auto 按市场状态自动选择，manual 使用 AGENT_SKILLS 列表。',
   AGENT_DEEP_RESEARCH_BUDGET: 'Deep Research 预算上限，用于限制深度调研阶段的资源消耗。',
   AGENT_DEEP_RESEARCH_TIMEOUT: 'Deep Research 超时秒数，超过后自动结束深度调研。',
-  AGENT_EVENT_MONITOR_ENABLED: '启用 Agent 事件监控与告警能力。',
   AGENT_EVENT_MONITOR_INTERVAL_MINUTES: '事件监控轮询间隔（分钟）。',
   AGENT_CONTEXT_COMPRESSION_ENABLED:
     '对话较长时自动摘要较早的问股消息；最近的消息保持原文。默认开启。',

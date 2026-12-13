@@ -369,10 +369,9 @@ The Web backend automatically starts alert monitoring when launched with
 `python -m ai_stock.web_server` or directly through the FastAPI app. No additional command
 is needed to receive alert emails. Keep the
 backend running, configure SMTP settings, and enable the desired alert rules.
-Monitoring is enabled by default; these settings control it and its polling interval:
+Monitoring is always enabled while the backend is running. Set the polling interval with:
 
 ```dotenv
-AGENT_EVENT_MONITOR_ENABLED=true
 AGENT_EVENT_MONITOR_INTERVAL_MINUTES=5
 ```
 
@@ -380,9 +379,10 @@ The worker runs immediately when the backend starts, then polls at the configure
 interval (default: five minutes). It loads enabled rules from the database.
 Rules created or changed through
 the Web app or API are picked up on a subsequent poll without restarting.
-Event Monitor and interval changes saved in Web Settings apply to that backend
-within approximately five seconds, without a restart. Setting
-`AGENT_EVENT_MONITOR_ENABLED=false` explicitly pauses automatic evaluation.
+Interval changes saved in Web Settings apply to that backend within approximately
+five seconds, without a restart. The retired `AGENT_EVENT_MONITOR_ENABLED` setting
+is ignored, including existing `false` values; disable individual rules in Alerts
+to stop evaluating them.
 Manual environment/file changes require a backend restart.
 
 Web workers and containers sharing the same MySQL database elect one

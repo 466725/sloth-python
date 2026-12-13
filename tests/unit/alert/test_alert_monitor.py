@@ -12,9 +12,8 @@ from ai_stock.services.alert_monitor import AlertMonitor
 from ai_stock_api.app import app_lifespan, create_app
 
 
-def _config(enabled=True, interval=5):
+def _config(interval=5):
     return SimpleNamespace(
-        agent_event_monitor_enabled=enabled,
         agent_event_monitor_interval_minutes=interval,
     )
 
@@ -44,8 +43,8 @@ def test_web_lifespan_stops_monitor_on_failure():
     asyncio.run(exercise())
 
 
-def test_poll_runs_immediately_and_picks_up_interval_and_disable_changes():
-    configs = iter([_config(), _config(interval=1), _config(enabled=False)])
+def test_poll_runs_immediately_and_picks_up_interval_changes():
+    configs = iter([_config(), _config(interval=1)])
     monitor = AlertMonitor(config_provider=lambda: next(configs))
     worker = MagicMock()
     connection = MagicMock()
@@ -54,7 +53,7 @@ def test_poll_runs_immediately_and_picks_up_interval_and_disable_changes():
         patch("ai_stock.services.alert_monitor.time.monotonic", side_effect=[0, 60]),
         patch.object(monitor, "_stop_event") as stop,
     ):
-        stop.is_set.return_value = False
+        stop.is_set.side_effect = [False, False, True]
         monitor._poll(worker, connection, "test-lock")
     assert worker.run_once.call_count == 2
 
@@ -75,14 +74,20 @@ def test_stop_wakes_and_joins_background_thread():
     assert monitor._thread is None
 
 
-def test_disabled_monitor_does_not_initialize_worker():
-    monitor = AlertMonitor(config_provider=lambda: _config(enabled=False))
+def test_retired_disable_setting_does_not_stop_monitoring():
+    config = _config()
+    config.agent_event_monitor_enabled = False
+    monitor = AlertMonitor(config_provider=lambda: config)
     with (
         patch("ai_stock.services.alert_monitor.AlertWorker") as worker_cls,
-        patch.object(monitor._stop_event, "wait", side_effect=lambda _: monitor._stop_event.set()),
+        patch.object(monitor, "_leadership") as leadership,
+        patch.object(monitor, "_poll", side_effect=lambda *_: monitor._stop_event.set()) as poll,
     ):
+        connection = MagicMock()
+        leadership.return_value.__enter__.return_value = (connection, "test-lock")
         monitor._run()
-    worker_cls.assert_not_called()
+    worker_cls.assert_called_once()
+    poll.assert_called_once_with(worker_cls.return_value, connection, "test-lock")
 
 
 def test_lost_leadership_prevents_evaluation():

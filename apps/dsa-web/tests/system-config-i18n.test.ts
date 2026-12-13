@@ -38,7 +38,6 @@ const requiredLocalizedKeys = [
   'MARKET_REVIEW_REGION',
   'AGENT_DEEP_RESEARCH_BUDGET',
   'AGENT_DEEP_RESEARCH_TIMEOUT',
-  'AGENT_EVENT_MONITOR_ENABLED',
   'AGENT_EVENT_MONITOR_INTERVAL_MINUTES',
 ] as const;
 
@@ -66,6 +65,8 @@ describe('systemConfigI18n required key coverage', () => {
       expect(getFieldTitleZh(fieldKey, fieldKey)).toBe(fieldKey);
       expect(getFieldDescriptionZh(fieldKey, 'fallback')).toBe('fallback');
     }
+    expect(getFieldTitleZh('AGENT_EVENT_MONITOR_ENABLED', 'fallback')).toBe('fallback');
+    expect(getFieldDescriptionZh('AGENT_EVENT_MONITOR_ENABLED', 'fallback')).toBe('fallback');
   });
 
   it('does not provide help for removed notification transports', () => {

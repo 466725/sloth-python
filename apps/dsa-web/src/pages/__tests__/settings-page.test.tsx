@@ -388,15 +388,15 @@ describe('SettingsPage', () => {
               },
             },
             {
-              key: 'AGENT_EVENT_MONITOR_ENABLED',
-              value: 'false',
+              key: 'AGENT_EVENT_MONITOR_INTERVAL_MINUTES',
+              value: '5',
               rawValueExists: true,
               isMasked: false,
               schema: {
-                key: 'AGENT_EVENT_MONITOR_ENABLED',
+                key: 'AGENT_EVENT_MONITOR_INTERVAL_MINUTES',
                 category: 'agent',
-                dataType: 'boolean',
-                uiControl: 'switch',
+                dataType: 'integer',
+                uiControl: 'number',
                 isSensitive: false,
                 isRequired: false,
                 isEditable: true,
@@ -414,7 +414,7 @@ describe('SettingsPage', () => {
 
     expect(screen.getByText('AGENT_ORCHESTRATOR_TIMEOUT_S')).toBeInTheDocument();
     expect(screen.getByText('AGENT_DEEP_RESEARCH_BUDGET')).toBeInTheDocument();
-    expect(screen.getByText('AGENT_EVENT_MONITOR_ENABLED')).toBeInTheDocument();
+    expect(screen.getByText('AGENT_EVENT_MONITOR_INTERVAL_MINUTES')).toBeInTheDocument();
     expect(settingsPanelErrorBoundary).toHaveBeenCalledWith('Agent 设置');
   });
 

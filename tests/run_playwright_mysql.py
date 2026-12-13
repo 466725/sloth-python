@@ -20,6 +20,9 @@ def main() -> int:
         env.pop("DSA_IN_DOCKER", None)
         env.pop("DSA_WEB_SMOKE_BACKEND_CMD", None)
         env["DSA_WEB_REUSE_BACKEND"] = "0"
+        env["DSA_WEB_ACKNOWLEDGE_ALERT_MONITORING"] = "1"
+        env["EMAIL_SENDER"] = ""
+        env["EMAIL_PASSWORD"] = ""
         return subprocess.run(
             [npm, "test", "--", *sys.argv[1:]],
             cwd=Path(__file__).resolve().parents[1] / "apps" / "dsa-web-playwright-tests",

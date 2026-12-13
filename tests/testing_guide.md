@@ -84,7 +84,8 @@ The Just Playwright recipe runs the backend on port **18000** and Vite on
 **4173**, using a disposable Docker MySQL server and per-invocation local state
 and `ENV_FILE` under `.pytest_cache/just` instead of your repository `.env`. Backend
 frontend auto-build and notifications are disabled
-for this recipe; Playwright starts Vite separately. Do not export live provider
+for this recipe; Playwright starts Vite separately. Alert monitoring runs against
+the disposable database. Do not export live provider
 credentials when running browser smoke tests; explicitly exported environment
 variables still apply. The Just recipe disables backend command and server-reuse
 overrides so it cannot connect to an existing application database.

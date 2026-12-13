@@ -381,11 +381,10 @@ const settingsHelpZhCN: SettingsHelpMap = {
     ],
   },
   'settings.agent.event_monitor': {
-    title: '事件监控',
-    summary: 'Web 服务运行时，默认自动在后台轮询告警规则。',
-    usage:
-      'AGENT_EVENT_MONITOR_ENABLED 开启后台监控；AGENT_EVENT_MONITOR_INTERVAL_MINUTES 设定轮询间隔（分钟）。',
-    valueNotes: ['默认开启；关闭此项可暂停自动监控。', '轮询间隔过短可能增加 API 调用频率。'],
+    title: '事件监控间隔',
+    summary: 'Web 服务运行时会自动在后台轮询告警规则，此设置控制轮询间隔。',
+    usage: 'AGENT_EVENT_MONITOR_INTERVAL_MINUTES 设定轮询间隔（分钟）。',
+    valueNotes: ['轮询间隔过短可能增加 API 调用频率。'],
     impact: ['影响后台告警检测频率和通知推送时机。'],
     notes: ['需要配合告警规则使用。'],
   },
@@ -908,14 +907,10 @@ const settingsHelpEnUS: SettingsHelpMap = {
     ],
   },
   'settings.agent.event_monitor': {
-    title: 'Event Monitor',
-    summary: 'Automatically polls alert rules while the Web backend is running.',
-    usage:
-      'AGENT_EVENT_MONITOR_ENABLED turns on monitoring; AGENT_EVENT_MONITOR_INTERVAL_MINUTES sets the polling interval.',
-    valueNotes: [
-      'Enabled by default. Turn off to pause monitoring.',
-      'Very short intervals may increase API call frequency.',
-    ],
+    title: 'Event Monitor Interval',
+    summary: 'Controls how often alert rules are checked while the Web backend is running.',
+    usage: 'AGENT_EVENT_MONITOR_INTERVAL_MINUTES sets the polling interval in minutes.',
+    valueNotes: ['Very short intervals may increase API call frequency.'],
     impact: ['Affects background alert detection frequency and notification timing.'],
     notes: ['Must be used with alert rules.'],
   },

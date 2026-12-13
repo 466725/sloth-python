@@ -7,6 +7,13 @@ const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(currentDir, '../..');
 const dsaWebDir = path.resolve(currentDir, '../dsa-web');
 
+if (process.env.DSA_WEB_ACKNOWLEDGE_ALERT_MONITORING !== '1') {
+  throw new Error(
+    'The backend automatically monitors alerts. Use just test-playwright for an isolated database, ' +
+      'or set DSA_WEB_ACKNOWLEDGE_ALERT_MONITORING=1 after configuring an isolated test backend.',
+  );
+}
+
 export default defineConfig({
   testDir: './e2e',
   outputDir: path.join(repoRoot, 'temps', 'dsa-web-ts-playwright', 'results'),
@@ -39,7 +46,6 @@ export default defineConfig({
         PYTHONUNBUFFERED: '1',
         WEBUI_HOST: '127.0.0.1',
         API_PORT: String(BACKEND_PORT),
-        AGENT_EVENT_MONITOR_ENABLED: 'false',
       },
       url: `${BACKEND_URL}/api/v1/health`,
       reuseExistingServer: !process.env.CI && process.env.DSA_WEB_REUSE_BACKEND === '1',
