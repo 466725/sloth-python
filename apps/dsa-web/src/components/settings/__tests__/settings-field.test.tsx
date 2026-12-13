@@ -623,9 +623,56 @@ describe('SettingsField', () => {
     );
 
     expect(screen.getByLabelText('上下文压缩策略')).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: '成本优先' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: '均衡推荐' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: '长上下文原文优先' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: '节省 token' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: '均衡（推荐）' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: '保留更多原文' })).toBeInTheDocument();
+  });
+
+  it('renders English summary style labels and field-specific guidance', () => {
+    const previousLanguage = localStorage.getItem(UI_LANGUAGE_STORAGE_KEY);
+    localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, 'en');
+    try {
+      render(
+        <UiLanguageProvider>
+          <SettingsField
+            item={{
+              key: 'AGENT_CONTEXT_COMPRESSION_PROFILE',
+              value: 'balanced',
+              rawValueExists: true,
+              isMasked: false,
+              schema: {
+                key: 'AGENT_CONTEXT_COMPRESSION_PROFILE',
+                category: 'agent',
+                dataType: 'string',
+                uiControl: 'select',
+                isSensitive: false,
+                isRequired: false,
+                isEditable: true,
+                options: [
+                  { label: '成本优先', value: 'cost' },
+                  { label: '均衡推荐', value: 'balanced' },
+                  { label: '长上下文原文优先', value: 'long_context_raw_first' },
+                ],
+                validation: {},
+                displayOrder: 73,
+                helpKey: 'settings.agent.context_compression_profile',
+              },
+            }}
+            titleOverride="Summary style"
+            value="balanced"
+            onChange={vi.fn()}
+            compact
+            showDescription
+          />
+        </UiLanguageProvider>,
+      );
+      expect(screen.getByLabelText('Summary style')).toHaveValue('balanced');
+      expect(screen.getByRole('option', { name: 'Balanced (recommended)' })).toBeInTheDocument();
+      expect(screen.getByText(/Choose when to summarize/)).toBeVisible();
+    } finally {
+      if (previousLanguage === null) localStorage.removeItem(UI_LANGUAGE_STORAGE_KEY);
+      else localStorage.setItem(UI_LANGUAGE_STORAGE_KEY, previousLanguage);
+    }
   });
 
   it.each([

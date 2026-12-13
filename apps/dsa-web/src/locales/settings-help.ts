@@ -342,7 +342,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
   },
   'settings.agent.context_compression': {
     title: '问股上下文压缩',
-    summary: '控制问股可见对话历史的滚动摘要压缩，默认开启。',
+    summary: '对话较长时自动摘要较早的问股消息；最近的消息保持原文。默认开启。',
     usage:
       'AGENT_CONTEXT_COMPRESSION_ENABLED 开启后，仅压缩同一 session_id 下用户可见的 user/assistant 文本历史；profile 控制默认触发阈值和保留轮次。',
     valueNotes: [
@@ -362,6 +362,19 @@ const settingsHelpZhCN: SettingsHelpMap = {
     usage: '仅在上下文压缩开启且需要摘要时生效。显式填写可覆盖所选策略的默认值。',
     valueNotes: ['可设置 1 到 20 轮；保留更多原文可能增加 token 消耗。'],
     notes: ['问股话题的五条回复保留上限独立于此设置，较早的轮次仍可能被删除。'],
+  },
+  'settings.agent.context_compression_profile': {
+    title: '摘要方式',
+    summary: '选择何时摘要以及保留多少原文。留空的高级数值使用所选方式的默认值。',
+    valueNotes: [
+      '节省 token：较早摘要，保留 2 轮；均衡：保留 5 轮；保留更多原文：较晚摘要，保留 6 轮。',
+      '手动填写摘要阈值或保留轮次会覆盖对应的默认值。',
+    ],
+  },
+  'settings.agent.context_compression_trigger': {
+    title: '何时开始摘要',
+    summary: '估算的可见历史 token 数超过此值时，系统会考虑摘要较早消息。留空使用所选方式的默认值（均衡为 12,000）。',
+    valueNotes: ['可设置 1,000 到 200,000；较低的值会更早考虑摘要。', '所有消息都受保护时不会摘要。'],
   },
   'settings.agent.event_monitor': {
     title: '事件监控',
@@ -858,7 +871,7 @@ const settingsHelpEnUS: SettingsHelpMap = {
   'settings.agent.context_compression': {
     title: 'Ask-Stock Context Compression',
     summary:
-      'Controls rolling summary compression for visible ask-stock chat history. It is enabled by default.',
+      'When an Ask conversation gets long, summarize older messages while keeping recent turns in full. Enabled by default.',
     usage:
       'When AGENT_CONTEXT_COMPRESSION_ENABLED is on, only visible user/assistant text history under the same session_id is compressed; the profile controls the default trigger threshold and protected turns.',
     valueNotes: [
@@ -882,6 +895,24 @@ const settingsHelpEnUS: SettingsHelpMap = {
     valueNotes: ['Choose 1 to 20 turns. Keeping more turns in full may increase token usage.'],
     notes: [
       "Ask's separate five-response retention limit still applies, so older turns may be deleted.",
+    ],
+  },
+  'settings.agent.context_compression_profile': {
+    title: 'Summary style',
+    summary:
+      'Choose when to summarize and how much recent history to keep in full. Blank advanced values use this style’s defaults.',
+    valueNotes: [
+      'Save tokens summarizes sooner and protects 2 turns; Balanced protects 5; Keep more detail summarizes later and protects 6.',
+      'A manually entered threshold or protected-turn count overrides that default.',
+    ],
+  },
+  'settings.agent.context_compression_trigger': {
+    title: 'When to summarize',
+    summary:
+      'When estimated visible-history tokens exceed this number, DSA considers summarizing older messages. Leave blank for the selected style’s default (12,000 for Balanced).',
+    valueNotes: [
+      'Choose 1,000 to 200,000. A lower value considers summarization sooner.',
+      'No summary is created if all messages are protected.',
     ],
   },
   'settings.agent.event_monitor': {

@@ -63,6 +63,7 @@ interface SettingsFieldProps {
   onChange: (key: string, value: string) => void;
   issues?: ConfigValidationIssue[];
   compact?: boolean;
+  showDescription?: boolean;
   labelPrefix?: string;
   maskOnBlur?: boolean;
   titleOverride?: string;
@@ -279,6 +280,7 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
   onChange,
   issues = [],
   compact = false,
+  showDescription = false,
   labelPrefix,
   maskOnBlur = false,
   titleOverride,
@@ -351,7 +353,7 @@ export const SettingsField: React.FC<SettingsFieldProps> = ({
         ) : null}
       </div>
 
-      {!compact && description ? (
+      {(!compact || showDescription) && description ? (
         <p className="mb-3 max-w-full text-xs leading-5 text-muted-text">{description}</p>
       ) : null}
 

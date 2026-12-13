@@ -476,6 +476,12 @@ const zh = {
   'settings.providerActivationFailed':
     '配置已保存，但无法确认 {provider} 已启用。请检查配置并重新加载。',
   'settings.agentSettings': 'Agent 设置',
+  'settings.chatHistorySwitch': '自动摘要较早的问股对话',
+  'settings.chatHistoryAdvanced': '高级选项',
+  'settings.chatHistoryAdvancedIssues': '请检查高级选项中的提示。',
+  'settings.chatHistoryProfile': '摘要方式',
+  'settings.chatHistoryTrigger': '何时开始摘要（tokens）',
+  'settings.chatHistoryProtected': '保留原文的最近轮次',
   'settings.categoryNavTitle': '配置',
   'settings.currentCategoryEmptyDescription':
     '当前分类没有可编辑字段；可切换左侧分类继续查看其它系统配置。',
@@ -1008,6 +1014,12 @@ const en: Record<UiTextKey, string> = {
   'settings.providerActivationFailed':
     'Settings were saved, but {provider} activation could not be confirmed. Check the configuration and reload.',
   'settings.agentSettings': 'Agent settings',
+  'settings.chatHistorySwitch': 'Summarize older Ask history',
+  'settings.chatHistoryAdvanced': 'Advanced options',
+  'settings.chatHistoryAdvancedIssues': 'Check the messages in advanced options.',
+  'settings.chatHistoryProfile': 'Summary style',
+  'settings.chatHistoryTrigger': 'When to summarize (tokens)',
+  'settings.chatHistoryProtected': 'Recent turns to keep in full',
   'settings.categoryNavTitle': 'Configurations',
   'settings.currentCategoryEmptyDescription':
     'This category has no editable fields. Switch categories on the left to view other system settings.',

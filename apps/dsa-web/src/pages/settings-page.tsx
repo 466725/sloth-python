@@ -12,7 +12,27 @@ import {
   SettingsSectionCard,
 } from '../components/settings';
 import { getCategoryDescription } from '../utils/system-configI-18n';
-import type { SystemConfigCategory } from '../types/system-config';
+import type { SystemConfigCategory, SystemConfigItem } from '../types/system-config';
+import type { UiTextKey } from '../i18n/ui-text';
+
+const contextSettings: Record<string, { title: UiTextKey; helpKey: string }> = {
+  AGENT_CONTEXT_COMPRESSION_ENABLED: {
+    title: 'settings.chatHistorySwitch',
+    helpKey: 'settings.agent.context_compression',
+  },
+  AGENT_CONTEXT_COMPRESSION_PROFILE: {
+    title: 'settings.chatHistoryProfile',
+    helpKey: 'settings.agent.context_compression_profile',
+  },
+  AGENT_CONTEXT_COMPRESSION_TRIGGER_TOKENS: {
+    title: 'settings.chatHistoryTrigger',
+    helpKey: 'settings.agent.context_compression_trigger',
+  },
+  AGENT_CONTEXT_PROTECTED_TURNS: {
+    title: 'settings.chatHistoryProtected',
+    helpKey: 'settings.agent.context_protected_turns',
+  },
+};
 
 const SettingsPage: React.FC = () => {
   const { language: uiLanguage, t } = useUiLanguage();
@@ -20,6 +40,7 @@ const SettingsPage: React.FC = () => {
   const [anspireSingleKeyError, setAnspireSingleKeyError] = useState(false);
   const [providerKeyError, setProviderKeyError] = useState('');
   const [providerActivationError, setProviderActivationError] = useState('');
+  const [contextAdvancedOpen, setContextAdvancedOpen] = useState(false);
   // Set page title
   useEffect(() => {
     document.title = t('settings.pageTitleDocument');
@@ -71,6 +92,36 @@ const SettingsPage: React.FC = () => {
   }, [clearToast, toast]);
 
   const activeItems = itemsByCategory[activeCategory] || [];
+  const contextItems =
+    activeCategory === 'agent' ? activeItems.filter((item) => item.key in contextSettings) : [];
+  const contextSwitch = contextItems.find((item) => item.key === 'AGENT_CONTEXT_COMPRESSION_ENABLED');
+  const contextAdvanced = contextItems.filter(
+    (item) => item.key !== 'AGENT_CONTEXT_COMPRESSION_ENABLED',
+  );
+  const contextHasIssues = contextAdvanced.some((item) => (issueByKey[item.key] || []).length > 0);
+  const contextHasErrors = contextAdvanced.some((item) =>
+    (issueByKey[item.key] || []).some((issue) => issue.severity === 'error'),
+  );
+  const contextAdvancedVisible = contextAdvancedOpen || contextHasErrors;
+
+  const renderContextField = (item: SystemConfigItem) => (
+    <SettingsField
+      key={item.key}
+      item={{
+        ...item,
+        schema: item.schema
+          ? { ...item.schema, helpKey: contextSettings[item.key].helpKey }
+          : undefined,
+      }}
+      titleOverride={t(contextSettings[item.key].title)}
+      value={item.value}
+      disabled={isSaving}
+      onChange={setDraftValue}
+      issues={issueByKey[item.key] || []}
+      compact
+      showDescription
+    />
+  );
   const aiItems = itemsByCategory.ai_model || [];
   const aiByKey = new Map(aiItems.map((item) => [item.key, item]));
   const anspireKey = (itemsByCategory.data_source || []).find(
@@ -314,16 +365,55 @@ const SettingsPage: React.FC = () => {
           })}
         </>
       ) : (
-        activeItems.map((item) => (
-          <SettingsField
-            key={item.key}
-            item={item}
-            value={item.value}
-            disabled={isSaving}
-            onChange={setDraftValue}
-            issues={issueByKey[item.key] || []}
-          />
-        ))
+        activeItems.map((item) => {
+          if (contextItems.some((contextItem) => contextItem.key === item.key)) {
+            if (contextItems[0].key !== item.key) return null;
+            return (
+              <section
+                key="context-compression"
+                className="space-y-4 rounded-[1.15rem] border border-[var(--settings-border)] bg-[var(--settings-surface)] p-4 shadow-soft-card"
+              >
+                {contextSwitch ? renderContextField(contextSwitch) : null}
+                {contextAdvanced.length ? (
+                  <div className="border-t border-[var(--settings-border)] pt-3">
+                    <button
+                      type="button"
+                      className="text-sm font-semibold text-foreground"
+                      aria-expanded={contextAdvancedVisible}
+                      aria-controls="context-compression-advanced"
+                      disabled={contextHasErrors}
+                      onClick={() => setContextAdvancedOpen((open) => !open)}
+                    >
+                      {t('settings.chatHistoryAdvanced')} {contextAdvancedVisible ? '−' : '+'}
+                    </button>
+                    {contextHasIssues ? (
+                      <p role="status" className="mt-2 text-xs text-warning">
+                        {t('settings.chatHistoryAdvancedIssues')}
+                      </p>
+                    ) : null}
+                    <div
+                      id="context-compression-advanced"
+                      hidden={!contextAdvancedVisible}
+                      className="mt-4 space-y-5"
+                    >
+                      {contextAdvanced.map(renderContextField)}
+                    </div>
+                  </div>
+                ) : null}
+              </section>
+            );
+          }
+          return (
+            <SettingsField
+              key={item.key}
+              item={item}
+              value={item.value}
+              disabled={isSaving}
+              onChange={setDraftValue}
+              issues={issueByKey[item.key] || []}
+            />
+          );
+        })
       )}
     </SettingsSectionCard>
   ) : (
