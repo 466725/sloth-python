@@ -88,6 +88,7 @@ export interface DecisionSignalCreateRequest {
 export interface DecisionSignalListParams {
   market?: DecisionSignalMarket;
   stockCode?: string;
+  stockCodes?: string[];
   action?: DecisionAction;
   marketPhase?: MarketPhaseValue;
   sourceType?: DecisionSignalSourceType;
@@ -221,6 +222,7 @@ export interface DecisionSignalOutcomeStatsParams {
   horizons?: DecisionSignalHorizon[];
   engineVersion?: string;
   statuses?: DecisionSignalStatus[];
+  stockCodes?: string[];
 }
 
 export interface DecisionSignalFeedbackItem {

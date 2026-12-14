@@ -206,6 +206,17 @@ Decision signals organize an analysis into an action tendency, evidence, risks,
 and follow-up watch conditions. Signals can be queried and evaluated against
 subsequent daily bars. They do not place orders.
 
+The AI Signals page shows only the first six stocks in the ordered watchlist.
+Choose all of them or one stock; action and status filters apply immediately,
+with market, phase, and source under More filters. Reset restores the default
+active-signal view. Refresh reloads the watchlist as well as signals and
+statistics. Outcome statistics follow the selected stocks but not the other
+filters, and exclude archived signals by default. An empty or unavailable
+watchlist does not show unrestricted results. Other API clients retain their
+existing unrestricted behavior unless they provide a stock-code scope.
+Deploy the backend and frontend together; the page rejects scoped responses from
+older backends that do not support the stock filter.
+
 ### Alerts and notifications
 
 The [Alert Center](#alert-center) supports percentage price-change rules for a

@@ -132,6 +132,7 @@ class DecisionSignalOutcomeStatsBucket(BaseModel):
 
 
 class DecisionSignalOutcomeStatsResponse(BaseModel):
+    stock_scope_applied: bool = False
     engine_version: str
     horizons: Optional[List[str]] = None
     statuses: List[str] = Field(default_factory=list)
@@ -205,6 +206,7 @@ class DecisionSignalMutationResponse(BaseModel):
 
 
 class DecisionSignalListResponse(BaseModel):
+    stock_scope_applied: bool = False
     items: List[DecisionSignalItem] = Field(default_factory=list)
     total: int
     page: int

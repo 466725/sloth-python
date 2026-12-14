@@ -170,12 +170,11 @@ function toSnakeOutcomeRunPayload(
   });
 }
 
-function toListParams(
-  params: DecisionSignalListParams = {},
-): Record<string, string | number | boolean> {
+function toListParams(params: DecisionSignalListParams = {}): Record<string, unknown> {
   return omitUndefined({
     market: params.market,
     stock_code: params.stockCode,
+    stock_codes: params.stockCodes,
     action: params.action,
     market_phase: params.marketPhase,
     source_type: params.sourceType,
@@ -189,7 +188,7 @@ function toListParams(
     expires_to: params.expiresTo,
     page: params.page,
     page_size: params.pageSize,
-  }) as Record<string, string | number | boolean>;
+  });
 }
 
 function toOutcomeListParams(
@@ -213,6 +212,7 @@ function toOutcomeStatsParams(
     horizons: params.horizons,
     engine_version: params.engineVersion,
     statuses: params.statuses,
+    stock_codes: params.stockCodes,
   }) as Record<string, string | string[]>;
 }
 
@@ -242,9 +242,21 @@ export const decisionSignalsApi = {
   },
 
   async list(params: DecisionSignalListParams = {}): Promise<DecisionSignalListResponse> {
+    if (
+      params.stockCodes &&
+      (!params.stockCodes.length || params.stockCodes.some((code) => !code.trim()))
+    ) {
+      throw new Error('Stock code scope must not be empty');
+    }
     const response = await apiClient.get<Record<string, unknown>>('/api/v1/decision-signals', {
       params: toListParams(params),
+      ...(params.stockCodes
+        ? { paramsSerializer: { serialize: serializeRepeatedQueryParams } }
+        : {}),
     });
+    if (params.stockCodes && response.data.stock_scope_applied !== true) {
+      throw new Error('Backend does not support stock-scoped signals. Update the backend.');
+    }
     return toDecisionSignalListResponse(response.data);
   },
 
@@ -291,6 +303,12 @@ export const decisionSignalsApi = {
   async getOutcomeStats(
     params: DecisionSignalOutcomeStatsParams = {},
   ): Promise<DecisionSignalOutcomeStatsResponse> {
+    if (
+      params.stockCodes &&
+      (!params.stockCodes.length || params.stockCodes.some((code) => !code.trim()))
+    ) {
+      throw new Error('Stock code scope must not be empty');
+    }
     const response = await apiClient.get<Record<string, unknown>>(
       '/api/v1/decision-signals/outcomes/stats',
       {
@@ -300,6 +318,9 @@ export const decisionSignalsApi = {
         },
       },
     );
+    if (params.stockCodes && response.data.stock_scope_applied !== true) {
+      throw new Error('Backend does not support stock-scoped statistics. Update the backend.');
+    }
     return toDecisionSignalOutcomeStatsResponse(response.data);
   },
 

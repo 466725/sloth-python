@@ -200,6 +200,33 @@ describe('decisionSignalsApi', () => {
     expect(response.items[0].stockCode).toBe('AAPL');
   });
 
+  it('serializes stock scopes as repeated parameters and rejects empty scopes', async () => {
+    get.mockResolvedValueOnce({
+      data: { items: [], total: 0, page: 1, page_size: 20, stock_scope_applied: true },
+    });
+    await decisionSignalsApi.list({ stockCodes: ['600519.SH', 'AAPL'] });
+    const config = get.mock.calls[0][1] as {
+      params: Record<string, unknown>;
+      paramsSerializer: { serialize: (params: Record<string, unknown>) => string };
+    };
+    expect(config.paramsSerializer.serialize(config.params)).toBe(
+      'stock_codes=600519.SH&stock_codes=AAPL',
+    );
+    await expect(decisionSignalsApi.list({ stockCodes: [] })).rejects.toThrow();
+    await expect(decisionSignalsApi.getOutcomeStats({ stockCodes: [''] })).rejects.toThrow();
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects scoped results from an older backend that ignored the scope', async () => {
+    get.mockResolvedValue({ data: { items: [], total: 0, page: 1, page_size: 20 } });
+    await expect(decisionSignalsApi.list({ stockCodes: ['AAPL'] })).rejects.toThrow(
+      'Backend does not support stock-scoped signals',
+    );
+    await expect(decisionSignalsApi.getOutcomeStats({ stockCodes: ['AAPL'] })).rejects.toThrow(
+      'Backend does not support stock-scoped statistics',
+    );
+  });
+
   it('rejects malformed list responses instead of treating missing items as empty', async () => {
     get.mockResolvedValueOnce({
       data: {
@@ -341,6 +368,7 @@ describe('decisionSignalsApi', () => {
     get.mockResolvedValueOnce({
       data: {
         engine_version: 'decision-signal-v1',
+        stock_scope_applied: true,
         horizons: ['3d'],
         statuses: ['active', 'closed'],
         total: 3,
@@ -375,10 +403,11 @@ describe('decisionSignalsApi', () => {
     const stats = await decisionSignalsApi.getOutcomeStats({
       horizons: ['3d'],
       statuses: ['active', 'closed'],
+      stockCodes: ['600519', 'AAPL'],
     });
 
     expect(get).toHaveBeenCalledWith('/api/v1/decision-signals/outcomes/stats', {
-      params: { horizons: ['3d'], statuses: ['active', 'closed'] },
+      params: { horizons: ['3d'], statuses: ['active', 'closed'], stock_codes: ['600519', 'AAPL'] },
       paramsSerializer: {
         serialize: expect.any(Function),
       },
@@ -388,7 +417,7 @@ describe('decisionSignalsApi', () => {
       paramsSerializer: { serialize: (params: Record<string, unknown>) => string };
     };
     expect(statsConfig.paramsSerializer.serialize(statsConfig.params)).toBe(
-      'horizons=3d&statuses=active&statuses=closed',
+      'horizons=3d&statuses=active&statuses=closed&stock_codes=600519&stock_codes=AAPL',
     );
     expect(stats.engineVersion).toBe('decision-signal-v1');
     expect(stats.hitRatePct).toBe(50);

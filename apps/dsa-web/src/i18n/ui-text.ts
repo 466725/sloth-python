@@ -256,7 +256,17 @@ const zh = {
   'decisionSignals.sourceType.manual': '手动',
   'decisionSignals.sourceType.market_review': '大盘复盘',
   'decisionSignals.sourceReport': '来源报告',
-  'decisionSignals.statsDescription': '基于当前后验引擎版本统计信号表现，默认排除已归档信号。',
+  'decisionSignals.statsDescription':
+    '统计所选股票的后验表现（不受其他筛选条件影响），默认排除已归档信号。',
+  'decisionSignals.scopeDescription':
+    '仅显示自选列表前六只股票的信号；可选择一只股票或查看全部六只。',
+  'decisionSignals.filtersImmediate': '选择后立即筛选。默认显示有效信号。',
+  'decisionSignals.allWatchlistStocks': '全部自选股票（前六只）',
+  'decisionSignals.advancedFilters': '更多筛选条件',
+  'decisionSignals.resetFilters': '重置筛选',
+  'decisionSignals.watchlistError': '自选列表加载失败',
+  'decisionSignals.watchlistEmpty': '自选列表为空',
+  'decisionSignals.watchlistEmptyDescription': '请先添加自选股票，再刷新此页面。',
   'decisionSignals.statsErrorTitle': '后验统计加载失败',
   'decisionSignals.statsHitRate': '命中率',
   'decisionSignals.statsTitle': '信号表现统计',
@@ -812,7 +822,18 @@ const en: Record<UiTextKey, string> = {
   'decisionSignals.sourceType.market_review': 'Market review',
   'decisionSignals.sourceReport': 'Source report',
   'decisionSignals.statsDescription':
-    'Signal performance from the current outcome engine version, excluding archived signals by default.',
+    'Outcome performance for the selected stocks, independent of other filters. Archived signals are excluded by default.',
+  'decisionSignals.scopeDescription':
+    'Only signals for the first six watchlist stocks are shown. Select one stock or view all six.',
+  'decisionSignals.filtersImmediate':
+    'Filters apply immediately. Active signals are shown by default.',
+  'decisionSignals.allWatchlistStocks': 'All watchlist stocks (first six)',
+  'decisionSignals.advancedFilters': 'More filters',
+  'decisionSignals.resetFilters': 'Reset filters',
+  'decisionSignals.watchlistError': 'Failed to load watchlist',
+  'decisionSignals.watchlistEmpty': 'Your watchlist is empty',
+  'decisionSignals.watchlistEmptyDescription':
+    'Add stocks to your watchlist, then refresh this page.',
   'decisionSignals.statsErrorTitle': 'Failed to load outcome stats',
   'decisionSignals.statsHitRate': 'Hit rate',
   'decisionSignals.statsTitle': 'Signal performance',

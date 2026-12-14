@@ -134,6 +134,17 @@ def test_outcome_run_list_stats_signal_outcomes_and_feedback(client_and_db) -> N
     assert stats["total"] == 1
     assert stats["hit"] == 1
     assert stats["breakdowns"]["action"][0]["value"] == "buy"
+    scoped = client.get(
+        "/api/v1/decision-signals/outcomes/stats",
+        params=[("stock_codes", "600519.SH"), ("stock_codes", "000001")],
+    )
+    excluded = client.get(
+        "/api/v1/decision-signals/outcomes/stats", params={"stock_codes": "000001"}
+    )
+    assert scoped.status_code == excluded.status_code == 200
+    assert scoped.json()["stock_scope_applied"] is True
+    assert scoped.json()["total"] == 1
+    assert excluded.json()["total"] == 0
 
     signal_outcomes_resp = client.get(f"/api/v1/decision-signals/{signal_id}/outcomes")
     assert signal_outcomes_resp.status_code == 200, signal_outcomes_resp.text

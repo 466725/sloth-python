@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { decisionSignalsApi } from '../../api/decision-signals';
+import { systemConfigApi } from '../../api/system-config';
 import { UiLanguageProvider } from '../../contexts/ui-language-context';
 import type {
   DecisionSignalFeedbackItem,
@@ -11,7 +12,7 @@ import type {
 } from '../../types/decision-signals';
 import DecisionSignalsPage from '../decision-signals-page';
 
-vi.mock('../../api/decisionSignals', () => ({
+vi.mock('../../api/decision-signals', () => ({
   decisionSignalsApi: {
     list: vi.fn(),
     getOutcomeStats: vi.fn(),
@@ -20,6 +21,10 @@ vi.mock('../../api/decisionSignals', () => ({
     putFeedback: vi.fn(),
     updateStatus: vi.fn(),
   },
+}));
+
+vi.mock('../../api/system-config', () => ({
+  systemConfigApi: { getWatchlist: vi.fn() },
 }));
 
 const signal: DecisionSignalItem = {
@@ -152,6 +157,7 @@ beforeEach(() => {
   window.localStorage.clear();
   window.localStorage.setItem('dsa.uiLanguage', 'zh');
   vi.clearAllMocks();
+  vi.mocked(systemConfigApi.getWatchlist).mockResolvedValue(['600519', 'AAPL']);
   vi.mocked(decisionSignalsApi.list).mockResolvedValue(listResponse());
   vi.mocked(decisionSignalsApi.getOutcomeStats).mockResolvedValue(outcomeStats);
   vi.mocked(decisionSignalsApi.getSignalOutcomes).mockResolvedValue(outcomeList);
@@ -168,6 +174,116 @@ beforeEach(() => {
 });
 
 describe('DecisionSignalsPage', () => {
+  it('scopes list and statistics to the first six watchlist stocks and resets filters', async () => {
+    vi.mocked(systemConfigApi.getWatchlist).mockResolvedValueOnce([
+      '600519',
+      'AAPL',
+      'MSFT',
+      'TSLA',
+      'NVDA',
+      'GOOG',
+      'AMZN',
+    ]);
+    renderPage();
+    await screen.findByText('贵州茅台');
+    const firstSix = ['600519', 'AAPL', 'MSFT', 'TSLA', 'NVDA', 'GOOG'];
+    expect(decisionSignalsApi.list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ stockCodes: firstSix, status: 'active' }),
+    );
+    expect(decisionSignalsApi.getOutcomeStats).toHaveBeenLastCalledWith({ stockCodes: firstSix });
+    expect(
+      within(screen.getByLabelText('股票代码')).queryByRole('option', { name: 'AMZN' }),
+    ).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('股票代码'), { target: { value: 'AAPL' } });
+    await waitFor(() => {
+      expect(decisionSignalsApi.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({ stockCodes: ['AAPL'] }),
+      );
+      expect(decisionSignalsApi.getOutcomeStats).toHaveBeenLastCalledWith({ stockCodes: ['AAPL'] });
+    });
+    fireEvent.change(screen.getByLabelText('状态'), { target: { value: 'closed' } });
+    fireEvent.click(screen.getByRole('button', { name: '重置筛选' }));
+    await waitFor(() => {
+      expect(decisionSignalsApi.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({ stockCodes: firstSix, status: 'active', page: 1 }),
+      );
+    });
+  });
+
+  it('does not request unscoped data while the watchlist is loading, empty, or unavailable', async () => {
+    const pending = deferredPromise<string[]>();
+    vi.mocked(systemConfigApi.getWatchlist).mockReturnValueOnce(pending.promise);
+    renderPage();
+    expect(decisionSignalsApi.list).not.toHaveBeenCalled();
+    expect(decisionSignalsApi.getOutcomeStats).not.toHaveBeenCalled();
+    await act(async () => pending.resolve([]));
+    expect(await screen.findByText('自选列表为空')).toBeInTheDocument();
+    expect(decisionSignalsApi.list).not.toHaveBeenCalled();
+    expect(decisionSignalsApi.getOutcomeStats).not.toHaveBeenCalled();
+
+    vi.mocked(systemConfigApi.getWatchlist).mockRejectedValueOnce(new Error('watchlist failed'));
+    fireEvent.click(screen.getByRole('button', { name: '刷新' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('watchlist failed');
+    expect(decisionSignalsApi.list).not.toHaveBeenCalled();
+    expect(decisionSignalsApi.getOutcomeStats).not.toHaveBeenCalled();
+  });
+
+  it('reloads the watchlist on refresh and ignores old scoped responses', async () => {
+    const oldList = deferredPromise<DecisionSignalListResponse>();
+    vi.mocked(decisionSignalsApi.list).mockReturnValueOnce(oldList.promise);
+    vi.mocked(systemConfigApi.getWatchlist)
+      .mockResolvedValueOnce(['600519'])
+      .mockResolvedValueOnce(['AAPL']);
+    renderPage();
+    await waitFor(() => expect(decisionSignalsApi.list).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: '刷新' }));
+    await waitFor(() =>
+      expect(decisionSignalsApi.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({ stockCodes: ['AAPL'] }),
+      ),
+    );
+    await act(async () => oldList.resolve(listResponse([makeSignal({ stockName: 'stale' })])));
+    expect(screen.queryByText('stale')).not.toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: '600519' })).not.toBeInTheDocument();
+  });
+
+  it('clears a selected stock when it leaves the watchlist after refresh', async () => {
+    vi.mocked(systemConfigApi.getWatchlist)
+      .mockResolvedValueOnce(['600519', 'AAPL'])
+      .mockResolvedValueOnce(['MSFT']);
+    renderPage();
+    await screen.findByText('贵州茅台');
+    fireEvent.change(screen.getByLabelText('股票代码'), { target: { value: 'AAPL' } });
+    await waitFor(() =>
+      expect(decisionSignalsApi.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({ stockCodes: ['AAPL'] }),
+      ),
+    );
+    fireEvent.click(screen.getByRole('button', { name: '刷新' }));
+    await waitFor(() =>
+      expect(decisionSignalsApi.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({ stockCodes: ['MSFT'] }),
+      ),
+    );
+    expect(screen.getByLabelText('股票代码')).toHaveValue('');
+    expect(screen.queryByRole('option', { name: 'AAPL' })).not.toBeInTheDocument();
+  });
+
+  it('hides previously loaded data when refreshing the watchlist fails', async () => {
+    vi.mocked(systemConfigApi.getWatchlist)
+      .mockResolvedValueOnce(['600519'])
+      .mockRejectedValueOnce(new Error('watchlist failed'));
+    renderPage();
+    await screen.findByText('贵州茅台');
+    fireEvent.click(screen.getByRole('button', { name: '刷新' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('watchlist failed');
+    expect(screen.queryByText('贵州茅台')).not.toBeInTheDocument();
+    expect(screen.queryByText('信号表现统计')).not.toBeInTheDocument();
+    expect(decisionSignalsApi.list).toHaveBeenCalledTimes(1);
+    expect(decisionSignalsApi.getOutcomeStats).toHaveBeenCalledTimes(1);
+  });
+
   it('uses the Home page content width', async () => {
     renderPage();
 
@@ -201,6 +317,7 @@ describe('DecisionSignalsPage', () => {
   it('renders decision signal enum filter labels in Chinese', async () => {
     renderPage();
     await screen.findByText('贵州茅台');
+    fireEvent.click(screen.getByText('更多筛选条件'));
 
     expect(within(screen.getByLabelText('市场')).getByRole('option', { name: 'A 股' })).toHaveValue(
       'cn',
@@ -235,6 +352,8 @@ describe('DecisionSignalsPage', () => {
     renderPage();
 
     expect(await screen.findByRole('heading', { name: 'AI signals' })).toBeInTheDocument();
+    await screen.findByText('贵州茅台');
+    fireEvent.click(screen.getByText('More filters'));
     expect(
       within(screen.getByLabelText('Market')).getByRole('option', { name: 'A-shares' }),
     ).toHaveValue('cn');
@@ -263,6 +382,7 @@ describe('DecisionSignalsPage', () => {
 
     expect(screen.queryByRole('button', { name: '筛选' })).not.toBeInTheDocument();
 
+    fireEvent.click(screen.getByText('更多筛选条件'));
     fireEvent.change(screen.getByLabelText('股票代码'), { target: { value: '600519' } });
     fireEvent.change(screen.getByLabelText('市场'), { target: { value: 'cn' } });
     fireEvent.change(screen.getByLabelText('动作'), { target: { value: 'hold' } });
@@ -274,7 +394,7 @@ describe('DecisionSignalsPage', () => {
       expect(decisionSignalsApi.list).toHaveBeenLastCalledWith(
         expect.objectContaining({
           market: 'cn',
-          stockCode: '600519',
+          stockCodes: ['600519'],
           action: 'hold',
           marketPhase: 'intraday',
           sourceType: 'analysis',
@@ -308,7 +428,6 @@ describe('DecisionSignalsPage', () => {
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('股票代码'), { target: { value: 'AAPL' } });
-    fireEvent.submit(screen.getByLabelText('股票代码').closest('form') as HTMLFormElement);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('filter failed');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -342,6 +461,33 @@ describe('DecisionSignalsPage', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(screen.getByText('共 0 条信号')).toBeInTheDocument();
     expect(screen.getByText('暂无决策信号')).toBeInTheDocument();
+  });
+
+  it('reloads the current stock after an in-flight status update completes', async () => {
+    const update = deferredPromise<DecisionSignalItem>();
+    vi.mocked(decisionSignalsApi.updateStatus).mockReturnValueOnce(update.promise);
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: '查看 贵州茅台 AI 建议详情' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: '标记失效' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: '确定' }));
+    fireEvent.change(screen.getByLabelText('股票代码'), { target: { value: 'AAPL' } });
+    await waitFor(() =>
+      expect(decisionSignalsApi.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({ stockCodes: ['AAPL'] }),
+      ),
+    );
+    const callsBeforeUpdate = vi.mocked(decisionSignalsApi.list).mock.calls.length;
+    await act(async () => update.resolve({ ...signal, status: 'invalidated' }));
+    await waitFor(() => {
+      expect(vi.mocked(decisionSignalsApi.list).mock.calls.length).toBeGreaterThan(
+        callsBeforeUpdate,
+      );
+      expect(decisionSignalsApi.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({ stockCodes: ['AAPL'] }),
+      );
+    });
   });
 
   it('submits useful feedback from the details drawer', async () => {
@@ -411,7 +557,6 @@ describe('DecisionSignalsPage', () => {
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('股票代码'), { target: { value: 'AAPL' } });
-    fireEvent.submit(screen.getByLabelText('股票代码').closest('form') as HTMLFormElement);
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(screen.getByText('暂无决策信号')).toBeInTheDocument();

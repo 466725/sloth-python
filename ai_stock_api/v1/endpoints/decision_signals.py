@@ -108,6 +108,7 @@ def create_signal(request: DecisionSignalCreateRequest) -> DecisionSignalMutatio
 def list_signals(
     market: Optional[str] = Query(None, description="Optional market filter: cn/us"),
     stock_code: Optional[str] = Query(None, description="Optional stock code filter"),
+    stock_codes: Optional[List[str]] = Query(None, description="Repeated stock code scope"),
     action: Optional[str] = Query(None, description="Optional decision action filter"),
     market_phase: Optional[str] = Query(None, description="Optional market phase filter"),
     source_type: Optional[str] = Query(None, description="Optional source type filter"),
@@ -125,9 +126,11 @@ def list_signals(
     service = DecisionSignalService()
     try:
         return DecisionSignalListResponse(
+            stock_scope_applied=stock_codes is not None,
             **service.list_signals(
                 market=market,
                 stock_code=stock_code,
+                stock_codes=stock_codes,
                 action=action,
                 market_phase=market_phase,
                 source_type=source_type,
@@ -248,14 +251,17 @@ def get_outcome_stats(
     horizons: Optional[List[str]] = Query(None),
     engine_version: Optional[str] = Query(None),
     statuses: Optional[List[str]] = Query(None),
+    stock_codes: Optional[List[str]] = Query(None, description="Repeated stock code scope"),
 ) -> DecisionSignalOutcomeStatsResponse:
     service = DecisionSignalOutcomeService()
     try:
         return DecisionSignalOutcomeStatsResponse(
+            stock_scope_applied=stock_codes is not None,
             **service.get_stats(
                 horizons=horizons,
                 engine_version=engine_version,
                 statuses=statuses,
+                stock_codes=stock_codes,
             )
         )
     except ValueError as exc:

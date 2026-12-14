@@ -99,6 +99,7 @@ class DecisionSignalService:
         self,
         *,
         stock_code: Optional[str] = None,
+        stock_codes: Optional[List[str]] = None,
         market: Optional[str] = None,
         action: Optional[str] = None,
         market_phase: Optional[str] = None,
@@ -131,12 +132,19 @@ class DecisionSignalService:
         created_to_dt = self._parse_datetime(created_to)
         expires_from_dt = self._parse_datetime(expires_from)
         expires_to_dt = self._parse_datetime(expires_to)
-        stock_codes = self._stock_filter_codes(stock_code, market=market_norm)
+        stock_filter_codes = self._stock_filter_codes(stock_code, market=market_norm)
+        if stock_codes is not None:
+            scoped_codes = self.normalize_stock_codes_for_signal(stock_codes, market=market_norm)
+            if stock_filter_codes is not None:
+                scoped_codes = [code for code in scoped_codes if code in stock_filter_codes]
+            if not scoped_codes:
+                return {"items": [], "total": 0, "page": safe_page, "page_size": safe_page_size}
+            stock_filter_codes = scoped_codes
         stock_identity_filters: Optional[List[Tuple[str, str]]] = None
 
         if stock_identities is not None:
             # Explicit identities come from a caller-owned snapshot; skip cached holdings entirely.
-            requested_codes = set(stock_codes or [])
+            requested_codes = set(stock_filter_codes or [])
             normalized_identities: set[Tuple[str, str]] = set()
             for identity_market, identity_code in stock_identities:
                 if not str(identity_code or "").strip():
@@ -151,11 +159,11 @@ class DecisionSignalService:
                     continue
                 normalized_identities.add((identity_market_norm, identity_code_norm))
             stock_identity_filters = sorted(normalized_identities)
-            stock_codes = None
+            stock_filter_codes = None
             if not stock_identity_filters:
                 return {"items": [], "total": 0, "page": safe_page, "page_size": safe_page_size}
         rows, total = self.repo.list(
-            stock_codes=stock_codes,
+            stock_codes=stock_filter_codes,
             stock_identities=stock_identity_filters,
             market=market_norm,
             action=action_norm,
@@ -172,7 +180,7 @@ class DecisionSignalService:
             page=safe_page,
             page_size=safe_page_size,
         )
-        if total == 0 and self._should_backfill_history_bound_analysis_signal(
+        if total == 0 and stock_codes is None and self._should_backfill_history_bound_analysis_signal(
             stock_code=stock_code,
             market=market_norm,
             action=action_norm,
@@ -190,7 +198,7 @@ class DecisionSignalService:
         ):
             self._backfill_analysis_signal_from_history(source_report_id_norm)
             rows, total = self.repo.list(
-                stock_codes=stock_codes,
+                stock_codes=stock_filter_codes,
                 stock_identities=stock_identity_filters,
                 market=market_norm,
                 action=action_norm,
@@ -834,6 +842,12 @@ class DecisionSignalService:
         """Normalize a stock code for DecisionSignal identity matching."""
 
         return cls._normalize_stock_code(value, market=market)
+
+    @classmethod
+    def normalize_stock_codes_for_signal(
+        cls, values: List[str], *, market: Optional[str] = None
+    ) -> List[str]:
+        return sorted({cls._normalize_stock_code(value, market=market) for value in values})
 
     @classmethod
     def _normalize_stock_code(cls, value: Any, *, market: Optional[str] = None) -> str:

@@ -176,6 +176,36 @@ def test_create_duplicate_list_detail_and_status_update(client_and_db) -> None:
     assert missing_resp.status_code == 404
 
 
+def test_list_repeated_stock_scope_normalizes_and_paginates(client_and_db) -> None:
+    client, _db = client_and_db
+    for index, code in enumerate(("600519", "000001", "000002")):
+        response = client.post(
+            "/api/v1/decision-signals",
+            json=_payload(stock_code=code, source_report_id=4000 + index, trace_id=f"scope-{index}"),
+        )
+        assert response.status_code == 200, response.text
+
+    params = [("stock_codes", "SH600519"), ("stock_codes", "000001.SZ"), ("page_size", "1")]
+    first = client.get("/api/v1/decision-signals", params=params)
+    second = client.get("/api/v1/decision-signals", params=params + [("page", "2")])
+    assert first.status_code == second.status_code == 200
+    assert first.json()["stock_scope_applied"] is True
+    assert first.json()["total"] == second.json()["total"] == 2
+    assert {first.json()["items"][0]["stock_code"], second.json()["items"][0]["stock_code"]} == {
+        "600519",
+        "000001",
+    }
+
+    mismatch = client.get(
+        "/api/v1/decision-signals",
+        params=[("stock_codes", "600519"), ("stock_code", "000002")],
+    )
+    assert mismatch.status_code == 200
+    assert mismatch.json()["total"] == 0
+    invalid = client.get("/api/v1/decision-signals", params={"stock_codes": ""})
+    assert invalid.status_code == 400
+
+
 def test_create_treats_null_lifecycle_fields_as_missing(client_and_db) -> None:
     client, _db = client_and_db
 

@@ -156,6 +156,8 @@ def test_stats_default_statuses_exclude_archived(isolated_db) -> None:
     assert default_stats["hit"] == 4
     assert archived_stats["statuses"] == ["archived"]
     assert archived_stats["total"] == 1
+    assert service.get_stats(horizons=["1d"], stock_codes=["SH600519", "000001.SZ"])["total"] == 2
+    assert service.get_stats(horizons=["1d"], stock_codes=[])["total"] == 0
 
 
 def test_stock_code_filter_uses_a_share_aliases_without_widening_market_filter(isolated_db) -> None:

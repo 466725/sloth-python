@@ -512,6 +512,7 @@ def test_list_signals_explicit_empty_stock_identities_returns_empty_without_wide
     listed = service.list_signals(stock_identities=[], status="active")
 
     assert listed == {"items": [], "total": 0, "page": 1, "page_size": 20}
+    assert service.list_signals(stock_codes=[], status="active") == listed
 
 
 def test_list_signals_explicit_stock_identities_do_not_trigger_history_backfill(

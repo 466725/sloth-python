@@ -307,6 +307,7 @@ class DecisionSignalOutcomeService:
         horizons: Optional[List[str]] = None,
         engine_version: Optional[str] = None,
         statuses: Optional[List[str]] = None,
+        stock_codes: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         engine_version_norm = str(engine_version or DECISION_SIGNAL_OUTCOME_ENGINE_VERSION).strip()
         horizons_norm = self._normalize_horizons(horizons)
@@ -319,6 +320,11 @@ class DecisionSignalOutcomeService:
             engine_version=engine_version_norm,
             horizons=horizons_norm,
             statuses=statuses_norm,
+            stock_codes=(
+                DecisionSignalService.normalize_stock_codes_for_signal(stock_codes)
+                if stock_codes is not None
+                else None
+            ),
         )
         dimensions = (
             "action",
