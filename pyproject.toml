@@ -73,7 +73,7 @@ requirements = [
   # Browser & UI Automation
   "playwright",
   "pygame; python_version < \"3.14\"",
-  "Appium-Python-Client>=6.7.0",
+  "Appium-Python-Client>=6.7.3",
 
   # Testing & QA
   "pytest",
