@@ -35,7 +35,7 @@
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
     "allure-commandline": "^2.46.2",
-    "allure-cypress": "^3.15.0",
+    "allure-cypress": "^3.16.0",
     "allure-js-commons": "^3.14.0",
     "cypress": "^16.5.0",
     "eslint": "^10.16.0",
