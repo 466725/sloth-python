@@ -8,6 +8,7 @@ import time
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from threading import Event, Thread
+from typing import Any
 
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import SQLAlchemyError
@@ -23,6 +24,9 @@ _CONFIG_CHECK_SECONDS = 5
 class AlertMonitor:
     """Run one elected alert worker per database, without blocking API requests."""
 
+    _lock_prefix = "dsa:alert-monitor:"
+    _thread_name = "alert-monitor"
+
     def __init__(self, config_provider: Callable[[], Config] = get_config) -> None:
         self.config_provider = config_provider
         self._stop_event = Event()
@@ -32,7 +36,7 @@ class AlertMonitor:
         if self._thread is not None and self._thread.is_alive():
             return
         self._stop_event.clear()
-        self._thread = Thread(target=self._run, name="alert-monitor", daemon=True)
+        self._thread = Thread(target=self._run, name=self._thread_name, daemon=True)
         self._thread.start()
 
     def stop(self) -> None:
@@ -42,10 +46,10 @@ class AlertMonitor:
             self._thread = None
 
     @contextmanager
-    def _leadership(self, worker: AlertWorker) -> Generator[tuple[Connection | None, str]]:
-        engine = worker.service.db._engine
+    def _leadership(self, worker: Any) -> Generator[tuple[Connection | None, str]]:
+        engine = self._worker_engine(worker)
         database = str(engine.url.database)
-        lock_name = "dsa:alert-monitor:" + hashlib.sha256(database.encode()).hexdigest()[:32]
+        lock_name = self._lock_prefix + hashlib.sha256(database.encode()).hexdigest()[:32]
         # MySQL advisory locks are connection-scoped, so all processes/containers
         # using this database elect one monitor without adding a lease table.
         with engine.connect() as connection:
@@ -70,7 +74,11 @@ class AlertMonitor:
                         # Never return a possibly locked connection to the pool.
                         connection.invalidate()
 
-    def _poll(self, worker: AlertWorker, connection: Connection, lock_name: str) -> None:
+    @staticmethod
+    def _worker_engine(worker: Any):
+        return worker.service.db._engine
+
+    def _poll(self, worker: Any, connection: Connection, lock_name: str) -> None:
         last_run: float | None = None
         while not self._stop_event.is_set():
             config = self.config_provider()

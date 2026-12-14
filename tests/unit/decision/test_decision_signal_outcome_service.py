@@ -5,10 +5,13 @@ from __future__ import annotations
 
 import json
 from datetime import date, datetime
+from unittest.mock import MagicMock, patch
 
+import pandas as pd
 import pytest
 
 from ai_stock.config import Config
+from ai_stock.services.decision_signal_outcome_monitor import DecisionSignalOutcomeMonitor
 from ai_stock.services.decision_signal_outcome_service import DecisionSignalOutcomeService
 from ai_stock.storage import (
     DatabaseManager,
@@ -133,6 +136,100 @@ def test_run_outcomes_evaluates_supported_horizons_and_stats(isolated_db) -> Non
     assert stats["total"] == 4
     assert stats["hit"] == 4
     assert stats["breakdowns"]["action"][0]["value"] == "buy"
+
+
+def test_automatic_outcomes_fetch_missing_history_and_retry(isolated_db) -> None:
+    signal_id = _add_signal(isolated_db, horizon="3d")
+    service = DecisionSignalOutcomeService(db_manager=isolated_db)
+
+    def fill(**_kwargs):
+        _seed_bars(isolated_db, closes=[103, 104, 105])
+
+    with patch(
+        "ai_stock.services.backtest_service.BacktestService._try_fill_daily_data",
+        side_effect=fill,
+    ) as fetch:
+        result = service.run_outcomes(stock_code="600519", fetch_missing=True)
+    fetch.assert_called_once()
+    assert result["items"][0]["signal_id"] == signal_id
+    assert result["items"][0]["outcome"] == "hit"
+
+
+def test_automatic_outcomes_do_not_fetch_for_watch(isolated_db) -> None:
+    _add_signal(isolated_db, action="watch")
+    service = DecisionSignalOutcomeService(db_manager=isolated_db)
+    with patch("ai_stock.services.backtest_service.BacktestService._try_fill_daily_data") as fetch:
+        result = service.run_outcomes(fetch_missing=True)
+    fetch.assert_not_called()
+    assert result["items"][0]["unable_reason"] == "non_directional_action"
+
+
+def test_automatic_outcomes_exclude_unfinished_market_day(isolated_db) -> None:
+    signal_id = _add_signal(isolated_db, horizon="3d")
+    _seed_bars(isolated_db, closes=[103, 104, 105])
+    service = DecisionSignalOutcomeService(db_manager=isolated_db)
+    signal = service.signal_repo.get(signal_id)
+    result = service._evaluate_signal_horizon(signal, "3d", finalized_before=date(2024, 1, 5))
+    assert result["eval_status"] == "unable"
+    assert result["unable_reason"] == "insufficient_forward_bars"
+
+
+def test_monitor_fetches_and_persists_results_for_watchlist(isolated_db) -> None:
+    signal_id = _add_signal(isolated_db, horizon="3d")
+    service = DecisionSignalOutcomeService(db_manager=isolated_db)
+    config = MagicMock()
+    config.get_config.return_value = {"items": [{"key": "STOCK_LIST", "value": "600519"}]}
+
+    prices = pd.DataFrame(
+        [
+            {"date": date(2024, 1, 2 + i), "open": close, "high": close, "low": close, "close": close}
+            for i, close in enumerate((100, 103, 104, 105))
+        ]
+    )
+    with patch("ai_stock.stock_data.base.DataFetcherManager") as manager:
+        manager.return_value.get_daily_data.return_value = (prices, "test")
+        DecisionSignalOutcomeMonitor(config)._run_once(service)
+    manager.return_value.get_daily_data.assert_called_once()
+    assert service.list_signal_outcomes(signal_id)["items"][0]["outcome"] == "hit"
+    assert service.get_stats(stock_codes=["600519"])["hit"] == 1
+
+
+def test_automatic_fetch_cap_does_not_starve_remaining_signals(isolated_db) -> None:
+    for action, day in zip(("buy", "add", "hold", "sell"), range(2, 6)):
+        _add_signal(isolated_db, action=action, horizon="3d", session_date=f"2024-01-{day:02d}")
+    service = DecisionSignalOutcomeService(db_manager=isolated_db)
+    with patch("ai_stock.services.backtest_service.BacktestService._try_fill_daily_data") as fetch:
+        first = service.run_outcomes(stock_code="600519", fetch_missing=True)
+        assert fetch.call_count == 3
+        assert first["evaluated"] == 3
+        assert first["skipped"] == 1
+        service.run_outcomes(stock_code="600519", fetch_missing=True)
+    assert service.list_outcomes(page_size=10)["total"] == 4
+    assert date(2024, 1, 2) in {
+        call.kwargs["analysis_date"] for call in fetch.call_args_list
+    }
+
+
+def test_automatic_history_failure_is_logged_and_retried(isolated_db, caplog) -> None:
+    signal_id = _add_signal(isolated_db, horizon="3d")
+    service = DecisionSignalOutcomeService(db_manager=isolated_db)
+    prices = pd.DataFrame(
+        [
+            {"date": date(2024, 1, 2 + i), "open": close, "high": close, "low": close, "close": close}
+            for i, close in enumerate((100, 103, 104, 105))
+        ]
+    )
+    with patch("ai_stock.stock_data.base.DataFetcherManager") as manager:
+        manager.return_value.get_daily_data.side_effect = [
+            RuntimeError("market data unavailable"),
+            (prices, "test"),
+        ]
+        first = service.run_outcomes(stock_code="600519", fetch_missing=True)
+        assert first["items"][0]["unable_reason"] == "missing_anchor_price"
+        second = service.run_outcomes(stock_code="600519", fetch_missing=True)
+    assert "market data unavailable" in caplog.text
+    assert second["items"][0]["signal_id"] == signal_id
+    assert second["items"][0]["outcome"] == "hit"
 
 
 def test_stats_default_statuses_exclude_archived(isolated_db) -> None:

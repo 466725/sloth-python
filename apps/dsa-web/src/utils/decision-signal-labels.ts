@@ -49,6 +49,39 @@ const SOURCE_TYPE_LABEL_KEYS: Record<DecisionSignalSourceType, UiTextKey> = {
   manual: 'decisionSignals.sourceType.manual',
 };
 
+const UNABLE_REASON_KEYS: Record<string, UiTextKey> = {
+  non_directional_action: 'decisionSignals.unable.nonDirectional',
+  unsupported_horizon: 'decisionSignals.unable.unsupportedHorizon',
+  missing_anchor_date: 'decisionSignals.unable.missingAnchorDate',
+  missing_anchor_price: 'decisionSignals.unable.missingAnchorPrice',
+  invalid_anchor_price: 'decisionSignals.unable.invalidAnchorPrice',
+  insufficient_forward_bars: 'decisionSignals.unable.insufficientBars',
+  missing_end_close: 'decisionSignals.unable.missingEndClose',
+  invalid_end_close: 'decisionSignals.unable.invalidEndClose',
+};
+
+const DIRECTION_KEYS: Record<string, UiTextKey> = {
+  up: 'decisionSignals.direction.up',
+  not_down: 'decisionSignals.direction.notDown',
+  not_up: 'decisionSignals.direction.notUp',
+};
+
+export function getOutcomeUnableReasonLabel(
+  reason: string | null | undefined,
+  t: Translator,
+): string {
+  if (!reason) return '-';
+  return UNABLE_REASON_KEYS[reason] ? t(UNABLE_REASON_KEYS[reason]) : reason;
+}
+
+export function getOutcomeDirectionLabel(
+  direction: string | null | undefined,
+  t: Translator,
+): string {
+  if (!direction) return '-';
+  return DIRECTION_KEYS[direction] ? t(DIRECTION_KEYS[direction]) : direction;
+}
+
 function translatedKnownValue<Value extends string>(
   value: Value | null | undefined,
   keys: Record<Value, UiTextKey>,

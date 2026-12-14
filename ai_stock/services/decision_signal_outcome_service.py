@@ -4,11 +4,12 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 import json
 import logging
 import math
 from typing import Any, Dict, Iterable, List, Optional, Tuple
+from zoneinfo import ZoneInfo
 
 import ai_stock
 from ai_stock.core.backtest_engine import BacktestEngine, EvaluationConfig
@@ -55,6 +56,7 @@ RETRYABLE_UNABLE_REASONS = frozenset(
     }
 )
 BATCH_CANDIDATE_SCAN_PAGE_SIZE = 500
+MAX_HISTORY_FETCHES_PER_BATCH = 3
 
 
 class DecisionSignalOutcomeService:
@@ -84,6 +86,7 @@ class DecisionSignalOutcomeService:
         source_type: Optional[str] = None,
         status: Optional[str] = None,
         limit: int = 100,
+        fetch_missing: bool = False,
     ) -> Dict[str, Any]:
         signal_id_norm = self._optional_positive_int(signal_id, "signal_id")
         market_norm = DecisionSignalService._normalize_optional_market(market)
@@ -125,6 +128,8 @@ class DecisionSignalOutcomeService:
         created_count = 0
         updated_count = 0
         skipped_count = 0
+        fetched_windows: set[Tuple[str, date, int]] = set()
+        history_service = None
 
         for signal in signals:
             for horizon in self._horizons_for_signal(signal, horizons_norm):
@@ -142,7 +147,42 @@ class DecisionSignalOutcomeService:
                     items.append(self._serialize_outcome(existing))
                     continue
 
-                fields = self._evaluate_signal_horizon(signal, horizon)
+                finalized_before = (
+                    datetime.now(
+                        ZoneInfo("America/New_York" if signal.market == "us" else "Asia/Shanghai")
+                    ).date()
+                    if fetch_missing
+                    else None
+                )
+                fields = self._evaluate_signal_horizon(
+                    signal, horizon, finalized_before=finalized_before
+                )
+                anchor = self._anchor_date(signal)
+                days = SUPPORTED_OUTCOME_HORIZONS.get(horizon)
+                if (
+                    fetch_missing
+                    and fields.get("unable_reason") in RETRYABLE_UNABLE_REASONS
+                    and anchor is not None
+                    and finalized_before is not None
+                    and days is not None
+                    and anchor + timedelta(days=days) < finalized_before
+                ):
+                    window = (signal.stock_code, anchor, days)
+                    if window not in fetched_windows and len(fetched_windows) >= MAX_HISTORY_FETCHES_PER_BATCH:
+                        skipped_count += 1
+                        continue
+                    if window not in fetched_windows:
+                        if history_service is None:
+                            from ai_stock.services.backtest_service import BacktestService
+
+                            history_service = BacktestService(db_manager=self.repo.db)
+                        history_service._try_fill_daily_data(
+                            code=signal.stock_code, analysis_date=anchor, eval_window_days=days
+                        )
+                        fetched_windows.add(window)
+                    fields = self._evaluate_signal_horizon(
+                        signal, horizon, finalized_before=finalized_before
+                    )
                 row, created = self.repo.upsert_outcome(fields)
                 if created:
                     created_count += 1
@@ -382,7 +422,11 @@ class DecisionSignalOutcomeService:
         return self._serialize_feedback(row)
 
     def _evaluate_signal_horizon(
-        self, signal: DecisionSignalRecord, horizon: str
+        self,
+        signal: DecisionSignalRecord,
+        horizon: str,
+        *,
+        finalized_before: Optional[date] = None,
     ) -> Dict[str, Any]:
         base = self._snapshot_fields(signal, horizon)
         direction = self._direction_for_action(signal.action)
@@ -428,6 +472,8 @@ class DecisionSignalOutcomeService:
             analysis_date=anchor_date,
             eval_window_days=eval_days,
         )
+        if finalized_before is not None:
+            forward_bars = [bar for bar in forward_bars if bar.date < finalized_before]
         evaluation = BacktestEngine.evaluate_decision_signal(
             direction_expected=direction,
             anchor_date=anchor_date,

@@ -32,6 +32,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from ai_stock.services.alert_monitor import AlertMonitor
+from ai_stock.services.decision_signal_outcome_monitor import DecisionSignalOutcomeMonitor
 
 logger = logging.getLogger(__name__)
 
@@ -152,11 +153,16 @@ async def app_lifespan(app: FastAPI):
     """Initialize and release shared services for the app lifecycle."""
     app.state.system_config_service = SystemConfigService()
     alert_monitor = AlertMonitor()
+    outcome_monitor = DecisionSignalOutcomeMonitor(app.state.system_config_service)
     try:
         alert_monitor.start()
+        outcome_monitor.start()
         yield
     finally:
-        await asyncio.to_thread(alert_monitor.stop)
+        try:
+            await asyncio.to_thread(outcome_monitor.stop)
+        finally:
+            await asyncio.to_thread(alert_monitor.stop)
         if hasattr(app.state, "system_config_service"):
             delattr(app.state, "system_config_service")
 

@@ -186,6 +186,7 @@ class AlertWorkerTestCase(unittest.TestCase):
 
         with (
             patch("ai_stock_api.app.AlertMonitor", return_value=monitor),
+            patch("ai_stock_api.app.DecisionSignalOutcomeMonitor"),
             patch("ai_stock.services.alert_monitor.AlertWorker", return_value=worker),
             patch(
                 "ai_stock.agent.events.EventMonitor._get_realtime_quote",

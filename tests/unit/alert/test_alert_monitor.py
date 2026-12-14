@@ -21,7 +21,10 @@ def _config(interval=5):
 def test_web_lifespan_starts_and_stops_alert_monitor():
     async def exercise():
         app = create_app()
-        with patch("ai_stock_api.app.AlertMonitor") as monitor_cls:
+        with (
+            patch("ai_stock_api.app.AlertMonitor") as monitor_cls,
+            patch("ai_stock_api.app.DecisionSignalOutcomeMonitor"),
+        ):
             monitor = monitor_cls.return_value
             async with app_lifespan(app):
                 monitor.start.assert_called_once_with()
@@ -34,7 +37,10 @@ def test_web_lifespan_starts_and_stops_alert_monitor():
 def test_web_lifespan_stops_monitor_on_failure():
     async def exercise():
         app = create_app()
-        with patch("ai_stock_api.app.AlertMonitor") as monitor_cls:
+        with (
+            patch("ai_stock_api.app.AlertMonitor") as monitor_cls,
+            patch("ai_stock_api.app.DecisionSignalOutcomeMonitor"),
+        ):
             with pytest.raises(RuntimeError, match="request failed"):
                 async with app_lifespan(app):
                     raise RuntimeError("request failed")

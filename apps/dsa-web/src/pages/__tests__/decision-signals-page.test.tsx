@@ -174,6 +174,56 @@ beforeEach(() => {
 });
 
 describe('DecisionSignalsPage', () => {
+  it('explains automatic evaluation when there are no outcome records', async () => {
+    vi.mocked(decisionSignalsApi.getOutcomeStats).mockResolvedValueOnce({
+      ...outcomeStats,
+      total: 0,
+      completed: 0,
+      unable: 0,
+      hit: 0,
+      miss: 0,
+      hitRatePct: null,
+      unableReasons: {},
+    });
+    renderPage();
+    expect(await screen.findByText('暂无后验统计')).toBeInTheDocument();
+    expect(screen.getByText(/每 6 小时自动评估/)).toBeInTheDocument();
+    expect(screen.getByText(/观察类信号不判断涨跌/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText('如何判断？'));
+    expect(screen.getByText(/不代表交易收益/)).toBeInTheDocument();
+  });
+
+  it('explains unscorable outcomes and includes neutral results', async () => {
+    renderPage();
+    expect(await screen.findByText('无法评分的原因')).toBeInTheDocument();
+    expect(screen.getByText('缺少信号日期的收盘价: 1')).toBeInTheDocument();
+    expect(screen.getByText('中性')).toBeInTheDocument();
+    expect(screen.getByText(/缺少行情或后续交易日的数据会自动重试/)).toBeInTheDocument();
+    expect(screen.getByText(/命中率 = 命中/)).toBeInTheDocument();
+  });
+
+  it('refreshes performance automatically while the page is visible', async () => {
+    const interval = vi.spyOn(window, 'setInterval');
+    const visibility = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    try {
+      renderPage();
+      await screen.findByText('贵州茅台');
+      const callback = interval.mock.calls.filter((call) => call[1] === 60_000).at(-1)?.[0];
+      expect(typeof callback).toBe('function');
+      const before = vi.mocked(decisionSignalsApi.getOutcomeStats).mock.calls.length;
+      await act(async () => {
+        if (typeof callback === 'function') callback();
+      });
+      expect(decisionSignalsApi.getOutcomeStats).toHaveBeenCalledTimes(before + 1);
+      expect(decisionSignalsApi.getOutcomeStats).toHaveBeenLastCalledWith({
+        stockCodes: ['600519', 'AAPL'],
+      });
+    } finally {
+      interval.mockRestore();
+      visibility.mockRestore();
+    }
+  });
+
   it('scopes list and statistics to the first six watchlist stocks and resets filters', async () => {
     vi.mocked(systemConfigApi.getWatchlist).mockResolvedValueOnce([
       '600519',

@@ -217,6 +217,23 @@ existing unrestricted behavior unless they provide a stock-code scope.
 Deploy the backend and frontend together; the page rejects scoped responses from
 older backends that do not support the stock filter.
 
+While the Web backend is running, one background evaluator per database processes
+the first six watchlist stocks at startup and every six hours, processing up to
+100 signals per stock per cycle. It retries missing
+or insufficient price history using configured market-data providers, with at
+most three history fetches per stock per cycle; provider limits or charges may
+apply. It uses completed market days and does not require the page to be open.
+The page updates its statistics periodically while visible. If DSA is stopped,
+evaluation resumes after it restarts.
+
+An outcome compares the signal-date close with the close after the signal's
+supported 1-, 3-, 5-, or 10-day horizon. Buy/add, hold, and reduce/sell/avoid
+have different direction rules explained on the page. Watch and alert signals
+are non-directional and cannot be scored; unsupported horizons and missing
+prices are also shown as unable. Missing data is retried in later cycles.
+The hit rate excludes neutral and unable outcomes. These results are not
+simulated trading returns and do not test target or stop prices.
+
 ### Alerts and notifications
 
 The [Alert Center](#alert-center) supports percentage price-change rules for a

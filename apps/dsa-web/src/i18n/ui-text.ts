@@ -224,7 +224,7 @@ const zh = {
   'decisionSignals.metadata': '元数据',
   'decisionSignals.noOutcomes': '暂无后验结果',
   'decisionSignals.noStatsDescription':
-    '触发一次信号后验计算后，这里会显示命中、未命中和无法评估统计。',
+    'DSA 运行时会自动评估；较新的信号需要等待后续行情。观察类信号不判断涨跌。',
   'decisionSignals.noStatsTitle': '暂无后验统计',
   'decisionSignals.outcome.hit': '命中',
   'decisionSignals.outcome.miss': '未命中',
@@ -257,7 +257,26 @@ const zh = {
   'decisionSignals.sourceType.market_review': '大盘复盘',
   'decisionSignals.sourceReport': '来源报告',
   'decisionSignals.statsDescription':
-    '统计所选股票的后验表现（不受其他筛选条件影响），默认排除已归档信号。',
+    '比较所选股票的建议方向与后续收盘价。仅按股票筛选，默认排除已归档信号。',
+  'decisionSignals.statsAutomatic':
+    'DSA 启动后及运行期间每 6 小时自动评估自选列表前六只股票，并在需要时从行情源补充数据。',
+  'decisionSignals.statsRateHelp': '命中率 = 命中 ÷（命中 + 未命中）；中性及无法评分不计入。',
+  'decisionSignals.statsRulesTitle': '如何判断？',
+  'decisionSignals.statsRules':
+    '以信号日期的收盘价与指定周期后的收盘价比较，不代表交易收益，也不判断目标价或止损价。买入/加仓：涨幅至少 2% 为命中，跌幅至少 2% 为未命中，其余为中性。持有：不下跌为命中，跌幅至少 2% 为未命中，其余为中性。减仓/卖出/回避：涨幅不超过 2% 为命中，否则为未命中。',
+  'decisionSignals.statsReasons': '无法评分的原因',
+  'decisionSignals.statsRetryHelp': '缺少行情或后续交易日的数据会自动重试；观察和提醒不预测方向。',
+  'decisionSignals.unable.nonDirectional': '观察或提醒不预测涨跌',
+  'decisionSignals.unable.unsupportedHorizon': '该周期不支持日线评估',
+  'decisionSignals.unable.missingAnchorDate': '缺少信号日期',
+  'decisionSignals.unable.missingAnchorPrice': '缺少信号日期的收盘价',
+  'decisionSignals.unable.invalidAnchorPrice': '信号日期的收盘价无效',
+  'decisionSignals.unable.insufficientBars': '等待更多交易日行情',
+  'decisionSignals.unable.missingEndClose': '缺少周期结束时的收盘价',
+  'decisionSignals.unable.invalidEndClose': '周期结束时的收盘价无效',
+  'decisionSignals.direction.up': '上涨',
+  'decisionSignals.direction.notDown': '不下跌',
+  'decisionSignals.direction.notUp': '不明显上涨',
   'decisionSignals.scopeDescription':
     '仅显示自选列表前六只股票的信号；可选择一只股票或查看全部六只。',
   'decisionSignals.filtersImmediate': '选择后立即筛选。默认显示有效信号。',
@@ -270,7 +289,7 @@ const zh = {
   'decisionSignals.statsErrorTitle': '后验统计加载失败',
   'decisionSignals.statsHitRate': '命中率',
   'decisionSignals.statsTitle': '信号表现统计',
-  'decisionSignals.statsTotal': '评估数',
+  'decisionSignals.statsTotal': '评估记录',
   'decisionSignals.status': '状态',
   'decisionSignals.stockCode': '股票代码',
   'decisionSignals.stopLoss': '止损',
@@ -788,7 +807,7 @@ const en: Record<UiTextKey, string> = {
   'decisionSignals.metadata': 'Metadata',
   'decisionSignals.noOutcomes': 'No outcome results yet',
   'decisionSignals.noStatsDescription':
-    'After signal outcome evaluation runs, hit, miss, neutral, and unable counts appear here.',
+    'DSA evaluates automatically while running. Recent signals need time for later prices; Watch signals are not directional.',
   'decisionSignals.noStatsTitle': 'No outcome stats yet',
   'decisionSignals.outcome.hit': 'Hit',
   'decisionSignals.outcome.miss': 'Miss',
@@ -822,7 +841,28 @@ const en: Record<UiTextKey, string> = {
   'decisionSignals.sourceType.market_review': 'Market review',
   'decisionSignals.sourceReport': 'Source report',
   'decisionSignals.statsDescription':
-    'Outcome performance for the selected stocks, independent of other filters. Archived signals are excluded by default.',
+    'Compare recommendation direction with later closing prices for the selected stocks. Other filters do not apply; archived signals are excluded.',
+  'decisionSignals.statsAutomatic':
+    'DSA evaluates the first six watchlist stocks at startup and every 6 hours while running, fetching price history when needed.',
+  'decisionSignals.statsRateHelp':
+    'Hit rate = hits ÷ (hits + misses); neutral and unable results are excluded.',
+  'decisionSignals.statsRulesTitle': 'How are results calculated?',
+  'decisionSignals.statsRules':
+    'The signal-day close is compared with the close after its horizon. This is not a trading return and does not check target or stop prices. Buy/Add: a rise of at least 2% is a hit, a fall of at least 2% is a miss, otherwise neutral. Hold: flat or up is a hit, down at least 2% is a miss, otherwise neutral. Reduce/Sell/Avoid: a rise of at most 2% is a hit; above 2% is a miss.',
+  'decisionSignals.statsReasons': 'Why results could not be scored',
+  'decisionSignals.statsRetryHelp':
+    'Missing prices and later trading days are retried automatically; Watch and Alert do not predict a direction.',
+  'decisionSignals.unable.nonDirectional': 'Watch or Alert does not predict a direction',
+  'decisionSignals.unable.unsupportedHorizon': 'This horizon cannot be evaluated with daily prices',
+  'decisionSignals.unable.missingAnchorDate': 'Signal date is missing',
+  'decisionSignals.unable.missingAnchorPrice': 'Signal-date closing price is missing',
+  'decisionSignals.unable.invalidAnchorPrice': 'Signal-date closing price is invalid',
+  'decisionSignals.unable.insufficientBars': 'Waiting for more trading-day prices',
+  'decisionSignals.unable.missingEndClose': 'Final closing price is missing',
+  'decisionSignals.unable.invalidEndClose': 'Final closing price is invalid',
+  'decisionSignals.direction.up': 'Up',
+  'decisionSignals.direction.notDown': 'Not down',
+  'decisionSignals.direction.notUp': 'Not significantly up',
   'decisionSignals.scopeDescription':
     'Only signals for the first six watchlist stocks are shown. Select one stock or view all six.',
   'decisionSignals.filtersImmediate':
@@ -837,7 +877,7 @@ const en: Record<UiTextKey, string> = {
   'decisionSignals.statsErrorTitle': 'Failed to load outcome stats',
   'decisionSignals.statsHitRate': 'Hit rate',
   'decisionSignals.statsTitle': 'Signal performance',
-  'decisionSignals.statsTotal': 'Evaluations',
+  'decisionSignals.statsTotal': 'Outcome records',
   'decisionSignals.status': 'Status',
   'decisionSignals.stockCode': 'Stock code',
   'decisionSignals.stopLoss': 'Stop loss',

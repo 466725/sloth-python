@@ -21,6 +21,7 @@ from ai_stock.repositories import StockRepository
 from ai_stock.schemas.decision_action import build_action_fields
 from ai_stock.storage import BacktestResult, BacktestSummary, DatabaseManager
 from ai_stock.utils.data_processing import parse_json_field
+from ai_stock.utils.sanitize import sanitize_diagnostic_text
 
 logger = logging.getLogger(__name__)
 
@@ -631,10 +632,11 @@ class BacktestService:
                 days=eval_window_days * 2,
             )
             if df is None or df.empty:
+                logger.warning("No daily history returned for %s", code)
                 return
             self.db.save_daily_data(df, code=code, data_source=source)
         except Exception as exc:
-            logger.warning(f"补全日线数据失败({code}): {exc}")
+            logger.warning("补全日线数据失败(%s): %s", code, sanitize_diagnostic_text(str(exc)))
 
     def _recompute_summaries(
         self, *, touched_codes: List[str], eval_window_days: int, engine_version: str

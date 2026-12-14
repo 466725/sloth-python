@@ -24,6 +24,8 @@ import {
   getDecisionSignalMarketLabel,
   getDecisionSignalMarketPhaseLabel,
   getDecisionSignalPlanQualityLabel,
+  getOutcomeDirectionLabel,
+  getOutcomeUnableReasonLabel,
 } from '../../utils/decision-signal-labels';
 
 type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'info' | 'history';
@@ -554,11 +556,11 @@ export const DecisionSignalDetails: React.FC<DecisionSignalDetailsProps> = ({
                   />
                   <DetailRow
                     label={t('decisionSignals.directionExpected')}
-                    value={outcome.directionExpected || '-'}
+                    value={getOutcomeDirectionLabel(outcome.directionExpected, t)}
                   />
                   <DetailRow
                     label={t('decisionSignals.unableReason')}
-                    value={outcome.unableReason || '-'}
+                    value={getOutcomeUnableReasonLabel(outcome.unableReason, t)}
                   />
                 </div>
               </div>

@@ -43,6 +43,15 @@ from ai_stock.report.notification_contracts import is_retired_notification_key
 logger = logging.getLogger(__name__)
 
 
+def read_watchlist_codes(service: "SystemConfigService") -> List[str]:
+    """Return the ordered watchlist using the same effective config as the API."""
+    config = service.get_config(include_schema=False)
+    for item in config.get("items", []):
+        if item.get("key") == "STOCK_LIST":
+            return [code.strip() for code in str(item.get("value", "")).split(",") if code.strip()]
+    return []
+
+
 class ConfigValidationError(Exception):
     """Raised when one or more submitted fields fail validation."""
 

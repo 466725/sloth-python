@@ -39,6 +39,7 @@ import {
   getDecisionSignalMarketLabel,
   getDecisionSignalMarketPhaseLabel,
   getDecisionSignalSourceTypeLabel,
+  getOutcomeUnableReasonLabel,
 } from '../utils/decision-signal-labels';
 
 const PAGE_SIZE = 20;
@@ -293,28 +294,31 @@ const DecisionSignalsPage: React.FC = () => {
     await loadSignalsForPage(page);
   }, [loadSignalsForPage, page]);
 
-  const loadOutcomeStats = useCallback(async () => {
-    if (!watchlist || watchlistRef.current !== watchlist || !scopedCodes?.length) return;
-    const requestId = statsRequestIdRef.current + 1;
-    statsRequestIdRef.current = requestId;
-    setStatsLoading(true);
-    try {
-      const response = await decisionSignalsApi.getOutcomeStats({ stockCodes: scopedCodes });
-      if (statsRequestIdRef.current !== requestId) return;
-      setOutcomeStats(response);
-      setStatsError(null);
-    } catch (err) {
-      if (statsRequestIdRef.current !== requestId) return;
-      setOutcomeStats(null);
-      setError(null);
-      setStatsError(null);
-      setStatsError(getParsedApiError(err));
-    } finally {
-      if (statsRequestIdRef.current === requestId) {
-        setStatsLoading(false);
+  const loadOutcomeStats = useCallback(
+    async (showLoading = true) => {
+      if (!watchlist || watchlistRef.current !== watchlist || !scopedCodes?.length) return;
+      const requestId = statsRequestIdRef.current + 1;
+      statsRequestIdRef.current = requestId;
+      if (showLoading) setStatsLoading(true);
+      try {
+        const response = await decisionSignalsApi.getOutcomeStats({ stockCodes: scopedCodes });
+        if (statsRequestIdRef.current !== requestId) return;
+        setOutcomeStats(response);
+        setStatsError(null);
+      } catch (err) {
+        if (statsRequestIdRef.current !== requestId) return;
+        setOutcomeStats(null);
+        setError(null);
+        setStatsError(null);
+        setStatsError(getParsedApiError(err));
+      } finally {
+        if (statsRequestIdRef.current === requestId) {
+          setStatsLoading(false);
+        }
       }
-    }
-  }, [scopedCodes, watchlist]);
+    },
+    [scopedCodes, watchlist],
+  );
 
   useEffect(() => {
     // Synchronize the list with the current server-side filters and page.
@@ -333,6 +337,13 @@ const DecisionSignalsPage: React.FC = () => {
       statsRequestIdRef.current += 1;
     };
   }, [loadOutcomeStats, dataRevision]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void loadOutcomeStats(false);
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [loadOutcomeStats]);
 
   useEffect(() => {
     selectedSignalIdRef.current = selected?.item.id ?? null;
@@ -655,6 +666,9 @@ const DecisionSignalsPage: React.FC = () => {
               subtitle={t('decisionSignals.statsDescription')}
               padding="md"
             >
+              <p className="mb-3 text-sm text-secondary-text">
+                {t('decisionSignals.statsAutomatic')}
+              </p>
               {statsError ? (
                 <ApiErrorAlert
                   error={{ ...statsError, title: t('decisionSignals.statsErrorTitle') }}
@@ -663,43 +677,73 @@ const DecisionSignalsPage: React.FC = () => {
                 />
               ) : statsLoading ? (
                 <p className="text-sm text-secondary-text">{t('common.loading')}...</p>
-              ) : outcomeStats ? (
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-                  <div className="rounded-xl border border-border/60 bg-elevated/40 px-3 py-3">
-                    <p className="text-xs text-secondary-text">{t('decisionSignals.statsTotal')}</p>
-                    <p className="mt-1 text-2xl font-semibold text-foreground">
-                      {outcomeStats.total}
-                    </p>
+              ) : outcomeStats && outcomeStats.total > 0 ? (
+                <>
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+                    <div className="rounded-xl border border-border/60 bg-elevated/40 px-3 py-3">
+                      <p className="text-xs text-secondary-text">
+                        {t('decisionSignals.statsTotal')}
+                      </p>
+                      <p className="mt-1 text-2xl font-semibold text-foreground">
+                        {outcomeStats.total}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-border/60 bg-elevated/40 px-3 py-3">
+                      <p className="text-xs text-secondary-text">
+                        {t('decisionSignals.statsHitRate')}
+                      </p>
+                      <p className="mt-1 text-2xl font-semibold text-success">
+                        {formatStatPercent(outcomeStats.hitRatePct)}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-border/60 bg-elevated/40 px-3 py-3">
+                      <p className="text-xs text-secondary-text">
+                        {t('decisionSignals.outcome.hit')}
+                      </p>
+                      <p className="mt-1 text-2xl font-semibold text-success">{outcomeStats.hit}</p>
+                    </div>
+                    <div className="rounded-xl border border-border/60 bg-elevated/40 px-3 py-3">
+                      <p className="text-xs text-secondary-text">
+                        {t('decisionSignals.outcome.miss')}
+                      </p>
+                      <p className="mt-1 text-2xl font-semibold text-danger">{outcomeStats.miss}</p>
+                    </div>
+                    <div className="rounded-xl border border-border/60 bg-elevated/40 px-3 py-3">
+                      <p className="text-xs text-secondary-text">
+                        {t('decisionSignals.outcome.neutral')}
+                      </p>
+                      <p className="mt-1 text-2xl font-semibold text-foreground">
+                        {outcomeStats.neutral}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-border/60 bg-elevated/40 px-3 py-3">
+                      <p className="text-xs text-secondary-text">
+                        {t('decisionSignals.outcome.unable')}
+                      </p>
+                      <p className="mt-1 text-2xl font-semibold text-warning">
+                        {outcomeStats.unable}
+                      </p>
+                    </div>
                   </div>
-                  <div className="rounded-xl border border-border/60 bg-elevated/40 px-3 py-3">
-                    <p className="text-xs text-secondary-text">
-                      {t('decisionSignals.statsHitRate')}
-                    </p>
-                    <p className="mt-1 text-2xl font-semibold text-success">
-                      {formatStatPercent(outcomeStats.hitRatePct)}
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-border/60 bg-elevated/40 px-3 py-3">
-                    <p className="text-xs text-secondary-text">
-                      {t('decisionSignals.outcome.hit')}
-                    </p>
-                    <p className="mt-1 text-2xl font-semibold text-success">{outcomeStats.hit}</p>
-                  </div>
-                  <div className="rounded-xl border border-border/60 bg-elevated/40 px-3 py-3">
-                    <p className="text-xs text-secondary-text">
-                      {t('decisionSignals.outcome.miss')}
-                    </p>
-                    <p className="mt-1 text-2xl font-semibold text-danger">{outcomeStats.miss}</p>
-                  </div>
-                  <div className="rounded-xl border border-border/60 bg-elevated/40 px-3 py-3">
-                    <p className="text-xs text-secondary-text">
-                      {t('decisionSignals.outcome.unable')}
-                    </p>
-                    <p className="mt-1 text-2xl font-semibold text-warning">
-                      {outcomeStats.unable}
-                    </p>
-                  </div>
-                </div>
+                  <p className="mt-3 text-xs text-secondary-text">
+                    {t('decisionSignals.statsRateHelp')}
+                  </p>
+                  {outcomeStats.unable > 0 ? (
+                    <div className="mt-3 text-sm text-secondary-text">
+                      <p className="font-medium text-foreground">
+                        {t('decisionSignals.statsReasons')}
+                      </p>
+                      <ul className="mt-1 list-inside list-disc">
+                        {Object.entries(outcomeStats.unableReasons).map(([reason, count]) => (
+                          <li key={reason}>
+                            {getOutcomeUnableReasonLabel(reason, t)}: {count}
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="mt-1">{t('decisionSignals.statsRetryHelp')}</p>
+                    </div>
+                  ) : null}
+                </>
               ) : (
                 <EmptyState
                   className="border-none bg-transparent py-6 shadow-none"
@@ -708,6 +752,12 @@ const DecisionSignalsPage: React.FC = () => {
                   icon={<BarChart3 className="h-6 w-6" />}
                 />
               )}
+              <details className="mt-4 text-sm">
+                <summary className="cursor-pointer font-medium">
+                  {t('decisionSignals.statsRulesTitle')}
+                </summary>
+                <p className="mt-2 text-secondary-text">{t('decisionSignals.statsRules')}</p>
+              </details>
             </Card>
 
             {error ? (
