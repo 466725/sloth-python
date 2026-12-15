@@ -582,13 +582,10 @@ Existing private environment files are not rewritten by this change.
 ### Deployment and configuration
 
 Docker Compose runs the Web/API application with `docker compose -f docker/docker-compose.yml up -d server`.
-The retired analyzer service is no longer included. When upgrading, stop/remove
-any old analyzer container using the previous deployment's Compose file before
-starting the new server, so old scheduled work does not continue. Persist the
-database, reports, and writable configuration file if settings must survive
-container replacement. Back up private configuration, database, and local state
-before deployment changes; rollback requires restoring the previous code/image
-and compatible frontend assets. See [`docker/docker-compose.yml`](docker/docker-compose.yml).
+Persist the database, reports, and writable configuration file if settings must
+survive container replacement. Back up private configuration, database, and
+local state before deployment changes; rollback requires restoring the previous
+code/image and compatible frontend assets. See [`docker/docker-compose.yml`](docker/docker-compose.yml).
 
 `STOCK_LIST` in `.env` controls the analysis universe. Search and market-data sources use provider keys and fallbacks configured through environment variables or Web Settings. Email is the supported notification transport; configure it only if report or alert delivery is needed. Detailed feature behavior is in the [LLM provider guide](ai_stock/llm/llm-providers.md) and [DSA Web feature guides](apps/dsa-web/readme.md#web-workflows).
 

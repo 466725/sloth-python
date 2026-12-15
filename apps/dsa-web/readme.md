@@ -500,8 +500,7 @@ the same effective monitoring and email configuration because any instance can
 become the monitor. No database schema migration is required.
 
 For the included Docker Compose setup, rebuild and recreate the `server` service
-to deploy this behavior. The former analyzer service has been removed; stop any
-old analyzer container during upgrade so that it does not continue running old code.
+to deploy this behavior.
 The rule's **Test** button performs a one-time evaluation only; it does not
 send email or enable background monitoring.
 

@@ -114,7 +114,7 @@ profile = "black"
 line_length = 100
 py_version = 314
 skip = [".venv", "temps", ".pytest_cache", ".idea"]
-known_first_party = ["config", "storage", "analyzer", "notification", "scheduler", "search_service", "market_analyzer", "stock_analyzer", "data_provider"]
+known_first_party = ["config", "storage", "analyzer", "notification", "search_service", "market_analyzer", "stock_analyzer", "data_provider"]
 
 [tool.ruff]
 line-length = 120
