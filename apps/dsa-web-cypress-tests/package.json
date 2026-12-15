@@ -33,7 +33,7 @@
     "@babel/eslint-parser": "^8.1.5",
     "@babel/plugin-syntax-typescript": "^8.1.5",
     "@eslint/js": "^10.0.1",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "allure-commandline": "^2.46.2",
     "allure-cypress": "^3.16.0",
     "allure-js-commons": "^3.14.0",
