@@ -251,15 +251,15 @@ wheels = [
 
 [[package]]
 name = "appium-python-client"
-version = "6.7.0"
+version = "6.7.7"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "selenium" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/af/7d/6848cfda7771162eb687847e0667109afe7a8a75d58cede3585a215e04ec/appium_python_client-6.7.0.tar.gz", hash = "sha256:6536ab428da89440cb9616d66089983bfd36a3de5d2f2124f7868efee18eb0b3", size = 262015, upload-time = "2026-12-01T06:36:22.095Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/32/96/c50b099b0f222b4a9c6352b3641c6cb4de2b43cf2a35da2e1a75407933b6/appium_python_client-6.7.7.tar.gz", hash = "sha256:7dc6513edc6286505d05e4ec40190bdd397992bf1e65035ead32b8d2d4006b1a", size = 264202, upload-time = "2026-12-13T18:52:58.171Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/25/f1/f86ab8c70bb7d07fe8aaf0b0344f4b89055ef5901bfc1bff21aa6f96fdbd/appium_python_client-6.7.0-py3-none-any.whl", hash = "sha256:21f717b3beaf19966664432c2649d0414b5bc0b76950403047a1f8b2219a8dc3", size = 363959, upload-time = "2026-12-01T06:36:20.32Z" },
+    { url = "https://files.pythonhosted.org/packages/fb/ba/7df1604b18879c8a78bb60311631d3c02afaa2942bc11eadef95a8c54cf4/appium_python_client-6.7.7-py3-none-any.whl", hash = "sha256:79aa7ca590c2b7d2a1f1d569b62b98890974f8a702393d07a0bbf6b8219f0351", size = 364715, upload-time = "2026-12-13T18:52:56.623Z" },
 ]
 
 [[package]]
@@ -3660,7 +3660,7 @@ requirements = [
     { name = "allure-pytest" },
     { name = "allure-python-commons" },
     { name = "anthropic" },
-    { name = "appium-python-client", specifier = ">=6.7.0" },
+    { name = "appium-python-client", specifier = ">=6.7.3" },
     { name = "baostock", specifier = ">=0.9.4" },
     { name = "beautifulsoup4", specifier = ">=4.15.0,<5" },
     { name = "efinance", specifier = ">=0.5.9" },
