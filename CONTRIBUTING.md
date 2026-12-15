@@ -166,7 +166,21 @@ monitoring is part of the Web backend lifecycle.
 
 ### Backend validation
 
+After changing Python dependencies in `pyproject.toml`, run `uv lock`, review
+and include the resulting `uv.lock`, then run `uv lock --check`. Dependabot is
+configured to use the uv ecosystem; review its pull requests to confirm the
+Python manifest and lockfile remain consistent.
+
+The CI **Python lockfile check** runs before the smoke and regression jobs.
+To block merges on a mismatch, a repository administrator must require this
+check in the target branch's protection rule or ruleset. If the check fails,
+run `uv lock` on the affected branch and include the updated lockfile.
+To roll back the gate, remove the required-check rule before removing the job
+and its `needs` references; restoring Dependabot's pip ecosystem may again
+produce manifest-only updates.
+
 ```bash
+uv lock --check
 uv sync --locked --python 3.14
 uvx --from ruff==0.17.6 ruff check .
 uvx --from ruff==0.17.6 ruff format .
