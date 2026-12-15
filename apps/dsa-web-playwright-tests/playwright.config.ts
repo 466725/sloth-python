@@ -1,18 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BACKEND_PORT, BACKEND_URL, resolveBackendCommand } from './backend-command';
+import { BACKEND_PORT, BACKEND_URL, resolveGuardedBackendCommand } from './backend-command';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(currentDir, '../..');
 const dsaWebDir = path.resolve(currentDir, '../dsa-web');
-
-if (process.env.DSA_WEB_ACKNOWLEDGE_ALERT_MONITORING !== '1') {
-  throw new Error(
-    'The backend automatically monitors alerts. Use just test-playwright for an isolated database, ' +
-      'or set DSA_WEB_ACKNOWLEDGE_ALERT_MONITORING=1 after configuring an isolated test backend.',
-  );
-}
 
 export default defineConfig({
   testDir: './e2e',
@@ -39,7 +32,7 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: resolveBackendCommand(repoRoot),
+      command: resolveGuardedBackendCommand(repoRoot, process.env),
       cwd: repoRoot,
       env: {
         PYTHONIOENCODING: 'utf-8',
@@ -48,7 +41,10 @@ export default defineConfig({
         API_PORT: String(BACKEND_PORT),
       },
       url: `${BACKEND_URL}/api/v1/health`,
-      reuseExistingServer: !process.env.CI && process.env.DSA_WEB_REUSE_BACKEND === '1',
+      reuseExistingServer:
+        process.env.DSA_WEB_ACKNOWLEDGE_ALERT_MONITORING === '1' &&
+        !process.env.CI &&
+        process.env.DSA_WEB_REUSE_BACKEND === '1',
       timeout: 120_000,
       stdout: 'pipe',
     },

@@ -61,7 +61,8 @@ database and disables email credentials while alert monitoring runs.
 Direct Playwright commands require an explicitly isolated test backend and
 `DSA_WEB_ACKNOWLEDGE_ALERT_MONITORING=1`: the backend always monitors enabled
 rules and may send email when credentials are configured. Never point tests at
-a production or personal database.
+a production or personal database. Test discovery in the editor and
+`npx playwright test --list` do not start a backend and need no acknowledgement.
 
 | Script | Purpose |
 | --- | --- |

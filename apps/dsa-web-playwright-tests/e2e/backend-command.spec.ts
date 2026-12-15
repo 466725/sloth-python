@@ -1,10 +1,27 @@
 import { expect, test } from '@playwright/test';
 import path from 'node:path';
-import { resolveBackendCommand } from '../backend-command';
+import { resolveBackendCommand, resolveGuardedBackendCommand } from '../backend-command';
 
 const repoRoot = path.resolve('repo with spaces');
 
 test.describe('backend startup command', () => {
+  test('blocks backend startup without alert monitoring acknowledgement', () => {
+    const command = resolveGuardedBackendCommand(repoRoot, {
+      DSA_WEB_SMOKE_BACKEND_CMD: 'custom-backend',
+    });
+    expect(command).toContain('The backend automatically monitors alerts');
+    expect(command).not.toContain('custom-backend');
+  });
+
+  test('uses the backend command after alert monitoring acknowledgement', () => {
+    expect(
+      resolveGuardedBackendCommand(repoRoot, {
+        DSA_WEB_ACKNOWLEDGE_ALERT_MONITORING: '1',
+        DSA_WEB_SMOKE_BACKEND_CMD: 'custom-backend',
+      }),
+    ).toBe('custom-backend');
+  });
+
   test('preserves an explicit command override', () => {
     expect(
       resolveBackendCommand(repoRoot, {

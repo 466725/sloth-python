@@ -4,6 +4,16 @@ import path from 'node:path';
 export const BACKEND_PORT = 18000;
 export const BACKEND_URL = `http://127.0.0.1:${BACKEND_PORT}`;
 
+export function resolveGuardedBackendCommand(repoRoot: string, env: NodeJS.ProcessEnv): string {
+  if (env.DSA_WEB_ACKNOWLEDGE_ALERT_MONITORING !== '1') {
+    const message =
+      'The backend automatically monitors alerts. Use just test-playwright for an isolated database, ' +
+      'or set DSA_WEB_ACKNOWLEDGE_ALERT_MONITORING=1 after configuring an isolated test backend.';
+    return `"${process.execPath}" -e "console.error('${message}'); process.exit(1)"`;
+  }
+  return resolveBackendCommand(repoRoot, { env });
+}
+
 export function resolveBackendCommand(
   repoRoot: string,
   {
