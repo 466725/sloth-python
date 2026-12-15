@@ -46,7 +46,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.3",
     "@types/remove-markdown": "^0.3.4",
-    "@vitejs/plugin-react": "~6.3.0",
+    "@vitejs/plugin-react": "~6.3.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.0.1",
