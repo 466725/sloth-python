@@ -42,7 +42,7 @@ requirements = [
   "fake-useragent>=2.2.0",
 
   # Data & Information Sources
-  "akshare>=1.18.88",
+  "akshare>=1.20.78",
   "efinance>=0.5.9",
   "baostock>=0.9.4",
   "yfinance>=1.8.0",
