@@ -52,7 +52,12 @@ def test_worker_ignores_removed_json_rules_and_notifies_for_database_rule() -> N
         agent_event_monitor_enabled=False,
         agent_event_alert_rules_json='[{"stock_code":"MSFT","alert_type":"price_change_percent","change_pct":3}]',
     )
-    worker = AlertWorker(config_provider=lambda: config, service=service, notifier=notifier)
+    worker = AlertWorker(
+        config_provider=lambda: config,
+        service=service,
+        notifier=notifier,
+        decision_signal_service=MagicMock(),
+    )
     with (
         patch.object(worker, "_attach_decision_signal_summary_safely"),
         patch.object(worker, "_build_analysis_visibility", return_value={}),
