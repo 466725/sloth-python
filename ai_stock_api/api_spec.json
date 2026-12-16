@@ -3693,6 +3693,27 @@
             "description": "Optional stock code filter"
           },
           {
+            "name": "stock_codes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Repeated stock code scope",
+              "title": "Stock Codes"
+            },
+            "description": "Repeated stock code scope"
+          },
+          {
             "name": "action",
             "in": "query",
             "required": false,
@@ -4250,6 +4271,27 @@
               ],
               "title": "Statuses"
             }
+          },
+          {
+            "name": "stock_codes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Repeated stock code scope",
+              "title": "Stock Codes"
+            },
+            "description": "Repeated stock code scope"
           }
         ],
         "responses": {
@@ -8667,6 +8709,11 @@
       },
       "DecisionSignalListResponse": {
         "properties": {
+          "stock_scope_applied": {
+            "type": "boolean",
+            "title": "Stock Scope Applied",
+            "default": false
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/DecisionSignalItem"
@@ -9251,6 +9298,11 @@
       },
       "DecisionSignalOutcomeStatsResponse": {
         "properties": {
+          "stock_scope_applied": {
+            "type": "boolean",
+            "title": "Stock Scope Applied",
+            "default": false
+          },
           "engine_version": {
             "type": "string",
             "title": "Engine Version"
