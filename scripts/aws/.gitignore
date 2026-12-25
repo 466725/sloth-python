@@ -1,0 +1,9 @@
+.terragrunt-cache/
+.terraform/
+state/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+terraform/backend.tf
+!README.md

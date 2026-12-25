@@ -1,0 +1,80 @@
+#!/bin/bash
+set -euo pipefail
+
+dnf install -y docker nginx awscli2
+systemctl enable --now docker
+install -d -m 755 /opt/ai-stock
+aws s3api get-object --region '${region}' --bucket '${bucket}' \
+  --key '${key}' --version-id '${version_id}' /opt/ai-stock/app.jar
+echo '${jar_sha256}  /opt/ai-stock/app.jar' | sha256sum --check
+chmod 644 /opt/ai-stock/app.jar
+
+cat > /etc/systemd/system/ai-stock.service <<'SERVICE'
+[Unit]
+Description=ai-stock Spring Boot application
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Restart=always
+RestartSec=10
+ExecStartPre=-/usr/bin/docker rm -f ai-stock
+ExecStart=/usr/bin/docker run --name ai-stock --pull=always --read-only --cap-drop=ALL --security-opt=no-new-privileges --user=10001:10001 --tmpfs /tmp:rw,nosuid,size=128m --memory=640m --log-opt=max-size=10m --log-opt=max-file=3 --publish 127.0.0.1:8080:8080 --volume /opt/ai-stock/app.jar:/app/app.jar:ro eclipse-temurin:25-jre java -XX:MaxRAMPercentage=65 -jar /app/app.jar --server.forward-headers-strategy=framework
+ExecStop=/usr/bin/docker stop -t 30 ai-stock
+TimeoutStartSec=300
+TimeoutStopSec=45
+
+[Install]
+WantedBy=multi-user.target
+SERVICE
+
+cat > /etc/nginx/nginx.conf <<'NGINX'
+user nginx;
+worker_processes auto;
+error_log /var/log/nginx/error.log;
+pid /run/nginx.pid;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    access_log /var/log/nginx/access.log;
+    sendfile on;
+
+    server {
+        listen 80 default_server;
+        server_name _;
+
+        if ($http_x_origin_token != "${origin_token}") {
+            return 403;
+        }
+
+        location / {
+            proxy_pass http://127.0.0.1:8080;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Origin-Token "";
+        }
+    }
+}
+NGINX
+
+nginx -t
+systemctl daemon-reload
+systemctl enable --now ai-stock
+systemctl enable --now nginx
+
+# A successful cloud-init run must mean the application became healthy.
+for attempt in $(seq 1 60); do
+  if curl --fail --silent http://127.0.0.1:8080/actuator/health; then
+    exit 0
+  fi
+  sleep 5
+done
+echo "ai-stock did not become healthy; inspect journalctl -u ai-stock." >&2
+exit 1
