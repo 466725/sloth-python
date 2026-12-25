@@ -35,7 +35,7 @@ resource "random_password" "origin_token" {
 }
 
 resource "aws_s3_bucket" "artifacts" {
-  bucket        = "ai-stock-artifacts-${random_id.suffix.hex}"
+  bucket        = "dsa-artifacts-${random_id.suffix.hex}"
   force_destroy = true
 }
 
@@ -81,9 +81,9 @@ resource "aws_s3_bucket_policy" "artifacts" {
 
 resource "aws_s3_object" "application" {
   bucket      = aws_s3_bucket.artifacts.id
-  key         = "ai-stock.jar"
-  source      = var.jar_path
-  source_hash = filesha256(var.jar_path)
+  key         = "dsa-image.tar"
+  source      = var.image_path
+  source_hash = filesha256(var.image_path)
 
   depends_on = [
     aws_s3_bucket_versioning.artifacts,
@@ -123,8 +123,8 @@ resource "aws_route_table_association" "app" {
 }
 
 resource "aws_security_group" "app" {
-  name_prefix = "ai-stock-"
-  description = "Only CloudFront can reach the HTTP origin; no SSH or direct Java access."
+  name_prefix = "dsa-"
+  description = "Only CloudFront can reach the HTTP origin; no SSH or direct application access."
   vpc_id      = aws_vpc.app.id
 
   # The AWS-managed prefix list consumes 55 of the default 60 ingress rule slots.
@@ -144,7 +144,7 @@ resource "aws_security_group" "app" {
 }
 
 resource "aws_iam_role" "app" {
-  name_prefix = "ai-stock-"
+  name_prefix = "dsa-"
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -173,7 +173,7 @@ resource "aws_iam_role_policy_attachment" "ssm" {
 }
 
 resource "aws_iam_instance_profile" "app" {
-  name_prefix = "ai-stock-"
+  name_prefix = "dsa-"
   role        = aws_iam_role.app.name
 }
 
@@ -185,14 +185,14 @@ resource "aws_instance" "app" {
   vpc_security_group_ids      = [aws_security_group.app.id]
   iam_instance_profile        = aws_iam_instance_profile.app.name
   user_data_replace_on_change = true
-  user_data = templatefile("${path.module}/user-data.sh.tftpl", {
+  user_data = replace(templatefile("${path.module}/user-data.sh.tftpl", {
     region       = var.aws_region
     bucket       = aws_s3_bucket.artifacts.id
     key          = aws_s3_object.application.key
     version_id   = aws_s3_object.application.version_id
-    jar_sha256   = filesha256(var.jar_path)
+    image_sha256 = filesha256(var.image_path)
     origin_token = random_password.origin_token.result
-  })
+  }), "\r\n", "\n")
 
   metadata_options {
     http_tokens                 = "required"
@@ -201,7 +201,7 @@ resource "aws_instance" "app" {
 
   root_block_device {
     volume_type = "gp3"
-    volume_size = 12
+    volume_size = 40
     encrypted   = true
   }
 
@@ -215,19 +215,65 @@ resource "aws_instance" "app" {
     aws_iam_role_policy_attachment.ssm,
   ]
 
-  tags = { Name = "ai-stock" }
+  tags = { Name = "dsa" }
+}
+
+resource "aws_wafv2_ip_set" "allowed" {
+  provider           = aws.global
+  name               = "dsa-allowed-${random_id.suffix.hex}"
+  scope              = "CLOUDFRONT"
+  ip_address_version = "IPV4"
+  addresses          = [var.allowed_cidr]
+}
+
+resource "aws_wafv2_web_acl" "app" {
+  provider = aws.global
+  name     = "dsa-${random_id.suffix.hex}"
+  scope    = "CLOUDFRONT"
+
+  default_action {
+    block {}
+  }
+
+  rule {
+    name     = "allow-configured-ipv4"
+    priority = 0
+
+    action {
+      allow {}
+    }
+
+    statement {
+      ip_set_reference_statement {
+        arn = aws_wafv2_ip_set.allowed.arn
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "dsa-allowed"
+      sampled_requests_enabled   = false
+    }
+  }
+
+  visibility_config {
+    cloudwatch_metrics_enabled = true
+    metric_name                = "dsa"
+    sampled_requests_enabled   = false
+  }
 }
 
 resource "aws_cloudfront_distribution" "app" {
   enabled         = true
-  is_ipv6_enabled = true
-  comment         = "ai-stock HTTPS webpage and API"
+  is_ipv6_enabled = false
+  comment         = "DSA web application and API"
   price_class     = "PriceClass_100"
   http_version    = "http2"
+  web_acl_id      = aws_wafv2_web_acl.app.arn
 
   origin {
     domain_name = aws_instance.app.public_dns
-    origin_id   = "ai-stock-ec2"
+    origin_id   = "dsa-ec2"
 
     custom_header {
       name  = "X-Origin-Token"
@@ -238,12 +284,13 @@ resource "aws_cloudfront_distribution" "app" {
       http_port              = 80
       https_port             = 443
       origin_protocol_policy = "http-only"
+      origin_read_timeout    = 60
       origin_ssl_protocols   = ["TLSv1.2"]
     }
   }
 
   default_cache_behavior {
-    target_origin_id         = "ai-stock-ec2"
+    target_origin_id         = "dsa-ec2"
     viewer_protocol_policy   = "redirect-to-https"
     allowed_methods          = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
     cached_methods           = ["GET", "HEAD"]

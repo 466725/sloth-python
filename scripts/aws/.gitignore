@@ -1,6 +1,7 @@
 .terragrunt-cache/
 .terraform/
 state/
+dsa-image.tar
 *.tfstate
 *.tfstate.*
 *.tfplan

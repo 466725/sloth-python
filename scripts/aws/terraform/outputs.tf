@@ -9,6 +9,6 @@ output "instance_id" {
 }
 
 output "artifact_bucket" {
-  description = "Private bucket containing the deployed JAR versions."
+  description = "Private bucket containing deployed Docker image archives."
   value       = aws_s3_bucket.artifacts.id
 }

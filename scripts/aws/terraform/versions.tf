@@ -18,8 +18,13 @@ provider "aws" {
 
   default_tags {
     tags = {
-      Application = "ai-stock"
+      Application = "dsa"
       ManagedBy   = "Terraform"
     }
   }
+}
+
+provider "aws" {
+  alias  = "global"
+  region = "us-east-1"
 }

@@ -60,6 +60,8 @@ env/
 # ==========================================
 temps/
 *.log
+# AWS state and Docker image archives are not application build inputs.
+scripts/aws/
 
 # ==========================================
 # 数据文件（可选，如需持久化可注释掉）

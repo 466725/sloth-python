@@ -1,6 +1,6 @@
 locals {
-  region   = get_env("AWS_REGION", "us-east-1")
-  jar_path = get_env("AI_STOCK_JAR", "${get_repo_root()}/ai-stock/target/ai-stock-0.0.1-SNAPSHOT.jar")
+  region     = get_env("AWS_REGION", "us-east-1")
+  image_path = replace(get_env("DSA_IMAGE_PATH", "${get_terragrunt_dir()}/dsa-image.tar"), "\\", "/")
 }
 
 terraform {
@@ -22,6 +22,7 @@ generate "backend" {
 
 inputs = {
   aws_region    = local.region
-  jar_path      = local.jar_path
-  instance_type = get_env("AI_STOCK_INSTANCE_TYPE", "t3.micro")
+  image_path    = local.image_path
+  allowed_cidr  = get_env("DSA_ALLOWED_CIDR", "")
+  instance_type = get_env("DSA_INSTANCE_TYPE", "t3.medium")
 }
