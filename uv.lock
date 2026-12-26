@@ -4161,7 +4161,7 @@ wheels = [
 
 [[package]]
 name = "voyageai"
-version = "0.5.0"
+version = "0.6.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -4174,9 +4174,9 @@ dependencies = [
     { name = "tenacity" },
     { name = "tokenizers" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ae/d3/b96ecab961692dd55fc5b54fef916c2bc37a942ef33fcc937779d2aaa161/voyageai-0.5.0.tar.gz", hash = "sha256:ed2775fe9faeb96cc2b3931edc35d76185d19f34f1523d1f70535f0451126ae9", size = 37000, upload-time = "2026-07-10T20:13:14.884Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ca/d1/97f905e4d7995a7ed3f166d790472906c6eeb270012890d6988d75fb44a8/voyageai-0.6.1.tar.gz", hash = "sha256:fc16282a30c55c74ff8c5ba72070cae55c9a576202b7e3e63549a87c532e1dd2", size = 38320, upload-time = "2026-12-07T07:48:17.813Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0d/c4/732038d97a0ac02d690f295a9ee28f4d0553894478ca6944411428e544f7/voyageai-0.5.0-py3-none-any.whl", hash = "sha256:5d7e8dc3b74cac4646d4a835a65cf8c9764070c90353e322d84a91a16207e78b", size = 46561, upload-time = "2026-07-10T20:13:13.909Z" },
+    { url = "https://files.pythonhosted.org/packages/cd/c2/af0cefd448e8a128a4b7607a6a144ad0ee2c47f62e2386d4e0a83eca5833/voyageai-0.6.1-py3-none-any.whl", hash = "sha256:87e952f200e45592e1cafe1a39cb24d6c3a349666e8866a7fdddf53e1994c29e", size = 48066, upload-time = "2026-12-07T07:48:16.699Z" },
 ]
 
 [[package]]
