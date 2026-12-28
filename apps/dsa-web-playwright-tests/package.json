@@ -33,7 +33,7 @@
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
-    "globals": "^17.13.0",
+    "globals": "^17.15.1",
     "prettier": "3.10.3",
     "typescript": "~7.0.2"
   }
