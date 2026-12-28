@@ -1669,16 +1669,16 @@ wheels = [
 
 [[package]]
 name = "longbridge"
-version = "5.7.0"
+version = "5.8.0"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/68/6e/b4d37da3f240f4b1685a6a3bc6f74f1f92cfd8649a5bfae5007736eab1a9/longbridge-5.7.0-cp314-cp314-macosx_10_12_x86_64.whl", hash = "sha256:5ed6271b382a8a939798f91930ae6876c54fffab37218d26fee1984646511a51", size = 13412648, upload-time = "2026-12-04T20:32:20.202Z" },
-    { url = "https://files.pythonhosted.org/packages/07/d1/addc3fdc08cd4a5aadb8543f7d103e98b57bc175429baeced2a8472fe99e/longbridge-5.7.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:4f0709a47bea4f397c829810fdb3d68e6db7f00e22d3aeea3bced25f249c823b", size = 12814360, upload-time = "2026-12-04T20:32:22.737Z" },
-    { url = "https://files.pythonhosted.org/packages/56/dd/c3933d0a5fc92768c642ca763520542917cbf62d562b12f8746adc60d305/longbridge-5.7.0-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:c9551504443ee118d5d1a052e7148230b63a787a26a0b98071872596b9293050", size = 13307931, upload-time = "2026-12-04T20:32:25.079Z" },
-    { url = "https://files.pythonhosted.org/packages/71/54/6e4599c6692c7e92fbaaa10dc4f2f68fb6d13be44b7ec730ed9a9b51123a/longbridge-5.7.0-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:2daf9a810b72f92a752b5264c5d762aa17538d3982e4831358fdef51fece90d6", size = 13436715, upload-time = "2026-12-04T20:32:27.445Z" },
-    { url = "https://files.pythonhosted.org/packages/15/7b/b83130ebefb439a27ea1ec6728d92d6fd708de602667c102e30a3e6d9354/longbridge-5.7.0-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:12fc6a18100f8e692f391469c44145e36705a1086ab204187f1841d6765b7833", size = 13475300, upload-time = "2026-12-04T20:32:30.025Z" },
-    { url = "https://files.pythonhosted.org/packages/00/5a/dbc856938a5fefc222a357a34d7d3f5d37be75d60fd7cc4766ba410f4a50/longbridge-5.7.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:645a8783f4e25555a4c2866dd0495b703fa32e0ba287c121b23f2f09ab339cb8", size = 13711543, upload-time = "2026-12-04T20:32:32.46Z" },
-    { url = "https://files.pythonhosted.org/packages/2f/22/df512e3d89b70a8db6351271a13fc6baa59942147a4a9ce74c2915d67bb0/longbridge-5.7.0-cp314-cp314-win_amd64.whl", hash = "sha256:2d21b4439d0f1255e09d6cedc0ca47b8b3ec15b88dcccc3b17b43b9e0823ca73", size = 14948251, upload-time = "2026-12-04T20:32:34.934Z" },
+    { url = "https://files.pythonhosted.org/packages/b2/aa/4909c393a72d86f25032da557bc785c70ea8510f3f13f11ea1678f922ce0/longbridge-5.8.0-cp314-cp314-macosx_10_12_x86_64.whl", hash = "sha256:9a7d8c97a17d8437b6deb0d92ef22b8d5d643c741281e5e5819cf494cb498e1e", size = 13325799, upload-time = "2026-12-22T02:01:22.325Z" },
+    { url = "https://files.pythonhosted.org/packages/c1/e6/9439df0b9b56cdf16b9c475e4c94d69405e2bc8c25c1e34e6dd57e980706/longbridge-5.8.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:d101fad400b5f7eddf3296b8dfdfeed2076d6f66732e9db9171249ab7b5fa753", size = 12810624, upload-time = "2026-12-22T02:01:24.784Z" },
+    { url = "https://files.pythonhosted.org/packages/6d/72/7a1472e8948b41f8cfa7abcb0e0dbf57483e3095345052e58a5a2a6e34a8/longbridge-5.8.0-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:d3fbad753d6ddafd9ff37039d4949f40a342fbb3c2a31e6719cfbc086f6c6ce3", size = 13429062, upload-time = "2026-12-22T02:01:27.433Z" },
+    { url = "https://files.pythonhosted.org/packages/43/4b/c26b2a6d0d3eb6a8d703b359fe8106b380bea15a955b78f29081131ef355/longbridge-5.8.0-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:abfe586155ca7bacb603a4f75141e06b17d2789668cb5a9044db1bb64e887f47", size = 13554671, upload-time = "2026-12-22T02:01:30.323Z" },
+    { url = "https://files.pythonhosted.org/packages/00/a9/f76b947a3f3a3a3c677631d65450e2f34a1b29718b0c9ba1d53e2619853b/longbridge-5.8.0-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:74b017bc1a181e80dd5c834cec76eef4e4b280df4b308586c3bc5b002bc0a6eb", size = 13595766, upload-time = "2026-12-22T02:01:32.783Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/f3/12db50add6cdf915766508fe54c45be143264c255d4cfad3a46cc524a505/longbridge-5.8.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:87f38703e36a4943488b5a7a3dd268414c3904631bad90b0dd3d9616575bfd6c", size = 13824014, upload-time = "2026-12-22T02:01:35.379Z" },
+    { url = "https://files.pythonhosted.org/packages/69/98/5823b3e8c68fe6608ef50487a142cea005335b7eee5be0c1e6cb708065ec/longbridge-5.8.0-cp314-cp314-win_amd64.whl", hash = "sha256:7b3cf7be6222bdb3ad432954d713344ca4b457c27a15495cb123c5a3305fea54", size = 14937728, upload-time = "2026-12-22T02:01:38.082Z" },
 ]
 
 [[package]]
@@ -3667,7 +3667,7 @@ requirements = [
     { name = "jinja2", specifier = ">=3.1.6" },
     { name = "json-repair", specifier = ">=0.64.9" },
     { name = "litellm", specifier = "!=1.82.7,!=1.82.8,>=1.114.0,<2.0.0" },
-    { name = "longbridge", specifier = ">=5.7.0" },
+    { name = "longbridge", specifier = ">=5.8.0" },
     { name = "lxml", extras = ["html-clean"] },
     { name = "markdown2", specifier = ">=2.5.6" },
     { name = "markitdown", extras = ["docx", "pdf"], specifier = ">=0.1.9,<0.2.0" },
