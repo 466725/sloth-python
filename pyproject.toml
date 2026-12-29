@@ -67,7 +67,7 @@ requirements = [
   # Web Framework & API
   "fastapi>=0.168.3",
   "uvicorn[standard]>=0.56.0",
-  "python-multipart>=0.0.32",
+  "python-multipart>=0.0.37",
   "jinja2>=3.1.6",
 
   # Browser & UI Automation
