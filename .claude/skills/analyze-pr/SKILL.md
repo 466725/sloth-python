@@ -33,7 +33,7 @@ gh run view <run_id> --log-failed
 
 先检查 PR title 是否符合 `CLAUDE.md` 的非阻断建议：
 
-- 格式应为 `<类型>: <修改内容>`，例如 `fix: 修复大盘分析历史记录丢失`
+- 格式应为 `<类型>: <修改内容>`，例如 `fix: 修复 pytest 配置导致测试用例未被发现`
 - 类型优先为 `fix`/`feat`/`refactor`/`docs`/`chore`/`test`/`ci`
 - 不应包含 `[codex]`、`codex`、`autocode`、`copilot` 或其他工具/agent 来源前缀
 - 标题应描述实际变更；若标题与 diff 不符，在描述完整性中指出，但不应单独作为 review process blocker。
@@ -45,19 +45,19 @@ gh run view <run_id> --log-failed
 - `Scope Of Change`
 - `Issue Link`
 - `Verification Commands And Results`
-- `Visual Evidence`（仅当 PR 修改报告格式、报告渲染效果或 Web UI 界面时要求截图或替代可视证据）
+- `Visual Evidence`（仅当 PR 修改浏览器界面或可视化输出时要求截图或替代可视证据）
 - `Compatibility And Risk`
 - `Rollback Plan`
 
 若 PR 涉及第三方模型 / API 兼容语义、请求参数固定值、OpenAI-compatible 路由、YAML alias、fallback 行为或运行时配置保存 / 清理 / 迁移逻辑，还要额外检查描述里是否明确写出：
 
 - 官方来源链接或公告
-- 当前锁定依赖 / 运行时兼容范围（例如 LiteLLM 版本窗口）
+- 当前锁定依赖 / 运行时兼容范围
 - 已验证的调用链路覆盖面
 - 旧配置是否会被静默改写、清空、迁移或保持不变
 - 最小回滚路径（通常是 revert 本 PR）
 
-若 PR 修改报告格式、报告渲染效果或 Web UI 界面，还要检查 `Visual Evidence` 是否附受影响报告 / 页面截图；涉及前后差异时优先检查前后对比。若无法截图，描述中应说明原因与替代可视证据。
+若 PR 修改浏览器界面或可视化输出，还要检查 `Visual Evidence` 是否附受影响页面或输出截图；涉及前后差异时优先检查前后对比。若无法截图，描述中应说明原因与替代可视证据。
 
 ### Step 3: 优先使用 CI / Diff 证据
 
@@ -67,15 +67,14 @@ gh run view <run_id> --log-failed
 
 如果必须补本地验证，按改动面选择最接近的检查，例如：
 
-- 后端：`./scripts/ci_gate.sh` 或 `python -m py_compile <changed_python_files>`
-- 前端：`cd apps/dsa-web && npm ci && npm run lint && npm run build`
+- Python：`python -m py_compile <changed_python_files>` 或运行受影响的 pytest suite
 
 ### Step 4: 评估正确性与风险
 
 重点检查：
 
 - 是否解决了明确问题，且没有夹带无关改动
-- 是否破坏 API / Schema / Web 兼容性
+- 是否破坏外部服务契约或输出结构兼容性
 - 是否破坏 fallback、降级路径、通知链路或发布流程
 - 是否存在明显逻辑错误、异常吞没、安全问题、配置语义变化未同步文档
 
@@ -113,9 +112,9 @@ gh run view <run_id> --log-failed
 
 ## Compatibility And Risk
 
-- API / Web：
-- 配置 / Docker / GitHub Actions：
-- fallback / 通知 / 报告结构：
+- 外部服务契约 / 数据结构：
+- 配置 / GitHub Actions：
+- fallback / 输出结构：
 - 第三方依赖 / 官方约束来源：
 - 运行时兼容窗口 / 已覆盖链路：
 - 旧配置迁移或静默改写风险：

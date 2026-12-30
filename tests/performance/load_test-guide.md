@@ -1,8 +1,8 @@
 # Performance Testing Guide
 
 This guide describes the performance and API testing assets currently stored in
-`tests/performance/`. They are standalone tools and are not run by pytest or the
-repository's standard `just verify` workflow.
+`tests/performance/`. They are standalone tools and are not run by pytest or
+the repository's standard CI test commands.
 
 ## Repository assets
 

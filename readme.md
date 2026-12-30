@@ -395,8 +395,6 @@ Validate the generator with:
 python -m pytest -q tests\unit\test_ai_generation.py
 ```
 
-<a id="daily-stock-analysis-dsa-user-guide"></a>
-
 <a id="skill-spring-learning-lab"></a>
 
 ## 🌱 Skill Spring Learning Lab
@@ -432,14 +430,13 @@ Each runnable subproject carries its own setup instructions. For the Claude/MCP 
 
 ```text
 sloth-python/
-├── utils/ai_gen/               # AI + MCP prompt-to-test generation
-├── load_tests/                 # JMeter, load-runner, and Postman assets
-├── tests/                      # Pytest, Robot Framework, UI, and performance tests
-├── skill_spring/               # Learning and research tracks
-├── utils/                      # Shared configuration, database, browser, and AI-generation helpers
-├── temps/                      # Generated reports, logs, videos, and temporary results
 ├── .github/workflows/          # GitHub Actions CI/CD definitions
-├── .vscode/                    # Workspace settings
+├── scripts/ci/                 # Repository automation
+├── skill_spring/               # Learning and research tracks
+├── tests/                      # Pytest, Robot Framework, UI, and performance tests
+├── utils/                      # Shared configuration, database, browser, and AI-generation helpers
+│   └── ai_gen/                 # AI + MCP prompt-to-test generation
+├── temps/                      # Generated reports, logs, videos, and temporary results
 ├── pyproject.toml              # Python dependencies, tooling, and pytest configuration
 ├── readme.md                   # Project overview and quick-start guide
 ├── contributing.md             # Repository development conventions and workflows
@@ -462,7 +459,7 @@ Keep changes focused, reusable, and easy to validate.
 ### Python and Configuration
 
 - **Keep code typed and readable:** Use clear names, type hints, focused functions, and useful docstrings.
-- **Reuse shared utilities:** Prefer helpers in `utils/`, `utils/config`, and `self_healing/` before introducing duplicates.
+- **Reuse shared utilities:** Prefer helpers in `utils/`, `utils/config`, and `utils/self_healing/` before introducing duplicates.
 - **Externalize settings:** Read URLs, feature flags, and integration settings from environment variables with safe defaults.
 - **Protect secrets:** Never commit API keys, tokens, or credentials; use environment variables and keep sensitive values out of logs.
 - **Format and lint consistently:** Run Ruff checks and formatting before finalizing substantial Python changes.

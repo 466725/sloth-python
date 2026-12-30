@@ -27,10 +27,9 @@ instructions; keep these entry points consistent with
 ## Validation and delivery
 
 Use the smallest meaningful checks from the [testing guide](../tests/testing_guide.md).
-Use markers declared in
-[pyproject.toml](../pyproject.toml), and targeted Ruff checks without unrelated
-formatting. Keep offline tests independent
-of live services and credentials.
+Use markers declared in [pyproject.toml](../pyproject.toml) and targeted Ruff
+checks without unrelated formatting. Keep offline tests independent of live
+services and credentials.
 
 For documentation-only edits, verify paths/commands and run `git diff --check`.
 Report changed files, reasons, validation commands and outcomes, compatibility

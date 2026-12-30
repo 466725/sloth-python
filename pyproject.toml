@@ -23,30 +23,17 @@ requirements = [
   "matplotlib",
   "pyecharts",
 
-  # Document Processing & Content
-  "markitdown[docx,pdf]>=0.1.9,<0.2.0",
-
   # Web Content Extraction
   "requests>=2.34.2,<3",
-  "httpx[socks]",
   "beautifulsoup4>=4.15.0,<5",
-  "lxml[html-clean]",
-  "newspaper3k>=0.2.8",
-  "fake-useragent>=2.2.0",
-
-  # Data & Information Sources
-  "tavily-python>=0.8.5",
-  "google-search-results>=2.4.2",
+  "lxml",
 
   # Database & ORM
   "sqlalchemy>=2.1.10",
   "mysql-connector-python",
 
-
   # Security & Network
-  "PyNaCl>=1.6.2",
   "python-nmap",
-
 
   # Browser & UI Automation
   "playwright",

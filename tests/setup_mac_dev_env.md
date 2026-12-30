@@ -18,7 +18,6 @@ A complete guide for setting up **Java**, **Python**, and **TypeScript** develop
 5. [Environment Smoke Tests](#5-environment-smoke-tests)
 6. [Additional Tools](#6-additional-tools)
    - [6.1 JMeter](#61-jmeter)
-   - [6.2 Just and DSA project setup](#62-just-and-dsa-project-setup)
 
 ---
 
@@ -289,78 +288,4 @@ Verify the installation:
 jmeter --version
 ```
 
-### 6.2 Just and DSA project setup
-
-The repository-root [justfile](../justfile) automates dependency setup,
-application builds, and DSA tests. Use Python 3.14, Node.js **24.15+**
-(24 LTS), npm 10+, and `just` 1.51+ for this workflow.
-
-#### Install the Just prerequisites
-
-```bash
-brew install just python@3.14 node@24
-export PATH="$(brew --prefix node@24)/bin:$PATH"
-```
-
-Add the Node.js PATH export to `~/.zshrc` if you want it to persist across
-terminals. Check `node --version` and upgrade `node@24` if it is older than
-24.15. Global TypeScript is only needed for the standalone smoke example above;
-the project installs its own compilers through npm.
-
-The recipes invoke **`python -m uv`**, not just the standalone `uv` executable.
-Install uv in a separate tooling environment to avoid Homebrew's
-externally-managed Python restriction and keep it available when the project
-environment is synchronized:
-
-```bash
-"$(brew --prefix python@3.14)/bin/python3.14" -m venv "$HOME/.venvs/sloth-tools"
-source "$HOME/.venvs/sloth-tools/bin/activate"
-python -m pip install uv
-```
-
-Activate this tooling environment in each new terminal before running Just.
-The recipes manage the repository's `.venv` separately; do not switch to that
-environment to run Just unless it also has uv installed. uv may warn that the
-active tooling environment differs from the project `.venv`; this is expected.
-Do not pass `--active`, which would install project dependencies into the tooling
-environment instead.
-
-#### Configure and verify DSA
-
-From your local `sloth-python` checkout's root:
-
-```bash
-just doctor
-just verify
-```
-
-`just doctor` prints tool versions. `just verify` installs the locked Python
-and npm dependencies, Chromium and Cypress assets, builds the frontend, and
-runs Python unit tests, isolated DSA API tests, Vitest, Playwright, and Cypress.
-It stops at the first failure and does not leave application servers running.
-Downloads require network access; the selected tests do not need Docker, MySQL,
-or live LLM credentials.
-
-For setup without running tests, use `just setup`. For individual checks:
-
-```bash
-just test-unit
-just test-api
-just test-web
-just test-ui
-```
-
-#### Launch DSA with Just
-
-```bash
-just dsa
-```
-
-Open <http://127.0.0.1:8000>; press Ctrl+C to stop the app.
-This command installs application dependencies and builds the frontend before
-startup. It does not overwrite `.env` or configure provider accounts; use the
-existing setup UI or your local `.env` for real stock analysis.
-
-Run `just` to list all recipes. See the
-[Just workflow guide](testing_guide.md#just-workflows) for development servers,
-runner arguments, test isolation, ports, and report locations.
+For project performance assets, see the [performance testing guide](performance/load_test-guide.md).

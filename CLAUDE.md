@@ -4,7 +4,7 @@ This regular Markdown file (not a symlink) is the shared AI collaboration
 entry point for Claude. Keep the
 [Copilot entry point](.github/copilot-instructions.md) and scoped instructions
 consistent with it. Detailed contributor rules live in
-[CONTRIBUTING.md](CONTRIBUTING.md); setup and product guides start at
+[CONTRIBUTING.md](CONTRIBUTING.md); setup and project guides start at
 [readme.md](readme.md).
 
 ## Find the relevant instructions
@@ -54,9 +54,6 @@ pytest for cross-cutting changes. Use the configured environment and existing
 - **Documentation:** verify referenced paths and commands and run
   `git diff --check`; application tests are not required. For governance edits,
   check the collaboration entry points and scoped guides for consistency.
-
-`just verify` performs setup, build, and the configured DSA test suites; it is
-not a substitute for choosing focused checks or for testing unrelated demo suites.
 
 ## Keep documentation and handoffs useful
 

@@ -17,10 +17,7 @@ scan:
   include_dev_dependencies: true
   include_transitive_dependencies: true
   dependency_paths:
-    - ai_stock
-    - config
-    - performance
-    - self_healing
+    - tests
     - skill_spring
     - utils
 

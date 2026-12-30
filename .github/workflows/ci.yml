@@ -114,76 +114,6 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  frontend-auto-fix:
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    outputs:
-      changed: ${{ steps.auto-fix.outputs.changed }}
-    permissions:
-      contents: read
-      pull-requests: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref }}
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: |
-            apps/dsa-web/package-lock.json
-            apps/dsa-web-cypress-tests/package-lock.json
-            apps/dsa-web-playwright-tests/package-lock.json
-      - name: Detect changed frontend packages
-        id: changed-packages
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if [[ "$(git rev-parse HEAD)" != "$EXPECTED_HEAD" ]]; then
-            echo "Pull request head changed since this run started." >&2
-            exit 1
-          fi
-          changed_files="$(gh api --paginate --jq '.[].filename' \
-            "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files")"
-          dsa_web=false
-          cypress=false
-          playwright=false
-          while IFS= read -r path; do
-            case "$path" in
-              apps/dsa-web/*) dsa_web=true ;;
-              apps/dsa-web-cypress-tests/*) cypress=true ;;
-              apps/dsa-web-playwright-tests/*) playwright=true ;;
-            esac
-          done <<< "$changed_files"
-          apps=()
-          [[ "$dsa_web" == true ]] && apps+=(apps/dsa-web)
-          [[ "$cypress" == true ]] && apps+=(apps/dsa-web-cypress-tests)
-          [[ "$playwright" == true ]] && apps+=(apps/dsa-web-playwright-tests)
-          printf 'apps=%s\n' "${apps[*]}" >> "$GITHUB_OUTPUT"
-      - name: Run frontend auto-fixers
-        id: auto-fix
-        env:
-          AUTO_FIX_BRANCH: ${{ github.head_ref }}
-          AUTO_FIX_APPS: ${{ steps.changed-packages.outputs.apps }}
-          AUTO_FIX_OUTPUT: ${{ runner.temp }}/frontend-auto-fix-output
-          AUTO_FIX_PATCH: ${{ runner.temp }}/frontend-auto-fix.patch
-        run: |
-          bash scripts/ci/frontend-auto-fix.sh
-          cat "$AUTO_FIX_OUTPUT" >> "$GITHUB_OUTPUT"
-      - name: Upload auto-fix patch
-        if: steps.auto-fix.outputs.changed == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: frontend-auto-fix-patch
-          path: ${{ runner.temp }}/frontend-auto-fix.patch
-          if-no-files-found: error
-          retention-days: 1
 
   smoke-test:
     if: github.event_name != 'schedule'
@@ -272,13 +202,11 @@ jobs:
           retention-days: 21
 
   auto-fix-push:
-    needs: [frontend-auto-fix, python-auto-fix]
+    needs: [python-auto-fix]
     if: >-
       always() &&
-      needs.frontend-auto-fix.result == 'success' &&
       needs.python-auto-fix.result == 'success' &&
-      (needs.frontend-auto-fix.outputs.changed == 'true' ||
-       needs.python-auto-fix.outputs.changed == 'true')
+      needs.python-auto-fix.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -289,37 +217,12 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - name: Download frontend auto-fix patch
-        if: needs.frontend-auto-fix.outputs.changed == 'true'
-        uses: actions/download-artifact@v4
-        with:
-          name: frontend-auto-fix-patch
-          path: ${{ runner.temp }}/frontend-auto-fix-artifact
       - name: Download Python auto-fix patch
         if: needs.python-auto-fix.outputs.changed == 'true'
         uses: actions/download-artifact@v4
         with:
           name: python-auto-fix-patch
           path: ${{ runner.temp }}/python-auto-fix-artifact
-      - name: Validate frontend auto-fixes
-        if: needs.frontend-auto-fix.outputs.changed == 'true'
-        env:
-          AUTO_FIX_PATCH: ${{ runner.temp }}/frontend-auto-fix-artifact/frontend-auto-fix.patch
-        run: |
-          git apply --index --binary "$AUTO_FIX_PATCH"
-          while IFS= read -r -d '' path; do
-            case "$path" in
-              apps/dsa-web/*|apps/dsa-web-cypress-tests/*|apps/dsa-web-playwright-tests/*) ;;
-              *)
-                echo "Refusing to apply auto-fix outside frontend packages: $path" >&2
-                exit 1
-                ;;
-            esac
-          done < <(git diff --cached --name-only -z)
-          if git diff --cached --quiet; then
-            echo "Frontend auto-fix patch contains no changes." >&2
-            exit 1
-          fi
       - name: Validate Python auto-fixes
         if: needs.python-auto-fix.outputs.changed == 'true'
         env:
@@ -375,90 +278,4 @@ jobs:
             push origin "HEAD:refs/heads/$TARGET_BRANCH"
           echo "::error::Auto-fixes were pushed. Start a new CI run on the updated pull request branch."
           exit 1
-
-  frontend-lint:
-    needs: [frontend-auto-fix, auto-fix-push]
-    if: >-
-      always() &&
-      (needs.frontend-auto-fix.result == 'success' ||
-       needs.frontend-auto-fix.result == 'skipped') &&
-      (needs.auto-fix-push.result == 'success' ||
-       needs.auto-fix-push.result == 'skipped')
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: apps/dsa-web
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: apps/dsa-web/package-lock.json
-      - name: Install frontend dependencies
-        run: npm ci
-      - name: Run ESLint
-        run: npm run lint -- --max-warnings 0
-      - name: Check frontend formatting
-        run: npm run format:check
-
-  cypress-lint:
-    needs: [frontend-auto-fix, auto-fix-push]
-    if: >-
-      always() &&
-      (needs.frontend-auto-fix.result == 'success' ||
-       needs.frontend-auto-fix.result == 'skipped') &&
-      (needs.auto-fix-push.result == 'success' ||
-       needs.auto-fix-push.result == 'skipped')
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: apps/dsa-web-cypress-tests
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: apps/dsa-web-cypress-tests/package-lock.json
-      - name: Install Cypress test dependencies
-        run: npm ci
-        env:
-          CYPRESS_INSTALL_BINARY: '0'
-      - name: Run ESLint
-        run: npm run lint -- --max-warnings 0
-      - name: Check formatting
-        run: npm run format:check
-      - name: Check types
-        run: npm run typecheck
-
-  playwright-lint:
-    needs: [frontend-auto-fix, auto-fix-push]
-    if: >-
-      always() &&
-      (needs.frontend-auto-fix.result == 'success' ||
-       needs.frontend-auto-fix.result == 'skipped') &&
-      (needs.auto-fix-push.result == 'success' ||
-       needs.auto-fix-push.result == 'skipped')
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: apps/dsa-web-playwright-tests
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: apps/dsa-web-playwright-tests/package-lock.json
-      - name: Install Playwright test dependencies
-        run: npm ci
-      - name: Run ESLint
-        run: npm run lint -- --max-warnings 0
-      - name: Check formatting
-        run: npm run format:check
-      - name: Check types
-        run: npm run typecheck
+# Auto-fix pushes intentionally require a fresh CI run on the updated branch.

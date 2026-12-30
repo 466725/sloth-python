@@ -5,10 +5,9 @@ experiments, and standalone examples. It spans algorithms, Python and test
 automation concepts, Claude Code and MCP projects, web scraping, and small
 creative programs.
 
-These examples are for study and experimentation. They are not part of the
-production stock-analysis application, and application code should not depend
-on this package. Run an example or project explicitly when you want to explore
-it.
+These examples are for study and experimentation and should not be imported by
+other project code. Run an example or project explicitly when you want to
+explore it.
 
 ## Learning areas
 
@@ -59,8 +58,8 @@ assuming that the repository-wide Python environment applies.
 ## Package boundary
 
 - Production application code does not import or rely on `skill_spring/`.
-- Examples here do not participate in stock analysis, the Web/API service,
-  notifications, application startup, or deployment.
+- Examples here are not part of the repository's standard runtime or test
+  workflows.
 - Keep experiments self-contained; move generally useful production behavior
-  into the appropriate application package before other project code depends
+  into `utils/` with tests and documentation before other project code depends
   on it.

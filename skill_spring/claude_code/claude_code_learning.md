@@ -172,7 +172,6 @@ Useful references:
 ## Related Repository Files
 
 - [pyproject.toml](../../pyproject.toml)
-- [utils/litellm_client.py](utils/litellm_client.py)
 
 ---
 
