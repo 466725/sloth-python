@@ -251,7 +251,7 @@ python -m utils.ai_gen.cli `
   --output "temps/ai/generated_playwright/test_example_navigation.py"
 ```
 
-CLI options include `--url` and `--goal` (required), `--test-name`, `--output`, `--model`, `--base-url`, and `--headless true|false`. Relative output paths resolve from the repository root. Defaults come from `AI_GEN_*` settings. The CLI requires `OPENAI_API_KEY` or `ANSPIRE_API_KEYS`; credentials must be provided through the environment and kept out of source control. Playwright must be installed in the active Python environment, including its browser binaries.
+CLI options include `--url` and `--goal` (required), `--test-name`, `--output`, `--model`, `--base-url`, and `--headless true|false`. Relative output paths resolve from the repository root. Defaults come from `AI_GEN_*` settings. The CLI requires `OPENAI_API_KEY`; credentials must be provided through the environment and kept out of source control. Playwright must be installed in the active Python environment, including its browser binaries.
 
 The `utils.ai_gen.check_ai_gen` package contains small completion/check scripts and its [evaluation prompt](ai_gen/check_ai_gen/check_ai_gen.md).
 

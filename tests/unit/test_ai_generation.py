@@ -107,9 +107,9 @@ def test_cli_writes_requested_output(monkeypatch, tmp_path, capsys):
     browser.close.assert_called_once()
 
 
-def test_missing_api_key_fails_before_browser_launch(monkeypatch, capsys):
+def test_legacy_anspire_key_is_not_used_without_openai_key(monkeypatch, capsys):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("ANSPIRE_API_KEYS", raising=False)
+    monkeypatch.setenv("ANSPIRE_API_KEYS", "legacy-provider-test-key")
 
     with pytest.raises(SystemExit) as exc:
         cli.main(["--url", "https://www.google.com", "--goal", "Search for Amazon"])
