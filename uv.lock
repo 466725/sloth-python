@@ -1544,9 +1544,12 @@ wheels = [
 
 [[package]]
 name = "python-nmap"
-version = "0.7.1"
+version = "0.8.3"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/f7/1b/8e6b3d1461331e4e8600faf099e7c62ba3c1603987dafdd558681fb8ba37/python-nmap-0.7.1.tar.gz", hash = "sha256:f75af6b91dd8e3b0c31f869db32163f62ada686945e5b7c25f84bc0f7fad3b64", size = 44366, upload-time = "2021-10-26T18:40:26.488Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8e/fa/5e6a18a4bc132779cfa6c8d31b0c01dadf0a0aa8d7440e840c302603628f/python_nmap-0.8.3.tar.gz", hash = "sha256:35179aac641a46957985bcdb27e97be324ae40158ee40ff94a9c6af6b235b813", size = 16060, upload-time = "2026-12-24T13:20:44.251Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e1/ba/c5bdeb1d7ed51ec179cabb48d9d64e48e24e1e07ff88774ebb6c11af677c/python_nmap-0.8.3-py3-none-any.whl", hash = "sha256:49e6b51fbefa53bd4a26f08d38f1a3f3abdb91be1d9b8802d5d99779013f44ce", size = 17434, upload-time = "2026-12-24T13:19:33.595Z" },
+]
 
 [[package]]
 name = "python-slugify"
