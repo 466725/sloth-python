@@ -1,5 +1,5 @@
 ---
-applyTo: "readme.md,ai_stock/**/*.md,apps/**/*.md,tests/**/*.md,AGENTS.md,CLAUDE.md,.github/**,.claude/skills/**,docker/**"
+applyTo: "readme.md,tests/**/*.md,AGENTS.md,CLAUDE.md,.github/**,.claude/skills/**"
 ---
 
 # Repository Governance Instructions
@@ -13,14 +13,12 @@ and deployment files selected by the `applyTo` pattern above.
   and directory references aligned with the executable repository state.
 - Keep `readme.md` navigable, with the project overview and quick start easy to
   find. Place detailed guides beside the code or tests they describe, such as
-  `apps/dsa-web/readme.md`, `ai_stock/llm/llm-providers.md`, and `tests/*.md`.
+  `utils/readme.md` and `tests/*.md`.
 - `CLAUDE.md` is the shared AI collaboration instruction file and a regular
   Markdown file, not a symlink. If its meaning changes, sync the
   [repository development guide](../../readme.md#repository-development-guide),
   `.github/copilot-instructions.md`, scoped instructions, and repository skills
   as needed.
-- The [strategy skills guide](../../apps/dsa-web/readme.md#strategy-skills)
-  and `ai_stock/strategies/` describe product behavior, not repository governance.
 - If only one language version of a document is updated, explain why its
   counterpart was not synchronized.
 

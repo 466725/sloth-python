@@ -7,11 +7,7 @@ instructions; keep these entry points consistent with
 
 ## Scope
 
-- Backend/API: `ai_stock/`, `ai_stock_api/`, including the `ai_stock.web_server` startup module and related tests.
-  Read [backend instructions](instructions/backend.instructions.md).
-- React/Vite client: `apps/dsa-web/`.
-  Read [frontend instructions](instructions/frontend.instructions.md).
-- Documentation, collaboration, CI, and deployment:
+- Documentation, collaboration, CI, and repository configuration:
   read [governance instructions](instructions/governance.instructions.md).
 - Repository collaboration skills are indexed in
   [.claude/skills/README.md](../.claude/skills/README.md).
@@ -19,7 +15,7 @@ instructions; keep these entry points consistent with
 ## Working rules
 
 - Make focused, complete changes. Reuse existing utilities and preserve public
-  behavior, API contracts, defaults, and optional-provider resilience.
+  behavior, defaults, and optional-integration resilience.
 - Preserve Python 3.14+ compatibility and existing formatting, types, imports,
   and localization. Prefer existing dependencies; justify additions.
 - Preserve unrelated worktree changes. Do not manually edit generated assets or
@@ -30,10 +26,10 @@ instructions; keep these entry points consistent with
 
 ## Validation and delivery
 
-Use the smallest meaningful checks from the [testing guide](../tests/testing_guide.md)
-or existing [Just recipes](../justfile). Use markers declared in
-[pyproject.toml](../pyproject.toml), targeted Ruff checks without unrelated
-formatting, and the existing frontend npm scripts. Keep offline tests independent
+Use the smallest meaningful checks from the [testing guide](../tests/testing_guide.md).
+Use markers declared in
+[pyproject.toml](../pyproject.toml), and targeted Ruff checks without unrelated
+formatting. Keep offline tests independent
 of live services and credentials.
 
 For documentation-only edits, verify paths/commands and run `git diff --check`.

@@ -13,22 +13,20 @@ Read the applicable scoped guide before editing.
 
 | Area | Location | Instructions |
 | --- | --- | --- |
-| Backend and API | `ai_stock/`, `ai_stock_api/` | [Backend](.github/instructions/backend.instructions.md) |
-| Data and news providers | `ai_stock/stock_data/`, `ai_stock/stock_news/` | [Backend](.github/instructions/backend.instructions.md) |
-| React/Vite client | `apps/dsa-web/` | [Frontend](.github/instructions/frontend.instructions.md) |
-| Tests | `tests/` and other configured test directories | [Testing guide](tests/testing_guide.md) and applicable backend/client instructions |
+| Shared utilities | `utils/` | [Utilities guide](utils/readme.md) |
+| Tests | `tests/` | [Testing guide](tests/testing_guide.md) |
 | Documentation and collaboration | Root guides, `.github/`, `.claude/skills/` | [Governance](.github/instructions/governance.instructions.md) |
-| CI and deployment | `.github/workflows/`, `docker/` | [Governance](.github/instructions/governance.instructions.md) and [CI guide](tests/testing_guide.md#test-results-and-ci) |
+| CI | `.github/workflows/` | [Governance](.github/instructions/governance.instructions.md) and [CI guide](tests/testing_guide.md#test-results-and-ci) |
 
 ## Change safely
 
-- Inspect the implementation first; reuse existing services, helpers, components,
-  API clients, and state stores. Make focused, complete changes without unrelated
+- Inspect the implementation first; reuse existing modules, helpers, scripts,
+  and test fixtures. Make focused, complete changes without unrelated
   cleanup or broad refactoring.
-- Preserve public behavior, API contracts, report formats, and defaults unless
-  the task explicitly changes them.
-- Preserve provider priority, normalization, caching, timeouts, and fallback.
-  An optional provider or notification failure must not break the main analysis.
+- Preserve existing public behavior, output formats, and defaults unless the
+  task explicitly changes them.
+- Preserve optional-integration resilience; a failure in one integration must
+  not break unrelated workflows.
 - Preserve Python 3.14+ compatibility and the existing file's style. Use clear
   names, proper types, and brief comments only for non-obvious logic.
 - Prefer the standard library and existing dependencies; justify new packages.
@@ -51,9 +49,6 @@ pytest for cross-cutting changes. Use the configured environment and existing
   Python files, and targeted Ruff lint/format checks. Use markers declared in
   [pyproject.toml](pyproject.toml), not invented selectors. Do not format unrelated
   files; distinguish existing failures from regressions.
-- **Web:** run the affected Vitest tests and the existing `npm run lint` and
-  `npm run build` scripts from `apps/dsa-web/`. Run impacted browser suites when
-  relevant.
 - **Robot Framework:** run the affected suite or a dry run. Offline tests must
   not require live services or credentials.
 - **Documentation:** verify referenced paths and commands and run
@@ -67,13 +62,11 @@ not a substitute for choosing focused checks or for testing unrelated demo suite
 
 - Keep the root README navigable, with the overview and quick start easy to find.
   Place detailed guides beside their code or tests, for example the
-  [Web guide](apps/dsa-web/readme.md) and
-  [LLM provider guide](ai_stock/llm/llm-providers.md).
+  [utilities guide](utils/readme.md).
 - Keep related translations consistent; explain when no counterpart is updated.
 - [Repository collaboration skills](.claude/skills/README.md) live in
   `.claude/skills/`; local review artifacts belong in `.claude/reviews/`, not
-  shared instruction files. [Strategies](ai_stock/strategies/) are DSA runtime features,
-  not collaboration rules.
+  shared instruction files.
 - Prefer PR titles in `<type>: <change summary>` form without tool-name prefixes.
 - Report what changed and why, validation commands/results, compatibility impact,
   and limitations. Never claim unrun checks passed.

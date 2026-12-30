@@ -10,12 +10,8 @@ requirements = [
   "PyYAML>=6.0.4,<7",
 
   # AI, LLM & Language Models
-  "anthropic",
   "openai>=3.76.1,<4.0.0",
-  "litellm!=1.82.7,!=1.82.8,>=1.114.0,<2.0.0",
   "mcp",
-  "tiktoken>=0.14.0,<0.15.0",
-  "voyageai",
 
   # Data Processing & Analysis
   "numpy>=2.5.5,<3",
@@ -29,9 +25,6 @@ requirements = [
 
   # Document Processing & Content
   "markitdown[docx,pdf]>=0.1.9,<0.2.0",
-  "markdown2>=2.5.6",
-  "imgkit>=1.2.3",
-  "pypinyin>=0.55.0",
 
   # Web Content Extraction
   "requests>=2.34.2,<3",
@@ -42,11 +35,6 @@ requirements = [
   "fake-useragent>=2.2.0",
 
   # Data & Information Sources
-  "akshare>=1.20.94",
-  "efinance>=0.5.9",
-  "baostock>=0.9.4",
-  "yfinance>=1.8.0",
-  "longbridge>=5.8.0",
   "tavily-python>=0.8.5",
   "google-search-results>=2.4.2",
 
@@ -54,21 +42,11 @@ requirements = [
   "sqlalchemy>=2.1.10",
   "mysql-connector-python",
 
-  # Trading Calendars & Time
-  "exchange-calendars>=4.13.3",
-
-  # Retry & Resilience
-  "tenacity>=9.2.1",
 
   # Security & Network
   "PyNaCl>=1.6.2",
   "python-nmap",
 
-  # Web Framework & API
-  "fastapi>=0.168.3",
-  "uvicorn[standard]>=0.56.0",
-  "python-multipart>=0.0.37",
-  "jinja2>=3.1.6",
 
   # Browser & UI Automation
   "playwright",
@@ -114,7 +92,7 @@ profile = "black"
 line_length = 100
 py_version = 314
 skip = [".venv", "temps", ".pytest_cache", ".idea"]
-known_first_party = ["config", "storage", "analyzer", "notification", "search_service", "market_analyzer", "stock_analyzer", "data_provider"]
+known_first_party = ["tests", "utils", "skill_spring"]
 
 [tool.ruff]
 line-length = 120
@@ -143,7 +121,7 @@ addopts = [
   "-v",
   "--tb=short"
 ]
-testpaths = ["pytest_tests", "robot_tests", "."]
+testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
 

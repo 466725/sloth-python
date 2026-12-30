@@ -6,9 +6,7 @@
 
 ## 📚 Documentation Index
 
-Find project guides, feature documentation, development references, and
-learning material by topic. Several feature guides now live beside the
-application documentation that owns them.
+Find project guides, development references, and learning material by topic.
 
 ## Project guides
 
@@ -16,38 +14,13 @@ application documentation that owns them.
   workflows.
 - [Repository development guide](contributing.md) — contribution conventions,
   validation guidance, review workflows, and release practices.
-- [AI Stock package guide](ai_stock/readme.md) — analysis flow and backend
-  package responsibilities.
-- [LLM provider configuration](ai_stock/llm/llm-providers.md) — provider
-  setup and connection troubleshooting.
-- [OpenAPI schema snapshot](ai_stock_api/api_spec.json) — checked-in API schema used
-  by contract tests; the running service also exposes `/openapi.json`.
-- [DSA Web guide](apps/dsa-web/readme.md) — Web routes, development, and
-  product guides for Web-facing features.
-
-## Product and feature guides
-
-- [Alert Center](apps/dsa-web/readme.md#alert-center) — alert rules,
-  evaluation, notifications, and rollback behavior.
-- [Email notifications](apps/dsa-web/readme.md#email-notifications) — SMTP
-  setup, recipient groups, routing, and delivery diagnostics.
-- [Stock autocomplete catalog](apps/dsa-web/readme.md#stock-autocomplete-catalog)
-  — local search and bundled catalog maintenance.
-- [Analysis Context Pack](apps/dsa-web/readme.md#analysis-context-pack) —
-  analysis inputs, data-quality metadata, prompt summaries, and public overview.
-- [Trading strategies](apps/dsa-web/readme.md#trading-strategies) — built-in
-  YAML strategies and their selection in the Ask experience.
 
 ## Development and testing
 
 - [Testing guide](tests/testing_guide.md) — commands and guidance for pytest,
-  Robot Framework, Vitest, Cypress, and Playwright.
+  Robot Framework, and Python Playwright tests.
 - [macOS development environment setup](tests/setup_mac_dev_env.md) —
   Java, Python, Node.js, IDE, and JMeter setup on macOS.
-- [Playwright test package guide](apps/dsa-web-playwright-tests/Readme.md) —
-  browser test setup and coverage.
-- [Cypress test package guide](apps/dsa-web-cypress-tests/Readme.md) —
-  browser test setup and coverage.
 - [Utilities guide](utils/readme.md) — shared configuration, database helpers,
   browser testing, logging, integrations, and AI test generation.
 - [Performance testing guide](tests/performance/load_test-guide.md) —
@@ -64,8 +37,6 @@ documentation.
 
 - [Shared repository instructions](CLAUDE.md)
 - [Copilot instructions](.github/copilot-instructions.md)
-- [Backend instructions](.github/instructions/backend.instructions.md)
-- [Frontend instructions](.github/instructions/frontend.instructions.md)
 - [Governance instructions](.github/instructions/governance.instructions.md)
 - [Claude skills index](.claude/skills/README.md)
 
@@ -91,11 +62,9 @@ and [plugins](skill_spring/claude_code/claude_agent_sdk/examples/plugins/demo-pl
 - [📚 Documentation Index](#documentation-index)
 - [🛠️ Installation](#installation)
 - [⚙️ Configuration](#configuration)
-- [🐳 Docker and Database](#docker-and-database)
 - [🏃 Running Tests](#running-tests)
 - [🤖 Self-Healing Framework (Playwright)](#self-healing-framework-playwright)
 - [🤖 AI-Generated UI Test Scripts (Python + Playwright + MCP)](#ai-generated-ui-test-scripts-python-playwright-mcp)
-- [📈 Daily Stock Analysis (DSA) User Guide](#daily-stock-analysis-dsa-user-guide)
 - [🌱 Skill Spring Learning Lab](#skill-spring-learning-lab)
 - [📂 Project Structure](#project-structure)
 - [🎓 Best Practices & Patterns](#best-practices-patterns)
@@ -109,26 +78,6 @@ and [plugins](skill_spring/claude_code/claude_agent_sdk/examples/plugins/demo-pl
 
 The root application requires Python 3.14 or newer. CI currently validates
 Python 3.14; later versions are not yet covered by the test configuration.
-
-### One-command DSA setup and verification with Just
-
-Install [Casey/just](https://just.systems/man/en/packages.html), Python 3.14,
-Node.js 24.15+ (24 LTS), npm 10+, and uv (`python -m pip install uv`). Then run:
-
-```powershell
-just verify
-```
-
-This installs locked Python/npm dependencies and DSA browser assets, builds the
-frontend, and runs Python unit tests, isolated DSA API tests, Vitest, Playwright,
-and Cypress. It does not run unrelated demo UI suites. Browser test servers are
-started and stopped automatically; failures stop the command with a nonzero exit.
-
-Run `just dsa` to set up and launch DSA at <http://127.0.0.1:8000>, or `just`
-to list recipes. No virtual-environment activation is needed. Provider-backed
-analysis still needs your own configuration; setup never overwrites `.env`.
-See the [Just workflow guide](tests/testing_guide.md#just-workflows) for individual
-commands, prerequisites, and test isolation details.
 
 ### 1. Install dependencies with uv
 
@@ -157,7 +106,7 @@ uv run --locked playwright install
 
 ## ⚙️ Configuration
 
-Runtime settings are read from environment variables. Shared test and AI-generation settings are centralized in `utils/config`; provider-specific `ai_stock` settings are documented in [ai_stock/readme.md](ai_stock/readme.md).
+Runtime settings are read from environment variables. Shared test and AI-generation settings are centralized in `utils/config`.
 
 ### Shared URLs
 
@@ -201,87 +150,12 @@ Quick local check for shared settings:
 python -m utils.config.config
 ```
 
-<a id="docker-and-database"></a>
-
-## 🐳 Docker and Database
-
-The local MySQL service is defined in `docker/docker-compose.yml`. It stores data in the named `mysql-data` Docker volume, so stopping or recreating the container does not remove the database.
-
-DSA requires `DATABASE_URL` and MySQL 8.0.17+ with InnoDB,
-strict SQL mode, foreign-key checks enabled, and an application database/user:
-
-```env
-DATABASE_URL=mysql+mysqlconnector://dsa_user:replace-me@localhost:3306/slothdb?charset=utf8mb4
-DOCKER_DATABASE_URL=mysql+mysqlconnector://dsa_user:replace-me@mysql:3306/slothdb?charset=utf8mb4
-```
-
-Percent-encode special characters in URL credentials; keep real URLs in your
-local `.env`, never source control. Compose automatically sets `DSA_IN_DOCKER=true`;
-the application then uses `DOCKER_DATABASE_URL` when set, otherwise `DATABASE_URL`.
-Outside Docker, it uses `DATABASE_URL`. Inside Docker, `mysql:3306` addresses the Compose
-database; `localhost` would address the application container itself.
-`SLOTH_MYSQL_*` still configures database utility connections and initial
-MySQL-container provisioning; it does not override DSA's `DATABASE_URL`.
-MySQL connection or schema errors fail explicitly.
-Long reports use LONGTEXT; prices use DOUBLE; timestamps retain microseconds.
-The two indexed URL columns use 600-character MySQL limits to fit their
-utf8mb4 composite indexes.
-
-`STATE_DIR` stores local application state, including the market-review lock and
-usage HMAC key. Its default is `ai_stock/stock_data`; Compose uses `/app/data`
-on the persistent bind mount. Set it to the directory containing existing state
-files to preserve the usage HMAC key. Back up the MySQL database and local state
-files before deployment changes.
-
-### Start and manage Docker services
-
-Run these commands from the repository root. `server` hosts the Web/API app
-and automatic alert monitoring; `mysql` starts the local database.
-
-```powershell
-# Rebuild the application images without using the build cache
-docker compose -f docker/docker-compose.yml build --no-cache server
-
-# Start the Web/API application
-docker compose -f docker/docker-compose.yml up -d server
-
-# Start every service, including MySQL
-docker compose -f docker/docker-compose.yml up -d
-
-# Follow application logs
-docker compose -f docker/docker-compose.yml logs -f server
-
-# Start an existing stopped MySQL container
-docker compose -f docker/docker-compose.yml start mysql
-
-# Follow MySQL logs
-docker compose -f docker/docker-compose.yml logs -f mysql
-```
-
-The service is exposed at `localhost:3306` by default. Set `SLOTH_MYSQL_PORT` before starting Compose to use another host port.
-
-### Connect to the local database
-
-The default local connection values are:
-
-| Setting  | Value          |
-| -------- | -------------- |
-| Host     | `127.0.0.1`    |
-| Port     | `3306`         |
-| Database | `slothdb`      |
-| User     | `slothuser`    |
-| Password | `slothpass123` |
-
-Override these local defaults with `SLOTH_MYSQL_DB`, `SLOTH_MYSQL_USER`, `SLOTH_MYSQL_PASSWORD`, and `SLOTH_MYSQL_ROOT_PASSWORD` before the first `docker compose ... up` command. Do not use the default passwords outside local development.
-
-For Python database helper usage and parameterized query examples, see [utils/readme.md](utils/readme.md#database-helpers).
-
 <a id="running-tests"></a>
 
 ## 🏃 Running Tests
 
 Run commands from the repository root. Choose the narrowest workflow that matches the change you are validating.
-For commands covering pytest, Robot Framework, Vitest, and Cypress, see the
+For commands covering pytest and Robot Framework, see the
 [testing guide](tests/testing_guide.md).
 
 ### Run all pytest and Robot tests
@@ -307,7 +181,7 @@ Pytest results are written to `temps/test-results-pytest/`; Robot reports are wr
 
 ### Pytest suites
 
-`pytest` covers the unit, API, and Playwright UI suites.
+`pytest` covers the Python unit, integration, and Playwright UI suites.
 
 ```powershell
 # Full pytest run
@@ -523,85 +397,6 @@ python -m pytest -q tests\unit\test_ai_generation.py
 
 <a id="daily-stock-analysis-dsa-user-guide"></a>
 
-## 📈 Daily Stock Analysis (DSA) User Guide
-
-DSA combines market data, technical analysis, news, and language models to produce stock-analysis reports. It also includes a Web workspace for chat, backtesting, alerts, decision signals, and report history. These features are decision-support tools, not investment advice or automated trading.
-
-### Overview
-
-| Area              | What it provides                                                                                              |
-| ----------------- | ------------------------------------------------------------------------------------------------------------- |
-| Analysis          | Reports for A-shares and U.S. equities                                                                        |
-| Data and research | Quotes, historical bars, technical indicators, fundamentals, news, and source-quality context where available |
-| Web workspace     | Watchlists, reports, history, strategy chat, backtesting, alerts, and settings                                |
-| Operations        | FastAPI/Web service, Docker, automatic alert monitoring, and optional email delivery                          |
-
-The application supports A-share and U.S. equities. Provider coverage may vary by market; missing data is not a zero value or a market signal.
-
-### Trading strategies
-
-The current built-in strategies are YAML files in
-[`ai_stock/strategies/`](ai_stock/strategies/);
-Stock Analyzer is no longer a built-in strategy. See the
-[trading strategies guide](apps/dsa-web/readme.md#trading-strategies) for
-details about the built-in strategies.
-
-### Quick start
-
-From the repository root, install dependencies, copy `.env.example` to `.env`, and configure `DATABASE_URL`, `STOCK_LIST`, and at least one model provider key. The [LLM provider guide](ai_stock/llm/llm-providers.md) covers provider choices; `.env.example` lists supported settings.
-
-Start the Web/API service:
-
-```bash
-python -m ai_stock.web_server
-```
-
-Open `http://127.0.0.1:8000`; the interactive API reference is at `/docs`. For a Web-only development server and frontend commands, see the [DSA Web guide](apps/dsa-web/readme.md).
-
-### Web-only workflows
-
-DSA no longer has a command-line analysis or scheduling interface. `python -m ai_stock.web_server`
-starts the foreground Web application without initiating a stock-analysis batch.
-Use Home for stock analysis and market review, Ask Stock for strategy chat,
-Backtest for historical evaluations, and Alerts for rules and trigger history.
-Configured alert emails are sent automatically while the Web backend is running.
-
-Set `WEBUI_HOST` and `API_PORT` in `.env` or the process environment to change
-the listening address. Defaults are `127.0.0.1:8000`; legacy `WEBUI_PORT` remains
-a fallback when `API_PORT` is unset. `just dsa 127.0.0.1 8080` also configures
-the address without application command-line flags.
-
-Legacy `ANALYSIS_DELAY`, `MERGE_EMAIL_NOTIFICATION`, `RUN_IMMEDIATELY`,
-`SCHEDULE_ENABLED`, `SCHEDULE_TIME`, `SCHEDULE_RUN_IMMEDIATELY`, `WEBUI_ENABLED`,
-`TRADING_DAY_CHECK_ENABLED`, `BACKTEST_ENABLED`, `PREFETCH_REALTIME_QUOTES`,
-`SINGLE_STOCK_NOTIFY`, and `REPORT_TYPE`
-are ignored and may be removed from `.env`. They are not shown in Web Settings;
-settings updates/imports reject them. Web backtesting remains available.
-Existing private environment files are not rewritten by this change.
-
-### Deployment and configuration
-
-Docker Compose runs the Web/API application with `docker compose -f docker/docker-compose.yml up -d server`.
-Persist the database, reports, and writable configuration file if settings must
-survive container replacement. Back up private configuration, database, and
-local state before deployment changes; rollback requires restoring the previous
-code/image and compatible frontend assets. See [`docker/docker-compose.yml`](docker/docker-compose.yml).
-
-`STOCK_LIST` in `.env` controls the analysis universe. Search and market-data sources use provider keys and fallbacks configured through environment variables or Web Settings. Email is the supported notification transport; configure it only if report or alert delivery is needed. Detailed feature behavior is in the [LLM provider guide](ai_stock/llm/llm-providers.md) and [DSA Web feature guides](apps/dsa-web/readme.md#web-workflows).
-
-Search automatically discovers public SearXNG instances via searx.space as a fallback; no setup is needed. Search queries sent to these third-party instances leave your machine, and their availability is not guaranteed. Legacy `SEARXNG_BASE_URLS` and `SEARXNG_PUBLIC_INSTANCES_ENABLED` entries are ignored and may be removed from `.env`.
-
-Reports use built-in formatting. Custom Jinja2 report templates are no longer supported; legacy `REPORT_TEMPLATES_DIR` and `REPORT_RENDERER_ENABLED` entries are ignored and may be removed from `.env`. Settings updates and imports reject these removed keys. Historical signal comparisons remain available in full reports.
-
-The Web/API service has no built-in authentication. Keep it on a trusted private network or place it behind an authenticated HTTPS reverse proxy; do not expose it directly to the public Internet.
-
-### API and Web references
-
-- [DSA Web guide and feature workflows](apps/dsa-web/readme.md#web-workflows)
-- [OpenAPI schema snapshot](ai_stock_api/api_spec.json); the running service exposes `/openapi.json` and interactive `/docs`.
-- [Email notification guide](apps/dsa-web/readme.md#email-notifications)
-- [Alert Center guide](apps/dsa-web/readme.md#alert-center)
-
 <a id="skill-spring-learning-lab"></a>
 
 ## 🌱 Skill Spring Learning Lab
@@ -638,15 +433,11 @@ Each runnable subproject carries its own setup instructions. For the Claude/MCP 
 ```text
 sloth-python/
 ├── utils/ai_gen/               # AI + MCP prompt-to-test generation
-├── ai_stock/                   # AI-assisted stock analysis and reporting (storage, templates, cache under ai_stock/stock_data)
-├── apps/                       # dsa-web (React/Vite frontend), dsa-web-playwright-tests, and dsa-web-cypress-tests
 ├── load_tests/                 # JMeter, load-runner, and Postman assets
-├── pytest_tests/               # Pytest unit, API, UI, DDT, and AI tests
-├── robot_tests/                # Robot Framework API, calculator, UI, DDT, and unit suites
-├── self_healing/               # Shared Playwright locator-recovery framework
+├── tests/                      # Pytest, Robot Framework, UI, and performance tests
 ├── skill_spring/               # Learning and research tracks
-├── utils/                      # Domain-oriented shared helpers (shared config lives in utils/config/config.py)
-├── temps/                      # Generated reports, logs, videos, static build output, and temporary results
+├── utils/                      # Shared configuration, database, browser, and AI-generation helpers
+├── temps/                      # Generated reports, logs, videos, and temporary results
 ├── .github/workflows/          # GitHub Actions CI/CD definitions
 ├── .vscode/                    # Workspace settings
 ├── pyproject.toml              # Python dependencies, tooling, and pytest configuration
@@ -680,7 +471,7 @@ Keep changes focused, reusable, and easy to validate.
 
 - **Review generated code:** Treat `utils/ai_gen/` output as a starting point and validate it with focused pytest runs before committing.
 - **Keep research reproducible:** Follow the project README and notebook instructions under `skill_spring/` for learning experiments.
-- **Prefer explainable analysis:** Keep stock-analysis conclusions traceable to market data, news, and strategy inputs.
+- **Keep experiments reproducible:** Make inputs and setup requirements clear for examples and learning workflows.
 
 ### CI/CD and Reporting
 
@@ -725,7 +516,7 @@ For issues and questions, include:
 - The smallest reproduction or clear steps to reproduce
 - Expected and actual behavior
 - Relevant command output or a redacted traceback
-- The affected area, such as `pytest`, `robot`, `ai_gen`, `ai_stock`, or `skill_spring`
+- The affected area, such as `pytest`, `robot`, `ai_gen`, or `skill_spring`
 
 Report security vulnerabilities privately to the project maintainers, not through a public issue. Never include API keys, tokens, credentials, or other sensitive values in reports.
 
