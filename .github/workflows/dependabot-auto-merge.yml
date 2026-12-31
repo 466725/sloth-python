@@ -1,0 +1,81 @@
+name: Dependabot auto-merge
+
+on:
+  pull_request_target:
+    branches: [main, master]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      administration: read
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check required branch-protection status checks
+        if: >-
+          steps.metadata.outputs.package-ecosystem == 'uv' &&
+          (steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-minor')
+        env:
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          required_check_count="$(gh api \
+            "repos/${GITHUB_REPOSITORY}/branches/${BASE_BRANCH}/protection/required_status_checks" \
+            --jq '[ (.contexts // [])[], (.checks // [])[].context ] | unique | length')"
+          if [[ "$required_check_count" -lt 1 ]]; then
+            echo "No required branch-protection status checks are configured; refusing to enable auto-merge." >&2
+            exit 1
+          fi
+
+      - name: Exclude pre-1.0 minor updates
+        id: minor-policy
+        if: >-
+          steps.metadata.outputs.package-ecosystem == 'uv' &&
+          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        env:
+          UPDATED_DEPENDENCIES_JSON: ${{ steps.metadata.outputs.updated-dependencies-json }}
+        run: |
+          if ! jq -e '
+            def version_parts:
+              [try capture("^v?(?<major>[0-9]+)\\.(?<minor>[0-9]+)\\.[0-9]+") catch null]
+              | if length == 0 then null else .[0] end;
+            type == "array" and length > 0 and all(.[ ];
+              (.prevVersion | version_parts) as $previous |
+              (.newVersion | version_parts) as $next |
+              if $previous == null or $next == null then false
+              else
+                ($previous.major | tonumber) != 0 or
+                ($next.major | tonumber) != 0 or
+                $previous.minor == $next.minor
+              end
+            )
+          ' <<< "$UPDATED_DEPENDENCIES_JSON" > /dev/null; then
+            echo "safe=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Skipping auto-merge because a pre-1.0 minor update or unverifiable version was found."
+            exit 0
+          fi
+          echo "safe=true" >> "$GITHUB_OUTPUT"
+
+      - name: Enable auto-merge
+        if: >-
+          steps.metadata.outputs.package-ecosystem == 'uv' &&
+          (steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          (steps.metadata.outputs.update-type == 'version-update:semver-minor' &&
+          steps.minor-policy.outputs.safe == 'true'))
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --squash "$PR_URL"

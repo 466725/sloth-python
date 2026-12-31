@@ -4,9 +4,10 @@ updates:
   - package-ecosystem: "uv"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "03:00"
+      interval: "cron"
+      cronjob: "0 3 * * 1-5"
+    cooldown:
+      default-days: 15
     open-pull-requests-limit: 5
     reviewers:
       - "466725"
@@ -16,4 +17,10 @@ updates:
     commit-message:
       prefix: "chore"
       include: "scope"
-
+    groups:
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
