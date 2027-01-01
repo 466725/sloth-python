@@ -666,11 +666,11 @@ wheels = [
 
 [[package]]
 name = "json-repair"
-version = "0.64.10"
+version = "0.64.11"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a1/9c/1128b9589faeeafe8781d681b41e48cd50bec29f55be83f6ac735aa98db7/json_repair-0.64.10.tar.gz", hash = "sha256:5ecac863042edc067673a6d94f900c8f52840346107068e5f03422c84ce1666d", size = 57551, upload-time = "2026-12-01T04:36:53.051Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9e/e7/31d246654733bf86f22d7da12cea3576427cd47cad73d6eb3a586f2f0c13/json_repair-0.64.11.tar.gz", hash = "sha256:5eefab3bf26f02b7c12ecb295442713aec7db47c1c27ad504c84680a97dc3baf", size = 58817, upload-time = "2026-12-26T05:40:18.599Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6e/11/8cc9e39ff1c5766904ae793a054690831bab32ca314bc0da6fd325e92893/json_repair-0.64.10-py3-none-any.whl", hash = "sha256:4e2bc466cae5f6846b539d6c582f1346a6328f0a4894a7a05942a56bde10a4ea", size = 55822, upload-time = "2026-12-01T04:36:51.675Z" },
+    { url = "https://files.pythonhosted.org/packages/34/5d/830e339fde8424954c79a5aaa9963b4f07096bfc5869c028967a05befd54/json_repair-0.64.11-py3-none-any.whl", hash = "sha256:54072db1ce8b6fbeba2035dec2b359870a5f14992ad372f43af44f21c4c40b56", size = 57455, upload-time = "2026-12-26T05:40:17.219Z" },
 ]
 
 [[package]]
@@ -1990,7 +1990,7 @@ requirements = [
     { name = "allure-python-commons" },
     { name = "appium-python-client", specifier = ">=6.7.3" },
     { name = "beautifulsoup4", specifier = ">=4.15.0,<5" },
-    { name = "json-repair", specifier = ">=0.64.9" },
+    { name = "json-repair", specifier = ">=0.64.11" },
     { name = "lxml" },
     { name = "matplotlib" },
     { name = "mcp" },
