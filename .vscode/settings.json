@@ -1,5 +1,5 @@
 {
-  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
   "terminal.integrated.profiles.windows": {
     "PowerShell (.venv)": {
       "source": "PowerShell",

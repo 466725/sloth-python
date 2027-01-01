@@ -16,7 +16,7 @@ and deployment files selected by the `applyTo` pattern above.
   `utils/readme.md` and `tests/*.md`.
 - `CLAUDE.md` is the shared AI collaboration instruction file and a regular
   Markdown file, not a symlink. If its meaning changes, sync the
-  [repository development guide](../../readme.md#repository-development-guide),
+  [repository development guide](../../readme.md),
   `.github/copilot-instructions.md`, scoped instructions, and repository skills
   as needed.
 - If only one language version of a document is updated, explain why its

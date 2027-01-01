@@ -114,7 +114,6 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-
   smoke-test:
     if: github.event_name != 'schedule'
     needs: lockfile-check

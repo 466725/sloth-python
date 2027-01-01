@@ -18,7 +18,7 @@ def dieRoll():
 # how do you replay the game multiple times?
 dieRoll()
 if guess != num:
-    for i in range(2):
+    for _i in range(2):
         guess = int(input("Guess again:"))
         # num = random.randint(1,6)
         dieRoll()

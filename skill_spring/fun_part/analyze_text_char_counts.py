@@ -1,5 +1,5 @@
-from collections import Counter
 import string
+from collections import Counter
 
 
 def analyze_text():
